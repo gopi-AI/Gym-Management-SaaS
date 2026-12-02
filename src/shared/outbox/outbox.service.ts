@@ -1,6 +1,7 @@
+import { randomUUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Raw, Repository } from 'typeorm';
 import { OutboxEntity } from './outbox.entity';
 
 /**
@@ -21,6 +22,9 @@ export interface OutboxEventEnvelope<TPayload = Record<string, unknown>> {
   causationId?: string;
   payload: TPayload;
 }
+
+type OutboxLease = { id: string; lockedBy: string };
+type ClaimedEvent = OutboxEntity & OutboxLease;
 
 @Injectable()
 export class OutboxService {
@@ -48,84 +52,79 @@ export class OutboxService {
     lockDurationMs: number,
     workerId: string,
     maxAttempts = 10,
-  ): Promise<OutboxEntity[]> {
-    const lockExpiry = new Date(Date.now() + lockDurationMs);
-    const now = new Date();
-
-    const candidates = await this.outboxRepository
-      .createQueryBuilder('outbox')
-      .where('outbox.processed = :processed', { processed: false })
-      .andWhere('(outbox.lockedAt IS NULL OR outbox.lockedAt < :now)', { now })
-      .andWhere('outbox.attempts < :maxAttempts', { maxAttempts })
-      .andWhere('outbox.deadLettered = :deadLettered', { deadLettered: false })
-      .orderBy('outbox.createdAt', 'ASC')
-      .limit(limit)
-      .getMany();
-
-    if (candidates.length === 0) {
-      return [];
+  ): Promise<ClaimedEvent[]> {
+    if (!Number.isSafeInteger(limit) || limit <= 0 ||
+        !Number.isSafeInteger(lockDurationMs) || lockDurationMs <= 0 ||
+        !Number.isSafeInteger(maxAttempts) || maxAttempts <= 0) {
+      throw new RangeError('Outbox batch size, lease duration and max attempts must be positive integers');
     }
 
-    const ids = candidates.map((c) => c.id);
+    const claimToken = `${workerId.slice(0, 63)}:${randomUUID()}`;
+    return this.outboxRepository.manager.transaction(async (manager) => {
+      const repository = manager.getRepository(OutboxEntity);
+      const rows = await repository.createQueryBuilder('outbox')
+        .where('outbox.processed = false')
+        .andWhere('outbox.deadLettered = false')
+        .andWhere('outbox.attempts < :maxAttempts', { maxAttempts })
+        .andWhere('(outbox.lockedAt IS NULL OR outbox.lockedAt <= clock_timestamp())')
+        .orderBy('outbox.createdAt', 'ASC')
+        .addOrderBy('outbox.id', 'ASC')
+        .limit(limit)
+        .setLock('pessimistic_write')
+        .setOnLocked('skip_locked')
+        .getMany();
+      if (rows.length === 0) return [];
 
-    // Claim the events only if they are still unprocessed and unlocked.
-    await this.outboxRepository
-      .createQueryBuilder()
-      .update(OutboxEntity)
-      .set({ lockedAt: lockExpiry, lockedBy: workerId })
-      .where('id IN (:...ids)', { ids })
-      .andWhere('processed = :processed', { processed: false })
-      .execute();
-
-    // Re-fetch only the events this worker successfully claimed.
-    return this.outboxRepository
-      .createQueryBuilder('outbox')
-      .where('outbox.id IN (:...ids)', { ids })
-      .andWhere('outbox.lockedBy = :workerId', { workerId })
-      .getMany();
-  }
-
-  async markAsProcessed(id: string): Promise<void> {
-    await this.outboxRepository.update(id, {
-      processed: true,
-      lockedAt: null,
-      lockedBy: null,
+      // The UUID distinguishes repeated claims by the same worker, even when
+      // a failure and immediate reclaim occur within the same millisecond.
+      const result = await repository.createQueryBuilder()
+        .update()
+        .set({
+          lockedBy: claimToken,
+          lockedAt: () => "date_trunc('milliseconds', statement_timestamp()::timestamp) + :duration * interval '1 millisecond'",
+        })
+        .setParameter('duration', lockDurationMs)
+        .where({ id: In(rows.map(row => row.id)) })
+        .returning(['id', 'lockedAt'])
+        .execute();
+      const expiries = new Map<string, Date>(result.raw.map((row: { id: string; lockedAt: Date }) => [row.id, row.lockedAt]));
+      return rows.map(row => Object.assign(row, { lockedAt: expiries.get(row.id)!, lockedBy: claimToken }));
     });
   }
 
-  async markAsFailed(id: string, maxAttempts = 10): Promise<void> {
-    // Atomically increment attempts; the SET clause uses a raw expression so
-    // TypeORM doesn't need to know the current value client-side.
-    await this.outboxRepository
-      .createQueryBuilder()
-      .update(OutboxEntity)
+  private activeLease({ id, lockedBy }: OutboxLease) {
+    return {
+      id, lockedBy, processed: false, deadLettered: false,
+      lockedAt: Raw(column => `${column} > clock_timestamp()`),
+    };
+  }
+
+  hasActiveLease(lease: OutboxLease): Promise<boolean> {
+    return this.outboxRepository.existsBy(this.activeLease(lease));
+  }
+
+  async markAsProcessed(lease: OutboxLease): Promise<boolean> {
+    const result = await this.outboxRepository.update(this.activeLease(lease), {
+      processed: true, lockedAt: null, lockedBy: null,
+    });
+    return result.affected === 1;
+  }
+
+  async markAsFailed(lease: OutboxLease, maxAttempts = 10): Promise<boolean> {
+    const terminal = () => 'attempts + 1 >= :maxAttempts';
+    const result = await this.outboxRepository.createQueryBuilder()
+      .update()
       .set({
         attempts: () => 'attempts + 1',
+        processed: terminal,
+        deadLettered: terminal,
         lockedAt: null,
         lockedBy: null,
       })
-      .where('id = :id', { id })
+      .setParameter('maxAttempts', maxAttempts)
+      .where(this.activeLease(lease))
       .execute();
-
-    // Read back the new attempt count to decide whether to dead-letter.
-    const row = await this.outboxRepository.findOne({ where: { id } });
-    if (row && row.attempts >= maxAttempts) {
-      await this.markAsDeadLettered(id);
-    }
-  }
-
-  /**
-   * Permanently mark a row as dead-lettered so it is excluded from future
-   * claimNextBatch queries. This is a terminal state — the row is never
-   * retried.
-   */
-  async markAsDeadLettered(id: string): Promise<void> {
-    await this.outboxRepository.update(id, {
-      processed: true,
-      deadLettered: true,
-      lockedAt: null,
-      lockedBy: null,
-    });
+    return result.affected === 1;
   }
 
   /**

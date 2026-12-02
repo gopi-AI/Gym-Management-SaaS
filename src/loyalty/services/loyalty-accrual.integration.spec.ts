@@ -93,9 +93,13 @@ describe('Integration: Outbox → Poller → Loyalty Accrual', () => {
       create: jest.fn(),
       save: jest.fn(),
       findOne: jest.fn(),
-      update: jest.fn(),
+      update: jest.fn().mockResolvedValue({ affected: 1 }),
+      existsBy: jest.fn().mockResolvedValue(true),
       createQueryBuilder: jest.fn(),
     };
+
+    Object.assign(outboxRepo, { manager: { transaction: async (work: (manager: unknown) => unknown) =>
+      work({ getRepository: () => outboxRepo }) } });
 
     // --- EntityManager mock (routed to the correct repo per entity) ---
     mockManager = { getRepository: jest.fn() };
@@ -207,11 +211,16 @@ it('proves that a CHECK_IN event in the outbox actually creates a LoyaltyTransac
       where: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      setLock: jest.fn().mockReturnThis(),
+      setOnLocked: jest.fn().mockReturnThis(),
+      setParameter: jest.fn().mockReturnThis(),
+      returning: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
       getMany: jest.fn().mockResolvedValue([outboxRow]),
       update: jest.fn().mockReturnThis(),
       set: jest.fn().mockReturnThis(),
-      execute: jest.fn().mockResolvedValue(undefined),
+      execute: jest.fn().mockResolvedValue({ affected: 1, raw: [{ id: outboxRow.id, lockedAt: new Date(Date.now() + 30_000) }] }),
     };
     outboxRepo.createQueryBuilder.mockImplementation(() => qb);
 
@@ -300,11 +309,16 @@ it('proves retry-on-failure: a handler throw does NOT mark the event processed, 
       where: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      setLock: jest.fn().mockReturnThis(),
+      setOnLocked: jest.fn().mockReturnThis(),
+      setParameter: jest.fn().mockReturnThis(),
+      returning: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
       getMany: jest.fn().mockResolvedValue([outboxRow]),
       update: jest.fn().mockReturnThis(),
       set: jest.fn().mockReturnThis(),
-      execute: jest.fn().mockResolvedValue(undefined),
+      execute: jest.fn().mockResolvedValue({ affected: 1, raw: [{ id: outboxRow.id, lockedAt: new Date(Date.now() + 30_000) }] }),
     };
     outboxRepo.createQueryBuilder.mockImplementation(() => qbFail);
 
@@ -313,8 +327,8 @@ it('proves retry-on-failure: a handler throw does NOT mark the event processed, 
     // Assert: NOT processed (marked failed, not processed).
     expect(processed1).toBe(0);
     const markedProcessedFail = (outboxRepo.update as jest.Mock).mock.calls.some(
-      (c: [string, unknown]) =>
-        c[0] === 'outbox-int-2' &&
+      (c: [{ id: string }, unknown]) =>
+        c[0].id === 'outbox-int-2' &&
         (c[1] as { processed?: boolean }).processed === true,
     );
     expect(markedProcessedFail).toBe(false);
@@ -326,11 +340,16 @@ it('proves retry-on-failure: a handler throw does NOT mark the event processed, 
       where: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      setLock: jest.fn().mockReturnThis(),
+      setOnLocked: jest.fn().mockReturnThis(),
+      setParameter: jest.fn().mockReturnThis(),
+      returning: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
       getMany: jest.fn().mockResolvedValue([outboxRow]),
       update: jest.fn().mockReturnThis(),
       set: jest.fn().mockReturnThis(),
-      execute: jest.fn().mockResolvedValue(undefined),
+      execute: jest.fn().mockResolvedValue({ affected: 1, raw: [{ id: outboxRow.id, lockedAt: new Date(Date.now() + 30_000) }] }),
     };
     outboxRepo.createQueryBuilder.mockImplementation(() => qbSuccess);
 
@@ -339,8 +358,8 @@ it('proves retry-on-failure: a handler throw does NOT mark the event processed, 
     // Assert: processed this time.
     expect(processed2).toBe(1);
     const markedProcessedSuccess = (outboxRepo.update as jest.Mock).mock.calls.some(
-      (c: [string, unknown]) =>
-        c[0] === 'outbox-int-2' &&
+      (c: [{ id: string }, unknown]) =>
+        c[0].id === 'outbox-int-2' &&
         (c[1] as { processed?: boolean }).processed === true,
     );
     expect(markedProcessedSuccess).toBe(true);

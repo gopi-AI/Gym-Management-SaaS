@@ -65,9 +65,10 @@ export class OutboxPoller {
     let processed = 0;
     for (const event of events) {
       try {
+        // A slow earlier handler can exhaust the lease on later batch rows.
+        if (!(await this.outboxService.hasActiveLease(event))) continue;
         await this.dispatchEvent(event);
-        await this.outboxService.markAsProcessed(event.id);
-        processed++;
+        if (await this.outboxService.markAsProcessed(event)) processed++;
       } catch (err) {
         // Do not lose the event: release the lease and increment the attempt
         // counter so it can be retried on a subsequent poll.
@@ -75,7 +76,7 @@ export class OutboxPoller {
           `Failed to process outbox event ${event.id} (${event.eventType})`,
           err instanceof Error ? err.stack : String(err),
         );
-        await this.outboxService.markAsFailed(event.id, OutboxPoller.MAX_ATTEMPTS);
+        await this.outboxService.markAsFailed(event, OutboxPoller.MAX_ATTEMPTS);
       }
     }
 
