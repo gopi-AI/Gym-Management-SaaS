@@ -87,7 +87,7 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 | Gate | Status | Evidence | Limitation |
 |---|---|---|---|
 | Baseline reconciliation | PARTIAL | Original worktree HEAD `ccc5bccb` and both preservation hashes still match [M]; local `main` equals local `origin/main` at `9c11f0d3`, and the integration branch is 7 commits ahead of it [M] | Remote freshness not checked; the integration branch is not merged; the recovery report still awaits owner review |
-| Architecture conformance | PARTIAL | 55-requirement matrix and a 12-area fitness-function inventory recorded in `EXECUTION-PLAN.md` [M] | Multiple deviations remain: JWT TTL, password policy, token storage, unwired inbox, outbox claim, audit logging, API-plan conventions, duplicate migration timestamp; most fitness areas have only partial checks or none |
+| Architecture conformance | PARTIAL | 55-requirement matrix and a 12-area fitness-function inventory recorded in `EXECUTION-PLAN.md` [M] | Multiple deviations remain: JWT TTL, password policy, token storage, unwired inbox, outbox claim, audit logging, P0-07 cache-aside degradation, API-plan conventions, duplicate migration timestamp; most fitness areas have only partial checks or none |
 | Tenant security | PARTIAL | HTTP gate 103/103 including ten-01..06 [M]; 38 real-DB authorization and tenant tests plus 5 diet tests [M] | Branch-level authorization is ownership-only; eight member routes remain authentication-only by decision; DEF-26 lifecycle blocked; frontend tenant-cache takeover defect open |
 | Financial correctness | PARTIAL | Gate fin-01..11 pass [M]; discount-before-tax unit specs; webhook lease real-DB proof reported [R] | Payment retry can duplicate an external charge across instances; no reconciliation job; PT clawback and payout money paths are mock-only |
 | Database integrity | PARTIAL | 56 migrations applied from zero in the gate (boot-02) and on `gym_test` [M]; loader contract [M] | Three migration files share timestamp 1792402551252; P0-03 repeat replay and entity-versus-migration drift check pending |
@@ -116,5 +116,6 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 10. Performance and load testing: authorize targets, environment and execution.
 11. Inbox: wire idempotent consumption now or record an owner-approved deferral.
 12. Duplicate migration timestamp 1792402551252: approve a safe renumbering when the migration history permits.
+13. P0-07 Redis degradation: implement cache-aside PostgreSQL reads with backoff and cache warming, or record an owner-approved deferral.
 
 Final verification still requires a serialized full backend/web run, production builds, the applicable gates and Playwright journeys. Owner review and merging remain outside this checkpoint.
