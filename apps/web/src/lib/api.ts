@@ -9,7 +9,14 @@
  * - Transparently refresh the access token once on a 401 and retry.
  */
 
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './token-store';
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  getSessionCacheKey,
+  setTokens,
+  subscribeSession,
+} from './token-store';
 import type { AuthTokens } from './types';
 
 export const API_BASE_URL =
@@ -17,6 +24,43 @@ export const API_BASE_URL =
 
 /** Reads the currently selected organization id (set by the org switcher). */
 const ORG_ID_KEY = 'gym.organizationId';
+const organizationListeners = new Set<() => void>();
+
+/** Subscribe to organization changes in this tab and other browser tabs. */
+export function subscribeOrganizationId(listener: () => void): () => void {
+  organizationListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === ORG_ID_KEY || event.key === null) listener();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', onStorage);
+  }
+  return () => {
+    organizationListeners.delete(listener);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', onStorage);
+    }
+  };
+}
+
+/**
+ * Stable cache partition for the authenticated session AND selected tenant.
+ * A login/logout, a different user, or an organization change produces a new
+ * key; a same-user token refresh does not.
+ */
+export function getTenantCacheKey(): string {
+  return `${getSessionCacheKey()}:${getOrganizationId() ?? 'no-organization'}`;
+}
+
+/** Subscribe to either half of the tenant cache key. */
+export function subscribeTenantCache(listener: () => void): () => void {
+  const unsubscribeSession = subscribeSession(listener);
+  const unsubscribeOrganization = subscribeOrganizationId(listener);
+  return () => {
+    unsubscribeSession();
+    unsubscribeOrganization();
+  };
+}
 
 export function getOrganizationId(): string | null {
   if (typeof window === 'undefined') return null;
@@ -30,6 +74,7 @@ export function setOrganizationId(orgId: string | null): void {
   } else {
     window.localStorage.removeItem(ORG_ID_KEY);
   }
+  organizationListeners.forEach((listener) => listener());
 }
 
 /**
@@ -63,6 +108,19 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * A request that was started under one authenticated session/tenant attempted
+ * to continue (refresh or retry) after the session or tenant changed. It must
+ * not be replayed under the new credentials; the caller's UI is already being
+ * replaced by the new session's tree, so the error is not user-facing.
+ */
+export class SessionChangedError extends Error {
+  constructor() {
+    super('Authentication session changed while the request was in flight');
+    this.name = 'SessionChangedError';
+  }
+}
+
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   /** Skip attaching the Authorization header (used by auth endpoints). */
@@ -71,6 +129,22 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   skipRefresh?: boolean;
   /** Query string parameters appended to the URL. */
   query?: Record<string, string | number | boolean | undefined | null>;
+}
+
+/**
+ * The exact session and tenant a request started under. The token pair is
+ * captured, not re-read at retry time, and both keys are checked before any
+ * refresh/retry so a request can never be replayed under a different user or
+ * organization.
+ */
+interface RequestSession {
+  accessToken: string | null;
+  refreshToken: string | null;
+  organizationId: string | null;
+  /** Token/session identity, excluding the organization. */
+  sessionKey: string;
+  /** Session plus organization, used to abort org changes too. */
+  tenantKey: string;
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -119,7 +193,11 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, message, details, parseRetryAfter(res));
 }
 
-async function performRequest(path: string, options: RequestOptions): Promise<Response> {
+async function performRequest(
+  path: string,
+  options: RequestOptions,
+  session: RequestSession | null,
+): Promise<Response> {
   const { body, skipAuth, query, headers, ...rest } = options;
 
   const finalHeaders = new Headers(headers);
@@ -128,12 +206,13 @@ async function performRequest(path: string, options: RequestOptions): Promise<Re
     finalHeaders.set('Content-Type', 'application/json');
   }
 
-  if (!skipAuth) {
-    const token = getAccessToken();
-    if (token) finalHeaders.set('Authorization', `Bearer ${token}`);
-
-    const orgId = getOrganizationId();
-    if (orgId) finalHeaders.set('X-Organization-Id', orgId);
+  if (!skipAuth && session) {
+    if (session.accessToken) {
+      finalHeaders.set('Authorization', `Bearer ${session.accessToken}`);
+    }
+    if (session.organizationId) {
+      finalHeaders.set('X-Organization-Id', session.organizationId);
+    }
   }
 
   return fetch(buildUrl(path, query), {
@@ -143,12 +222,12 @@ async function performRequest(path: string, options: RequestOptions): Promise<Re
   });
 }
 
-let refreshPromise: Promise<RefreshResult> | null = null;
+let refreshPromise: { sessionKey: string; promise: Promise<RefreshResult> } | null = null;
 
 /**
  * Outcome of an attempt to rotate the access token.
  *
- * - `refreshed` — the backend issued a new pair; the caller retries.
+ * - `refreshed` — the backend issued a new pair; the caller retries with it.
  * - `rejected` — the backend answered 401, i.e. this refresh token is invalid,
  *   expired, revoked or belongs to a gone account. The session is over.
  * - `unavailable` — the backend could not answer at all (5xx, 429, any other
@@ -156,19 +235,21 @@ let refreshPromise: Promise<RefreshResult> | null = null;
  *   the tokens are kept and the refresh failure is surfaced instead.
  */
 export type RefreshResult =
-  | { outcome: 'refreshed' }
+  | { outcome: 'refreshed'; accessToken: string }
   | { outcome: 'rejected' }
   | { outcome: 'unavailable'; error: ApiError };
 
-/** Attempt to rotate the access token using the stored refresh token. */
-async function refreshAccessToken(): Promise<RefreshResult> {
-  const refreshToken = getRefreshToken();
+/**
+ * Attempt to rotate the access token using **the refresh token captured when
+ * the request began**. It never reads the store's current refresh token, so a
+ * logout/login that happens while the refresh is in flight cannot make this
+ * request borrow the new session's credential.
+ */
+async function refreshAccessToken(
+  refreshToken: string | null,
+  sessionKey: string,
+): Promise<RefreshResult> {
   if (!refreshToken) {
-    // Nothing to rotate with, and this 401 came from a route that needs a live
-    // session — so there is no way back. Clear what is left and let the caller
-    // report the original 401: the user is signed out rather than left holding
-    // a session that will 401 on every request.
-    clearTokens();
     return { outcome: 'rejected' };
   }
 
@@ -192,7 +273,6 @@ async function refreshAccessToken(): Promise<RefreshResult> {
   // invalid, expired, revoked, wrong token type, or the account is gone
   // (see AuthService.refreshToken).
   if (res.status === 401) {
-    clearTokens();
     return { outcome: 'rejected' };
   }
 
@@ -216,32 +296,91 @@ async function refreshAccessToken(): Promise<RefreshResult> {
   }
   if (!tokens?.accessToken || !tokens?.refreshToken) return malformed();
 
+  // The user session can end or change while the refresh is in flight. Never
+  // overwrite the new session's tokens with this session's response.
+  if (getSessionCacheKey() !== sessionKey) {
+    return { outcome: 'rejected' };
+  }
+
   setTokens(tokens);
-  return { outcome: 'refreshed' };
+  return { outcome: 'refreshed', accessToken: tokens.accessToken };
+}
+
+function refreshFor(session: RequestSession): Promise<RefreshResult> {
+  if (refreshPromise?.sessionKey === session.sessionKey) {
+    return refreshPromise.promise;
+  }
+
+  let promise: Promise<RefreshResult>;
+  promise = refreshAccessToken(session.refreshToken, session.sessionKey).finally(() => {
+    if (refreshPromise?.promise === promise) {
+      refreshPromise = null;
+    }
+  });
+  refreshPromise = { sessionKey: session.sessionKey, promise };
+  return promise;
+}
+
+function currentSession(): RequestSession {
+  return {
+    accessToken: getAccessToken(),
+    refreshToken: getRefreshToken(),
+    organizationId: getOrganizationId(),
+    sessionKey: getSessionCacheKey(),
+    tenantKey: getTenantCacheKey(),
+  };
 }
 
 /**
  * Core request helper. Returns the parsed JSON body (or `undefined` for 204).
+ *
+ * A request, its refresh and its retry are bound to the session and tenant
+ * that were current when it began. If either changes while it is in flight,
+ * the request is abandoned with `SessionChangedError` rather than replayed
+ * under different credentials or a different organization.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  let res = await performRequest(path, options);
+  const session = options.skipAuth ? null : currentSession();
+  let res = await performRequest(path, options, session);
 
   // Refresh once on an expired access token, then retry the original request.
-  if (res.status === 401 && !options.skipAuth && !options.skipRefresh) {
-    refreshPromise = refreshPromise ?? refreshAccessToken().finally(() => {
-      refreshPromise = null;
-    });
-    const refresh = await refreshPromise;
-    if (refresh.outcome === 'refreshed') {
-      res = await performRequest(path, options);
-    } else if (refresh.outcome === 'unavailable') {
-      // The backend never declared the session invalid, so do not report it as
-      // one: surface the refresh failure itself rather than the stale 401 that
-      // triggered the refresh. The tokens are still in place, so a later retry
-      // can still succeed once the backend recovers.
-      throw refresh.error;
+  if (res.status === 401 && !options.skipAuth && !options.skipRefresh && session) {
+    if (getTenantCacheKey() !== session.tenantKey) {
+      throw new SessionChangedError();
     }
-    // `rejected` falls through and reports the original 401 below.
+
+    // Another request in the same session may already have refreshed. Prefer
+    // its access token rather than rotating the (possibly blacklisted) refresh
+    // token a second time.
+    const latestAccess = getAccessToken();
+    if (latestAccess && latestAccess !== session.accessToken) {
+      session.accessToken = latestAccess;
+      res = await performRequest(path, options, session);
+    } else {
+      const refresh = await refreshFor(session);
+
+      if (getTenantCacheKey() !== session.tenantKey) {
+        throw new SessionChangedError();
+      }
+
+      if (refresh.outcome === 'refreshed') {
+        session.accessToken = refresh.accessToken;
+        res = await performRequest(path, options, session);
+      } else if (refresh.outcome === 'unavailable') {
+        // The backend never declared the session invalid, so do not report it
+        // as one: surface the refresh failure itself rather than the stale 401
+        // that triggered the refresh. The tokens are still in place, so a later
+        // retry can still succeed once the backend recovers.
+        throw refresh.error;
+      } else {
+        // The refresh token is rejected, or there was nothing to rotate with.
+        // Clear only the session that made this request.
+        if (getSessionCacheKey() === session.sessionKey) {
+          clearTokens();
+        }
+        // Fall through and report the original 401 below.
+      }
+    }
   }
 
   if (!res.ok) {

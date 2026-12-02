@@ -15,6 +15,7 @@ import {
   type UseQueryOptions,
 } from '@tanstack/react-query';
 import { authApi } from './auth-api';
+import { getTenantCacheKey } from './api';
 import { branchesApi, organizationsApi, tenantSettingsApi } from './tenancy-api';
 import { membersApi } from './members-api';
 import { membershipPlansApi, membershipsApi } from './memberships-api';
@@ -81,81 +82,119 @@ import type {
   AuthTokens,
 } from './types';
 
+/**
+ * Every resource key is partitioned by the authenticated session and selected
+ * organization. The provider also remounts the QueryClient on the same key;
+ * this scoping is defence in depth for any code path that keeps a client alive
+ * across a transition.
+ */
+const scopedKey = <T extends readonly unknown[]>(...parts: T) =>
+  [getTenantCacheKey(), ...parts] as const;
+
 export const queryKeys = {
   members: {
-    all: ['members'] as const,
-    list: (params: ListMembersParams) => ['members', 'list', params] as const,
-    detail: (id: string) => ['members', 'detail', id] as const,
+    get all() {
+      return scopedKey('members');
+    },
+    list: (params: ListMembersParams) => scopedKey('members', 'list', params),
+    detail: (id: string) => scopedKey('members', 'detail', id),
   },
   organizations: {
-    all: ['organizations'] as const,
-    detail: (id: string) => ['organizations', 'detail', id] as const,
+    get all() {
+      return scopedKey('organizations');
+    },
+    detail: (id: string) => scopedKey('organizations', 'detail', id),
   },
   branches: {
-    all: ['branches'] as const,
-    detail: (id: string) => ['branches', 'detail', id] as const,
+    get all() {
+      return scopedKey('branches');
+    },
+    detail: (id: string) => scopedKey('branches', 'detail', id),
   },
   tenantSettings: {
-    detail: (orgId: string) => ['tenant-settings', orgId] as const,
+    detail: (orgId: string) => scopedKey('tenant-settings', orgId),
   },
   membershipPlans: {
-    all: ['membership-plans'] as const,
+    get all() {
+      return scopedKey('membership-plans');
+    },
     list: (params: QueryMembershipPlanParams) =>
-      ['membership-plans', 'list', params] as const,
-    detail: (id: string) => ['membership-plans', 'detail', id] as const,
+      scopedKey('membership-plans', 'list', params),
+    detail: (id: string) => scopedKey('membership-plans', 'detail', id),
   },
   memberships: {
-    all: ['memberships'] as const,
-    list: (params: QueryMembershipParams) => ['memberships', 'list', params] as const,
-    detail: (id: string) => ['memberships', 'detail', id] as const,
+    get all() {
+      return scopedKey('memberships');
+    },
+    list: (params: QueryMembershipParams) =>
+      scopedKey('memberships', 'list', params),
+    detail: (id: string) => scopedKey('memberships', 'detail', id),
     byMember: (memberId: string, params: QueryMembershipParams) =>
-      ['memberships', 'member', memberId, params] as const,
+      scopedKey('memberships', 'member', memberId, params),
   },
   ai: {
-    all: ['ai'] as const,
+    get all() {
+      return scopedKey('ai');
+    },
     retentionAnalysis: (orgId: string, params: RetentionAnalysisRequest) =>
-      ['ai', 'retention-analysis', orgId, params] as const,
+      scopedKey('ai', 'retention-analysis', orgId, params),
     planPerformance: (orgId: string, params: PlanPerformanceRequest) =>
-      ['ai', 'plan-performance', orgId, params] as const,
-    usage: (orgId: string) => ['ai', 'usage', orgId] as const,
+      scopedKey('ai', 'plan-performance', orgId, params),
+    usage: (orgId: string) => scopedKey('ai', 'usage', orgId),
   },
   attendance: {
-    all: ['attendance'] as const,
+    get all() {
+      return scopedKey('attendance');
+    },
     records: (params: QueryAttendanceRecordsParams) =>
-      ['attendance', 'records', params] as const,
-    record: (id: string) => ['attendance', 'record', id] as const,
+      scopedKey('attendance', 'records', params),
+    record: (id: string) => scopedKey('attendance', 'record', id),
     accessDecisions: (params: QueryAccessDecisionParams) =>
-      ['attendance', 'access-decisions', params] as const,
+      scopedKey('attendance', 'access-decisions', params),
   },
   invoices: {
-    all: ['invoices'] as const,
-    list: (params: QueryInvoiceParams) => ['invoices', 'list', params] as const,
-    detail: (id: string) => ['invoices', 'detail', id] as const,
+    get all() {
+      return scopedKey('invoices');
+    },
+    list: (params: QueryInvoiceParams) => scopedKey('invoices', 'list', params),
+    detail: (id: string) => scopedKey('invoices', 'detail', id),
   },
   payments: {
-    all: ['payments'] as const,
-    list: (params: QueryPaymentParams) => ['payments', 'list', params] as const,
-    detail: (id: string) => ['payments', 'detail', id] as const,
+    get all() {
+      return scopedKey('payments');
+    },
+    list: (params: QueryPaymentParams) => scopedKey('payments', 'list', params),
+    detail: (id: string) => scopedKey('payments', 'detail', id),
   },
   member360: {
-    all: ['member-360'] as const,
-    header: (memberId: string) => ['member-360', 'header', memberId] as const,
+    get all() {
+      return scopedKey('member-360');
+    },
+    header: (memberId: string) => scopedKey('member-360', 'header', memberId),
   },
   pt: {
-    all: ['pt'] as const,
-    tab: (memberId: string) => ['pt', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('pt');
+    },
+    tab: (memberId: string) => scopedKey('pt', 'tab', memberId),
   },
   workouts: {
-    all: ['workouts'] as const,
-    tab: (memberId: string) => ['workouts', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('workouts');
+    },
+    tab: (memberId: string) => scopedKey('workouts', 'tab', memberId),
   },
   diet: {
-    all: ['diet'] as const,
-    tab: (memberId: string) => ['diet', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('diet');
+    },
+    tab: (memberId: string) => scopedKey('diet', 'tab', memberId),
   },
   loyalty: {
-    all: ['loyalty'] as const,
-    tab: (memberId: string) => ['loyalty', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('loyalty');
+    },
+    tab: (memberId: string) => scopedKey('loyalty', 'tab', memberId),
   },
 };
 
