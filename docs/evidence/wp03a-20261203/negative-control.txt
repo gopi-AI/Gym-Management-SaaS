@@ -1,0 +1,575 @@
+FAIL src/lib/tenant-cache.test.tsx (11.083 s)
+  ✕ does not serve organization A data after switching to B (1097 ms)
+  ✕ does not display an organization A response that resolves after switching to B (1011 ms)
+  ✕ rejects stale A and B responses after a rapid A → B → A switch (1012 ms)
+  ✕ clears the previous user cache when another user logs in with the same organization (1016 ms)
+  ✕ clears the previous user cache when another user logs in with a null organization (1021 ms)
+  ✕ does not display an in-flight query result after logout (1015 ms)
+  ✕ aborts refresh/retry when the authenticated user changes mid-request (20 ms)
+  ✕ aborts refresh/retry when the organization changes mid-request (5 ms)
+  ✕ the Navbar sign-out discards the previous cache (1067 ms)
+  ✕ the Sidebar sign-out discards the previous cache (1126 ms)
+  ✓ keeps cached data across a same-user token refresh and same-org selection (10 ms)
+  ✕ does not expose organization A data when organization B fails (1012 ms)
+  ✕ partitions query keys by organization and authenticated user (3 ms)
+
+  ● does not serve organization A data after switching to B
+
+    Unable to find an element with the text: probe-data:B-secret. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [0mprobe-data:[0m
+          [0mA-secret[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      162 |   act(() => setOrganizationId('org-b'));
+      163 |
+    > 164 |   expect(await screen.findByText('probe-data:B-secret')).toBeInTheDocument();
+          |                       ^
+      165 |   expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+      166 | });
+      167 |
+
+      at waitForWrapper (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:163:27)
+      at ../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:164:23)
+
+  ● does not display an organization A response that resolves after switching to B
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 2
+    Received:    1
+
+    Ignored nodes: comments, script, style
+    [36m<html>[39m
+      [36m<head />[39m
+      [36m<body>[39m
+        [36m<div>[39m
+          [36m<div>[39m
+            [0mprobe-loading[0m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</body>[39m
+    [36m</html>[39m
+
+      121 |
+      122 | async function waitForQueryCount(count: number): Promise<void> {
+    > 123 |   await waitFor(() => expect(pendingQueries.length).toBeGreaterThanOrEqual(count));
+          |                                                     ^
+      124 | }
+      125 |
+      126 | async function resolveQuery(index: number, value: string): Promise<void> {
+
+      at src/lib/tenant-cache.test.tsx:123:53
+      at runWithExpensiveErrorDiagnosticsDisabled (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/config.js:47:12)
+      at checkCallback (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+      at checkRealTimersCallback (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+      at Timeout.task [as _onTimeout] (../../../Projects/gym-saas-campaign-20261201/node_modules/jsdom/lib/jsdom/browser/Window.js:520:19)
+
+  ● rejects stale A and B responses after a rapid A → B → A switch
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 2
+    Received:    1
+
+    Ignored nodes: comments, script, style
+    [36m<html>[39m
+      [36m<head />[39m
+      [36m<body>[39m
+        [36m<div>[39m
+          [36m<div>[39m
+            [0mprobe-loading[0m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</body>[39m
+    [36m</html>[39m
+
+      121 |
+      122 | async function waitForQueryCount(count: number): Promise<void> {
+    > 123 |   await waitFor(() => expect(pendingQueries.length).toBeGreaterThanOrEqual(count));
+          |                                                     ^
+      124 | }
+      125 |
+      126 | async function resolveQuery(index: number, value: string): Promise<void> {
+
+      at src/lib/tenant-cache.test.tsx:123:53
+      at runWithExpensiveErrorDiagnosticsDisabled (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/config.js:47:12)
+      at checkCallback (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+      at checkRealTimersCallback (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+      at Timeout.task [as _onTimeout] (../../../Projects/gym-saas-campaign-20261201/node_modules/jsdom/lib/jsdom/browser/Window.js:520:19)
+
+  ● clears the previous user cache when another user logs in with the same organization
+
+    Unable to find an element with the text: probe-data:B-secret. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [0mprobe-data:[0m
+          [0mA-secret[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      227 |   });
+      228 |
+    > 229 |   expect(await screen.findByText('probe-data:B-secret')).toBeInTheDocument();
+          |                       ^
+      230 |   expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+      231 | });
+      232 |
+
+      at waitForWrapper (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:163:27)
+      at ../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:229:23)
+
+  ● clears the previous user cache when another user logs in with a null organization
+
+    Unable to find an element with the text: probe-data:B-secret. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [0mprobe-data:[0m
+          [0mA-secret[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      246 |   });
+      247 |
+    > 248 |   expect(await screen.findByText('probe-data:B-secret')).toBeInTheDocument();
+          |                       ^
+      249 |   expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+      250 | });
+      251 |
+
+      at waitForWrapper (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:163:27)
+      at ../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:248:23)
+
+  ● does not display an in-flight query result after logout
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 2
+    Received:    1
+
+    Ignored nodes: comments, script, style
+    [36m<html>[39m
+      [36m<head />[39m
+      [36m<body>[39m
+        [36m<div>[39m
+          [36m<div>[39m
+            [0mprobe-loading[0m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</body>[39m
+    [36m</html>[39m
+
+      121 |
+      122 | async function waitForQueryCount(count: number): Promise<void> {
+    > 123 |   await waitFor(() => expect(pendingQueries.length).toBeGreaterThanOrEqual(count));
+          |                                                     ^
+      124 | }
+      125 |
+      126 | async function resolveQuery(index: number, value: string): Promise<void> {
+
+      at src/lib/tenant-cache.test.tsx:123:53
+      at runWithExpensiveErrorDiagnosticsDisabled (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/config.js:47:12)
+      at checkCallback (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+      at checkRealTimersCallback (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+      at Timeout.task [as _onTimeout] (../../../Projects/gym-saas-campaign-20261201/node_modules/jsdom/lib/jsdom/browser/Window.js:520:19)
+
+  ● aborts refresh/retry when the authenticated user changes mid-request
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "name": "SessionChangedError",
+    +   "name": "ApiError",
+      }
+
+      288 |   globalThis.fetch = fetchMock as unknown as typeof fetch;
+      289 |
+    > 290 |   await expect(apiRequest('/v1/members')).rejects.toMatchObject({
+          |                                                   ^
+      291 |     name: 'SessionChangedError',
+      292 |   });
+      293 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      at Object.toMatchObject (../../../Projects/gym-saas-campaign-20261201/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:290:51)
+
+  ● aborts refresh/retry when the organization changes mid-request
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "name": "SessionChangedError",
+    +   "name": "ApiError",
+      }
+
+      311 |   globalThis.fetch = fetchMock as unknown as typeof fetch;
+      312 |
+    > 313 |   await expect(apiRequest('/v1/members')).rejects.toMatchObject({
+          |                                                   ^
+      314 |     name: 'SessionChangedError',
+      315 |   });
+      316 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      at Object.toMatchObject (../../../Projects/gym-saas-campaign-20261201/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:313:51)
+
+  ● the Navbar sign-out discards the previous cache
+
+    Unable to find an element with the text: probe-data:ANON. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [0mprobe-data:[0m
+          [0mA-secret[0m
+        [36m</div>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"navbar navbar-expand-md d-print-none"[39m
+          [33mdata-bs-theme[39m=[32m"dark"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"container-xl"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"navbar-menu"[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-label[39m=[32m"Toggle navigation"[39m
+              [33mclass[39m=[32m"navbar-toggler"[39m
+              [33mdata-bs-target[39m=[32m"#navbar-menu"[39m
+              [33mdata-bs-toggle[39m=[32m"collapse"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"navbar-toggler-icon"[39m
+              [36m/>[39m
+            [36m</button>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"navbar-nav flex-row order-md-last"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"nav-item dropdown"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33maria-label[39m=[32m"Open user menu"[39m
+                  [33mclass[39m=[32m"nav-link d-flex lh-1 text-reset p-0"[39m
+                  [33mdata-bs-toggle[39m=[32m"dropdown"[39m
+                  [33mhref[39m=[32m"#"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"avatar avatar-sm"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"icon"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mheight[39m=[32m"24"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                      [33mwidth[39m=[32m"24"[39m
+                      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"M0 0h24v24H0z"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mstroke[39m=[32m"none"[39m
+                      [36m/>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"[39m
+                      [36m/>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</span>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"d-none d-xl-block ps-2"[39m
+                  [36m>[39m
+                    [36m<div>[39m
+                      [0mAlice[0m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</a>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"dropdown-menu dropdown-menu-end dropdown-menu-arrow"[39m
+                [36m>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"dropdown-item"[39m
+                    [33mhref[39m=[32m"/settings"[39m
+                  [36m>[39m
+                    [0mSettings[0m
+                  [36m</a>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"dropdown-divider"[39m
+                  [36m/>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"dropdown-item"[39m
+                    [33mhref[39m=[32m"/login"[39m
+                  [36m>[39m
+                    [0mSign out[0m
+                  [36m</a>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"collapse navbar-collapse"[39m
+              [33mid[39m=[32m"navbar-menu"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"d-flex flex-column flex-md-row flex-fill align-items-stretch align-items-md-center"[39m
+              [36m>[39m
+                [36m<nav[39m
+                  [33maria-label[39m=[32m"Primary"[39m
+                [36m/>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</header>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      333 |   });
+      334 |
+    > 335 |   expect(await screen.findByText('probe-data:ANON')).toBeInTheDocument();
+          |                       ^
+      336 |   expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+      337 |   expect(mockRouterPush).toHaveBeenCalledWith('/login');
+      338 | });
+
+      at waitForWrapper (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:163:27)
+      at ../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:335:23)
+
+  ● the Sidebar sign-out discards the previous cache
+
+    Unable to find an element with the text: probe-data:ANON. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [0mprobe-data:[0m
+          [0mA-secret[0m
+        [36m</div>[39m
+        [36m<aside[39m
+          [33mclass[39m=[32m"navbar navbar-vertical navbar-expand-lg"[39m
+          [33mdata-bs-theme[39m=[32m"dark"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"container-fluid"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"sidebar-menu"[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-label[39m=[32m"Toggle sidebar navigation"[39m
+              [33mclass[39m=[32m"navbar-toggler"[39m
+              [33mdata-bs-target[39m=[32m"#sidebar-menu"[39m
+              [33mdata-bs-toggle[39m=[32m"collapse"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"navbar-toggler-icon"[39m
+              [36m/>[39m
+            [36m</button>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"navbar-brand navbar-brand-autodark"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33maria-label[39m=[32m"Gym Management"[39m
+                [33mhref[39m=[32m"/dashboard"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-label[39m=[32m"Gym Management"[39m
+                  [33mclass[39m=[32m"navbar-brand-image"[39m
+                  [33mheight[39m=[32m"32"[39m
+                  [33mviewBox[39m=[32m"0 0 68 68"[39m
+                  [33mwidth[39m=[32m"32"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M64.6 16.2C63 9.9 58.1 5 51.8 3.4 40 1.5 28 1.5 16.2 3.4 9.9 5 5 9.9 3.4 16.2 1.5 28 1.5 40 3.4 51.8 5 58.1 9.9 63 16.2 64.6c11.8 1.9 23.8 1.9 35.6 0C58.1 63 63 58.1 64.6 51.8c1.9-11.8 1.9-23.8 0-35.6zM33.3 36.3c-2.8 4.4-6.6 8.2-11.1 11-1.5.9-3.3.9-4.8.1s-2.4-2.3-2.5-4c0-1.7.9-3.3 2.4-4.1 2.3-1.4 4.4-3.2 6.1-5.3-1.8-2.1-3.8-3.8-6.1-5.3-2.3-1.3-3-4.2-1.7-6.4s4.3-2.9 6.5-1.6c4.5 2.8 8.2 6.5 11.1 10.9 1 1.4 1 3.3.1 4.7zM49.2 46H37.8c-2.1 0-3.8-1-3.8-3s1.7-3 3.8-3h11.4c2.1 0 3.8 1 3.8 3s-1.7 3-3.8 3z"[39m
+                    [33mfill[39m=[32m"#066fd1"[39m
+                    [33mstyle[39m=[32m"fill: var(--tblr-navbar-logo-color, var(--tblr-primary, #066fd1));"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</a>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"navbar-nav flex-row d-lg-none"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"nav-item"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33maria-label[39m=[32m"Settings"[39m
+                  [33mclass[39m=[32m"nav-link"[39m
+                  [33mhref[39m=[32m"/settings"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"icon"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"24"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"24"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M0 0h24v24H0z"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"none"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.066 2.573c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.573 1.066c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.066 -2.573c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1.008 .613 2.21 .037 2.573 -1.066z"[39m
+                    [36m/>[39m
+                    [36m<circle[39m
+                      [33mcx[39m=[32m"12"[39m
+                      [33mcy[39m=[32m"12"[39m
+                      [33mr[39m=[32m"3"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Sidebar"[39m
+              [33mclass[39m=[32m"collapse navbar-collapse"[39m
+              [33mid[39m=[32m"sidebar-menu"[39m
+            [36m>[39m
+              [36m<ul[39m
+                [33mclass[39m=[32m"navbar-nav pt-lg-3"[39m
+              [36m>[39m
+                [36m<li[39m
+                  [33mclass[39m=[32m"nav-section-title"[39m
+                [36m>[39m
+                  [0mOverview[0m
+                [36m</li>[39m
+                [36m<li[39m
+                  [33mclass[39m=[32m"nav-item"[39m
+                [36m>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"nav-link"[39m
+                    [33mhref[39m=[32m"/dashboard"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"nav-link-icon"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"icon"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"24"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"24"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M0 0h24v24H0z"[39m
+                          [33mfill[39m=[32m"none"[39m
+                          [33mstroke[39m=[32m"none"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M5 12l-2 0l9 -9l9 9l-2 0"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                    [...
+
+      352 |   });
+      353 |
+    > 354 |   expect(await screen.findByText('probe-data:ANON')).toBeInTheDocument();
+          |                       ^
+      355 |   expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+      356 |   expect(mockRouterPush).toHaveBeenCalledWith('/login');
+      357 | });
+
+      at waitForWrapper (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:163:27)
+      at ../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:354:23)
+
+  ● does not expose organization A data when organization B fails
+
+    Unable to find an element with the text: probe-error:B unavailable. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [0mprobe-data:[0m
+          [0mA-secret[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      391 |   act(() => setOrganizationId('org-b'));
+      392 |
+    > 393 |   expect(await screen.findByText('probe-error:B unavailable')).toBeInTheDocument();
+          |                       ^
+      394 |   expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+      395 | });
+      396 |
+
+      at waitForWrapper (../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/wait-for.js:163:27)
+      at ../../../Projects/gym-saas-campaign-20261201/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:393:23)
+
+  ● partitions query keys by organization and authenticated user
+
+    expect(received).not.toEqual(expected) // deep equality
+
+    Expected: not ["members"]
+
+      403 |   setOrganizationId('org-b');
+      404 |   const organizationBKey = queryKeys.members.all;
+    > 405 |   expect(organizationBKey).not.toEqual(organizationAKey);
+          |                                ^
+      406 |
+      407 |   setTokens({ accessToken: tokenFor('user-b'), refreshToken: 'refresh-user-b' });
+      408 |   const userBKey = queryKeys.members.all;
+
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:405:32)
+
+Test Suites: 1 failed, 1 total
+Tests:       12 failed, 1 passed, 13 total
+Snapshots:   0 total
+Time:        12.217 s
+Ran all test suites matching /src\/lib\/tenant-cache.test.tsx/i.
