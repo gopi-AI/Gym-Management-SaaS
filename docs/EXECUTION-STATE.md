@@ -66,6 +66,8 @@ Diet correction is available as c3138a72 on campaign/data-20261202, pending inte
 
 **Web checks (MEASURED, this checkpoint).** `npm run typecheck` EXIT=0; `npm run lint` EXIT=0 with 21 pre-existing warnings and 0 errors; `npm run test` 6 suites / 37 tests passed / 0 failed; `npm run build` EXIT=0. No Playwright E2E was run.
 
+**Production builds (MEASURED, this checkpoint).** `npm run build --workspace=@gym-management/contracts` EXIT=0. Root `npm run build` EXIT=0; `dist/build-info.json` records revision `f9f6e3d3c024`, sha256 `048b69db1491e25d0b448491fdb6a2f3111ecba2ceb8dc1aeb37c6795d435a86` over 406 source files, and `dist/main.js` exists.
+
 **Updated classifications.** P0-05 is now IMPLEMENTED — FOCUSED ACCEPTANCE VERIFIED (L2 components; L3 real-DB authorization and HTTP tenancy). It is not yet marked VERIFIED COMPLETE because full regression and the final broad gate are pending. P0-01/02 contracts is IMPLEMENTED — entry point compiles in the application typecheck and its consumer regression passes (L2). P2-06 is IMPLEMENTED — unit and real-PostgreSQL evidence pass at the integration revision `9420f23d` (this supersedes the earlier "pending integration" note for `c3138a72`: the integration branch carries the commit with its real-DB spec). P0-06, frontend cache, P2-08, P0-03, P2-07 settled scope and DEF-26 keep their prior states until their own evidence exists.
 
 **Next actions.** The architecture conformance matrix and fitness-function inventory are now recorded in `EXECUTION-PLAN.md`. P0-06 verification is complete in its isolated worktree (hermetic 24/24 and real-DB lease 4/4); next review and integrate it, then address the frontend tenant-cache takeover defect, P2-08 concurrency and P0-03 migration replay.
