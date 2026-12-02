@@ -39,3 +39,13 @@ DEF-26 dirty org-01..04 gates differ from delivered catalog behavior and are exc
 Executed repository status, branch/worktree inventory, tree hash comparison, candidate diff review and original-diff preservation check. Runtime tests have not yet run in this campaign. No database instance has been started. Node 24, local dependencies, Docker PostgreSQL 16 and Redis 7 images, and Playwright browsers are available.
 
 Next integrate P0-05, establish isolated dependencies and run focused checks. Continue independent Diet correction and database verification, then remaining eligible tasks. Final broad verification and owner review remain pending. Local integration only, owner review should use `git diff main...integration/continuation-20261201` from the integration worktree after checking current main ancestry. Do not merge until acceptance evidence and blocked items have been reviewed.
+
+## Resume and contracts checkpoint
+
+On 2 December the prior processes had ended and /tmp logs were absent. Both original preservation hashes still match. The isolated PostgreSQL/Redis containers were stopped and have been restarted after confirming bindings and bounds. PostgreSQL uses localhost 55432, 512 MiB memory, one CPU and a 512 MiB tmpfs, Redis uses localhost 56379 and 128 MiB memory. PostgreSQL initialization was re-established and pg_isready succeeded. All data is synthetic. Heavy checks are serialized after the earlier host I/O contention.
+
+P0-05 candidate integrated as 26450495, 7087aef4 and 456dac04. Independent review confirmed candidate paths and #61 paths. Malformed organization IDs can reach the UUID lookup before route pipes. A correction is underway on campaign/p0-05-org-id-validation. Runtime acceptance remains pending.
+
+P0-01/02 package entry-point correction adds packages/contracts/src/index.ts exporting existing event modules, with a consumer regression in src/shared/contracts.spec.ts. `npm run build --workspace=@gym-management/contracts` passed, followed by `./node_modules/.bin/jest --runInBand src/shared/contracts.spec.ts`, 1 suite / 1 test passed. Runtime import also passed in the prior turn. Jest emitted existing transform configuration warnings for compiled JS. Evidence is in ../gym-campaign-evidence-20261202/contracts-build.log and contracts-test.log. This narrow correction is IMPLEMENTED — UNVERIFIED against the full campaign acceptance pending application builds and typechecks. Broader DTO consumption architecture remains outside this small correction.
+
+Diet correction is available as c3138a72 on campaign/data-20261202, pending integration and database evidence. Outbox and loyalty changes remain in their isolated campaign worktrees. No successful results are inferred from the interrupted earlier jobs.
