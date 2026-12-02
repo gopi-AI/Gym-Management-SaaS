@@ -1,0 +1,16 @@
+PASS src/shared/inbox/inbox.service.spec.ts (14.41 s)
+  InboxService — Idempotency (H1/H7)
+    markAsHandled
+      ✓ uses correlationId (NOT the PK id) as the update criteria (7 ms)
+      ✓ returns true on the first (transition) call (1 ms)
+      ✓ returns false on a duplicate/concurrent call (already handled)
+      ✓ returns false when the correlationId does not exist
+    saveEvent
+      ✓ returns an existing processed event without inserting a duplicate (1 ms)
+      ✓ creates and saves a new event when none exists (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        14.906 s
+Ran all test suites matching /src\/shared\/inbox\/inbox.service.spec.ts/i.
