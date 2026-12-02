@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  ParseUUIDPipe,
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -91,12 +92,16 @@ export class PermissionsGuard implements CanActivate {
           'Organization header does not match route organization',
         );
       }
+      // Guards run before parameter pipes, so preserve the route's UUID-v4
+      // contract before querying PostgreSQL UUID columns.
+      await new ParseUUIDPipe({ version: '4' }).transform(orgId, { type: 'param' });
     } else {
       orgId = headerOrgId;
       if (!orgId || typeof orgId !== 'string' || orgId.trim() === '') {
         throw new ForbiddenException('Organization context required');
       }
       orgId = orgId.trim();
+      await new ParseUUIDPipe().transform(orgId, { type: 'custom' });
     }
 
     // Tenant-context membership check runs BEFORE the RBAC evaluation.

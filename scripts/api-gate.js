@@ -1040,6 +1040,51 @@ check({
   },
 });
 
+check({
+  id: 'ten-05',
+  group: 'tenancy',
+  title: 'malformed route and header organization IDs are rejected as bad input',
+  requires: ['tokenA'],
+  run: async (ctx) => {
+    const malformedRoute = await call(ctx, {
+      method: 'GET', path: '/v1/organizations/invalid/branches', token: ctx.tokenA,
+    });
+    const malformedHeader = await call(ctx, {
+      method: 'GET', path: '/v1/branches', token: ctx.tokenA, org: 'invalid',
+    });
+    return verdict(
+      malformedRoute.status === 400 && malformedHeader.status === 400,
+      `malformed route organization -> ${malformedRoute.status}; malformed header organization -> ${malformedHeader.status}`,
+    );
+  },
+});
+
+check({
+  id: 'ten-06',
+  group: 'tenancy',
+  title: 'an active membership and role cannot authorize an inactive organization (P0-05-D2)',
+  requires: ['tokenA', 'orgA'],
+  run: async (ctx) => {
+    const request = () => call(ctx, {
+      method: 'GET', path: '/v1/branches', token: ctx.tokenA, org: ctx.orgA,
+    });
+    const before = await request();
+    if (before.status !== 200) return verdict(false, `active organization -> ${before.status}`);
+    let inactive;
+    try {
+      await ctx.queryScratch('UPDATE "TENANCY_ORGANIZATIONS" SET is_active = false WHERE id = $1', [ctx.orgA]);
+      inactive = await request();
+    } finally {
+      await ctx.queryScratch('UPDATE "TENANCY_ORGANIZATIONS" SET is_active = true WHERE id = $1', [ctx.orgA]);
+    }
+    const restored = await request();
+    return verdict(
+      inactive.status === 403 && hasFragment(inactive, 'Missing permission branch:read') && restored.status === 200,
+      `active organization -> ${before.status}; inactive -> ${inactive.status}; restored -> ${restored.status}`,
+    );
+  },
+});
+
 // ── inventory (P3-05 / OI-1 / OI-2) ─────────────────────────────────────────
 check({
   id: 'inv-01',

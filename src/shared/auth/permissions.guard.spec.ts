@@ -10,6 +10,9 @@ import {
   SystemWidePermissions,
 } from './permissions.guard';
 
+const ORG_A = '11111111-1111-4111-8111-111111111111';
+const ORG_B = '22222222-2222-4222-8222-222222222222';
+const ORG_V1 = '11111111-1111-1111-8111-111111111111';
 const AI_PERMISSION = { resource: 'ai', action: 'retention-analysis' };
 const BRANCH_READ = { resource: 'branch', action: 'read' };
 const BRANCH_CREATE = { resource: 'branch', action: 'create' };
@@ -179,14 +182,14 @@ describe('PermissionsGuard', () => {
 
       await expect(
         guard.canActivate(
-          buildTenantContext('readHandler', { userId: 'user-1' }, { 'x-organization-id': 'org-1' }),
+          buildTenantContext('readHandler', { userId: 'user-1' }, { 'x-organization-id': ORG_A }),
         ),
       ).resolves.toBe(true);
 
-      expect(identityService.isUserInOrganization).toHaveBeenCalledWith('user-1', 'org-1');
+      expect(identityService.isUserInOrganization).toHaveBeenCalledWith('user-1', ORG_A);
       expect(identityService.hasOrganizationPermission).toHaveBeenCalledWith(
         'user-1',
-        'org-1',
+        ORG_A,
         'branch',
         'read',
       );
@@ -197,6 +200,27 @@ describe('PermissionsGuard', () => {
         identityService.hasOrganizationPermission.mock.invocationCallOrder[0],
       );
       expect(identityService.hasPermission).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['route', 'invalid', undefined],
+      ['non-v4 route', ORG_V1, undefined],
+      ['header', undefined, 'invalid'],
+    ] as const)('returns 400 for an invalid %s before checking membership', async (_source, route, header) => {
+      const ctx = buildTenantContext(
+        'readHandler', { userId: 'user-1' }, { 'x-organization-id': header }, { orgId: route },
+      );
+      await expect(guard.canActivate(ctx)).rejects.toMatchObject({ status: 400 });
+      expect(identityService.isUserInOrganization).not.toHaveBeenCalled();
+      expect(identityService.hasOrganizationPermission).not.toHaveBeenCalled();
+    });
+
+    it('accepts a non-v4 organization UUID in the header', async () => {
+      identityService.isUserInOrganization.mockResolvedValue(true);
+      identityService.hasOrganizationPermission.mockResolvedValue(true);
+      const ctx = buildTenantContext('readHandler', { userId: 'user-1' }, { 'x-organization-id': ORG_V1 });
+      await expect(guard.canActivate(ctx)).resolves.toBe(true);
+      expect(identityService.isUserInOrganization).toHaveBeenCalledWith('user-1', ORG_V1);
     });
 
     it('denies tenant route with no organization context', async () => {
@@ -242,7 +266,7 @@ describe('PermissionsGuard', () => {
           buildTenantContext(
             'readHandler',
             { userId: 'user-1' },
-            { 'x-organization-id': 'forged-org-id' },
+            { 'x-organization-id': ORG_B },
           ),
         )
         .catch((error) => {
@@ -251,7 +275,7 @@ describe('PermissionsGuard', () => {
 
       expect(caught).toBeInstanceOf(ForbiddenException);
       expect((caught as ForbiddenException).message).toBe(ORGANIZATION_ACCESS_DENIED_MESSAGE);
-      expect(identityService.isUserInOrganization).toHaveBeenCalledWith('user-1', 'forged-org-id');
+      expect(identityService.isUserInOrganization).toHaveBeenCalledWith('user-1', ORG_B);
       // A non-member is refused by the tenant-context check, so the permission
       // path is never reached and cannot leak which permission is missing.
       expect(identityService.hasOrganizationPermission).not.toHaveBeenCalled();
@@ -267,7 +291,7 @@ describe('PermissionsGuard', () => {
           buildTenantContext(
             'readHandler',
             { userId: 'user-1' },
-            { 'x-organization-id': 'org-1' },
+            { 'x-organization-id': ORG_A },
           ),
         )
         .catch((error) => {
@@ -278,10 +302,10 @@ describe('PermissionsGuard', () => {
       // permission still gets the permission-shaped refusal.
       expect(caught).toBeInstanceOf(ForbiddenException);
       expect((caught as ForbiddenException).message).toBe('Missing permission branch:read');
-      expect(identityService.isUserInOrganization).toHaveBeenCalledWith('user-1', 'org-1');
+      expect(identityService.isUserInOrganization).toHaveBeenCalledWith('user-1', ORG_A);
       expect(identityService.hasOrganizationPermission).toHaveBeenCalledWith(
         'user-1',
-        'org-1',
+        ORG_A,
         'branch',
         'read',
       );
@@ -304,7 +328,7 @@ describe('PermissionsGuard', () => {
           buildTenantContext(
             'readCreateHandler',
             { userId: 'user-1' },
-            { 'x-organization-id': 'org-1' },
+            { 'x-organization-id': ORG_A },
           ),
         ),
       ).rejects.toBeInstanceOf(ForbiddenException);
@@ -330,7 +354,7 @@ describe('PermissionsGuard', () => {
           buildTenantContext(
             'readCreateHandler',
             { userId: 'user-1' },
-            { 'x-organization-id': 'org-1' },
+            { 'x-organization-id': ORG_A },
           ),
         ),
       ).resolves.toBe(true);
@@ -339,14 +363,14 @@ describe('PermissionsGuard', () => {
       expect(identityService.hasOrganizationPermission).toHaveBeenNthCalledWith(
         1,
         'user-1',
-        'org-1',
+        ORG_A,
         'branch',
         'read',
       );
       expect(identityService.hasOrganizationPermission).toHaveBeenNthCalledWith(
         2,
         'user-1',
-        'org-1',
+        ORG_A,
         'branch',
         'create',
       );
@@ -365,8 +389,8 @@ describe('PermissionsGuard', () => {
             buildTenantContext(
               'readHandler',
               { userId: 'user-1' },
-              { 'x-organization-id': 'org-B' },
-              { orgId: 'org-A' },
+              { 'x-organization-id': ORG_B },
+              { orgId: ORG_A },
             ),
           )
           .catch((error) => {
@@ -388,14 +412,14 @@ describe('PermissionsGuard', () => {
               'readHandler',
               { userId: 'user-1' },
               {},
-              { orgId: 'org-A' },
+              { orgId: ORG_A },
             ),
           ),
         ).resolves.toBe(true);
 
         expect(identityService.hasOrganizationPermission).toHaveBeenCalledWith(
           'user-1',
-          'org-A',
+          ORG_A,
           'branch',
           'read',
         );
@@ -410,15 +434,15 @@ describe('PermissionsGuard', () => {
             buildTenantContext(
               'readHandler',
               { userId: 'user-1' },
-              { 'x-organization-id': 'org-A' },
-              { orgId: 'org-A' },
+              { 'x-organization-id': ORG_A },
+              { orgId: ORG_A },
             ),
           ),
         ).resolves.toBe(true);
 
         expect(identityService.hasOrganizationPermission).toHaveBeenCalledWith(
           'user-1',
-          'org-A',
+          ORG_A,
           'branch',
           'read',
         );
@@ -434,14 +458,14 @@ describe('PermissionsGuard', () => {
               'readHandler',
               { userId: 'user-1' },
               { 'x-organization-id': '' },
-              { orgId: 'org-A' },
+              { orgId: ORG_A },
             ),
           ),
         ).resolves.toBe(true);
 
         expect(identityService.hasOrganizationPermission).toHaveBeenCalledWith(
           'user-1',
-          'org-A',
+          ORG_A,
           'branch',
           'read',
         );

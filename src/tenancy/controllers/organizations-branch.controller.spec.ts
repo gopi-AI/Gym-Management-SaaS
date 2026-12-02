@@ -214,6 +214,7 @@ describe('PermissionsGuard -> OrganizationsBranchController (ordering)', () => {
     const deps = buildController();
     const hasOrganizationPermission = jest.fn().mockResolvedValue(true);
     const isUserInOrganization = jest.fn().mockResolvedValue(false);
+    const foreignOrgId = '22222222-2222-4222-8222-222222222222';
     const guard = new PermissionsGuard(
       new Reflector(),
       { hasOrganizationPermission, isUserInOrganization } as unknown as IdentityService,
@@ -227,7 +228,7 @@ describe('PermissionsGuard -> OrganizationsBranchController (ordering)', () => {
         switchToHttp: () => ({
           getRequest: () => ({
             user: { userId: 'user-1' },
-            headers: { 'x-organization-id': 'forged-org-id' },
+            headers: { 'x-organization-id': foreignOrgId },
           }),
         }),
       } as unknown as ExecutionContext)
@@ -239,7 +240,7 @@ describe('PermissionsGuard -> OrganizationsBranchController (ordering)', () => {
     // The tenant-context membership check refuses a non-member first, so the
     // permission path is never consulted for a forged organization id.
     expect((caught as ForbiddenException).message).toBe(ORGANIZATION_ACCESS_DENIED_MESSAGE);
-    expect(isUserInOrganization).toHaveBeenCalledWith('user-1', 'forged-org-id');
+    expect(isUserInOrganization).toHaveBeenCalledWith('user-1', foreignOrgId);
     expect(hasOrganizationPermission).not.toHaveBeenCalled();
   });
 
