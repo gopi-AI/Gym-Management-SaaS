@@ -23,7 +23,7 @@ Rules: no level is assigned without supporting evidence. A passing compilation o
 
 The matrix is maintained in this plan. Each row records: identifier; original document and section; approval status; applicable phase and task IDs; source and migration references; existing automated tests; verification evidence tagged MEASURED (this checkpoint), REPORTED (named prior document), INFERRED or UNKNOWN; implementation gap; security and operational risk; required remediation; and current maturity. Checkpoint status and release-gate results are recorded in `EXECUTION-STATE.md`. The baseline matrix is recorded from the 2 December 2026 checkpoint evidence below.
 
-Evidence is anchored to `integration/continuation-20261201` at `9963bf4a`; the checkpoint documentation commits are `3cac00d3`, `f9e12fdd`, `f9f6e3d3`, `1f212230`, `d46352cd` and `b3a2fa56`. Verification executed after the inventory pass (P0-06 real-DB lease, DEF-15 real-Redis, members 30/30) is tagged [M] in the rows it changes.
+Evidence is anchored to `integration/continuation-20261201` at `9963bf4a`; the checkpoint documentation chain begins at `3cac00d3` and is recorded in the branch log. Verification executed after the inventory pass (P0-06 real-DB lease, DEF-15 real-Redis, members 30/30) is tagged [M] in the rows it changes.
 
 Evidence tags in the matrix: **[M]** measured this checkpoint, **[R]** reported in a named prior document and not re-executed, **[I]** inferred, **[U]** unknown. Level is the highest level supported by the cited evidence, not a target.
 
