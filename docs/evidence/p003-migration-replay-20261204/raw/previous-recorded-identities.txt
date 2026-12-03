@@ -1,0 +1,3 @@
+Migration ProvisionBranchSettingsPermissions1792402551252 has been executed successfully.
+Migration CreateBranchSettingsTable1792402551252 has been executed successfully.
+Migration CreateBranchSettingsHistoryTable1792402551252 has been executed successfully.

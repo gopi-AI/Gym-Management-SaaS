@@ -1,0 +1,15 @@
+gym_p003_a
+gym_p003_after
+gym_p003_afterfix
+gym_p003_b
+gym_p003_before
+gym_p003_compiled
+gym_p003_rollback
+gym_p003_tx
+gym_test_outbox_p003
+gym_test_p003_regression
+gym-p003-redis-89tynvcw
+gym-p003-pg-89tynvcw
+Both owned containers, their volumes, the gate database, and gate storage are absent.
+gym-postgres Up 3 hours (healthy)
+gym-redis Up 3 hours (healthy)

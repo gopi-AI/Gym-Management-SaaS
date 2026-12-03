@@ -1,0 +1,64 @@
+const assert=require('node:assert/strict');
+const {createRequire}=require('node:module');
+const load=createRequire(process.cwd()+'/package.json');
+const {DataSource}=load('typeorm');
+const {Client}=load('pg');
+const {DB_HOST,DB_PORT,DB_DATABASE,DB_USERNAME,DB_PASSWORD}=process.env;
+assert.equal(DB_HOST,'127.0.0.1');assert.equal(DB_DATABASE,'gym_p003_tx');
+const options={type:'postgres',host:DB_HOST,port:Number(DB_PORT),database:DB_DATABASE,username:DB_USERNAME,password:DB_PASSWORD,
+  synchronize:false,installExtensions:false,migrationsTransactionMode:'all'};
+let entrants=0;
+let release;
+const barrier=new Promise(resolve=>{release=resolve});
+class P003RaceProbe1799999999991 {
+ name='P003RaceProbe1799999999991';
+ async up(runner){
+   entrants++;
+   if(entrants===2) release();
+   let timer;
+   try {
+     await Promise.race([barrier,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('race barrier did not reach two runners')),8000)})]);
+   } finally {clearTimeout(timer)}
+   await runner.query('CREATE TABLE "P003_RACE_PROBE" (id integer PRIMARY KEY)');
+ }
+ async down(runner){await runner.query('DROP TABLE "P003_RACE_PROBE"')}
+}
+class P003FirstProbe1799999999992 {
+ name='P003FirstProbe1799999999992';
+ async up(runner){await runner.query('CREATE TABLE "P003_FIRST_PROBE" (id integer PRIMARY KEY)')}
+ async down(runner){await runner.query('DROP TABLE "P003_FIRST_PROBE"')}
+}
+class P003FailProbe1799999999993 {
+ name='P003FailProbe1799999999993';
+ async up(runner){await runner.query('CREATE TABLE "P003_FAIL_PROBE" (id integer PRIMARY KEY)');throw new Error('synthetic migration failure')}
+ async down(runner){await runner.query('DROP TABLE "P003_FAIL_PROBE"')}
+}
+async function run(){
+ const q=new Client({host:DB_HOST,port:Number(DB_PORT),database:DB_DATABASE,user:DB_USERNAME,password:DB_PASSWORD});
+ const alloc=(migrationsTableName,migrations)=>new DataSource({...options,migrationsTableName,migrations});
+ const left=alloc('p003_race_ledger',[P003RaceProbe1799999999991]);
+ const right=alloc('p003_race_ledger',[P003RaceProbe1799999999991]);
+ const failed=alloc('p003_failure_ledger',[P003FirstProbe1799999999992,P003FailProbe1799999999993]);
+ try {
+  await q.connect();await left.initialize();await right.initialize();await failed.initialize();
+  await left.showMigrations();await failed.showMigrations();
+  await assert.rejects(failed.runMigrations(),/synthetic migration failure/);
+  const atomic=await q.query(`SELECT to_regclass('public."P003_FIRST_PROBE"') AS first,
+  to_regclass('public."P003_FAIL_PROBE"') AS second,(SELECT count(*) FROM p003_failure_ledger)::int AS count`);
+  assert.deepEqual(atomic.rows,[{first:null,second:null,count:0}]);
+  console.log('Transaction-all synthetic failure rolled back both DDL operations and both ledger entries.',JSON.stringify(atomic.rows));
+  const outcome=await Promise.allSettled([left.runMigrations(),right.runMigrations()]);
+  const success=outcome.filter(x=>x.status==='fulfilled');
+  const errors=outcome.filter(x=>x.status==='rejected');
+  assert.equal(entrants,2);assert.equal(success.length,1);assert.equal(errors.length,1);
+  assert.match(errors[0].reason.code,/^(23505|42P07)$/);
+  const ledger=await q.query('select id,timestamp,name from p003_race_ledger');
+  assert.equal(ledger.rows.length,1);
+  assert.equal((await left.runMigrations()).length,0);
+  console.log('Both migration runners saw pending work. One committed and the other failed on PostgreSQL code',errors[0].reason.code,'with one ledger row',JSON.stringify(ledger.rows));
+ } finally {
+  for (const source of [left,right,failed]) if(source.isInitialized) await source.destroy();
+  await q.end();
+ }
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

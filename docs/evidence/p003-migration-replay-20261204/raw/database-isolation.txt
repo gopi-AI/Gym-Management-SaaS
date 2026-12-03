@@ -1,0 +1,7 @@
+/gym-p003-pg-89tynvcw 889f3f0b0eecf3bf930c3bcdff29d3eab6c8ec82ffeeba330a91167c7ca84211 sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"32772"}]}
+/gym-p003-redis-89tynvcw dacf865f078747fe3e103a962db036ec59095c370dba0f3743fcf5e98b5a4d9c sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf {"6379/tcp":[{"HostIp":"127.0.0.1","HostPort":"32773"}]}
+postgres	p003_fixture	5432	PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit	7715158885569368101
+p003_fixture
+postgres
+template0
+template1

@@ -1,0 +1,6 @@
+preexisting permission|0
+preexisting mapping|0
+branch still linked|1
+settings table exists|f
+history table exists|f
+loyalty index exists|f

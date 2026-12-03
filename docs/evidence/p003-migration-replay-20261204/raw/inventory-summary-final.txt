@@ -1,0 +1,9 @@
+56 source and compiled migrations match in actual TypeORM order.
+1 upward backfill candidate records
+31 index-creation migration records
+19 permission-provisioning migration records
+147 CREATE INDEX occurrences in the normal-forward SQL trace
+0 CONCURRENTLY occurrences in that trace
+ProvisionBranchSettingsPermissions1792402551252
+CreateBranchSettingsTable1792402551252
+CreateBranchSettingsHistoryTable1792402551252

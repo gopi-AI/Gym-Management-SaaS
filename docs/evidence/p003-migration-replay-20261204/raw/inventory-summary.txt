@@ -1,0 +1,9 @@
+56 source and compiled migrations match in actual TypeORM order.
+Up backfill candidates: 1
+Up index creation: 31
+Permission provisioners: 19
+Observed default transaction: Set(1) { 'driver CLI default all, no override' }
+Trace branch limitations: ProvisionPtPayoutPermission1788965263271
+ProvisionBranchSettingsPermissions1792402551252
+CreateBranchSettingsTable1792402551252
+CreateBranchSettingsHistoryTable1792402551252

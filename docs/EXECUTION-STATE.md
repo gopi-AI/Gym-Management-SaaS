@@ -1,5 +1,15 @@
 # Execution state
 
+## P0-03 checkpoint on 4 December 2026 — migration replay and schema discipline
+
+**Disposition and identity.** P0-03 is PARTIAL. The clean campaign began at `325a95b25ad7a9901917b192f72b90413ce13d07`, tree `fb7f572fa07dd287f41079c2e7570b65a4869e03`. SEC-02 source `3970155b3b9296d5da9ff9a946305c30e10ef042`, tree `730ab97085c784afa1b2e2c6db2c8720b999ebd2`, remains the application source checkpoint. All five protected snapshots match. The owner accepted SEC-02 and ratified sharp 0.35.6 in its scope. [Preflight and source proposal](evidence/p003-migration-replay-20261204/README.md#a-preflight-and-preservation)
+
+**Measured verification.** All 56 migrations applied to two clean source databases and an independent compiled database. Ordered ledgers, schema and permission invariants match. Source repeats applied none. Root typecheck, lint and builds passed, as did 81 migration tests, 84 PostgreSQL regression tests and all 115 HTTP gate checks. The validated loader proposal is preserved outside the application source checkpoint. [Verification](evidence/p003-migration-replay-20261204/README.md#l-regression-and-http-gate)
+
+**Measured blockers.** The database built from the original branch-settings merge has a non-unique index under the same historical ledger identity used later for a unique index. Its upgrade fails closed at `1792939267116` and rolls back. The pre-merge and corrected post-merge paths pass. The branch permission down operation deletes a pre-existing permission and mapping. The read-only schema comparison logged 441 proposals and the migration-only permission census found 20 missing route authorities. [Historical proof](evidence/p003-migration-replay-20261204/README.md#g-historical-upgrades)
+
+**Gate sequence.** Database integrity and deployment/rollback readiness are **BLOCKED**. P0-03, R04/R05/R09/R39 and migration consistency remain PARTIAL. F-12, F-17, F-19, F-20 and F-39 remain open. F-46 OPEN, R35 PARTIAL and SEC-02B and other dependency security packages carry forward. Pilot and production remain **NO-GO**. First authorize forward compatibility and rollback decisions for the branch-settings history. WP-02A loyalty idempotency and balance integrity remains the next preferred schema-dependent package after that decision. [P0-03 evidence](evidence/p003-migration-replay-20261204/README.md)
+
 ## SEC-02 checkpoint on 4 December 2026 — frontend and native dependency security
 
 **Verified identity.** The campaign started clean at `4f00ef0d00b483465ba55bd8052eafbc15f3aec7`, tree `a88c6a4412fa3e79a720ce068bd2551636e111aa`, and 26 ahead of main. SEC-02 verified source `3970155b3b9296d5da9ff9a946305c30e10ef042`, tree `730ab97085c784afa1b2e2c6db2c8720b999ebd2`. The five protected snapshots matched. [Preflight](evidence/sec02-web-security-20261203/README.md#a-preflight-and-preservation)

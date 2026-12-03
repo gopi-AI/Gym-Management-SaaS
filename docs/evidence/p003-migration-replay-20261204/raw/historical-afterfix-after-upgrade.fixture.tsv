@@ -1,0 +1,3 @@
+10000000-0000-4000-8000-000000000002	10000000-0000-4000-8000-000000000001	Fixture branch	Migration fixture
+bef84133-f54f-498f-b31a-a98ec260fa2e	branch-settings:read	Read effective branch settings	5f9d9aa5-95b5-4487-8696-03fed56be103	77593d67-caf5-4de3-91e3-6dfdd996cbfa
+d3531509-d01b-4b34-bae3-7c76b05a92c0	branch-settings:update	Create/overwrite branch settings and write audit history	5f9d9aa5-95b5-4487-8696-03fed56be103	eaee0bf4-b64a-41c8-a128-3444d59bc168

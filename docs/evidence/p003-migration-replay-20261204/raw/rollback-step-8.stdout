@@ -1,0 +1,14 @@
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+49 migrations are already loaded in the database.
+AddLoyaltyAdjustIdempotencyAndActor1792195200001 is the last executed migration. It was executed on Sat Oct 17 2026 05:30:00 GMT+0530 (India Standard Time).
+Now reverting it...
+query: START TRANSACTION
+query: DROP INDEX IF EXISTS "UQ_loyalty_admin_adjust_key"
+query: ALTER TABLE "LOYALTY_TRANSACTIONS" DROP COLUMN IF EXISTS "created_by"
+query: DELETE FROM "typeorm_migrations" WHERE "timestamp" = $1 AND "name" = $2 -- PARAMETERS: [1792195200001,"AddLoyaltyAdjustIdempotencyAndActor1792195200001"]
+Migration AddLoyaltyAdjustIdempotencyAndActor1792195200001 has been reverted successfully.
+query: COMMIT
