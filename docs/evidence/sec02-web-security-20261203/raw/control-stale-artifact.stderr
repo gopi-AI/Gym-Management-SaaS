@@ -1,0 +1,15 @@
+/tmp/gym-sec02.blLwB6y8/artifact-inventory.cjs:42
+if (problems.length) throw new Error('Artifact package verification rejected '+problems.join('; '));
+                     ^
+
+Error: Artifact package verification rejected @img/sharp-libvips-linux-x64@1.3.3 at node_modules/@img/sharp-libvips-linux-x64/package.json; @img/sharp-linux-x64@0.35.4 at node_modules/@img/sharp-linux-x64/package.json; @next/env@15.5.25 at node_modules/@next/env/package.json; next@15.5.25 at node_modules/next/package.json; sharp@0.35.4 at node_modules/sharp/package.json
+    at Object.<anonymous> (/tmp/gym-sec02.blLwB6y8/artifact-inventory.cjs:42:28)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.20.0

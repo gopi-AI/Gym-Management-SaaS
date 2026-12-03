@@ -1,0 +1,74 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { createRequire } = require('node:module');
+const {createHash}=require('node:crypto');
+const {execFileSync}=require('node:child_process');
+
+const root = fs.realpathSync(process.argv[2]);
+const manifests = new Map();
+function walk(folder) {
+  for (const item of fs.readdirSync(folder, { withFileTypes: true })) {
+    const file = path.join(folder, item.name);
+    if (item.isDirectory()) walk(file);
+    if (item.isSymbolicLink()) {
+      const resolved = fs.realpathSync(file);
+      assert(resolved.startsWith(root + path.sep), 'Symlink escapes inspected artifact: '+file);
+    }
+    if (item.isFile() && item.name === 'package.json') {
+      const {name, version} = JSON.parse(fs.readFileSync(file));
+      if (name === 'next' || name === 'sharp' || name === 'react' || name === 'react-dom' ||
+          name?.startsWith('@img/sharp-') || name === '@next/env' || name?.startsWith('@next/swc-')) {
+        const records = manifests.get(name) || [];
+        records.push({version, path: path.relative(root, file)});
+        manifests.set(name, records);
+      }
+    }
+  }
+}
+walk(root);
+const targetVersions = new Map([['next','15.5.29'],['sharp','0.35.6'],['react','18.3.1'],['react-dom','18.3.1']]);
+const problems = [];
+for (const [name, records] of manifests) {
+  for (const record of records) {
+    const expected = targetVersions.get(name) ||
+      (name.startsWith('@img/sharp-libvips-') ? '1.3.5' :
+      name.startsWith('@img/sharp-') ? '0.35.6' : '15.5.29');
+    console.log(JSON.stringify({name, ...record, expected}));
+    if (record.version !== expected) problems.push(name+'@'+record.version+' at '+record.path);
+  }
+}
+for (const name of ['next','sharp']) if (!manifests.has(name)) problems.push('Missing '+name);
+if (problems.length) throw new Error('Artifact package verification rejected '+problems.join('; '));
+
+const entry = path.join(root, 'apps/web/server.js');
+const requireFromEntry = createRequire(entry);
+function requireInside(name) {
+  const location = fs.realpathSync(requireFromEntry.resolve(name));
+  assert(location.startsWith(root + path.sep), name+' resolves outside the artifact');
+  return location;
+}
+requireInside('next/package.json');
+requireInside('sharp');
+const sharp = requireFromEntry('sharp');
+const binaries = Object.keys(require.cache).filter(entry=>entry.endsWith('.node'));
+const binary = binaries.find(entry=>entry.includes('@img/sharp-'));
+assert(binary?.startsWith(root + path.sep),'Missing traced native binding');
+assert.equal(sharp.versions.sharp, '0.35.6');
+assert.equal(sharp.versions.vips, '8.18.8');
+const report=process.report.getReport();
+const library=fs.realpathSync(report.sharedObjects.find(file=>file.includes('sharp-libvips-linux-x64/lib/libvips-cpp.so')));
+assert(library.startsWith(root+path.sep),'libvips resolved outside the artifact');
+const digest=(bytes)=>createHash('sha512').update(bytes).digest('base64');
+const archive=path.join(__dirname,'native/linux-x64-1.3.5.tgz');
+const metadata=require('./registry/@img__sharp-libvips-linux-x64-1.3.5.json');
+assert.equal('sha512-'+digest(fs.readFileSync(archive)),metadata.dist.integrity);
+const bundledFile=execFileSync('tar',['-xOf',archive,'package/lib/'+path.basename(library)],{maxBuffer:30*1024*1024});
+assert.equal(digest(fs.readFileSync(library)),digest(bundledFile),'Loaded libvips differs from the signed package');
+const imageLibraries=JSON.parse(execFileSync('tar',['-xOf',archive,'package/versions.json']));
+assert.equal(imageLibraries.rsvg,'2.63.4');
+assert.equal(imageLibraries.vips,sharp.versions.vips);
+console.log(JSON.stringify({platform:process.platform, arch:process.arch, node:process.version,
+  glibc:report.header.glibcVersionRuntime, entry:path.relative(root,entry),
+  binary:path.relative(root,binary), loadedLibrary:path.relative(root,library),
+  loadedLibrarySha512:digest(bundledFile), runtimeReportedVersions:sharp.versions, imageLibraries}));

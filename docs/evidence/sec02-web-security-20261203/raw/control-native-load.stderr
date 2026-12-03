@@ -1,0 +1,26 @@
+/tmp/gym-sec02.blLwB6y8/artifact-controls/node_modules/sharp/dist/sharp.cjs:171
+  throw new Error(help.join("\n"));
+  ^
+
+Error: Could not load the "sharp" module using the linux-x64 runtime
+Possible solutions:
+- Ensure optional dependencies can be installed:
+    npm install --include=optional sharp
+- Ensure your package manager supports multi-platform installation:
+    See https://sharp.pixelplumbing.com/install#cross-platform
+- Add platform-specific dependencies:
+    npm install --os=linux --cpu=x64 sharp
+- Consult the installation documentation:
+    See https://sharp.pixelplumbing.com/install
+    at Object.<anonymous> (/tmp/gym-sec02.blLwB6y8/artifact-controls/node_modules/sharp/dist/sharp.cjs:171:9)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (/tmp/gym-sec02.blLwB6y8/artifact-controls/node_modules/sharp/dist/constructor.cjs:10:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+
+Node.js v24.20.0

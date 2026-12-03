@@ -1,0 +1,2 @@
+COMMAND=npm install --package-lock-only --ignore-scripts --no-audit --no-fund --prefer-offline --fetch-retries=1 --fetch-timeout=60000
+EXIT=1 ELAPSED_SECONDS=7

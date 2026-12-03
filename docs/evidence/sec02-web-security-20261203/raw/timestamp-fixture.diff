@@ -1,0 +1,16 @@
+diff --git a/apps/web/src/lib/tenant-cache.test.tsx b/apps/web/src/lib/tenant-cache.test.tsx
+index 925ba8b0..2fe5be3f 100644
+--- a/apps/web/src/lib/tenant-cache.test.tsx
++++ b/apps/web/src/lib/tenant-cache.test.tsx
+@@ -594,0 +595,2 @@ describe.each([
++    const accessTokenA = getAccessToken();
++    expect(accessTokenA).toBeTruthy();
+@@ -611 +613 @@ describe.each([
+-    expect(headers.get('Authorization')).toBe(`Bearer ${tokenFor('user-a')}`);
++    expect(headers.get('Authorization')).toBe(`Bearer ${accessTokenA}`);
+@@ -643,0 +646,2 @@ it('binds an actual member write to A and discards its completion after switchin
++  const accessTokenA = getAccessToken();
++  expect(accessTokenA).toBeTruthy();
+@@ -667 +671 @@ it('binds an actual member write to A and discards its completion after switchin
+-  expect(headers.get('Authorization')).toBe(`Bearer ${tokenFor('user-a')}`);
++  expect(headers.get('Authorization')).toBe(`Bearer ${accessTokenA}`);

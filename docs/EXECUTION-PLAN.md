@@ -2,6 +2,16 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## SEC-02 frontend framework and native image dependency remediation on 4 December 2026
+
+The owner accepted SEC-01 and authorized SEC-02 before P0-03. The candidate pins Next 15.5.29 and optional sharp 0.35.6, with the traced Linux x64 artifact verified against the signed libvips bundle. Eight targeted advisory IDs are absent from full and production audits. The SEC-01 parser and proxy dispositions remain remediated in the verified candidate. The API gate baseline remains **115**, with all checks passed.
+
+The six historical browser detail failures remain open and separately classified. **F-46 remains OPEN**, **R35 remains PARTIAL**, the dependency-security fitness function remains **PARTIAL**, and dependency release remains **FAIL**. Pilot and production remain **NO-GO**. Recommend **P0-03 migration replay and schema discipline** next under separate authority. The remaining critical npm production issue is a Windows-specific cross-spawn path, which remains a release blocker if that hosting platform is selected. Confirm production deployment and artifact controls before release. [SEC-02 report](evidence/sec02-web-security-20261203/README.md) · [Browser follow-up](evidence/sec02-web-security-20261203/browser-disposition.md)
+
+### SEC-02B framework lifecycle
+
+Open, separately authorized. Move to a supported Next.js release before release authorization or the end of maintenance on **31 January 2027**, whichever comes first. Reconfirm the supported target at kickoff. Verify React and Node compatibility, App Router rendering, cache and tenant boundaries, native tracing and platform compatibility, browser regression and the full HTTP API gate. [Next.js support policy](https://nextjs.org/support-policy)
+
 ## SEC-01 API ingress dependency remediation on 3 December 2026
 
 The owner accepted WP-10 and authorized SEC-01 before P0-03. SEC-01 resolves `body-parser@1.20.9` along the Nest and Express paths and `proxy-addr@2.0.8` under the existing Express range. Both targeted advisory IDs are absent from the candidate audits. JSON and URL-encoded request bodies use the existing Nest parser settings with inbound inflation disabled. Stripe verification uses exact request bytes. The API defaults to no proxy trust, and deployment topology requires owner approval.
@@ -217,6 +227,8 @@ flowchart TD
 | WP-09 (F-10, F-35 and settled P2-07 scope) | Scoped documents, consents and measurements. D-01 URL authority and optional query ID, D-02 identical foreign/missing 404, D-04 inactive write refusal with readable history, D-05 authenticated recorder. D-03/E-8 remain blocked | Direct service and real-DB checks, HTTP ten-07..14, typed controls and no-side-effect checks |
 | WP-10 (F-46 and R35) | Assessment complete and owner accepted | Shared npm lock, validated audits, source exposure and artifact census. |
 | SEC-01 (F-46 and R35) | Scoped API ingress patch verification complete. Deployment proxy evidence and other dependency packages remain open | Clean full and production-only lockfile installs, validated audits, HTTP 115/115, PostgreSQL and web regression. |
+| SEC-02 (F-46 and R35) | Bounded framework and native image dependency patch verified. Actual production artifact and six historical browser failures remain open | Full and production-only installs and audits, native standalone runtime, WP-03A, HTTP 115/115 and PostgreSQL. |
+| SEC-02B | Open lifecycle migration before release approval or 31 January 2027 | Supported framework line, auth/cache compatibility, native/platform build and browser verification. |
 | P2-08 | phase2-scoping-plan.md section 5 and Q17–22. Unique org/member account, approved per-trigger caps and atomic balances/ledger/outbox under concurrency | concurrent initial/existing accounts, caps, independent tenants and rollback in PostgreSQL |
 | P0-01/02 | task-backlog.md workspace/contracts requirements. Built package entry point resolves and consumers compile | package build, runtime import, consumer typecheck, backend/web builds |
 | P0-03 | database-plan.md and both backlog P0-03 entries. Fresh migrations, repeat replay, schema and scoped CRUD consistency | disposable PostgreSQL migrations twice, relevant integration suites and schema inspection |

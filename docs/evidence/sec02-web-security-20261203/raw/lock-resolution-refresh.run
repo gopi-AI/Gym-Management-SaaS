@@ -1,0 +1,2 @@
+COMMAND=npm install --package-lock-only --ignore-scripts --no-audit --no-fund --prefer-online --registry=https://registry.npmjs.org/ --fetch-retries=1 --fetch-timeout=60000 --cache=/tmp/gym-sec02.blLwB6y8/resolver-cache
+EXIT=0 ELAPSED_SECONDS=34

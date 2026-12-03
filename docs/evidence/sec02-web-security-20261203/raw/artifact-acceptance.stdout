@@ -1,0 +1,4 @@
+artifact-inventory exit=0 elapsed=1s
+control-stale-artifact exit=1 elapsed=1s
+control-duplicate-artifact exit=1 elapsed=1s
+control-native-load exit=1 elapsed=0s

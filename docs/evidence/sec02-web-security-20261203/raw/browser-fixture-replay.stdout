@@ -1,0 +1,18 @@
+LISTEN 0      511    127.0.0.1:3000 0.0.0.0:* users:(("MainThread",pid=102441,fd=23))
+/v1/auth/register 201
+bootstrap:dev 0
+/v1/auth/login 200
+/v1/organizations 200
+/v1/branches 201
+/v1/members 201
+/v1/membership-plans 201
+/v1/memberships 201
+/v1/members/00000000-0000-0000-0000-000000000000/360/header 400
+/v1/members/70508263-2676-4a5a-b414-d51993bfde07/360/header 404
+/v1/membership-plans/00000000-0000-0000-0000-000000000000 400
+/v1/membership-plans/70508263-2676-4a5a-b414-d51993bfde07 404
+/v1/memberships/00000000-0000-0000-0000-000000000000 400
+/v1/memberships/70508263-2676-4a5a-b414-d51993bfde07 404
+LISTEN 0      511    127.0.0.1:3001 0.0.0.0:* users:(("next-server (v1",pid=102744,fd=21))
+image-runtime exit=0 elapsed=1s
+image-browser exit=1 elapsed=10s

@@ -1,0 +1,8 @@
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand --runTestsByPath src/lib/tenant-cache.test.tsx src/lib/request-lifecycle.test.ts src/lib/api.test.ts --verbose
+
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/.next/standalone/apps/web/package.json

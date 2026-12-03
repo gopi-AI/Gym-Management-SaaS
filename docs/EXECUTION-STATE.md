@@ -1,5 +1,15 @@
 # Execution state
 
+## SEC-02 checkpoint on 4 December 2026 — frontend and native dependency security
+
+**Verified identity.** The campaign started clean at `4f00ef0d00b483465ba55bd8052eafbc15f3aec7`, tree `a88c6a4412fa3e79a720ce068bd2551636e111aa`, and 26 ahead of main. SEC-02 verified source `3970155b3b9296d5da9ff9a946305c30e10ef042`, tree `730ab97085c784afa1b2e2c6db2c8720b999ebd2`. The five protected snapshots matched. [Preflight](evidence/sec02-web-security-20261203/README.md#a-preflight-and-preservation)
+
+**Measured dispositions.** Next 15.5.29, sharp 0.35.6 and the loaded signed libvips 8.18.8 bundle with librsvg 2.63.4 were verified in the x64 glibc standalone candidate. The eight targeted advisory IDs disappeared. Full and production unique advisory counts are 45 and 37. Candidate production audit has 20 package-level findings. The previous SEC-01 remediations were preserved. [Audit reconciliation](evidence/sec02-web-security-20261203/README.md#k-advisory-inventory-reconciliation)
+
+**Measured verification.** Root and web typecheck/lint and contracts/backend/production-web builds passed. The web suite passed 82, including all 45 WP-03A cases. The API suite passed 182 and the real PostgreSQL/Redis suite passed 94. The HTTP gate passed 115/115 with zero skips and no additions. Eleven intercepted WP-03A browser cases passed. The separate full-stack coverage recorded 27 passes, the same six open baseline failures and three existing skips. [Verification](evidence/sec02-web-security-20261203/README.md#h-build-and-regression-results)
+
+**Disposition and next.** SEC-02 bounded acceptance met. **F-46 OPEN**, **R35 PARTIAL**, dependency-security fitness function **PARTIAL**, dependency-security release **FAIL** and pilot and production **NO-GO**. Production platform, artifact, browser and deployment evidence are still gated. SEC-02B tracks migration to a supported Next.js line before release authorization or 31 January 2027. Recommend separate **P0-03** authorization next. [SEC-02 evidence](evidence/sec02-web-security-20261203/README.md)
+
 ## SEC-01 checkpoint on 3 December 2026 — API ingress remediation
 
 **Verified identity.** SEC-01 started on a clean `integration/continuation-20261201` at `0744353069564e3c44e3fe30a4d4dc006cf5a477`, tree `f06cd47bc2e0a629a1d9330068320911fbc21b64`, and 24 ahead of main. Verified source commit `4bfff0a631e57ed600f52027e85968fb152a0d46`, tree `30092bab9e093678627f63aeac9808ceb0c7d9cc`. [Preflight and preservation](evidence/sec01-api-ingress-20261203/README.md#a-preflight-and-preservation)

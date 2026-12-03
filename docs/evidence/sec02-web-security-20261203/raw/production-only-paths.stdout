@@ -1,0 +1,105 @@
+{
+  "name": "production-only",
+  "dependencies": {
+    "@gym-management/web": {
+      "version": "0.1.0",
+      "resolved": "file:../../apps/web",
+      "overridden": false,
+      "dependencies": {
+        "@tabler/icons-react": {
+          "version": "3.46.0",
+          "resolved": "https://registry.npmjs.org/@tabler/icons-react/-/icons-react-3.46.0.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react": {
+              "version": "18.3.1"
+            }
+          }
+        },
+        "@tanstack/react-query": {
+          "version": "5.102.8",
+          "resolved": "https://registry.npmjs.org/@tanstack/react-query/-/react-query-5.102.8.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react": {
+              "version": "18.3.1"
+            }
+          }
+        },
+        "next": {
+          "version": "15.5.29",
+          "resolved": "https://registry.npmjs.org/next/-/next-15.5.29.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react-dom": {
+              "version": "18.3.1"
+            },
+            "react": {
+              "version": "18.3.1"
+            },
+            "sharp": {
+              "version": "0.35.6"
+            },
+            "styled-jsx": {
+              "version": "5.1.6",
+              "resolved": "https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz",
+              "overridden": false,
+              "dependencies": {
+                "react": {
+                  "version": "18.3.1"
+                }
+              }
+            }
+          }
+        },
+        "react-dom": {
+          "version": "18.3.1",
+          "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react": {
+              "version": "18.3.1"
+            }
+          }
+        },
+        "react": {
+          "version": "18.3.1",
+          "resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+          "overridden": false
+        },
+        "sharp": {
+          "version": "0.35.6",
+          "resolved": "https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz",
+          "overridden": false
+        }
+      }
+    },
+    "@nestjs/platform-express": {
+      "version": "10.4.22",
+      "resolved": "https://registry.npmjs.org/@nestjs/platform-express/-/platform-express-10.4.22.tgz",
+      "overridden": false,
+      "dependencies": {
+        "body-parser": {
+          "version": "1.20.9",
+          "resolved": "https://registry.npmjs.org/body-parser/-/body-parser-1.20.9.tgz",
+          "overridden": true
+        },
+        "express": {
+          "version": "4.22.1",
+          "resolved": "https://registry.npmjs.org/express/-/express-4.22.1.tgz",
+          "overridden": false,
+          "dependencies": {
+            "body-parser": {
+              "version": "1.20.9"
+            },
+            "proxy-addr": {
+              "version": "2.0.8",
+              "resolved": "https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.8.tgz",
+              "overridden": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
