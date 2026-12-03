@@ -1,0 +1,183 @@
+COMMAND= npm run test -w @gym-management/web -- --runInBand tenant-cache -t guards\ mutation\ effects\|onMutate\ wait\|registration-to-login
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand tenant-cache -t guards mutation effects|onMutate wait|registration-to-login
+
+FAIL src/lib/tenant-cache.test.tsx
+  ✕ guards mutation effects on tenant switch with success (419 ms)
+  ✕ guards mutation effects on tenant switch with failure (117 ms)
+  ✕ guards mutation effects on logout with success (120 ms)
+  ✕ guards mutation effects on logout/login with success (104 ms)
+  ✕ guards mutation effects on logout/login with failure (105 ms)
+  ✓ guards mutation effects on no transition with success (91 ms)
+  ✓ guards mutation effects on no transition with failure (79 ms)
+  ✕ prevents an old mutation from sending a request after its onMutate wait (30 ms)
+  ✕ abandons the real registration-to-login follow-up after a session transition (102 ms)
+  ○ skipped does not serve organization A data after switching to B
+  ○ skipped does not display an organization A response that resolves after switching to B
+  ○ skipped rejects stale A and B responses after a rapid A → B → A switch
+  ○ skipped clears the previous user cache when another user logs in with the same organization
+  ○ skipped clears the previous user cache when another user logs in with a null organization
+  ○ skipped does not display an in-flight query result after logout
+  ○ skipped aborts refresh/retry when the authenticated user changes mid-request
+  ○ skipped aborts refresh/retry when the organization changes mid-request
+  ○ skipped the Navbar sign-out discards the previous cache
+  ○ skipped the Sidebar sign-out discards the previous cache
+  ○ skipped keeps cached data across a same-user token refresh and same-org selection
+  ○ skipped does not expose organization A data when organization B fails
+  ○ skipped partitions query keys by organization and authenticated user
+  ○ skipped binds an actual member write to A and discards its completion after switching to B
+  Navbar delayed logout
+    ○ skipped keeps real login B after old logout success
+    ○ skipped keeps real login B after old logout 401
+    ○ skipped keeps real login B after old logout transport error
+  Sidebar delayed logout
+    ○ skipped keeps real login B after old logout success
+    ○ skipped keeps real login B after old logout 401
+    ○ skipped keeps real login B after old logout transport error
+
+  ● guards mutation effects on tenant switch with success
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"queryKey": ["[\"[\\\"3565627305-1157949217-3441196566-402239491\\\",true,\\\"user-a\\\"]\",\"3498421888-957914929-1704729949-1107032249\",\"org-b\"]", "members"]}
+
+      513 |
+      514 |   if (transitioned) {
+    > 515 |     expect(invalidate).not.toHaveBeenCalled();
+          |                            ^
+      516 |     expect(write).not.toHaveBeenCalled();
+      517 |     expect(activeClient.getQueryData(['new-context'])).toBe('new private data');
+      518 |     expect(oldClient.getQueryCache().getAll()).toEqual([]);
+
+      at src/lib/tenant-cache.test.tsx:515:28
+
+  ● guards mutation effects on tenant switch with failure
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: ["[\"[\\\"3268673342-416115848-585875082-1622433055\\\",true,\\\"user-a\\\"]\",\"3399433026-3752845361-864751381-2157697812\",\"org-b\"]", "ai", "retention-analysis", "org-a", {}], {"at_risk_count": 0, "at_risk_members": [], "generated_at": "2026-12-03T00:00:00Z", "organization_id": "org-a", "retention_rate": 0.8, "summary": "old private analysis", "total_members": 10}
+
+      514 |   if (transitioned) {
+      515 |     expect(invalidate).not.toHaveBeenCalled();
+    > 516 |     expect(write).not.toHaveBeenCalled();
+          |                       ^
+      517 |     expect(activeClient.getQueryData(['new-context'])).toBe('new private data');
+      518 |     expect(oldClient.getQueryCache().getAll()).toEqual([]);
+      519 |     expect(success).not.toHaveBeenCalled();
+
+      at src/lib/tenant-cache.test.tsx:516:23
+
+  ● guards mutation effects on logout with success
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"queryKey": ["[\"[\\\"ended:1276691736-841018052-24128627-4032514330\\\",false,null]\",\"34647993-2124672439-3188368491-499377119\",null]", "members"]}
+
+      513 |
+      514 |   if (transitioned) {
+    > 515 |     expect(invalidate).not.toHaveBeenCalled();
+          |                            ^
+      516 |     expect(write).not.toHaveBeenCalled();
+      517 |     expect(activeClient.getQueryData(['new-context'])).toBe('new private data');
+      518 |     expect(oldClient.getQueryCache().getAll()).toEqual([]);
+
+      at src/lib/tenant-cache.test.tsx:515:28
+
+  ● guards mutation effects on logout/login with success
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"queryKey": ["[\"[\\\"995668146-904327230-2858674668-1037801077\\\",true,\\\"user-b\\\"]\",\"4118182120-2728281282-69772263-1811153886\",\"org-b\"]", "members"]}
+
+      513 |
+      514 |   if (transitioned) {
+    > 515 |     expect(invalidate).not.toHaveBeenCalled();
+          |                            ^
+      516 |     expect(write).not.toHaveBeenCalled();
+      517 |     expect(activeClient.getQueryData(['new-context'])).toBe('new private data');
+      518 |     expect(oldClient.getQueryCache().getAll()).toEqual([]);
+
+      at src/lib/tenant-cache.test.tsx:515:28
+
+  ● guards mutation effects on logout/login with failure
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: ["[\"[\\\"2759500390-1755894626-3331496909-1252463240\\\",true,\\\"user-b\\\"]\",\"322943298-3325452131-1412655005-3719069716\",\"org-b\"]", "ai", "retention-analysis", "org-a", {}], {"at_risk_count": 0, "at_risk_members": [], "generated_at": "2026-12-03T00:00:00Z", "organization_id": "org-a", "retention_rate": 0.8, "summary": "old private analysis", "total_members": 10}
+
+      514 |   if (transitioned) {
+      515 |     expect(invalidate).not.toHaveBeenCalled();
+    > 516 |     expect(write).not.toHaveBeenCalled();
+          |                       ^
+      517 |     expect(activeClient.getQueryData(['new-context'])).toBe('new private data');
+      518 |     expect(oldClient.getQueryCache().getAll()).toEqual([]);
+      519 |     expect(success).not.toHaveBeenCalled();
+
+      at src/lib/tenant-cache.test.tsx:516:23
+
+  ● prevents an old mutation from sending a request after its onMutate wait
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "http://localhost:3000/v1/members", {"body": "{\"first_name\":\"Synthetic\",\"last_name\":\"Member\"}", "headers": {}, "method": "POST"}
+
+      566 |   act(() => setOrganizationId('org-b'));
+      567 |   await act(async () => { resume.resolve(); await operation; });
+    > 568 |   expect(fetchMock).not.toHaveBeenCalled();
+          |                         ^
+      569 |   expect(await operation).toMatchObject({ name: 'SessionChangedError' });
+      570 | });
+      571 |
+
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:568:25)
+
+  ● abandons the real registration-to-login follow-up after a session transition
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      582 |   await act(async () => { registration.resolve(mockResponse(201, {})); });
+      583 |
+    > 584 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+          |                     ^
+      585 |   expect(getRefreshToken()).toBe('refresh-b');
+      586 |   expect(mockRouterPush).not.toHaveBeenCalled();
+      587 | });
+
+      at Object.<anonymous> (src/lib/tenant-cache.test.tsx:584:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 20 skipped, 2 passed, 29 total
+Snapshots:   0 total
+Time:        4.186 s
+Ran all test suites matching /tenant-cache/i with tests matching "guards mutation effects|onMutate wait|registration-to-login".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error command failed
+npm error command sh -c jest --config jest.config.js --runInBand tenant-cache -t 'guards mutation effects|onMutate wait|registration-to-login'
+
+EXIT=1 ELAPSED_SECONDS=6
