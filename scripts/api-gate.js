@@ -62,6 +62,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { gzipSync } = require('zlib');
 // Real TOTP codes for the mfa-enable re-authentication check (auth-07): the
 // service verifies against this same library, so a code generated here is the
 // real thing rather than a stub.
@@ -343,7 +344,7 @@ const addDays = (dateOnly, days) => {
 
 async function call(ctx, { method, path: urlPath, token, org, body, rawBody, form, headers = {} }) {
   const h = { ...headers };
-  if (body !== undefined || rawBody !== undefined) h['Content-Type'] = 'application/json';
+  if (body !== undefined || rawBody !== undefined) h['Content-Type'] ??= 'application/json';
   if (token) h['Authorization'] = `Bearer ${token}`;
   if (org) h['X-Organization-Id'] = org;
   const response = await fetch(`${ctx.baseUrl}${urlPath}`, {
@@ -670,6 +671,80 @@ check({
     return verdict(
       throttled && healthStatuses.every((status) => status === 200),
       `login probe ${loginStatuses.join(',')}; GET /v1/health x10 -> ${healthStatuses.join(',')}`,
+    );
+  },
+});
+
+check({
+  id: 'boot-04',
+  group: 'boot',
+  title: 'an identity-encoded URL form can register a user',
+  run: async (ctx) => {
+    const email = `gate-form-${ctx.runId}@example.com`;
+    const response = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/register',
+      form: new URLSearchParams({
+        email,
+        password: 'Gate-Form-Password-1!',
+        first_name: 'Gate',
+        last_name: 'Form',
+      }),
+      headers: { 'Content-Encoding': 'identity' },
+    });
+    return verdict(
+      response.status === 201 && response.body?.email === email,
+      `URL-encoded registration -> ${response.status}`,
+    );
+  },
+});
+
+check({
+  id: 'boot-05',
+  group: 'boot',
+  title: 'reject compressed JSON and URL forms and unsupported request encodings',
+  run: async (ctx) => {
+    const credentials = { email: `gate-encoding-${ctx.runId}@example.com`, password: 'not-a-password' };
+    const json = JSON.stringify(credentials);
+    const urlForm = new URLSearchParams(credentials).toString();
+    const cases = [
+      { encoding: 'gzip', type: 'application/json', payload: gzipSync(json) },
+      { encoding: 'gzip', type: 'application/x-www-form-urlencoded', payload: gzipSync(urlForm) },
+      { encoding: 'unsupported', type: 'application/json', payload: json },
+    ];
+    const statuses = [];
+    for (const { encoding, type, payload } of cases) {
+      const response = await call(ctx, {
+        method: 'POST',
+        path: '/v1/auth/login',
+        rawBody: payload,
+        headers: { 'Content-Type': type, 'Content-Encoding': encoding },
+      });
+      statuses.push(response.status);
+    }
+    const health = await call(ctx, { method: 'GET', path: '/v1/health' });
+    return verdict(
+      statuses.every((status) => status === 415) && health.status === 200 && health.body?.status === 'ok',
+      `gzip JSON, gzip form, unsupported encoding -> ${statuses.join(',')}; health -> ${health.status}`,
+    );
+  },
+});
+
+check({
+  id: 'boot-06',
+  group: 'boot',
+  title: 'malformed and oversized JSON produce controlled errors',
+  run: async (ctx) => {
+    const malformed = await call(ctx, { method: 'POST', path: '/v1/auth/login', rawBody: '{' });
+    const oversized = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/login',
+      body: { value: 'x'.repeat(100 * 1024) },
+    });
+    const health = await call(ctx, { method: 'GET', path: '/v1/health' });
+    return verdict(
+      malformed.status === 400 && oversized.status === 413 && health.status === 200 && health.body?.status === 'ok',
+      `malformed -> ${malformed.status}; over 100 KiB -> ${oversized.status}; health -> ${health.status}`,
     );
   },
 });
@@ -3231,6 +3306,29 @@ check({
     return verdict(
       statuses.every((status) => status === 201),
       `POST /v1/webhooks/payment-gateway x3 (signed) -> ${statuses.join(',')}`,
+    );
+  },
+});
+
+check({
+  id: 'wh-sec01-01',
+  group: 'webhook',
+  title: 'Stripe verifies the exact JSON bytes, including whitespace',
+  run: async (ctx) => {
+    const event = { id: `evt_gate_raw_${ctx.runId}`, object: 'event', type: 'sec01.fixture' };
+    const formatted = JSON.stringify(event, null, 2);
+    const signature = ctx.signWebhook(formatted, ctx.webhookSecret);
+    const request = {
+      method: 'POST',
+      path: '/v1/webhooks/payment-gateway',
+      headers: { 'stripe-signature': signature },
+    };
+    const changed = await call(ctx, { ...request, rawBody: JSON.stringify(event) });
+    const original = await call(ctx, { ...request, rawBody: formatted });
+    return verdict(
+      changed.status === 400 && hasFragment(changed, 'Invalid webhook signature') &&
+        original.status === 201 && original.body?.received === true,
+      `identical JSON values with changed bytes -> ${changed.status}; original signed bytes -> ${original.status}`,
     );
   },
 });

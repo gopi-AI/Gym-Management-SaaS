@@ -12,6 +12,7 @@ import { parseTrustProxy } from './shared/throttling/trust-proxy';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
+    bodyParser: false,
     rawBody: true,
   });
   app.useLogger(app.get(PinoLogger));
@@ -53,6 +54,10 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id'],
     credentials: true,
   });
+
+  // Preserve Nest's parser defaults and Stripe raw-body capture while rejecting inflation.
+  app.useBodyParser('json', { inflate: false });
+  app.useBodyParser('urlencoded', { extended: true, inflate: false });
 
   await app.listen(port);
 }
