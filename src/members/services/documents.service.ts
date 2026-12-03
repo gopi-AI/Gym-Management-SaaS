@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
+import { Member } from '../entities/member.entity';
 import { MemberDocument } from '../entities/member-document.entity';
 import { UploadDocumentDto } from '../dto/upload-document.dto';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
@@ -14,18 +15,23 @@ export class DocumentsService {
     private readonly documentRepository: Repository<MemberDocument>,
     private readonly tenantContextService: TenantContextService,
     private readonly s3Service: S3Service,
+    @InjectRepository(Member)
+    private readonly memberRepository: Repository<Member>,
   ) {}
 
-  private async getOrganizationId(): Promise<string> {
-    const currentOrgId = await this.tenantContextService.getCurrentOrganizationId();
-    if (currentOrgId) {
-      return currentOrgId;
+  private async requireMemberOrganization(memberId: string, message = 'Member not found'): Promise<string> {
+    let organizationId = await this.tenantContextService.getCurrentOrganizationId();
+    if (!organizationId) {
+      const requestedOrgId = await this.tenantContextService.getRequestedOrganizationId();
+      if (!requestedOrgId) {
+        throw new NotFoundException('Organization context not found');
+      }
+      organizationId = await this.tenantContextService.requireOrganizationAccess(requestedOrgId);
     }
-    const requestedOrgId = await this.tenantContextService.getRequestedOrganizationId();
-    if (!requestedOrgId) {
-      throw new NotFoundException('Organization context not found');
-    }
-    return this.tenantContextService.requireOrganizationAccess(requestedOrgId);
+
+    const owned = await this.memberRepository.existsBy({ id: memberId, organization_id: organizationId });
+    if (!owned) throw new NotFoundException(message);
+    return organizationId;
   }
 
   /**
@@ -45,7 +51,12 @@ export class DocumentsService {
     dto: UploadDocumentDto,
     fileBuffer: Buffer,
   ): Promise<MemberDocument> {
-    const organizationId = await this.getOrganizationId();
+    const organizationId = await this.requireMemberOrganization(memberId);
+    const uploadedBy = await this.tenantContextService.assertAuthenticated();
+    const filename = dto.file_name;
+    if (!filename || filename.includes('\0') || /[/\\]/.test(filename) || ['.', '..'].includes(filename)) {
+      throw new BadRequestException('Invalid document file name');
+    }
     const fileUuid = randomUUID();
     const s3Key = this.s3Service.buildKey(
       organizationId,
@@ -68,7 +79,7 @@ export class DocumentsService {
         s3_key: s3Key,
         mime_type: dto.mime_type ?? null,
         file_size_bytes: dto.file_size_bytes ?? null,
-        uploaded_by: (await this.tenantContextService.getCurrentUserId()) ?? organizationId,
+        uploaded_by: uploadedBy,
         is_active: true,
       });
     } catch (createError) {
@@ -93,7 +104,7 @@ export class DocumentsService {
    * List all active documents for a member.
    */
   async findAll(memberId: string): Promise<MemberDocument[]> {
-    const organizationId = await this.getOrganizationId();
+    const organizationId = await this.requireMemberOrganization(memberId);
     return this.documentRepository.find({
       where: {
         organization_id: organizationId,
@@ -108,7 +119,7 @@ export class DocumentsService {
    * Find a single document by id, scoped to member and org.
    */
   async findOne(memberId: string, documentId: string): Promise<MemberDocument> {
-    const organizationId = await this.getOrganizationId();
+    const organizationId = await this.requireMemberOrganization(memberId, 'Document not found');
     const document = await this.documentRepository.findOne({
       where: {
         id: documentId,
@@ -128,7 +139,7 @@ export class DocumentsService {
    * Does NOT delete the S3 object — the orphan is managed by a future cleanup job.
    */
   async softDelete(memberId: string, documentId: string): Promise<void> {
-    const organizationId = await this.getOrganizationId();
+    const organizationId = await this.requireMemberOrganization(memberId, 'Document not found');
     const result = await this.documentRepository.update(
       {
         id: documentId,

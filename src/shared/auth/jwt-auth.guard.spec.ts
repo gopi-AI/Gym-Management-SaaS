@@ -16,7 +16,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-function mockContext(  authHeader: string | undefined,
+function mockContext(
+  authHeader: string | string[] | undefined,
   isPublic = false,
 ): ExecutionContext {
   const handler = () => {};
@@ -92,6 +93,13 @@ describe('JwtAuthGuard — Security (H2)', () => {
     await expect(guard.canActivate(mockContext('Basic abc123'))).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
+  });
+
+  it('rejects ambiguous non-string authorization without attempting token verification', async () => {
+    await expect(guard.canActivate(mockContext(['Bearer ambiguous']))).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    expect(mockJwtService.verifyAsync).not.toHaveBeenCalled();
   });
 
   it('rejects requests with an empty Bearer token', async () => {

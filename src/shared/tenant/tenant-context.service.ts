@@ -1,10 +1,11 @@
-import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ForbiddenException, ParseUUIDPipe, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Branch } from '../../tenancy/entities/branch.entity';
 import { IdentityService } from '../../identity/services/identity.service';
 import { RequestTenantContext, tenantAsyncLocal } from './tenant-context.store';
 
+const ORGANIZATION_UUID = new ParseUUIDPipe();
 const EMPTY_CONTEXT: RequestTenantContext = Object.freeze({});
 
 /**
@@ -123,6 +124,7 @@ export class TenantContextService {
   async requireOrganizationAccess(orgId: string): Promise<string> {
     const userId = await this.assertAuthenticated();
 
+    orgId = await ORGANIZATION_UUID.transform(orgId, { type: 'custom' });
     const isMember = await this.identityService.isUserInOrganization(userId, orgId);
     if (!isMember) {
       throw new ForbiddenException(ORGANIZATION_ACCESS_DENIED_MESSAGE);
@@ -140,6 +142,12 @@ export class TenantContextService {
     const userId = await this.getCurrentUserId();
     if (!userId) {
       return false;
+    }
+    try {
+      orgId = await ORGANIZATION_UUID.transform(orgId, { type: 'custom' });
+    } catch (error) {
+      if (error instanceof BadRequestException) return false;
+      throw error;
     }
     const isMember = await this.identityService.isUserInOrganization(userId, orgId);
     if (!isMember) {

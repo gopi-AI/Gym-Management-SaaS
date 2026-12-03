@@ -341,7 +341,7 @@ const addDays = (dateOnly, days) => {
   return d.toISOString().slice(0, 10);
 };
 
-async function call(ctx, { method, path: urlPath, token, org, body, rawBody, headers = {} }) {
+async function call(ctx, { method, path: urlPath, token, org, body, rawBody, form, headers = {} }) {
   const h = { ...headers };
   if (body !== undefined || rawBody !== undefined) h['Content-Type'] = 'application/json';
   if (token) h['Authorization'] = `Bearer ${token}`;
@@ -349,7 +349,7 @@ async function call(ctx, { method, path: urlPath, token, org, body, rawBody, hea
   const response = await fetch(`${ctx.baseUrl}${urlPath}`, {
     method,
     headers: h,
-    body: rawBody !== undefined ? rawBody : body !== undefined ? JSON.stringify(body) : undefined,
+    body: form ?? (rawBody !== undefined ? rawBody : body !== undefined ? JSON.stringify(body) : undefined),
     signal: AbortSignal.timeout(ctx.httpTimeoutMs),
   });
   const text = await response.text();
@@ -412,7 +412,7 @@ check({
   group: 'seed',
   title: 'login user A',
   fatal: true,
-  provides: ['tokenA'],
+  provides: ['tokenA', 'refreshA'],
   run: async (ctx) => {
     const r = await call(ctx, {
       method: 'POST',
@@ -423,7 +423,7 @@ check({
     return verdict(
       r.status === 200 && Boolean(token),
       `POST /v1/auth/login -> ${r.status}`,
-      token ? { tokenA: token } : undefined,
+      token ? { tokenA: token, refreshA: r.body.refreshToken } : undefined,
     );
   },
 });
@@ -1082,6 +1082,288 @@ check({
       inactive.status === 403 && hasFragment(inactive, 'Missing permission branch:read') && restored.status === 200,
       `active organization -> ${before.status}; inactive -> ${inactive.status}; restored -> ${restored.status}`,
     );
+  },
+});
+
+function ownershipRequest(ctx, memberId, suffix, options = {}) {
+  return call(ctx, {
+    method: 'GET', path: `/v1/members/${memberId}/${suffix}`, token: ctx.tokenA,
+    org: ctx.orgA, ...options,
+  });
+}
+
+function ownershipRefusal(result, status, message) {
+  return result.status === status && fragment(result) === message &&
+    Object.keys(result.body ?? {}).every((key) => ['statusCode', 'message', 'error'].includes(key));
+}
+
+function ownershipUpload(ctx, memberId, options = {}) {
+  const form = new FormData();
+  form.set('document_type', 'consent_form');
+  form.set('file_name', 'fixture.txt');
+  form.set('organization_id', ctx.orgB);
+  form.set('file', new Blob(['synthetic consent form'], { type: 'text/plain' }), 'fixture.txt');
+  return ownershipRequest(ctx, memberId, 'documents', { method: 'POST', form, ...options });
+}
+
+async function ownershipSnapshot(ctx) {
+  const members = [ctx.wp09MemberA, ctx.wp09MemberB];
+  const rows = await Promise.all([
+    ...[
+      'MEMBERS_MEMBER_DOCUMENTS', 'MEMBERS_MEMBER_CONSENTS', 'MEMBERS_MEMBER_MEASUREMENTS',
+      'MEMBERS_MEMBER_PROFILES',
+    ].map((table) => ctx.queryScratch(
+      `SELECT * FROM "${table}" WHERE member_id = ANY($1::uuid[]) ORDER BY id`, [members],
+    )),
+    ctx.queryScratch(
+      'SELECT * FROM shared.outbox WHERE "correlationId" = ANY($1::text[]) ORDER BY id', [members],
+    ),
+  ]);
+  const objects = fs.readdirSync(ctx.storageRoot, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => {
+      const file = path.join(entry.parentPath, entry.name);
+      return [path.relative(ctx.storageRoot, file), crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')];
+    })
+    .sort();
+  return JSON.stringify({ rows, objects });
+}
+
+check({
+  id: 'ten-07',
+  group: 'tenancy',
+  title: 'authentication-only member routes safely validate tenant context and token purpose',
+  requires: ['tokenA', 'refreshA', 'orgA'],
+  run: async (ctx) => {
+    const request = (options) => call(ctx, { method: 'GET', path: '/v1/members', ...options });
+    const cases = [
+      [await request({ token: ctx.tokenA, org: 'invalid' }), 400, 'uuid'],
+      [await request({ token: ctx.tokenA }), 404, 'Organization context not found'],
+      [await request({ org: ctx.orgA }), 401, 'Missing or malformed Authorization header'],
+      [await request({ org: ctx.orgA, headers: { Authorization: 'Bearer invalid.jwt.value' } }), 401, 'Invalid or expired token'],
+      [await request({ token: ctx.refreshA, org: ctx.orgA }), 401, ''],
+      [await request({ org: ctx.orgA, headers: { Authorization: `bEaReR   ${ctx.tokenA}` } }), 200, ''],
+    ];
+    const ok = cases.every(([result, status, message]) =>
+      result.status === status && hasFragment(result, message) &&
+      !/invalid input syntax|QueryFailedError/i.test(result.text),
+    );
+    return verdict(ok, 'member context: ' + cases.map(([result]) => result.status).join(','));
+  },
+});
+
+check({
+  id: 'ten-08',
+  group: 'tenancy',
+  title: 'malformed route organization and conflicting route/header both fail before work',
+  requires: ['tokenA', 'orgA', 'orgB'],
+  run: async (ctx) => {
+    const request = (orgId, org) => call(ctx, {
+      method: 'GET', path: `/v1/organizations/${orgId}/branches`, token: ctx.tokenA, org,
+    });
+    const matching = await request(ctx.orgA, ctx.orgA);
+    const mismatch = await request(ctx.orgA, ctx.orgB);
+    const malformed = await request('invalid');
+    return verdict(matching.status === 200 && mismatch.status === 403 &&
+      hasFragment(mismatch, 'Organization header does not match route organization') &&
+      malformed.status === 400 && hasFragment(malformed, 'uuid') &&
+      !/invalid input syntax|QueryFailedError/i.test(malformed.text),
+    `matching=${matching.status}, conflict=${mismatch.status}, invalid route=${malformed.status}`);
+  },
+});
+
+check({
+  id: 'ten-09',
+  group: 'tenancy',
+  title: 'authorized member document operations use the route member and actual tenant',
+  requires: ['tokenA', 'tokenB', 'orgA', 'orgB', 'branchA', 'branchB'],
+  provides: ['wp09MemberA', 'wp09MemberB', 'wp09DocumentA', 'wp09DocumentB', 'wp09ActorA', 'wp09ActorB'],
+  run: async (ctx) => {
+    const create = (token, org, branch_id) => call(ctx, {
+      method: 'POST', path: '/v1/members', token, org,
+      body: { first_name: 'Ownership', last_name: 'Fixture', branch_id },
+    });
+    const [a, b] = await Promise.all([
+      create(ctx.tokenA, ctx.orgA, ctx.branchA), create(ctx.tokenB, ctx.orgB, ctx.branchB),
+    ]);
+    if (a.status !== 201 || b.status !== 201 || !a.body?.id || !b.body?.id) {
+      return verdict(false, `member fixtures A/B=${a.status}/${b.status}`);
+    }
+    const actor = async (email) => (await ctx.queryScratch('SELECT id FROM "IDENTITY_USERS" WHERE email = $1', [email]))[0]?.id;
+    const [actorA, actorB] = await Promise.all([actor(ctx.userAEmail), actor(ctx.userBEmail)]);
+    const [docA, docB] = await Promise.all([
+      ownershipUpload(ctx, a.body.id), ownershipUpload(ctx, b.body.id, { token: ctx.tokenB, org: ctx.orgB }),
+    ]);
+    const spare = await ownershipUpload(ctx, a.body.id);
+    if ([docA, docB, spare].some((document) => document.status !== 201 || !document.body?.id)) {
+      return verdict(false, `uploads A/B/spare=${docA.status}/${docB.status}/${spare.status}`);
+    }
+    const metadata = await ownershipRequest(ctx, a.body.id, `documents/${docA.body.id}`);
+    const deleted = await ownershipRequest(ctx, a.body.id, `documents/${spare.body.id}`, { method: 'DELETE' });
+    const list = await ownershipRequest(ctx, a.body.id, 'documents');
+    const state = await ctx.queryScratch('SELECT is_active FROM "MEMBERS_MEMBER_DOCUMENTS" WHERE id = $1', [spare.body.id]);
+    const ok = Boolean(actorA && actorB) && docA.body.organization_id === ctx.orgA &&
+      docB.body.organization_id === ctx.orgB && docA.body.member_id === a.body.id &&
+      docA.body.uploaded_by === actorA && docB.body.uploaded_by === actorB &&
+      metadata.status === 200 && metadata.body?.id === docA.body.id &&
+      fs.existsSync(path.join(ctx.storageRoot, docA.body.s3_key)) &&
+      deleted.status === 200 && state[0]?.is_active === false &&
+      list.status === 200 && list.body?.length === 1 && list.body[0].id === docA.body.id;
+    return verdict(ok, `uploads A/B/spare=201/201/201; metadata=${metadata.status}; delete=${deleted.status}; list=${list.status}`,
+      ok ? { wp09MemberA: a.body.id, wp09MemberB: b.body.id, wp09DocumentA: docA.body.id, wp09DocumentB: docB.body.id,
+        wp09ActorA: actorA, wp09ActorB: actorB } : undefined);
+  },
+});
+
+check({
+  id: 'ten-10',
+  group: 'tenancy',
+  title: 'foreign member and parent/child document swaps have no row or object effects',
+  requires: ['tokenA', 'orgA', 'wp09MemberA', 'wp09MemberB', 'wp09DocumentA', 'wp09DocumentB'],
+  run: async (ctx) => {
+    const before = await ownershipSnapshot(ctx);
+    const missing = crypto.randomUUID();
+    const denied = [
+      [await ownershipUpload(ctx, ctx.wp09MemberB), 'Member not found'],
+      [await ownershipRequest(ctx, ctx.wp09MemberB, 'documents'), 'Member not found'],
+      [await ownershipRequest(ctx, missing, 'documents'), 'Member not found'],
+    ];
+    for (const [parent, child] of [[ctx.wp09MemberA, ctx.wp09DocumentB], [ctx.wp09MemberB, ctx.wp09DocumentA]]) {
+      for (const method of ['GET', 'DELETE']) {
+        denied.push([await ownershipRequest(ctx, parent, `documents/${child}`, { method }), 'Document not found']);
+      }
+    }
+    const unchanged = before === await ownershipSnapshot(ctx);
+    return verdict(unchanged && denied.every(([r, message]) => ownershipRefusal(r, 404, message)),
+      `document responses=${denied.map(([r]) => r.status).join(',')}; rows/events/objects unchanged=${unchanged}`);
+  },
+});
+
+const ownershipConsent = { consent_type: 'gdpr', is_given: true, given_at: '2026-12-03T00:00:00Z' };
+const ownershipRevocation = { consent_type: 'gdpr', revoked_at: '2026-12-03T00:01:00Z' };
+
+check({
+  id: 'ten-11',
+  group: 'tenancy',
+  title: 'owned consent grant, history, status and revoke preserve tenant-correct outbox',
+  requires: ['tokenA', 'orgA', 'wp09MemberA', 'wp09DocumentA'],
+  run: async (ctx) => {
+    const grant = await ownershipRequest(ctx, ctx.wp09MemberA, 'consents', {
+      method: 'POST', body: { ...ownershipConsent, document_id: ctx.wp09DocumentA, organization_id: ctx.orgB },
+    });
+    const current = await ownershipRequest(ctx, ctx.wp09MemberA, 'consents/current?consent_type=gdpr');
+    const revoke = await ownershipRequest(ctx, ctx.wp09MemberA, 'consents/revoke', { method: 'POST', body: ownershipRevocation });
+    const history = await ownershipRequest(ctx, ctx.wp09MemberA, 'consents');
+    const rows = await ctx.queryScratch(
+      'SELECT payload FROM shared.outbox WHERE "correlationId" = $1 AND "eventType" LIKE $2',
+      [ctx.wp09MemberA, 'MemberConsent%'],
+    );
+    const events = rows.map(({ payload }) => JSON.parse(payload));
+    const effects = events.length === 2 && events.every((event) =>
+      event.organizationId === ctx.orgA && event.payload.memberId === ctx.wp09MemberA) &&
+      events.some((event) => event.eventType === 'MemberConsentGiven.v1' && event.payload.consentId === grant.body?.id) &&
+      events.some((event) => event.eventType === 'MemberConsentRevoked.v1' && event.payload.consentId === revoke.body?.id);
+    return verdict(grant.status === 201 && grant.body?.document_id === ctx.wp09DocumentA &&
+      grant.body?.organization_id === ctx.orgA && current.status === 200 && current.body?.is_given === true &&
+      revoke.status === 201 && revoke.body?.is_given === false && history.status === 200 && history.body?.length === 2 && effects,
+      `grant/current/revoke/history=${grant.status}/${current.status}/${revoke.status}/${history.status}; owned events=${effects}`);
+  },
+});
+
+check({
+  id: 'ten-12',
+  group: 'tenancy',
+  title: 'foreign consent targets and document links have no ledger or outbox effects',
+  requires: ['tokenA', 'orgA', 'wp09MemberA', 'wp09MemberB', 'wp09DocumentA', 'wp09DocumentB'],
+  run: async (ctx) => {
+    const before = await ownershipSnapshot(ctx);
+    const target = (memberId, path, options) => ownershipRequest(ctx, memberId, path, options);
+    const denied = [
+      [await target(ctx.wp09MemberB, 'consents', { method: 'POST', body: { ...ownershipConsent, document_id: ctx.wp09DocumentA } }), 'Member not found'],
+      [await target(ctx.wp09MemberA, 'consents', { method: 'POST', body: { ...ownershipConsent, document_id: ctx.wp09DocumentB } }), 'Document not found'],
+      [await target(ctx.wp09MemberB, 'consents/revoke', { method: 'POST', body: ownershipRevocation }), 'Member not found'],
+      [await target(ctx.wp09MemberB, 'consents'), 'Member not found'],
+      [await target(ctx.wp09MemberB, 'consents/current'), 'Member not found'],
+      [await target(ctx.wp09MemberB, 'consents/current?consent_type=gdpr'), 'Member not found'],
+    ];
+    const unchanged = before === await ownershipSnapshot(ctx);
+    return verdict(unchanged && denied.every(([r, message]) => ownershipRefusal(r, 404, message)),
+      `consent responses=${denied.map(([r]) => r.status).join(',')}; rows/events/objects unchanged=${unchanged}`);
+  },
+});
+
+check({
+  id: 'ten-13',
+  group: 'tenancy',
+  title: 'measurement actor and URL bind the write; denied and inactive paths leave no changes',
+  requires: ['tokenA', 'orgA', 'orgB', 'wp09MemberA', 'wp09MemberB', 'wp09ActorA', 'wp09ActorB'],
+  run: async (ctx) => {
+    // The measurement workflow updates an existing member profile.
+    await ctx.queryScratch('INSERT INTO "MEMBERS_MEMBER_PROFILES" (member_id) VALUES ($1), ($2)',
+      [ctx.wp09MemberA, ctx.wp09MemberB]);
+    const payload = { measurement_type: 'weight', value: 81, unit: 'kg', measured_at: '2026-12-03T00:00:00Z' };
+    const write = (memberId, body) => ownershipRequest(ctx, memberId, 'measurements', { method: 'POST', body });
+    const positive = await write(ctx.wp09MemberA, { ...payload, member_id: ctx.wp09MemberB, organization_id: ctx.orgB });
+    const before = await ownershipSnapshot(ctx);
+    const foreignWrite = await write(ctx.wp09MemberB, payload);
+    const foreignRead = await ownershipRequest(ctx, ctx.wp09MemberB, 'measurements');
+    const missingRead = await ownershipRequest(ctx, crypto.randomUUID(), 'measurements');
+    const spoof = await write(ctx.wp09MemberA, { ...payload, measured_by: ctx.wp09ActorB });
+    let inactiveWrite, historicalRead;
+    await ctx.queryScratch('UPDATE "MEMBERS_MEMBERS" SET is_active = false WHERE id = $1', [ctx.wp09MemberA]);
+    try {
+      inactiveWrite = await write(ctx.wp09MemberA, payload);
+      historicalRead = await ownershipRequest(ctx, ctx.wp09MemberA, `measurements?member_id=${ctx.wp09MemberB}`);
+    } finally {
+      await ctx.queryScratch('UPDATE "MEMBERS_MEMBERS" SET is_active = true WHERE id = $1', [ctx.wp09MemberA]);
+    }
+    const unchanged = before === await ownershipSnapshot(ctx);
+    const rows = historicalRead.body?.data;
+    const ok = positive.status === 201 && positive.body?.measured_by === ctx.wp09ActorA &&
+      positive.body?.organization_id === ctx.orgA && positive.body?.member_id === ctx.wp09MemberA &&
+      [foreignWrite, foreignRead, missingRead].every((r) => ownershipRefusal(r, 404, 'Member not found')) &&
+      ownershipRefusal(spoof, 403, 'Measurement actor must match the authenticated user') &&
+      inactiveWrite.status === 403 && hasFragment(inactiveWrite, 'inactive members') &&
+      historicalRead.status === 200 && rows?.length === 1 && rows[0].id === positive.body?.id && unchanged;
+    return verdict(ok, `write/foreign write/read/missing/spoof/inactive/history=${
+      [positive, foreignWrite, foreignRead, missingRead, spoof, inactiveWrite, historicalRead].map((r) => r.status).join('/')
+    }; denied rows/events/objects unchanged=${unchanged}`);
+  },
+});
+
+check({
+  id: 'ten-14',
+  group: 'tenancy',
+  title: 'membership, role and permission checks precede member resource access',
+  requires: ['tokenA', 'orgA', 'orgC', 'wp09MemberA', 'wp09ActorA'],
+  run: async (ctx) => {
+    const request = (org) => ownershipRequest(ctx, ctx.wp09MemberA, 'documents', { org });
+    const membership = await ctx.queryScratch(
+      'SELECT role_id FROM "IDENTITY_USER_ORGANIZATIONS" WHERE user_id = $1 AND organization_id = $2',
+      [ctx.wp09ActorA, ctx.orgA],
+    );
+    const roleId = membership[0]?.role_id;
+    if (!roleId) return verdict(false, 'Synthetic member role was not seeded');
+    const probe = async (table, predicate, parameters) => {
+      await ctx.queryScratch(`UPDATE "${table}" SET is_active = false WHERE ${predicate}`, parameters);
+      try {
+        return await request(ctx.orgA);
+      } finally {
+        await ctx.queryScratch(`UPDATE "${table}" SET is_active = true WHERE ${predicate}`, parameters);
+      }
+    };
+    const active = await request(ctx.orgA);
+    const nonmember = await request(ctx.orgC);
+    const inactive = await probe('IDENTITY_USER_ORGANIZATIONS', 'user_id = $1 AND organization_id = $2', [ctx.wp09ActorA, ctx.orgA]);
+    const role = await probe('IDENTITY_ROLES', 'id = $1', [roleId]);
+    const permission = await probe('IDENTITY_PERMISSIONS', 'resource = $1 AND action = $2', ['member', 'document-read']);
+    const restored = await request(ctx.orgA);
+    const ok = active.status === 200 && restored.status === 200 &&
+      [nonmember, inactive].every((r) => r.status === 403 && fragment(r) === 'Access to this organization is not allowed') &&
+      [role, permission].every((r) => r.status === 403 && fragment(r) === 'Missing permission member:document-read');
+    return verdict(ok, `active/non-member/inactive member/inactive role/inactive permission/restored=${
+      [active, nonmember, inactive, role, permission, restored].map((r) => r.status).join('/')
+    }`);
   },
 });
 
@@ -3118,6 +3400,7 @@ const gateState = {
   scratchApp: null,
   scratchName: null,
   redisDb: null,
+  storageRoot: null,
 };
 let activeLog = (line) => process.stdout.write(`${line}\n`);
 
@@ -3142,6 +3425,15 @@ async function cleanupGate({ keep }) {
   }
   await stopAppChild(gateState.child);
   await stopAppChild(gateState.workerChild);
+  if (gateState.storageRoot && !keep) {
+    try {
+      fs.rmSync(gateState.storageRoot, { recursive: true, force: true });
+      activeLog(`[api-gate] cleanup: removed local storage ${gateState.storageRoot}`);
+      gateState.storageRoot = null;
+    } catch (error) {
+      activeLog(`[api-gate] cleanup: could not remove local storage: ${error.message}`);
+    }
+  }
   if (gateState.redisClient) {
     try {
       if (!keep) await gateState.redisClient.flushDb();
@@ -3344,8 +3636,10 @@ async function runGuarded(opts) {
   // ── boot the real entrypoint ──────────────────────────────────────────────
   const port = opts.port || (await freePort());
   const baseUrl = `http://127.0.0.1:${port}`;
+  state.storageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-api-gate-storage-'));
   const childEnv = {
     ...process.env,
+    S3_LOCAL_ROOT: state.storageRoot,
     NODE_ENV: 'test',
     DB_DATABASE: scratchName,
     DB_MIGRATIONS_RUN: 'true',
@@ -3435,6 +3729,7 @@ async function runGuarded(opts) {
 
   const ctx = {
     runId,
+    storageRoot: state.storageRoot,
     baseUrl,
     httpTimeoutMs: opts.httpTimeoutMs,
     userAEmail: 'test2@example.com',

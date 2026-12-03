@@ -38,8 +38,8 @@ export class JwtAuthGuard implements CanActivate {
     if (isPublic) return true;
 
     const req = context.switchToHttp().getRequest();
-    const authHeader: string | undefined = req.headers['authorization'];
-    if (!authHeader || !authHeader.toLowerCase().startsWith('bearer ')) {
+    const authHeader: unknown = req.headers?.['authorization'];
+    if (typeof authHeader !== 'string' || !authHeader.toLowerCase().startsWith('bearer ')) {
       throw new UnauthorizedException('Missing or malformed Authorization header');
     }
     const token = authHeader.slice(7).trim();

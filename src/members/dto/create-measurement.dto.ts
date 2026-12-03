@@ -35,6 +35,7 @@ export class CreateMeasurementDto {
   @IsDateString()
   measured_at!: string;
 
+  // Legacy callers may echo their own authenticated identity.
   @IsUUID()
   @IsOptional()
   measured_by?: string;
