@@ -1,0 +1,10 @@
+COMMAND= env S3_LOCAL_ROOT=/home/cyberbeast/Projects/gym-wp09.4fQ86i/storage-control bash /home/cyberbeast/Projects/gym-wp09.4fQ86i/controls.sh /home/cyberbeast/Projects/gym-wp09.4fQ86i/record.sh /home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp09-tenant-ownership-20261203 /home/cyberbeast/Projects/gym-wp09.4fQ86i/real.env
+document-parent test EXIT=1, restored SHA256=e69dc75bced4fc1369b6de21a786a392cb19f244e88bd463938d8fc185a865a7
+consent-parent test EXIT=1, restored SHA256=71150a84124cd1b470d200d6b1b77f588976897d5399b2b2623313cb92a8f2f9
+consent-document test EXIT=1, restored SHA256=71150a84124cd1b470d200d6b1b77f588976897d5399b2b2623313cb92a8f2f9
+measurement test EXIT=1, restored SHA256=0886338a5f1c743c1d4b9ba189de187f14c7177bbcc31c0d8f9cc0ddc87ae9e4
+measurement-query test EXIT=1, restored SHA256=9d22a69046568a229a74639dfbcca2386d699f38c8a688d639ba1c5285be3c57
+tenant-uuid test EXIT=1, restored SHA256=0313b5e17f895e24053cb3bfb4682ebb38c5dba4892e9fc0bc1b0242bf3d669a
+request-identity test EXIT=1, restored SHA256=0ca6ab7c3d45c01a8b2303d4e074dbf602121f89f532553afd40e477332d7417
+
+EXIT=0 ELAPSED_SECONDS=206

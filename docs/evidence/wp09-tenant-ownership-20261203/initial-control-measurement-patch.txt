@@ -1,0 +1,13 @@
+--- candidate/src/members/services/measurement-logs.service.ts
++++ control/src/members/services/measurement-logs.service.ts
+@@ -102,3 +101,0 @@
+-    if (!member.is_active) {
+-      throw new ForbiddenException('New measurements are not allowed for inactive members');
+-    }
+@@ -106,3 +102,0 @@
+-    if (dto.measured_by != null && dto.measured_by.toLowerCase() !== actorId.toLowerCase()) {
+-      throw new ForbiddenException('Measurement actor must match the authenticated user');
+-    }
+@@ -129 +123 @@
+-        measured_by: actorId,
++        measured_by: dto.measured_by ?? null,

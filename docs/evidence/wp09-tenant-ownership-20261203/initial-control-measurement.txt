@@ -1,0 +1,79 @@
+COMMAND= env -u JWT_SECRET RUN_DB_INTEGRATION=1 DEV_DB_PUBLISHED_PORT=55439 bash scripts/dev-db-env.sh --env-file /home/cyberbeast/Projects/gym-wp09.4fQ86i/real.env npm test -- --runInBand measurement-logs.integration.spec -t foreign\ and\ missing\ measurement\ reads\|refuses\ forged\ attribution\|inactive\ member\|same-organization\ measurement
+[dev-db] host target     : 127.0.0.1:55439/gym_test_outbox_wp09 (user postgres)
+[dev-db] container target: gym-postgres:5432 (published on host port 55439)
+[dev-db] exec: npm test -- --runInBand measurement-logs.integration.spec -t foreign and missing measurement reads|refuses forged attribution|inactive member|same-organization measurement
+
+> test
+> jest --passWithNoTests --runInBand measurement-logs.integration.spec -t foreign and missing measurement reads|refuses forged attribution|inactive member|same-organization measurement
+
+FAIL src/members/services/measurement-logs.integration.spec.ts (16.401 s)
+  MeasurementLogsService (real Postgres, tenant-scoped writes)
+    ✓ returns the same refusal for foreign and missing measurement reads (179 ms)
+    ✕ refuses forged attribution without writing a log or updating the profile (330 ms)
+    ✕ refuses new measurements for an inactive member and retains readable history (428 ms)
+    ✕ persists a same-organization measurement and updates that member profile (357 ms)
+    ○ skipped ignores a conflicting body member_id and writes only to the URL member
+    ○ skipped rejects an Org-A caller targeting an Org-B member and performs no write
+    ○ skipped rejects a missing member and performs no write
+    ○ skipped rejects an Org-B caller targeting an Org-A member and performs no write
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › refuses forged attribution without writing a log or updating the profile
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"created_at": 2026-12-03T10:34:32.393Z, "id": "b635e9f5-7eda-4fb9-80a8-956f8810aa3d", "measured_at": 2026-11-01T00:00:00.000Z, "measured_by": "293088a1-f1df-4387-bb35-f0a954b6bcdb", "measurement_type": "weight", "member_id": "22734e18-6a08-4de1-977a-4da6b952cf89", "notes": "P2-07 integration", "organization_id": "561cfcd8-d16d-4fbe-a28d-7e9f4d172450", "unit": "kg", "value": 91}
+
+      227 |
+      228 |     it('refuses forged attribution without writing a log or updating the profile', async () => {
+    > 229 |       await expect(service.create(memberA, { ...measurementDto(91), measured_by: randomUUID() }))
+          |             ^
+      230 |         .rejects.toThrow('Measurement actor must match the authenticated user');
+      231 |       expect(await measurementRepository.countBy({ member_id: memberA })).toBe(0);
+      232 |       expect((await profileRepository.findOneByOrFail({ member_id: memberA })).weight).toBe('70.00');
+
+      at expect (../../gym-saas-campaign-20261201/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:229:13)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › refuses new measurements for an inactive member and retains readable history
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"created_at": 2026-12-03T10:34:32.844Z, "id": "601471ec-40d3-4555-a783-b4144e07bc08", "measured_at": 2026-11-01T00:00:00.000Z, "measured_by": null, "measurement_type": "weight", "member_id": "22734e18-6a08-4de1-977a-4da6b952cf89", "notes": "P2-07 integration", "organization_id": "561cfcd8-d16d-4fbe-a28d-7e9f4d172450", "unit": "kg", "value": 91}
+
+      236 |       const saved = await service.create(memberA, { ...measurementDto(80), measured_by: actorId });
+      237 |       await memberRepository.update({ id: memberA }, { is_active: false });
+    > 238 |       await expect(service.create(memberA, measurementDto(91))).rejects.toThrow('inactive members');
+          |             ^
+      239 |       expect((await service.findAll({ member_id: memberA })).data.map((row) => row.id)).toEqual([saved.id]);
+      240 |       expect((await profileRepository.findOneByOrFail({ member_id: memberA })).weight).toBe('80');
+      241 |     });
+
+      at expect (../../gym-saas-campaign-20261201/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:238:13)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › persists a same-organization measurement and updates that member profile
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "fd039f35-f590-4ea5-acb7-f3dfde659ab9"
+    Received: null
+
+      255 |       expect(rows[0].unit).toBe('kg');
+      256 |       expect(rows[0].notes).toBe('P2-07 integration');
+    > 257 |       expect(rows[0].measured_by).toBe(actorId);
+          |                                   ^
+      258 |
+      259 |       const profile = await profileRepository.findOne({
+      260 |         where: { member_id: memberA },
+
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:257:35)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 4 skipped, 1 passed, 8 total
+Snapshots:   0 total
+Time:        16.866 s
+Ran all test suites matching /measurement-logs.integration.spec/i with tests matching "foreign and missing measurement reads|refuses forged attribution|inactive member|same-organization measurement".
+
+EXIT=1 ELAPSED_SECONDS=18

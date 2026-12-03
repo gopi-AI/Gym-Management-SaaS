@@ -1,0 +1,4 @@
+COMMAND= env S3_LOCAL_ROOT=/home/cyberbeast/Projects/gym-wp09.4fQ86i/storage-control bash /home/cyberbeast/Projects/gym-wp09.4fQ86i/measurement-control.sh /home/cyberbeast/Projects/gym-wp09.4fQ86i/record.sh /home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp09-tenant-ownership-20261203 /home/cyberbeast/Projects/gym-wp09.4fQ86i/real.env
+measurement test EXIT=1, restored SHA256=0886338a5f1c743c1d4b9ba189de187f14c7177bbcc31c0d8f9cc0ddc87ae9e4
+
+EXIT=0 ELAPSED_SECONDS=27
