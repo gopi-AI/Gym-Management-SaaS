@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## SEC-01 API ingress dependency remediation on 3 December 2026
+
+The owner accepted WP-10 and authorized SEC-01 before P0-03. SEC-01 resolves `body-parser@1.20.9` along the Nest and Express paths and `proxy-addr@2.0.8` under the existing Express range. Both targeted advisory IDs are absent from the candidate audits. JSON and URL-encoded request bodies use the existing Nest parser settings with inbound inflation disabled. Stripe verification uses exact request bytes. The API defaults to no proxy trust, and deployment topology requires owner approval.
+
+All 111 previous HTTP gate checks passed with four additions, setting the campaign baseline to **115**. The combined dependency-security fitness function remains **PARTIAL** and the release gate remains **FAIL**. **F-46 is OPEN**, **R35 is PARTIAL**, and pilot and production remain **NO-GO**. Recommend **SEC-02 before P0-03** given the critical/high frontend production dependency paths. SEC-02 and P0-03 require separate authorization. [SEC-01 evidence](evidence/sec01-api-ingress-20261203/README.md)
+
 ## WP-10 production dependency security assessment on 3 December 2026
 
 The owner accepted WP-09 as a completed bounded package and set the expected HTTP API gate baseline to 111 checks. The security assessment and planning authority for WP-10 is fulfilled. The existing tenant-security, measurement, authentication and organization-lifecycle decisions remain in their recorded scopes.
@@ -209,7 +215,8 @@ flowchart TD
 | Frontend cache (WP-03A, WP-03B) | WP-03A closure covers lifecycle isolation of tenant visits, sessions, late query and mutation work, and concurrent logout/login. WP-03B token storage remains owner-gated | Component and HTTP-binding tests, behavioral negative controls, and intercepted Chromium tests for displayed data, request binding, cross-tab transitions and reload |
 | P2-06 | phase2-scoping-plan.md Diet reads. Correct actual nutrition-log table and preserve scoped aggregation | candidate 5639f0f8 unit and real PostgreSQL cases |
 | WP-09 (F-10, F-35 and settled P2-07 scope) | Scoped documents, consents and measurements. D-01 URL authority and optional query ID, D-02 identical foreign/missing 404, D-04 inactive write refusal with readable history, D-05 authenticated recorder. D-03/E-8 remain blocked | Direct service and real-DB checks, HTTP ten-07..14, typed controls and no-side-effect checks |
-| WP-10 (F-46 and R35) | Assessment complete. Dependency fixes, fitness enforcement and package version changes remain proposed | Shared npm lock, validated full and omit-dev audit, source exposure and artifact census. SEC-01 recommended before P0-03. |
+| WP-10 (F-46 and R35) | Assessment complete and owner accepted | Shared npm lock, validated audits, source exposure and artifact census. |
+| SEC-01 (F-46 and R35) | Scoped API ingress patch verification complete. Deployment proxy evidence and other dependency packages remain open | Clean full and production-only lockfile installs, validated audits, HTTP 115/115, PostgreSQL and web regression. |
 | P2-08 | phase2-scoping-plan.md section 5 and Q17–22. Unique org/member account, approved per-trigger caps and atomic balances/ledger/outbox under concurrency | concurrent initial/existing accounts, caps, independent tenants and rollback in PostgreSQL |
 | P0-01/02 | task-backlog.md workspace/contracts requirements. Built package entry point resolves and consumers compile | package build, runtime import, consumer typecheck, backend/web builds |
 | P0-03 | database-plan.md and both backlog P0-03 entries. Fresh migrations, repeat replay, schema and scoped CRUD consistency | disposable PostgreSQL migrations twice, relevant integration suites and schema inspection |

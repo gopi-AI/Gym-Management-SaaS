@@ -1,5 +1,15 @@
 # Execution state
 
+## SEC-01 checkpoint on 3 December 2026 — API ingress remediation
+
+**Verified identity.** SEC-01 started on a clean `integration/continuation-20261201` at `0744353069564e3c44e3fe30a4d4dc006cf5a477`, tree `f06cd47bc2e0a629a1d9330068320911fbc21b64`, and 24 ahead of main. Verified source commit `4bfff0a631e57ed600f52027e85968fb152a0d46`, tree `30092bab9e093678627f63aeac9808ceb0c7d9cc`. [Preflight and preservation](evidence/sec01-api-ingress-20261203/README.md#a-preflight-and-preservation)
+
+**Measured dispositions.** GHSA-27r3-jxmh-p828 is remediated on both parser paths with `body-parser@1.20.9`. GHSA-jqcg-44mw-7w3h is remediated on the Express path with `proxy-addr@2.0.8`. Both IDs are absent from all candidate audits. The production audit contains 19 affected package entries and 45 unique advisory IDs. [Dependency evidence](evidence/sec01-api-ingress-20261203/README.md#h-beforeafter-audit)
+
+**Measured verification.** Root/web typecheck and lint, contracts/backend/Next builds, 82 web Jest tests, 182 focused backend tests, 94 real PostgreSQL/Redis tests and all **115 HTTP checks** passed. The HTTP count retains all 111 prior checks and adds URL-encoded registration, the encoding policy, safe parser errors and Stripe byte fidelity. No HTTP checks were skipped. The default direct-access proxy trust behavior passed the forwarding/throttle probe. [Verification](evidence/sec01-api-ingress-20261203/README.md#f-verification)
+
+**Status and sequence.** SEC-01 bounded acceptance criteria met. **F-46 OPEN**, **R35 PARTIAL**, dependency-security fitness function **PARTIAL**, release gate **FAIL**, pilot and production **NO-GO**. Actual proxy topology, origin access and deployed-artifact verification remain owner-gated. Recommend **SEC-02 before P0-03** based on the remaining frontend production exposure. Both require separate authorization. [Evidence and decisions](evidence/sec01-api-ingress-20261203/README.md#n-next-bounded-package)
+
 ## WP-10 checkpoint on 3 December 2026 — dependency security
 
 **Measured identity and scope.** Preflight was clean on `integration/continuation-20261201` at `ac88848904e5ea39a2fd2d80825f7cc8cc136dfb`, tree `5e403db014e8d8e5c4f9d61535f216a6936270ac`, zero behind and 23 ahead of local main. The verified source remains `6370538a09d6591640acc485244253f628f815ed`, tree `3c4a36c7d86632cce4053e75d3269db457ea24f1`. Manifest, lockfile, configuration, source and migration checks found no changes. The original, both isolated implementation worktrees and both DEF-26 worktrees matched their WP-10 preflight signatures. [Evidence report](evidence/wp10-dependency-security-20261203/README.md)

@@ -1,0 +1,51 @@
+{
+  "name": "body-parser",
+  "oldVersion": "1.20.8",
+  "newVersion": "1.20.9",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "mocha --require test/support/env --reporter spec --check-leaks --bail test/",
+    "test-ci": "nyc --reporter=lcov --reporter=text npm test",
+    "test-cov": "nyc --reporter=html --reporter=text npm test"
+  },
+  "dependencies": {
+    "qs": "~6.16.0",
+    "depd": "2.0.0",
+    "bytes": "~3.1.2",
+    "debug": "2.6.9",
+    "unpipe": "~1.0.0",
+    "destroy": "~1.2.0",
+    "type-is": "~1.6.18",
+    "raw-body": "~2.5.3",
+    "iconv-lite": "~0.4.24",
+    "http-errors": "~2.0.1",
+    "on-finished": "~2.4.1",
+    "content-type": "~1.0.5"
+  },
+  "url": "https://registry.npmjs.org/body-parser/-/body-parser-1.20.9.tgz",
+  "integrity": "sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==",
+  "checkedSignatureKey": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+  "provenanceURL": "https://registry.npmjs.org/-/npm/v1/attestations/body-parser@1.20.9"
+}
+{
+  "name": "proxy-addr",
+  "oldVersion": "2.0.7",
+  "newVersion": "2.0.8",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "mocha --reporter spec --bail --check-leaks test/",
+    "bench": "node benchmark/index.js",
+    "test-ci": "nyc --reporter=lcov --reporter=text npm test",
+    "test-cov": "nyc --reporter=html --reporter=text npm test"
+  },
+  "dependencies": {
+    "forwarded": "0.2.0",
+    "ipaddr.js": "1.9.1"
+  },
+  "url": "https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.8.tgz",
+  "integrity": "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==",
+  "checkedSignatureKey": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+  "provenanceURL": "https://registry.npmjs.org/-/npm/v1/attestations/proxy-addr@2.0.8"
+}
+body-parser registry tarball SHA-512 and SHA-1 verified: sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==
+proxy-addr registry tarball SHA-512 and SHA-1 verified: sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==

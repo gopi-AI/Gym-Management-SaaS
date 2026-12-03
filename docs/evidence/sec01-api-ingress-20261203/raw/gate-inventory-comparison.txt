@@ -1,0 +1,6 @@
+Retained all 111 prior check lines in the original order.
+boot-04	boot	an identity-encoded URL form can register a user
+boot-05	boot	reject compressed JSON and URL forms and unsupported request encodings
+boot-06	boot	malformed and oversized JSON produce controlled errors
+wh-sec01-01	webhook	Stripe verifies the exact JSON bytes, including whitespace
+Candidate count: 115

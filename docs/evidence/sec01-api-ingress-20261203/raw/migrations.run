@@ -1,0 +1,2 @@
+COMMAND=bash scripts/dev-db-env.sh --env-file /tmp/gym-sec01.k90sdfcP/gate.env npm run migration:run
+EXIT=0 ELAPSED_SECONDS=81
