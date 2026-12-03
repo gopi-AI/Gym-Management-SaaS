@@ -592,6 +592,8 @@ describe.each([
 ])('%s delayed logout', (_name, component) => {
   it.each(['success', '401', 'transport error'])('keeps real login B after old logout %s', async (outcome) => {
     seedSession('user-a', 'org-a');
+    const accessTokenA = getAccessToken();
+    expect(accessTokenA).toBeTruthy();
     queryBehaviour = () => Promise.resolve('A-secret');
     const logout = deferred<Response>();
     const sessionB = { accessToken: tokenFor('user-b'), refreshToken: 'refresh-b' };
@@ -608,7 +610,7 @@ describe.each([
     const [url, init] = fetchMock.mock.calls[0];
     const headers = new Headers(init.headers);
     expect(String(url)).toMatch(/\/v1\/auth\/logout$/);
-    expect(headers.get('Authorization')).toBe(`Bearer ${tokenFor('user-a')}`);
+    expect(headers.get('Authorization')).toBe(`Bearer ${accessTokenA}`);
     expect(headers.get('X-Organization-Id')).toBe('org-a');
     expect(JSON.parse(init.body)).toEqual({ refreshToken: 'refresh-user-a' });
 
@@ -641,6 +643,8 @@ describe.each([
 
 it('binds an actual member write to A and discards its completion after switching to B', async () => {
   seedSession('user-a', 'org-a');
+  const accessTokenA = getAccessToken();
+  expect(accessTokenA).toBeTruthy();
   const pending = deferred<Response>();
   const fetchMock = jest.fn().mockReturnValueOnce(pending.promise);
   globalThis.fetch = fetchMock;
@@ -664,7 +668,7 @@ it('binds an actual member write to A and discards its completion after switchin
   const headers = new Headers(init.headers);
   expect(String(url)).toMatch(/\/v1\/members$/);
   expect(init.method).toBe('POST');
-  expect(headers.get('Authorization')).toBe(`Bearer ${tokenFor('user-a')}`);
+  expect(headers.get('Authorization')).toBe(`Bearer ${accessTokenA}`);
   expect(headers.get('X-Organization-Id')).toBe('org-a');
   expect(JSON.parse(init.body)).toEqual({ first_name: 'Synthetic', last_name: 'Member' });
 
