@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { ApiError, useLogin, useRegister } from '@/lib';
+import { ApiError, assertTenantContext, getTenantCacheKey, SessionChangedError, useLogin, useRegister } from '@/lib';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import { CardBody, CardFooter, CardTitle } from '@/components/ui/Card';
@@ -37,6 +37,7 @@ export default function RegisterForm({ redirectTo = '/dashboard' }: RegisterForm
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    const tenantKey = getTenantCacheKey();
 
     try {
       await register.mutateAsync({
@@ -47,11 +48,13 @@ export default function RegisterForm({ redirectTo = '/dashboard' }: RegisterForm
         phone: form.phone || undefined,
       });
 
+      assertTenantContext(tenantKey);
       const session = await login.mutateAsync({
         email: form.email,
         password: form.password,
       });
 
+      assertTenantContext(tenantKey);
       if (session.accessToken && session.refreshToken) {
         persistSession({
           accessToken: session.accessToken,
@@ -70,6 +73,7 @@ export default function RegisterForm({ redirectTo = '/dashboard' }: RegisterForm
 
       router.push('/login');
     } catch (err) {
+      if (err instanceof SessionChangedError || getTenantCacheKey() !== tenantKey) return;
       setError(
         err instanceof ApiError
           ? err.message

@@ -11,21 +11,24 @@
  *
  * These tests deliberately drive the real `Providers` tree and the real
  * `apiRequest` client. They assert what is rendered and which credentials are
- * sent, not merely that a mock was called. The same file is used as the
- * negative control against the vulnerable baseline (d7775dfc); it must
- * therefore import only APIs that exist in both revisions.
+ * sent, and observe effects from real mutation hooks. The first 13 cases
+ * were originally exercised against the WP-01 checkpoint (d7775dfc).
  */
 
 import '@testing-library/jest-dom';
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Providers from '@/app/providers';
+import LoginForm from '@/components/auth/LoginForm';
+import RegisterForm from '@/components/auth/RegisterForm';
 import Navbar from '@/components/layout/Navbar';
 import Sidebar from '@/components/layout/Sidebar';
-import { apiRequest, setOrganizationId } from './api';
-import { queryKeys } from './hooks';
-import { clearTokens, setTokens } from './token-store';
+import { apiRequest, getOrganizationId, setOrganizationId } from './api';
+import { persistSession } from './auth-api';
+import { queryKeys, useCreateMember, useRetentionAnalysis } from './hooks';
+import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './token-store';
+import type { Member, RetentionAnalysisResponse } from './types';
 
 const mockRouterPush = jest.fn();
 
@@ -407,4 +410,272 @@ it('partitions query keys by organization and authenticated user', () => {
   setTokens({ accessToken: tokenFor('user-b'), refreshToken: 'refresh-user-b' });
   const userBKey = queryKeys.members.all;
   expect(userBKey).not.toEqual(organizationBKey);
+});
+
+const retentionResult: RetentionAnalysisResponse = {
+  organization_id: 'org-a',
+  retention_rate: 0.8,
+  total_members: 10,
+  at_risk_count: 0,
+  at_risk_members: [],
+  summary: 'old private analysis',
+  generated_at: '2026-12-03T00:00:00Z',
+};
+
+it.each([
+  { transition: 'tenant switch', outcome: 'success' },
+  { transition: 'tenant switch', outcome: 'failure' },
+  { transition: 'logout', outcome: 'success' },
+  { transition: 'logout/login', outcome: 'success' },
+  { transition: 'logout/login', outcome: 'failure' },
+  { transition: 'no transition', outcome: 'success' },
+  { transition: 'no transition', outcome: 'failure' },
+])('guards mutation effects on $transition with $outcome', async ({ transition, outcome }) => {
+  seedSession('user-a', 'org-a');
+  const member = deferred<Member>();
+  const analysis = deferred<RetentionAnalysisResponse>();
+  const memberStarted = jest.fn(() => member.promise);
+  const analysisStarted = jest.fn(() => analysis.promise);
+  const fetchMock = jest.fn().mockResolvedValue(mockResponse(200, {}));
+  globalThis.fetch = fetchMock;
+
+  const notification = jest.fn();
+  const success = jest.fn(() => {
+    notification('saved');
+    mockRouterPush('/members/new');
+    void apiRequest('/v1/members/follow-up');
+  });
+  const error = jest.fn(() => notification('failed'));
+  const settled = jest.fn();
+  const perCallSettled = jest.fn();
+  const operations: Promise<unknown>[] = [];
+  let activeClient!: ReturnType<typeof useQueryClient>;
+
+  function MutationProbe() {
+    const client = useQueryClient();
+    React.useEffect(() => { activeClient = client; }, [client]);
+    const create = useCreateMember({
+      mutationFn: memberStarted,
+      onSuccess: success,
+      onError: error,
+      onSettled: settled,
+    });
+    const analyze = useRetentionAnalysis({ mutationFn: analysisStarted });
+    return (
+      <button onClick={() => {
+        operations.push(
+          create.mutateAsync({ first_name: 'Synthetic', last_name: 'Member' }, {
+            onSettled: perCallSettled,
+          }).catch((reason: unknown) => reason),
+          analyze.mutateAsync({ orgId: 'org-a', payload: {} }).catch((reason: unknown) => reason),
+        );
+      }}>Start writes</button>
+    );
+  }
+
+  render(<Providers><MutationProbe /></Providers>);
+  const oldClient = activeClient;
+  const invalidate = jest.spyOn(oldClient, 'invalidateQueries');
+  const write = jest.spyOn(oldClient, 'setQueryData');
+  fireEvent.click(screen.getByRole('button', { name: 'Start writes' }));
+  await waitFor(() => {
+    expect(memberStarted).toHaveBeenCalledTimes(1);
+    expect(analysisStarted).toHaveBeenCalledTimes(1);
+  });
+
+  act(() => {
+    if (transition === 'tenant switch') setOrganizationId('org-b');
+    if (transition === 'logout' || transition === 'logout/login') {
+      setOrganizationId(null);
+      clearTokens();
+    }
+    if (transition === 'logout/login') {
+      persistSession({ accessToken: tokenFor('user-b'), refreshToken: 'refresh-b' });
+      setOrganizationId('org-b');
+    }
+  });
+
+  const transitioned = transition !== 'no transition';
+  if (transitioned) {
+    expect(activeClient).not.toBe(oldClient);
+    activeClient.setQueryData(['new-context'], 'new private data');
+  }
+
+  await act(async () => {
+    if (outcome === 'success') {
+      member.resolve({ id: 'same-id' } as Member);
+    } else {
+      member.reject(new Error('old private error'));
+    }
+    analysis.resolve(retentionResult);
+    await Promise.all(operations);
+  });
+
+  if (transitioned) {
+    expect(invalidate).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+    expect(activeClient.getQueryData(['new-context'])).toBe('new private data');
+    expect(oldClient.getQueryCache().getAll()).toEqual([]);
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    expect(settled).not.toHaveBeenCalled();
+    expect(perCallSettled).not.toHaveBeenCalled();
+    expect(notification).not.toHaveBeenCalled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await Promise.all(operations)).toEqual([
+      expect.objectContaining({ name: 'SessionChangedError' }),
+      expect.objectContaining({ name: 'SessionChangedError' }),
+    ]);
+  } else {
+    expect(settled).toHaveBeenCalledTimes(1);
+    expect(perCallSettled).toHaveBeenCalledTimes(1);
+    expect(notification).toHaveBeenCalledWith(outcome === 'success' ? 'saved' : 'failed');
+    expect(activeClient.getQueryData(queryKeys.ai.retentionAnalysis('org-a', {}))).toEqual(retentionResult);
+    if (outcome === 'success') {
+      expect(invalidate).toHaveBeenCalledTimes(1);
+      expect(mockRouterPush).toHaveBeenCalledWith('/members/new');
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } else {
+      expect(error).toHaveBeenCalledWith(expect.objectContaining({ message: 'old private error' }),
+        expect.anything(), undefined, expect.anything());
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+  }
+});
+
+it('prevents an old mutation from sending a request after its onMutate wait', async () => {
+  seedSession('user-a', 'org-a');
+  const entered = deferred<void>();
+  const resume = deferred<void>();
+  let operation!: Promise<unknown>;
+  const fetchMock = jest.fn().mockResolvedValue(mockResponse(200, { id: 'same-id' }));
+  globalThis.fetch = fetchMock;
+
+  function ProbeMutation() {
+    const mutation = useCreateMember({ onMutate: () => { entered.resolve(); return resume.promise; } });
+    return <button onClick={() => {
+      operation = mutation.mutateAsync({ first_name: 'Synthetic', last_name: 'Member' })
+        .catch((reason: unknown) => reason);
+    }}>Start member creation</button>;
+  }
+
+  render(<Providers><ProbeMutation /></Providers>);
+  fireEvent.click(screen.getByRole('button', { name: 'Start member creation' }));
+  await entered.promise;
+  act(() => setOrganizationId('org-b'));
+  await act(async () => { resume.resolve(); await operation; });
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(await operation).toMatchObject({ name: 'SessionChangedError' });
+});
+
+it('abandons the real registration-to-login follow-up after a session transition', async () => {
+  const registration = deferred<Response>();
+  const fetchMock = jest.fn().mockReturnValueOnce(registration.promise);
+  globalThis.fetch = fetchMock;
+  render(<Providers><RegisterForm /></Providers>);
+  fireEvent.submit(screen.getByRole('button', { name: 'Create account' }).closest('form')!);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/v1\/auth\/register$/);
+
+  act(() => persistSession({ accessToken: tokenFor('user-b'), refreshToken: 'refresh-b' }));
+  await act(async () => { registration.resolve(mockResponse(201, {})); });
+
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(getRefreshToken()).toBe('refresh-b');
+  expect(mockRouterPush).not.toHaveBeenCalled();
+});
+
+describe.each([
+  ['Navbar', <Navbar key="navbar" userName="Alice" />],
+  ['Sidebar', <Sidebar key="sidebar" userName="Alice" userRole="Administrator" />],
+])('%s delayed logout', (_name, component) => {
+  it.each(['success', '401', 'transport error'])('keeps real login B after old logout %s', async (outcome) => {
+    seedSession('user-a', 'org-a');
+    queryBehaviour = () => Promise.resolve('A-secret');
+    const logout = deferred<Response>();
+    const sessionB = { accessToken: tokenFor('user-b'), refreshToken: 'refresh-b' };
+    const fetchMock = jest.fn()
+      .mockReturnValueOnce(logout.promise)
+      .mockResolvedValueOnce(mockResponse(200, sessionB))
+      .mockResolvedValue(mockResponse(200, {}));
+    globalThis.fetch = fetchMock;
+    renderWithProviders(<>{component}<LoginForm /></>);
+    expect(await screen.findByText('probe-data:A-secret')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Sign out'));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const [url, init] = fetchMock.mock.calls[0];
+    const headers = new Headers(init.headers);
+    expect(String(url)).toMatch(/\/v1\/auth\/logout$/);
+    expect(headers.get('Authorization')).toBe(`Bearer ${tokenFor('user-a')}`);
+    expect(headers.get('X-Organization-Id')).toBe('org-a');
+    expect(JSON.parse(init.body)).toEqual({ refreshToken: 'refresh-user-a' });
+
+    queryBehaviour = () => Promise.resolve('B-secret');
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'user-b@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith('/dashboard'));
+    expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/v1\/auth\/login$/);
+    act(() => setOrganizationId('org-b'));
+    expect(await screen.findByText('probe-data:B-secret')).toBeInTheDocument();
+    mockRouterPush.mockClear();
+
+    await act(async () => {
+      if (outcome === 'transport error') {
+        logout.reject(new Error('old network failure'));
+      } else {
+        logout.resolve(mockResponse(outcome === 'success' ? 200 : 401));
+      }
+    });
+
+    expect(getAccessToken()).toBe(sessionB.accessToken);
+    expect(getRefreshToken()).toBe(sessionB.refreshToken);
+    expect(getOrganizationId()).toBe('org-b');
+    expect(screen.getByText('probe-data:B-secret')).toBeInTheDocument();
+    expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+    expect(mockRouterPush).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+it('binds an actual member write to A and discards its completion after switching to B', async () => {
+  seedSession('user-a', 'org-a');
+  const pending = deferred<Response>();
+  const fetchMock = jest.fn().mockReturnValueOnce(pending.promise);
+  globalThis.fetch = fetchMock;
+  const onSuccess = jest.fn();
+  const onError = jest.fn();
+  const onSettled = jest.fn();
+  let observed!: Promise<unknown>;
+
+  function CreateProbe() {
+    const create = useCreateMember({ onSuccess, onError, onSettled });
+    return <button onClick={() => {
+      observed = create.mutateAsync({ first_name: 'Synthetic', last_name: 'Member' })
+        .catch((error: unknown) => error);
+    }}>Create member</button>;
+  }
+
+  render(<Providers><CreateProbe /></Providers>);
+  fireEvent.click(screen.getByRole('button', { name: 'Create member' }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  const [url, init] = fetchMock.mock.calls[0];
+  const headers = new Headers(init.headers);
+  expect(String(url)).toMatch(/\/v1\/members$/);
+  expect(init.method).toBe('POST');
+  expect(headers.get('Authorization')).toBe(`Bearer ${tokenFor('user-a')}`);
+  expect(headers.get('X-Organization-Id')).toBe('org-a');
+  expect(JSON.parse(init.body)).toEqual({ first_name: 'Synthetic', last_name: 'Member' });
+
+  act(() => setOrganizationId('org-b'));
+  await act(async () => {
+    pending.resolve(mockResponse(201, { id: 'same-id' }));
+    await observed;
+  });
+  expect(await observed).toMatchObject({ name: 'SessionChangedError' });
+  expect(onSuccess).not.toHaveBeenCalled();
+  expect(onError).not.toHaveBeenCalled();
+  expect(onSettled).not.toHaveBeenCalled();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });

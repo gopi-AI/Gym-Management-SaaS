@@ -14,6 +14,7 @@ import {
   getAccessToken,
   getRefreshToken,
   getSessionCacheKey,
+  newLifecycleGeneration,
   setTokens,
   subscribeSession,
 } from './token-store';
@@ -24,13 +25,14 @@ export const API_BASE_URL =
 
 /** Reads the currently selected organization id (set by the org switcher). */
 const ORG_ID_KEY = 'gym.organizationId';
+const ORG_CONTEXT_KEY = 'gym.organizationContext';
 const organizationListeners = new Set<() => void>();
 
 /** Subscribe to organization changes in this tab and other browser tabs. */
 export function subscribeOrganizationId(listener: () => void): () => void {
   organizationListeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key === ORG_ID_KEY || event.key === null) listener();
+    if (event.key === ORG_ID_KEY || event.key === ORG_CONTEXT_KEY || event.key === null) listener();
   };
   if (typeof window !== 'undefined') {
     window.addEventListener('storage', onStorage);
@@ -43,13 +45,30 @@ export function subscribeOrganizationId(listener: () => void): () => void {
   };
 }
 
-/**
- * Stable cache partition for the authenticated session AND selected tenant.
- * A login/logout, a different user, or an organization change produces a new
- * key; a same-user token refresh does not.
- */
+interface OrganizationContext {
+  id: string | null;
+  generation: string | null;
+}
+
+function getOrganizationContext(): OrganizationContext {
+  if (typeof window === 'undefined') return { id: null, generation: null };
+  const stored = window.localStorage.getItem(ORG_CONTEXT_KEY);
+  if (stored !== null) {
+    try {
+      const context = JSON.parse(stored) as OrganizationContext | null;
+      if (context && (context.id === null || typeof context.id === 'string')
+        && typeof context.generation === 'string') return context;
+    } catch {
+      // Fall back to the legacy selection if the metadata cannot be read.
+    }
+  }
+  return { id: window.localStorage.getItem(ORG_ID_KEY), generation: null };
+}
+
+/** Partition by the current session and the specific visit to the selected tenant. */
 export function getTenantCacheKey(): string {
-  return `${getSessionCacheKey()}:${getOrganizationId() ?? 'no-organization'}`;
+  const { id, generation } = getOrganizationContext();
+  return JSON.stringify([getSessionCacheKey(), generation, id]);
 }
 
 /** Subscribe to either half of the tenant cache key. */
@@ -63,12 +82,15 @@ export function subscribeTenantCache(listener: () => void): () => void {
 }
 
 export function getOrganizationId(): string | null {
-  if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(ORG_ID_KEY);
+  return getOrganizationContext().id;
 }
 
 export function setOrganizationId(orgId: string | null): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || getOrganizationId() === orgId) return;
+  // Publish the id and generation together so peer tabs cannot observe a half transition.
+  const context: OrganizationContext = { id: orgId, generation: newLifecycleGeneration() };
+  window.localStorage.setItem(ORG_CONTEXT_KEY, JSON.stringify(context));
+  // Keep the plain legacy key readable by existing clients of the organization picker.
   if (orgId) {
     window.localStorage.setItem(ORG_ID_KEY, orgId);
   } else {
@@ -109,16 +131,17 @@ export class ApiError extends Error {
 }
 
 /**
- * A request that was started under one authenticated session/tenant attempted
- * to continue (refresh or retry) after the session or tenant changed. It must
- * not be replayed under the new credentials; the caller's UI is already being
- * replaced by the new session's tree, so the error is not user-facing.
+ * The operation outlived the frontend context that originated it.
  */
 export class SessionChangedError extends Error {
   constructor() {
     super('Authentication session changed while the request was in flight');
     this.name = 'SessionChangedError';
   }
+}
+
+export function assertTenantContext(tenantKey: string): void {
+  if (getTenantCacheKey() !== tenantKey) throw new SessionChangedError();
 }
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
@@ -132,10 +155,8 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
 }
 
 /**
- * The exact session and tenant a request started under. The token pair is
- * captured, not re-read at retry time, and both keys are checked before any
- * refresh/retry so a request can never be replayed under a different user or
- * organization.
+ * The originating session and tenant. A retry can use a rotated access token
+ * only after confirming that the original context is still current.
  */
 interface RequestSession {
   accessToken: string | null;
@@ -222,7 +243,11 @@ async function performRequest(
   });
 }
 
-let refreshPromise: { sessionKey: string; promise: Promise<RefreshResult> } | null = null;
+let refreshPromise: {
+  sessionKey: string;
+  refreshToken: string | null;
+  promise: Promise<RefreshResult>;
+} | null = null;
 
 /**
  * Outcome of an attempt to rotate the access token.
@@ -296,9 +321,10 @@ async function refreshAccessToken(
   }
   if (!tokens?.accessToken || !tokens?.refreshToken) return malformed();
 
-  // The user session can end or change while the refresh is in flight. Never
-  // overwrite the new session's tokens with this session's response.
-  if (getSessionCacheKey() !== sessionKey) {
+  // Rotation belongs to the session. If the user only switched organizations,
+  // commit the pair so that the session can still use its rotated credential.
+  // The initiating request must separately pass its tenant check to retry.
+  if (getSessionCacheKey() !== sessionKey || getRefreshToken() !== refreshToken) {
     return { outcome: 'rejected' };
   }
 
@@ -307,7 +333,10 @@ async function refreshAccessToken(
 }
 
 function refreshFor(session: RequestSession): Promise<RefreshResult> {
-  if (refreshPromise?.sessionKey === session.sessionKey) {
+  if (
+    refreshPromise?.sessionKey === session.sessionKey &&
+    refreshPromise.refreshToken === session.refreshToken
+  ) {
     return refreshPromise.promise;
   }
 
@@ -317,18 +346,21 @@ function refreshFor(session: RequestSession): Promise<RefreshResult> {
       refreshPromise = null;
     }
   });
-  refreshPromise = { sessionKey: session.sessionKey, promise };
+  refreshPromise = { sessionKey: session.sessionKey, refreshToken: session.refreshToken, promise };
   return promise;
 }
 
 function currentSession(): RequestSession {
-  return {
+  const tenantKey = getTenantCacheKey();
+  const session = {
     accessToken: getAccessToken(),
     refreshToken: getRefreshToken(),
     organizationId: getOrganizationId(),
     sessionKey: getSessionCacheKey(),
-    tenantKey: getTenantCacheKey(),
+    tenantKey,
   };
+  assertTenantContext(tenantKey);
+  return session;
 }
 
 /**
@@ -341,57 +373,72 @@ function currentSession(): RequestSession {
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const session = options.skipAuth ? null : currentSession();
-  let res = await performRequest(path, options, session);
-
-  // Refresh once on an expired access token, then retry the original request.
-  if (res.status === 401 && !options.skipAuth && !options.skipRefresh && session) {
-    if (getTenantCacheKey() !== session.tenantKey) {
-      throw new SessionChangedError();
+  const assertCurrent = () => {
+    if (session) assertTenantContext(session.tenantKey);
+  };
+  const send = async () => {
+    assertCurrent();
+    try {
+      const response = await performRequest(path, options, session);
+      assertCurrent();
+      return response;
+    } catch (error) {
+      assertCurrent();
+      throw error;
     }
+  };
+  let res = await send();
 
-    // Another request in the same session may already have refreshed. Prefer
-    // its access token rather than rotating the (possibly blacklisted) refresh
-    // token a second time.
+  if (res.status === 401 && !options.skipRefresh && session) {
+    assertCurrent();
+
+    // A same-session refresh may have completed since the request was sent.
     const latestAccess = getAccessToken();
     if (latestAccess && latestAccess !== session.accessToken) {
       session.accessToken = latestAccess;
-      res = await performRequest(path, options, session);
+      res = await send();
     } else {
       const refresh = await refreshFor(session);
+      assertCurrent();
 
-      if (getTenantCacheKey() !== session.tenantKey) {
-        throw new SessionChangedError();
-      }
-
-      if (refresh.outcome === 'refreshed') {
-        session.accessToken = refresh.accessToken;
-        res = await performRequest(path, options, session);
+      const rotatedAccess = getAccessToken();
+      if (refresh.outcome === 'refreshed' || (rotatedAccess && rotatedAccess !== session.accessToken)) {
+        session.accessToken = rotatedAccess;
+        res = await send();
       } else if (refresh.outcome === 'unavailable') {
-        // The backend never declared the session invalid, so do not report it
-        // as one: surface the refresh failure itself rather than the stale 401
-        // that triggered the refresh. The tokens are still in place, so a later
-        // retry can still succeed once the backend recovers.
         throw refresh.error;
       } else {
-        // The refresh token is rejected, or there was nothing to rotate with.
-        // Clear only the session that made this request.
-        if (getSessionCacheKey() === session.sessionKey) {
+        const error = await parseError(res);
+        assertCurrent();
+        // Another tab may have rotated the token while the 401 body was read.
+        if (getRefreshToken() === session.refreshToken && getAccessToken() === session.accessToken) {
           clearTokens();
+          setOrganizationId(null);
         }
-        // Fall through and report the original 401 below.
+        throw error;
       }
     }
   }
 
   if (!res.ok) {
-    throw await parseError(res);
+    const error = await parseError(res);
+    assertCurrent();
+    throw error;
   }
 
   if (res.status === 204) {
+    assertCurrent();
     return undefined as T;
   }
 
-  const text = await res.text();
+  let text: string;
+  try {
+    text = await res.text();
+  } catch (error) {
+    assertCurrent();
+    throw error;
+  }
+  assertCurrent();
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
