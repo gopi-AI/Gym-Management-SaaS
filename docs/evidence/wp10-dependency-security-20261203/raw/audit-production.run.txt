@@ -1,0 +1,4 @@
+START 2026-12-03T18:15:38+05:30
+COMMAND npm audit --omit=dev --json
+END 2026-12-03T18:15:51+05:30
+EXIT 1

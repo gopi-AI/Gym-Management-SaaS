@@ -1,5 +1,15 @@
 # Execution state
 
+## WP-10 checkpoint on 3 December 2026 — dependency security
+
+**Measured identity and scope.** Preflight was clean on `integration/continuation-20261201` at `ac88848904e5ea39a2fd2d80825f7cc8cc136dfb`, tree `5e403db014e8d8e5c4f9d61535f216a6936270ac`, zero behind and 23 ahead of local main. The verified source remains `6370538a09d6591640acc485244253f628f815ed`, tree `3c4a36c7d86632cce4053e75d3269db457ea24f1`. Manifest, lockfile, configuration, source and migration checks found no changes. The original, both isolated implementation worktrees and both DEF-26 worktrees matched their WP-10 preflight signatures. [Evidence report](evidence/wp10-dependency-security-20261203/README.md)
+
+**Measured dependency findings.** A shared npm v3 lock covers the root API, standalone Next workspace and shared contracts workspace. Node 24.20.0 and npm 11.19.0 produced 33 full package entries (4 critical, 19 high, 10 moderate) and 21 omit-dev entries (3 critical, 8 high, 10 moderate). The deduplicated register records 55 full and 47 production advisory IDs. Historical 32 is the earlier npm package tally. Installed and lock inventories agree wherever both have a node. Sixty-six lock-only entries are optional. Root typecheck and lint exited 0. HTTP gate inventory confirms 111 checks. Runtime gate evidence remains the accepted WP-09 result of 111/111. [Register](evidence/wp10-dependency-security-20261203/register.md)
+
+**Exposure and gate effect.** F-46 is OPEN. High-severity compressed body parsing is reachable before API authentication in the inspected production design. Critical Next.js/native image and proxy-trust exposure depends on deploy and ingress prerequisites. Critical Windows command spawning is outside inspected Linux paths and the Handlebars critical findings are in development tooling. Actual release images, frontend deployment, native package provenance, production scans and SBOM remain UNVERIFIED. R35 remains PARTIAL. Dependency security fails the release condition. Tenant security, API/frontend integration and deployment/rollback readiness remain PARTIAL, with WP-09 accepted in scope.
+
+**Proposed next authorization.** SEC-01 API ingress dependency remediation before P0-03. SEC-02 Next/sharp remediation separately before pilot. The owner also needs to approve pilot ingress topology, release artifact evidence, and any subsequent CI policy or time-limited exception. Existing owner-gated decisions remain recorded. No exception has been accepted. Pilot and production remain **NO-GO**. [Sequenced remediation and regression gates](evidence/wp10-dependency-security-20261203/remediation-and-fitness.md)
+
 ## WP-09 checkpoint on 3 December 2026 — tenant resource ownership
 
 **Measured source identity.** Campaign branch `integration/continuation-20261201` started at `790658fd1f3350487e1572d4e75351d03efe13d3`, clean and 21 commits ahead of `main`. Verified source/test commit `6370538a09d6591640acc485244253f628f815ed`, tree `3c4a36c7d86632cce4053e75d3269db457ea24f1`. The original, both isolated campaign implementation worktrees and both DEF-26 worktrees matched their preflight preservation snapshots. [WP-09 evidence](evidence/wp09-tenant-ownership-20261203/README.md)
@@ -156,9 +166,9 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 | Observability | PARTIAL | pino structured logs, Sentry and a health endpoint [M] | No metrics, tracing, alerting or dependency-checking readiness probe; health can pass while PostgreSQL and Redis are down |
 | Backup and disaster recovery | BLOCKED | Design documents only; no backup, restore, PITR or drill has been executed [M] | Level 2 operational validation requires explicit owner authorization |
 | Performance and load testing | BLOCKED | No load, capacity or latency test executed; scale targets unverified [M] | Requires authorization and dedicated infrastructure; page caps and outbox scan are known risks |
-| Deployment and rollback readiness | PARTIAL | CI workflow, Dockerfile and the local gate exist [M/R] | No staging or production deployment, no post-deploy smoke, no rehearsed rollback, no external secret management |
+| Deployment and rollback readiness | PARTIAL | CI workflow, Dockerfile and 111-check local gate exist [M/R]. WP-10 verified the packaging design and advisory scope [M] | Current release digests and scans, SBOM, staging/production smoke, rollback rehearsal and external secret management remain unverified |
 
-**Preliminary program assessment.** Pilot and production remain NO-GO. Remaining blockers include foreign-member authorization, consumer idempotency and producer transactionality, token-storage/XSS risk, audit logging, backup/recovery, full-stack browser integration and performance evidence.
+**Preliminary program assessment.** Pilot and production remain NO-GO. Remaining blockers include F-46 dependency remediation and release-artifact assurance, tenant authorization outside accepted WP-09 scope, consumer idempotency and producer transactionality, token-storage/XSS risk, audit logging, backup/recovery, full-stack browser integration and performance evidence.
 
 ### Owner decisions surfaced by this checkpoint
 
