@@ -1,0 +1,26 @@
+[WP-02A verified PostgreSQL identity] {"db":"wp02a_upgrade","username":"wp02a_fixture","system":"7715536884156842018","version":"160015"}
+{"label":"upgrade-invalid-balance","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":1,"durationMs":1036}
+{"label":"upgrade-malformed-history","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":1,"durationMs":3962}
+{"label":"upgrade-recovery","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":1985}
+{"label":"upgrade-repeat","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":824}
+{"label":"upgrade-forward-only","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:revert"],"exit":1,"durationMs":786}
+{
+  "historicalRecordDigest": "e8763472c86be98da36da35213e5951c555ddae6667d0dedb0bce35e2db1dcc3",
+  "migrationsBefore": 59,
+  "migrationsAfter": 60,
+  "backfilledLedgerSigns": 0,
+  "migrationSnapshot": {
+    "held": 3,
+    "ignored": 1,
+    "deliveries": 4
+  },
+  "verifiedHistoricalAward": 1,
+  "heldOldSuccessAndDeadLetter": 2,
+  "checkoutIgnored": 1,
+  "duplicateAward": 0,
+  "rollback": "forward-only, both failed upgrades rolled back"
+}
+
+real	0m12.879s
+user	0m6.025s
+sys	0m0.754s

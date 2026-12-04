@@ -1,5 +1,7 @@
 # WP-02A loyalty idempotency and balance integrity assessment
 
+The owner subsequently approved and authorized WP-02A. This file preserves the original assessment and proposal. [Implementation, verification and cutover evidence](IMPLEMENTATION.md)
+
 5 December 2026. **Read-only assessment of the closed SEC-03A checkpoint.** Proposed WP-02A scope is attendance award idempotency, error propagation, expiry and adjustment consistency, and existing tenant controls. Source changes, migrations, data repair and new tests require a separate execution authorization. Rewards redemption remains separately deferred. Pilot and production remain **NO-GO**.
 
 ## A–B. Verified campaign baseline and governing decisions

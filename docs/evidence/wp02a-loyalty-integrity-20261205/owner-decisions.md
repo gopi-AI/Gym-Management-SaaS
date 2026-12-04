@@ -20,3 +20,24 @@ The approved D4 and D5 invariants bind any implementation. This matrix asks for 
 ## Decisions to record before execution
 
 Confirm the outstanding decisions in LD-01, LD-02, LD-07, LD-08 and LD-10, and authorize the migration scope under LD-12. Retain the existing adjustment API and P2-08 authority under LD-03/09. If stakeholders require rewards redemption, a new public contract, production rule provisioning, stacking or historical repair, define a separately authorized scope. OD-02, OD-03, the nine unrecovered original OD entries and the 63 role-grant decisions are independent of this bounded assessment. [Acceptance plan](verification-plan.md)
+
+## Owner execution amendment of 5 December 2026
+
+The owner explicitly approved bounded WP-02A in **FINAL OWNER APPROVAL — WP-02A Decision and Execution Amendment**. The amendment takes precedence over conflicting wording in the original execution prompt. [Verified implementation and remaining gates](IMPLEMENTATION.md)
+
+| Decision | Approved disposition |
+|---|---|
+| LD-01 | One unambiguous active check-in rule. Multiple applicable rules fail and follow the existing retry/dead-letter path. Only granted attendance check-ins earn in this slice. |
+| LD-02 | FIFO across all eligible expiring and non-expiring credits by creation time and stable ledger ID. |
+| LD-03 | Retain all-or-nothing adjustment, 409 for insufficient eligible credit and scoped 404. Any rewards-redemption policy requires its own authorization. |
+| LD-04 | Enforce nonnegative balances and bounded remainders. Hold incompatible historical records. |
+| LD-05 | Expire only the current unconsumed, due remainder, at most once for each credit. |
+| LD-06 | Serialize award, adjustment and expiry under the common account lock and then affected credit locks. |
+| LD-07 | Strict expiry before one authoritative PostgreSQL cutoff captured under lock. Equality stays eligible. Use half-open UTC occurrence days for old and new awards and keep the default and configured expiry duration. |
+| LD-08 | Preserve history. Recognize attributable awards and hold ambiguous or inconsistent records. Fail safely if a mandatory migration constraint is violated. Inspection is limited to synthetic fixtures and permitted existing evidence. |
+| LD-09 | Retain existing authority, idempotency, actor, reason, response, signed internal audit delta and lifetime behavior. Positive adjustments remain non-expiring. |
+| LD-10 | Apply the active rule at first successful processing. Previously committed awards and legitimate no-rule or cap results stay stable through rule changes. |
+| LD-11 | Preserve at-least-once delivery, lease-scoped acknowledgement and explicit failures on configuration, integrity or database errors. |
+| LD-12 | One forward migration. Durable logical activity and delivery identities are scoped to the tenant. Every accepted envelope stays bound to its activity. Receipt, business effects and outgoing event commit atomically. |
+
+Historical balance repair, production rule provisioning, live rewards redemption, workout activation, shared inbox redesign, new grants, operational execution and WP-02B require separate authority. D1–D13 and AD-01–AD-10 retain their approvals. OD-02, OD-03 and the 63 individual grant dispositions remain open. The original wording and approval provenance of OD-04, OD-07, OD-09, OD-10, OD-11, OD-15, OD-16, OD-17 and OD-18 remain unresolved. [Existing owner register](../p003b1-permission-provisioning-20261204/owner-decisions.md)
