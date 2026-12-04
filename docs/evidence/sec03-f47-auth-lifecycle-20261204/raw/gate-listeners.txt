@@ -1,0 +1,8 @@
+raw/api-gate.stderr:1:[SEC-03 verified PostgreSQL identity] {"db":"postgres","username":"sec03","system":"7715451127920197666","version":"160015"}
+raw/api-gate.stderr:2:[SEC-03 local bind] 127.0.0.1:46413
+raw/api-gate.stderr:3:[SEC-03 verified PostgreSQL identity] {"db":"gym_gate_sec03_79ejojeh","username":"sec03","system":"7715451127920197666","version":"160015"}
+raw/api-gate.stderr:6:[SEC-03 local bind] 127.0.0.1:35171
+gate.local.log:1:[SEC-03 verified PostgreSQL identity] {"db":"gym_gate_sec03_79ejojeh","username":"sec03","system":"7715451127920197666","version":"160015"}
+gate.local.log:2:[SEC-03 local bind] 127.0.0.1:46413
+gate.local.log:461:[SEC-03 verified PostgreSQL identity] {"db":"gym_gate_sec03_79ejojeh","username":"sec03","system":"7715451127920197666","version":"160015"}
+gate.local.log:462:[SEC-03 local bind] 127.0.0.1:35171

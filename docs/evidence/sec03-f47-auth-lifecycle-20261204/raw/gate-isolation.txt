@@ -1,0 +1,3 @@
+PRECHECK 7715451127920197666|postgres|sec03|160015
+PRECHECK 7715451127920197666|postgres|sec03|160015
+POSTCHECK gate database absent; scratch Redis DB 15 empty; no gate storage remains

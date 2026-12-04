@@ -1,0 +1,11 @@
+Limit  (cost=0.14..8.15 rows=1 width=532) (actual rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Index Scan using "PK_5b0db5ab78aca60c44a8e7eb93a" on "IDENTITY_USERS"  (cost=0.14..8.15 rows=1 width=532) (actual rows=1 loops=1)
+        Index Cond: (id = '67977cae-ca17-4d89-97c1-25019503e471'::uuid)
+        Filter: is_active
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=82
+Planning Time: 3.455 ms
+Execution Time: 0.101 ms
+Single lookup measured on the local synthetic database. No load or production latency claim.

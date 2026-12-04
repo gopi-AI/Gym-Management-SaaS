@@ -1,0 +1,153 @@
+api-gate
+COMMAND npm run api:gate -- --env-path=/tmp/gym-sec03.79EjOJeH/gate.env --scratch-name=gym_gate_sec03_79ejojeh --redis-db=15 --built --boot-timeout-ms=150000 --log=/tmp/gym-sec03.79EjOJeH/gate.local.log
+EXIT=0 ELAPSED_SECONDS=121
+
+backend-build
+COMMAND env GIT_REVISION=61761ec1192634d12b7091432d0fcd86eaafeed8 npm run build
+EXIT=0 ELAPSED_SECONDS=25
+
+baseline-f47-http
+COMMAND npm run api:gate -- --env-path=/tmp/gym-sec03.79EjOJeH-baseline/fixture.env --scratch-name=gym_gate_sec03_79ejojeh_base --redis-db=13 --built --boot-timeout-ms=150000 --only=seed\,auth-lifecycle --log=/tmp/gym-sec03.79EjOJeH-baseline/baseline-app.fixture.log
+EXIT=1 ELAPSED_SECONDS=87
+
+baseline-production-build
+COMMAND env GIT_REVISION=61761ec1192634d12b7091432d0fcd86eaafeed8 npm run build
+EXIT=0 ELAPSED_SECONDS=15
+
+behavior-migrate
+TARGET=sec03_behavior_verified HOST=127.0.0.1:32772 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=74119
+
+behavior
+COMMAND node behavior.cjs
+EXIT=0 ELAPSED_SECONDS=95
+
+catalog-fitness
+COMMAND node -
+EXIT=0 ELAPSED_SECONDS=64
+
+catalog-migrate
+TARGET=p003b2_sec03_fresh HOST=127.0.0.1:32772 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=61018
+
+catalog-verifier
+TARGET=p003b2_sec03_fresh HOST=127.0.0.1:32772 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/catalog-57-reference.json --fresh
+EXIT=0 ELAPSED_MS=327
+
+contracts-build
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0 ELAPSED_SECONDS=12
+
+focused-auth
+COMMAND npm test -- --runInBand --runTestsByPath src/app.boot.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/shared/auth/permissions.guard.spec.ts src/shared/cache/service-unavailable-retry.filter.spec.ts src/shared/throttling/public-route-coverage.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts src/identity/services/auth.service.spec.ts src/identity/services/session-security.spec.ts src/identity/services/identity.service.spec.ts
+EXIT=0 ELAPSED_SECONDS=27
+
+guard-mutant-active
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/jwt-auth.guard.spec.ts -t accepts\ an\ access-token\ JWT
+EXIT=0 ELAPSED_SECONDS=29
+
+guard-mutant-behavior
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/jwt-auth.guard.spec.ts
+EXIT=1 ELAPSED_SECONDS=39
+
+guard-mutant-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=23
+
+identity-query-plan
+COMMAND node -
+EXIT=0 ELAPSED_SECONDS=1
+
+initial-backend-build
+COMMAND env GIT_REVISION=61761ec1192634d12b7091432d0fcd86eaafeed8 npm run build
+EXIT=0 ELAPSED_SECONDS=37
+
+initial-baseline-f47-http
+COMMAND npm run api:gate -- --env-path=/tmp/gym-sec03.79EjOJeH-baseline/fixture.env --scratch-name=gym_gate_sec03_79ejojeh_base --redis-db=13 --built --boot-timeout-ms=150000 --only=auth-lifecycle --log=/tmp/gym-sec03.79EjOJeH-baseline/baseline-app.fixture.log
+EXIT=3 ELAPSED_SECONDS=32
+
+initial-behavior
+COMMAND node behavior.cjs
+EXIT=1 ELAPSED_SECONDS=2
+
+initial-focused-auth
+COMMAND npm test -- --runInBand --runTestsByPath src/app.boot.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/shared/auth/permissions.guard.spec.ts src/shared/cache/service-unavailable-retry.filter.spec.ts src/shared/throttling/public-route-coverage.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts src/identity/services/auth.service.spec.ts src/identity/services/session-security.spec.ts src/identity/services/identity.service.spec.ts
+EXIT=1 ELAPSED_SECONDS=37
+
+initial-guard-mutant-behavior
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/jwt-auth.guard.ts.spec.ts
+EXIT=1 ELAPSED_SECONDS=5
+
+initial-migration-loader
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+EXIT=1 ELAPSED_SECONDS=14
+
+initial-wp03a-browser-production
+COMMAND bash browser-production.sh
+EXIT=1 ELAPSED_SECONDS=107
+
+interim-baseline-f47-http
+COMMAND npm run api:gate -- --env-path=/tmp/gym-sec03.79EjOJeH-baseline/fixture.env --scratch-name=gym_gate_sec03_79ejojeh_base --redis-db=13 --built --boot-timeout-ms=150000 --only=seed\,auth-lifecycle --log=/tmp/gym-sec03.79EjOJeH-baseline/baseline-app.fixture.log
+
+migration-loader
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+EXIT=0 ELAPSED_SECONDS=14
+
+outbox-migrate
+COMMAND npm run migration:run
+EXIT=0 ELAPSED_SECONDS=47
+
+outbox-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox-lease.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=27
+
+pg-regression-migrate
+COMMAND npm run migration:run
+EXIT=0 ELAPSED_SECONDS=39
+
+pg-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts src/shared/auth/def-15-cache-hang.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=132
+
+refresh-mutant-behavior
+COMMAND npm test -- --runInBand --runTestsByPath src/identity/services/session-security.spec.ts -t denies\ a\ delayed\ refresh
+EXIT=1 ELAPSED_SECONDS=23
+
+refresh-mutant-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=31
+
+root-lint-final
+COMMAND npm run lint
+EXIT=0 ELAPSED_SECONDS=16
+
+root-lint
+COMMAND npm run lint
+EXIT=0 ELAPSED_SECONDS=36
+
+root-typecheck-final
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=21
+
+root-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=42
+
+web-jest
+COMMAND npm test -w @gym-management/web -- --runInBand
+EXIT=0 ELAPSED_SECONDS=33
+
+web-typecheck
+COMMAND npm run typecheck -w @gym-management/web
+EXIT=0 ELAPSED_SECONDS=31
+
+wp03a-browser-production
+COMMAND bash browser-production.sh
+EXIT=0 ELAPSED_SECONDS=37
+
+wp03a-browser
+COMMAND bash browser.sh
+EXIT=1 ELAPSED_SECONDS=298

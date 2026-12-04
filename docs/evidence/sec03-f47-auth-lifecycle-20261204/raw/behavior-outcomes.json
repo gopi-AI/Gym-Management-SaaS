@@ -1,0 +1,68 @@
+[
+  {
+    "check": "active, rotation, logout, expired and invalid",
+    "observed": [
+      200,
+      200,
+      401,
+      200,
+      200,
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  {
+    "check": "deleted account access and refresh",
+    "observed": [
+      401,
+      401
+    ]
+  },
+  {
+    "check": "unresolved reactivation with original unrevoked tokens",
+    "observed": {
+      "inactive": [
+        401,
+        401
+      ],
+      "after": [
+        200,
+        200
+      ]
+    }
+  },
+  {
+    "check": "committed deactivation during refresh rotation",
+    "observed": {
+      "delayed": 401,
+      "oldRefreshAfterReactivation": 401
+    }
+  },
+  {
+    "check": "already-authenticated write versus post-commit request",
+    "observed": {
+      "inFlight": 201,
+      "subsequent": 401,
+      "businessDelta": 1,
+      "outboxDelta": 1,
+      "deniedDelta": 0
+    }
+  },
+  {
+    "check": "identity database unavailable",
+    "observed": {
+      "access": 503,
+      "refresh": 503,
+      "retryAfter": 5
+    }
+  },
+  {
+    "check": "credential log redaction",
+    "observed": {
+      "tokensChecked": 15,
+      "credentialMatches": 0
+    }
+  }
+]

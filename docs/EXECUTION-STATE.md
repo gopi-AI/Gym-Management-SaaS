@@ -1,5 +1,13 @@
 # Execution state
 
+## SEC-03 checkpoint on 4 December 2026
+
+The owner accepted P0-03B2 and authorized F-47 remediation. The campaign began clean at `c3d246034a40fc4b9313560080b39410c1af7a1f`, tree `bbd1d89655cd4914383f04c17b68ce22025439fd`. SEC-03 is **PARTIAL**. Access and refresh denial while an account is inactive passed in the verified scratch candidate. The baseline bypass and token resurrection after reactivation were both measured. F-47 remains OPEN for durable invalidation policy. [SEC-03 results](evidence/sec03-f47-auth-lifecycle-20261204/README.md)
+
+R07/R17 retain scoped verification and broader gaps. The lifecycle fitness function, tenant security and API/frontend integration are PARTIAL. The HTTP gate passed 118/118 with zero failures or skips. P0-03B3 readiness remains pending F-47 and individual role decisions. F-38 remains OPEN. Pilot and production remain NO-GO.
+
+The bounded source and test checkpoint is `143e170909ebc2ead1ab9531793c38fb59429214`, tree `a2afec4c20b77b8fdfa0d8433af56d6b87ed7ead`. The five protected worktree snapshots matched after scratch cleanup. [Checkpoint and cleanup](evidence/sec03-f47-auth-lifecycle-20261204/raw/checkpoint.txt)
+
 ## P0-03B2 checkpoint on 4 December 2026
 
 The owner accepted P0-03B1 and approved catalog creation for 20 keys. The campaign began clean at `fd93d7aec957fc796a383f7e19fa7b67e24e72ac`, tree `7d83382b0930ec63f572dbfee374d638615c58bf`. All 57 earlier migration hashes and the five protected worktree snapshots matched. [Source and verification checkpoint](evidence/p003b2-permission-catalog-20261204/README.md)
@@ -212,11 +220,11 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 |---|---|---|---|
 | Baseline reconciliation | PARTIAL | Original worktree HEAD `ccc5bccb`; tracked-diff hash matches, while the `-uall` porcelain hash changed only by the added audit report [M]; `main` and `origin/main` both resolve to `9c11f0d3` (remote ref checked 3 December) [M]; the WP-01 verified source commit `e0d2ea88` is 16 commits ahead [M] | The campaign branch is local-only and not merged; the recovery report still awaits owner review |
 | Architecture conformance | PARTIAL | 55-requirement matrix and a 12-area fitness-function inventory recorded in `EXECUTION-PLAN.md` [M] | Multiple deviations remain: JWT TTL, password policy, token storage, unwired inbox, audit logging, P0-07 cache-aside degradation, API-plan conventions, duplicate migration timestamp, outbox index; most fitness areas have only partial checks or none |
-| Tenant security | PARTIAL | P0-03B2 verified existing authorization outcomes across the catalog upgrade. WP-09 measured resource ownership and side effects [M]. | F-38 grants, F-47 deactivated access tokens, OD-02, OD-03 and wider resource and browser coverage remain open. |
+| Tenant security | PARTIAL | SEC-03 verifies account status, representative authorization paths and denied side effects. WP-09 measures ownership [M]. | F-38 grants, F-47 reactivation, OD-02, OD-03 and wider resource coverage remain open. |
 | Financial correctness | PARTIAL | Gate fin-01..11 pass [M]; discount-before-tax unit specs; webhook lease real-DB proof reported [R] | Payment retry can duplicate an external charge across instances; no reconciliation job; PT clawback and payout money paths are mock-only |
 | Database integrity | BLOCKED | 58 migrations replayed successfully. All 63 required catalog keys present in scratch [M]. | Production grants, entity/schema divergence, member and tenant FKs, uniqueness and outbox/inbox gaps remain open. |
 | Event reliability | PARTIAL | Members real-DB rollback tests 30/30 [M]; gate asserts outbox rows [M]; WP-01 integrated at `e0d2ea88`; focused hermetic 24/24, real-DB lease 4/4, API gate 103/103 reproduced [M] | Claim/finalize race is closed; inbox unwired; F-04 consumer idempotency open; F-09 CRM/inventory producers write row and event separately |
-| API and frontend integration | PARTIAL | WP-09 local backend HTTP gate 111/111 [M]. WP-03A web static checks, 82 web tests, production build and 11 intercepted Chromium journeys [R] | Full-stack browser verification and frontend authentication architecture remain open |
+| API and frontend integration | PARTIAL | SEC-03 backend HTTP 118/118 and intercepted WP-03A browser checks. Existing frontend Jest retained [M]. | Full-stack browser verification and frontend authentication architecture remain open. |
 | Regression testing | PARTIAL | Historical backend run 145/146 executed suites green, with the two timeouts re-run 10/10 in isolation [R]. WP-03A web suite passed 82 tests and intercepted Chromium passed 11 journeys [M] | A fully green serialized backend run and full-stack browser verification remain pending |
 | Auditability | PARTIAL | Domain audit trails for branch settings, AI, attendance and finance [M] | No central append-only audit or authentication and authorization security-event log; branch-settings history can record a false change |
 | Observability | PARTIAL | pino structured logs, Sentry and a health endpoint [M] | No metrics, tracing, alerting or dependency-checking readiness probe; health can pass while PostgreSQL and Redis are down |

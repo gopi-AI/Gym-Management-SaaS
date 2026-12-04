@@ -1,0 +1,18 @@
+Baseline branch: integration/continuation-20261201
+Baseline HEAD and tree:
+c3d246034a40fc4b9313560080b39410c1af7a1f
+bbd1d89655cd4914383f04c17b68ce22025439fd
+Previously verified source and tree:
+61761ec1192634d12b7091432d0fcd86eaafeed8
+fe9b96a171b44084cc43764c91596408f12309d2
+Three ancestry checks (local main to baseline, prior source to baseline, baseline to source checkpoint):
+All three ancestor checks exited 0. Baseline behind/ahead:
+0	34
+Pre-edit git status --porcelain was empty. Migration inventory: 58. Prior gate: 115.
+Preservation compared against P0-03B2 and current five-worktree snapshot. Both cmp calls exited 0.
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/sec03-f47-auth-lifecycle-20261204/raw/preservation-before.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/sec03-f47-auth-lifecycle-20261204/raw/preservation-after.json
+Synthetic endpoints: PostgreSQL 16.15 at 127.0.0.1:32772; Redis 7.4.11 at 127.0.0.1:32773.
+Node and npm:
+v24.20.0
+11.19.0

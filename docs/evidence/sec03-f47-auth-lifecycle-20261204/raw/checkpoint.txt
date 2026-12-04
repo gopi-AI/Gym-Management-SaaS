@@ -1,0 +1,34 @@
+Verified source commit, tree, parent and subject:
+143e170909ebc2ead1ab9531793c38fb59429214
+a2afec4c20b77b8fdfa0d8433af56d6b87ed7ead
+c3d246034a40fc4b9313560080b39410c1af7a1f
+fix(auth): enforce current active identity for credentials
+Compiled candidate metadata after stamping. The prior source fingerprint and compiled program hashes matched.
+{
+  "version": "unknown",
+  "git_revision": "143e170909ebc2ead1ab9531793c38fb59429214",
+  "source_fingerprint": "sha256:355df272ac89852485ce68ff66f60b74681e9e2eccd016621118eac7c43dc209",
+  "source_files": 408,
+  "built_at": "2026-12-04T14:29:32.345Z"
+}
+Gate postcondition:
+POSTCHECK gate database absent; scratch Redis DB 15 empty; no gate storage remains
+Pre-existing service identities before cleanup:
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 true
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 true
+Task-specific containers and task volumes before cleanup:
+/gym-sec03-79ejojeh-pg 9cf77cc559379b66f7ac2e1f9951bb2a48c0659865e396dad909dba196c7612b true volume=12eeee0c81fc8d61164ad215ead6bcba234344553649a9a93bc77811fbc1a1bb
+/gym-sec03-79ejojeh-redis f35dc3a4ab7848a995ecbaefc1a6ee09bf419b9dc4f3a43ba037539b17cc0c5f true volume=00de5a7bdbf0a887e76dab96fdd86570d6c7a77db97e341e771c1743de64c00a
+9cf77cc559379b66f7ac2e1f9951bb2a48c0659865e396dad909dba196c7612b
+f35dc3a4ab7848a995ecbaefc1a6ee09bf419b9dc4f3a43ba037539b17cc0c5f
+Removed automatically with disposable container: 12eeee0c81fc8d61164ad215ead6bcba234344553649a9a93bc77811fbc1a1bb
+Removed automatically with disposable container: 00de5a7bdbf0a887e76dab96fdd86570d6c7a77db97e341e771c1743de64c00a
+Pre-existing service identities after cleanup:
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 true
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 true
+Removed task directory /tmp/gym-sec03.79EjOJeH
+Removed task directory /tmp/gym-sec03.79EjOJeH-baseline
+Removed task directory /tmp/gym-sec03.79EjOJeH-negative
+Removed task directory /tmp/gym-sec03.79EjOJeH-web
+No SEC-03 PostgreSQL, Redis, gate or production web listeners remain.
+All five protected worktree snapshots matched after cleanup.

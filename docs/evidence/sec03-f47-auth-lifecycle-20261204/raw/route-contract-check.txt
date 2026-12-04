@@ -1,0 +1,5 @@
+Full declared method/path and auth metadata comparison matched all 135 routes.
+JWT-public: 6
+authentication-only: 13
+organization RBAC: 112
+system-wide: 4
