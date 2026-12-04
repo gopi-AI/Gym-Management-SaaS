@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+test "$(docker port gym-p003b2-j1v2cl6a-pg 5432/tcp)" = '127.0.0.1:32770'
+test "$(docker port gym-p003b2-j1v2cl6a-redis 6379/tcp)" = '127.0.0.1:32771'
+export DB_HOST=127.0.0.1 DB_PORT=32770 DB_USERNAME=p003b2 DB_DATABASE=gym_test_p003b2_j1v2cl6a
+: "${DB_PASSWORD:?set scratch DB password}"
+export PGPASSWORD="$DB_PASSWORD"
+export REDIS_HOST=127.0.0.1 REDIS_PORT=32771 REDIS_DATABASE=15
+verify() {
+  local database="$1" actual
+  actual=$(psql -X -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d "$database" -Atc 'SELECT system_identifier,current_database(),current_user,current_setting($$server_version_num$$) FROM pg_control_system()')
+  test "$actual" = "7715422073567633441|$database|p003b2|160015"
+  printf 'PRECHECK %s\n' "$actual"
+}
+capture() {
+  local label="$1" started="$SECONDS" rc=0
+  shift
+  { printf 'COMMAND'; printf ' %q' "$@"; printf '\n'; } > "raw/$label.run"
+  "$@" > "raw/$label.stdout" 2> "raw/$label.stderr" || rc=$?
+  printf 'EXIT=%d ELAPSED_SECONDS=%d\n' "$rc" "$((SECONDS-started))" >> "raw/$label.run"
+  return "$rc"
+}
+if [ "${1:-}" = 'gate' ]; then
+  verify postgres
+  test "$(psql -X -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d postgres -Atc "SELECT count(*) FROM pg_database WHERE datname='gym_gate_p003b2_j1v2cl6a'")" = 0
+  test "$(docker exec gym-p003b2-j1v2cl6a-redis redis-cli -n 15 DBSIZE)" = 0
+  export DEV_DB_PUBLISHED_PORT="$DB_PORT"
+  export NODE_OPTIONS="--require=$PWD/loopback.cjs"
+  umask 077
+  export TMPDIR="$PWD/gate-tmp"
+  mkdir -p "$TMPDIR"
+  printf 'DB_HOST=%s\nDB_PORT=%s\nDB_USERNAME=%s\nDB_PASSWORD=%s\nDB_DATABASE=p003b2_never_open\nREDIS_HOST=%s\nREDIS_PORT=%s\nREDIS_DATABASE=0\n' \
+    "$DB_HOST" "$DB_PORT" "$DB_USERNAME" "$DB_PASSWORD" "$REDIS_HOST" "$REDIS_PORT" > gate.env
+  capture api-gate npm run api:gate -- "--env-path=$PWD/gate.env" --scratch-name=gym_gate_p003b2_j1v2cl6a --redis-db=15 --built --boot-timeout-ms=150000 "--log=$PWD/gate.local.log"
+  unset NODE_OPTIONS
+  verify postgres
+  test "$(psql -X -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d postgres -Atc "SELECT count(*) FROM pg_database WHERE datname='gym_gate_p003b2_j1v2cl6a'")" = 0
+  test "$(docker exec gym-p003b2-j1v2cl6a-redis redis-cli -n 15 DBSIZE)" = 0
+  rg -n 'local bind|verified PostgreSQL identity' gate.local.log raw/api-gate.stderr > raw/gate-listeners.txt
+  test -z "$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d -name 'gym-api-gate-storage-*' -print -quit)"
+  printf 'POSTCHECK gate database absent; scratch Redis DB 15 empty; no gate storage remains\n'
+elif [ "${1:-}" = 'outbox' ]; then
+  export DB_DATABASE=gym_test_outbox_p003b2_j1v2cl6a OUTBOX_TEST_DATABASE=gym_test_outbox_p003b2_j1v2cl6a
+  verify p003b2_anchor
+  psql -X -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d p003b2_anchor -v ON_ERROR_STOP=1 -c 'CREATE DATABASE "gym_test_outbox_p003b2_j1v2cl6a"'
+  verify "$DB_DATABASE"
+  capture outbox-migrate npm run migration:run
+  verify "$DB_DATABASE"
+  test "$(docker exec gym-p003b2-j1v2cl6a-redis redis-cli -n 15 DBSIZE)" = 0
+  unset JWT_SECRET
+  export NODE_OPTIONS="--require=$PWD/loopback.cjs"
+  export RUN_DB_INTEGRATION=1
+  capture outbox-regression npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox-lease.integration.spec.ts
+  test "$(docker exec gym-p003b2-j1v2cl6a-redis redis-cli -n 15 DBSIZE)" = 0
+  printf 'POSTCHECK scratch Redis DB 15 empty\n'
+else
+  verify p003b2_anchor
+  psql -X -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d p003b2_anchor -v ON_ERROR_STOP=1 -c 'CREATE DATABASE "gym_test_p003b2_j1v2cl6a"'
+  verify "$DB_DATABASE"
+  capture pg-regression-migrate npm run migration:run
+  verify "$DB_DATABASE"
+  test "$(docker exec gym-p003b2-j1v2cl6a-redis redis-cli -n 15 DBSIZE)" = 0
+  unset JWT_SECRET
+  export NODE_OPTIONS="--require=$PWD/loopback.cjs"
+  export RUN_DB_INTEGRATION=1
+  capture pg-regression npm test -- --runInBand --runTestsByPath \
+    src/shared/auth/permissions.guard.integration.spec.ts \
+    src/identity/services/identity-authorization.integration.spec.ts \
+    src/members/services/member-resource-ownership.integration.spec.ts \
+    src/members/services/measurement-logs.integration.spec.ts \
+    src/members/services/members.service.integration.spec.ts
+  test "$(docker exec gym-p003b2-j1v2cl6a-redis redis-cli -n 15 DBSIZE)" = 0
+  printf 'POSTCHECK scratch Redis DB 15 empty\n'
+fi

@@ -1,0 +1,8 @@
+{
+  "freshLoginAfterDeactivation": 401,
+  "alreadyIssuedTokenAfterDeactivation": 200,
+  "explicitLogout": 200,
+  "sameTokenAfterLogout": 401,
+  "endpoint": "GET /v1/invoices",
+  "scope": "synthetic enabled role and membership in isolated scratch only"
+}

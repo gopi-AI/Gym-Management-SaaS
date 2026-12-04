@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict');
+const {create,rows,catalogCheck,migrate}=require('./pg-method.cjs');
+async function main() {
+  const db='p003b2_custom_roles';
+  await create(db,'p003b2_baseline');
+  const [{id: owner}]=await rows(db,'SELECT id FROM "IDENTITY_ROLES" WHERE name=\'owner\'');
+  const [{id: custom}]=await rows(db,`INSERT INTO "IDENTITY_ROLES" (name,description,is_active)
+    VALUES ('owner','Synthetic custom role with the same display name and no permissions',true) RETURNING id`);
+  const [{id: sharedUser}]=await rows(db,`INSERT INTO "IDENTITY_USERS" (email,password_hash,first_name,last_name,is_active)
+    VALUES ('b2-shared@example.invalid','fixture-disabled','Synthetic','Shared',true) RETURNING id`);
+  const [{id: customUser}]=await rows(db,`INSERT INTO "IDENTITY_USERS" (email,password_hash,first_name,last_name,is_active)
+    VALUES ('b2-custom@example.invalid','fixture-disabled','Synthetic','Custom',true) RETURNING id`);
+  const orgs=await rows(db,`INSERT INTO "TENANCY_ORGANIZATIONS" (name,timezone,locale,currency) VALUES
+    ('Shared fixture A','UTC','en-US','USD'),('Shared fixture B','UTC','en-US','USD') RETURNING id`);
+  for(const org of orgs) await rows(db,`INSERT INTO "IDENTITY_USER_ORGANIZATIONS"
+    (user_id,organization_id,role_id,is_active) VALUES ($1,$2,$3,true)`,[sharedUser,org.id,owner]);
+  await rows(db,`INSERT INTO "IDENTITY_USER_ORGANIZATIONS" (user_id,organization_id,role_id,is_active)
+    VALUES ($1,$2,$3,true)`,[customUser,orgs[1].id,custom]);
+  const before=await catalogCheck(db,'custom-roles-before',['capture']);
+  assert.equal(before.authorization.roles.count,2);
+  assert.equal(before.authorization.grants.count,57);
+  assert.equal(before.authorization.memberships.count,3);
+  await migrate(db,'custom-roles-upgrade');
+  const after=await catalogCheck(db,'custom-roles-verify',['verify','raw/custom-roles-before.stdout']);
+  assert.deepEqual(after.authorization,before.authorization);
+  console.log('Exact preservation of two same-name roles, shared owner across two organizations, custom membership binding, and all 57 existing grants.');
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

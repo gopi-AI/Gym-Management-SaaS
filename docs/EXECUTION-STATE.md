@@ -1,5 +1,13 @@
 # Execution state
 
+## P0-03B2 checkpoint on 4 December 2026
+
+The owner accepted P0-03B1 and approved catalog creation for 20 keys. The campaign began clean at `fd93d7aec957fc796a383f7e19fa7b67e24e72ac`, tree `7d83382b0930ec63f572dbfee374d638615c58bf`. All 57 earlier migration hashes and the five protected worktree snapshots matched. [Source and verification checkpoint](evidence/p003b2-permission-catalog-20261204/README.md)
+
+**Measured disposition.** Verified source `61761ec1192634d12b7091432d0fcd86eaafeed8`, tree `fe9b96a171b44084cc43764c91596408f12309d2`. The 58-migration candidate contains all 63 required keys across 116 permission-requiring routes of 135 registered routes. Migration-only startup showed 77 active catalog rows and the prior 57 permission links. Exact assignment and HTTP authorization comparisons passed. P0-03A historical replay remains verified. Broader P0-03 and migration consistency remain PARTIAL. The production permission catalog fitness function passes in scope.
+
+**Release status.** F-38 and F-47 remain OPEN. The already-issued token behavior requires remediation before enabling new privileged grants. R07 and R17 retain scoped evidence and broader open coverage. R10, R11 and R13 existing authorization contracts passed scoped checks. Tenant security remains PARTIAL. Database integrity and deployment/rollback readiness remain BLOCKED. Pilot and production remain NO-GO. The 63 individual grant decisions and runner/onboarding controls require separate authority.
+
 ## P0-03B1 checkpoint on 4 December 2026
 
 The owner accepted the P0-03A historical compatibility result. This read-only assessment began at `d45ad2363cff5760578a3047329e554aabe5471f`, tree `42099c4ea963885efb0b08044951ecdb017fef3b`. Verified source remains `42b31743c07425189169731421837cf909aad9cc`, tree `d60e6a470c6bc4196b17aad3ecdadcced88b4353`. The five protected worktree preservation snapshots matched. [Assessment evidence](evidence/p003b1-permission-provisioning-20261204/README.md)
@@ -204,9 +212,9 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 |---|---|---|---|
 | Baseline reconciliation | PARTIAL | Original worktree HEAD `ccc5bccb`; tracked-diff hash matches, while the `-uall` porcelain hash changed only by the added audit report [M]; `main` and `origin/main` both resolve to `9c11f0d3` (remote ref checked 3 December) [M]; the WP-01 verified source commit `e0d2ea88` is 16 commits ahead [M] | The campaign branch is local-only and not merged; the recovery report still awaits owner review |
 | Architecture conformance | PARTIAL | 55-requirement matrix and a 12-area fitness-function inventory recorded in `EXECUTION-PLAN.md` [M] | Multiple deviations remain: JWT TTL, password policy, token storage, unwired inbox, audit logging, P0-07 cache-aside degradation, API-plan conventions, duplicate migration timestamp, outbox index; most fitness areas have only partial checks or none |
-| Tenant security | PARTIAL | WP-09 HTTP gate 111/111 and direct PostgreSQL side-effect checks on documents, consents and measurements [M]. WP-03A frontend cache isolation accepted | OD-02, OD-03, wider resource coverage, token storage/XSS and full-stack browser verification remain open |
+| Tenant security | PARTIAL | P0-03B2 verified existing authorization outcomes across the catalog upgrade. WP-09 measured resource ownership and side effects [M]. | F-38 grants, F-47 deactivated access tokens, OD-02, OD-03 and wider resource and browser coverage remain open. |
 | Financial correctness | PARTIAL | Gate fin-01..11 pass [M]; discount-before-tax unit specs; webhook lease real-DB proof reported [R] | Payment retry can duplicate an external charge across instances; no reconciliation job; PT clawback and payout money paths are mock-only |
-| Database integrity | BLOCKED | 57 migrations replayed successfully. Historical compatibility and loader fitness verified under P0-03A [M]. | Production permission keys, entity/schema divergence, member and tenant FKs, uniqueness and outbox/inbox gaps remain open. |
+| Database integrity | BLOCKED | 58 migrations replayed successfully. All 63 required catalog keys present in scratch [M]. | Production grants, entity/schema divergence, member and tenant FKs, uniqueness and outbox/inbox gaps remain open. |
 | Event reliability | PARTIAL | Members real-DB rollback tests 30/30 [M]; gate asserts outbox rows [M]; WP-01 integrated at `e0d2ea88`; focused hermetic 24/24, real-DB lease 4/4, API gate 103/103 reproduced [M] | Claim/finalize race is closed; inbox unwired; F-04 consumer idempotency open; F-09 CRM/inventory producers write row and event separately |
 | API and frontend integration | PARTIAL | WP-09 local backend HTTP gate 111/111 [M]. WP-03A web static checks, 82 web tests, production build and 11 intercepted Chromium journeys [R] | Full-stack browser verification and frontend authentication architecture remain open |
 | Regression testing | PARTIAL | Historical backend run 145/146 executed suites green, with the two timeouts re-run 10/10 in isolation [R]. WP-03A web suite passed 82 tests and intercepted Chromium passed 11 journeys [M] | A fully green serialized backend run and full-stack browser verification remain pending |
@@ -214,7 +222,7 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 | Observability | PARTIAL | pino structured logs, Sentry and a health endpoint [M] | No metrics, tracing, alerting or dependency-checking readiness probe; health can pass while PostgreSQL and Redis are down |
 | Backup and disaster recovery | BLOCKED | Design documents only; no backup, restore, PITR or drill has been executed [M] | Level 2 operational validation requires explicit owner authorization |
 | Performance and load testing | BLOCKED | No load, capacity or latency test executed; scale targets unverified [M] | Requires authorization and dedicated infrastructure; page caps and outbox scan are known risks |
-| Deployment and rollback readiness | BLOCKED | P0-03A verified forward-only repair, scoped atomicity and 115-check HTTP gate in scratch [M]. | Single-runner enforcement, historical permission down, zero-downtime rollout, backup/restore, release evidence and external secret management remain open. |
+| Deployment and rollback readiness | BLOCKED | P0-03A and P0-03B2 verified forward-only behavior, scoped atomicity and the 115-check HTTP gate in scratch [M]. | Single-runner enforcement, historical permission down, approved onboarding, zero-downtime rollout, backup/restore and release evidence remain open. |
 
 **Preliminary program assessment.** Pilot and production remain NO-GO. Remaining blockers include F-46 dependency remediation and release-artifact assurance, tenant authorization outside accepted WP-09 scope, consumer idempotency and producer transactionality, token-storage/XSS risk, audit logging, backup/recovery, full-stack browser integration and performance evidence.
 

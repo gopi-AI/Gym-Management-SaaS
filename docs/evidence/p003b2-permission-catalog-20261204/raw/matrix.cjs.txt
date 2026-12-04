@@ -1,0 +1,233 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { name, catalog, rows, create, migrate, catalogCheck, schema, command, connect } = require('./pg-method.cjs');
+const fixture = ['tenant-settings:read','Read tenant settings','tenant-settings','read'];
+const prior = 'p003b2_baseline';
+const freshDb = 'p003b2_fresh_verified';
+const inserted = `INSERT INTO ${catalog} (name,description,resource,action,is_active) VALUES ($1,$2,$3,$4,$5)`;
+const note = line => {
+  console.log(line);
+  fs.appendFileSync('raw/matrix-summary.txt', line+'\n');
+};
+const json = label => `raw/${label}.stdout`;
+const keys = s => s.permissions.map(p => p.resource+':'+p.action).sort();
+
+async function before(db,label) {
+  return { catalog: await catalogCheck(db,label,['capture']), schema: await schema(db,label+'-schema') };
+}
+
+async function controlledFailure(db, label, error, operation='run') {
+  const state = await before(db,label+'-before');
+  await migrate(db,label,'source',error,operation);
+  assert.deepEqual(await before(db,label+'-after'),state);
+  note(`${label}: expected refusal; exact schema, catalog, authorization and ordered ledger match`);
+}
+
+async function roundtrip() {
+  const db = freshDb;
+  await create(db);
+  await migrate(db,'fresh-migrate');
+  const state = await catalogCheck(db,'fresh-verify',['verify',json('baseline-capture'),'--fresh']);
+  assert.equal(state.permissions.length,77);
+  assert.equal(state.authorization.grants.count,57);
+  assert.equal(state.permissions.filter(r=>r.is_active).length,77);
+  const oldKeys = keys(JSON.parse(fs.readFileSync(json('baseline-capture'))));
+  const added = keys(state).filter(k=>!oldKeys.includes(k));
+  assert.equal(added.length,20);
+  fs.writeFileSync('raw/exact-added-keys.txt',added.join('\n')+'\n');
+  const freshSchema = await schema(db,'fresh-schema');
+  const out = await migrate(db,'fresh-repeat');
+  assert.match(out,/No migrations are pending/);
+  assert.deepEqual(await catalogCheck(db,'fresh-after-repeat',['capture']),state);
+  await controlledFailure(db,'forward-only-revert',/catalog provisioning is forward-only/,'revert');
+  note('A, F, G: 58 applied on a fresh database, 77 active records, 57 existing grants, zero users or assignments; no-op repeat and revert refusal verified');
+  return { state, freshSchema };
+}
+
+async function validExisting() {
+  const db='p003b2_valid';
+  await create(db,prior);
+  await rows(db,inserted,[...fixture,true]);
+  await rows(db,inserted,['branch:create','Create branches','branch','create',true]);
+  const label='valid-existing-before';
+  await catalogCheck(db,label,['capture']);
+  await migrate(db,'valid-existing-migrate');
+  const actual=await catalogCheck(db,'valid-existing-verify',['verify',json(label)]);
+  assert.equal(actual.permissions.length,77);
+  assert.equal(actual.permissions.length-JSON.parse(fs.readFileSync(json(label))).permissions.length,18);
+  note('C: two matching records preserved byte-for-byte, 18 missing records added');
+}
+
+async function faults() {
+  for (const [variant, prepare, reason] of [
+    ['inactive', db=>rows(db,inserted,[...fixture,false]), /Existing permission tenant-settings:read is inactive/],
+    ['duplicate', async db=>{ await rows(db,inserted,[...fixture,true]); await rows(db,inserted,[...fixture,true]); }, /Duplicate permission definitions/],
+    ['case_alias', db=>rows(db,inserted,[' TENANT-SETTINGS:READ ','Read tenant settings','TENANT-SETTINGS','READ',true]), /Conflicting permission definition/],
+    ['name_conflict', db=>rows(db,inserted,['legacy:read','Read tenant settings','tenant-settings','read',true]), /Conflicting permission definition/],
+    ['pair_conflict', db=>rows(db,inserted,['tenant-settings:read','Read tenant settings','branch','read',true]), /Conflicting permission definition/],
+    ['description_conflict', db=>rows(db,inserted,[fixture[0],'Different description',...fixture.slice(2),true]), /Conflicting permission definition/],
+    ['linked', async db=>{
+      await rows(db,inserted,[...fixture,true]);
+      // Move a scratch fixture link to the unexpected key; no productive grant.
+      await rows(db,`UPDATE "IDENTITY_ROLE_PERMISSIONS" SET permission_id = (SELECT id FROM ${catalog} WHERE name=$1)
+        WHERE permission_id = (SELECT id FROM ${catalog} WHERE name='finance:read')`,[fixture[0]]);
+    }, /Unexpected existing authorization link/],
+    ['no_fk', db=>rows(db,'ALTER TABLE public."IDENTITY_ROLE_PERMISSIONS" DROP CONSTRAINT "FK_ed77b99b7e1a0e9e545c00fe800"'), /unexpected authorization relationship or catalog schema/],
+    ['hook', async db=>{
+      await rows(db,'CREATE FUNCTION p003b2_hook() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$');
+      await rows(db,`CREATE TRIGGER p003b2_hook BEFORE INSERT ON ${catalog} FOR EACH ROW EXECUTE FUNCTION p003b2_hook()`);
+    }, /unexpected authorization relationship or catalog schema/],
+  ]) {
+    const db='p003b2_'+variant;
+    await create(db,prior);
+    await prepare(db);
+    await controlledFailure(db,variant+'-migrate',reason);
+  }
+}
+
+async function atomicity() {
+  const db='p003b2_atomic';
+  await create(db,prior);
+  await rows(db,`CREATE FUNCTION p003b2_abort_catalog() RETURNS trigger LANGUAGE plpgsql AS $$
+  BEGIN
+    IF (SELECT count(*) FROM ${catalog}) <> 77 THEN
+      RAISE EXCEPTION 'test expected all 20 catalog inserts before the ledger write';
+    END IF;
+    RAISE EXCEPTION 'defined fixture failure after all 20 catalog inserts';
+  END $$`);
+  await rows(db,`CREATE TRIGGER p003b2_abort_catalog AFTER INSERT ON public.typeorm_migrations
+    FOR EACH ROW WHEN (NEW.name = '${name}') EXECUTE FUNCTION p003b2_abort_catalog()`);
+  await controlledFailure(db,'atomic-ledger-migrate',/defined fixture failure after all 20 catalog inserts/);
+
+  const locked='p003b2_lock';
+  await create(locked,prior);
+  const holder=await connect(locked);
+  try {
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE "IDENTITY_ROLE_PERMISSIONS" IN ROW EXCLUSIVE MODE');
+    await controlledFailure(locked,'writer-lock-migrate',/canceling statement due to lock timeout/);
+    await holder.query('ROLLBACK');
+  } finally {
+    await holder.end();
+  }
+}
+
+async function historical(fresh) {
+  const db='p003b2_original';
+  await create(db);
+  await migrate(db,'historical-3451ad8a','original');
+  await rows(db,`INSERT INTO "TENANCY_ORGANIZATIONS" (id,name,timezone,locale,currency)
+    VALUES ('10000000-0000-4000-8000-000000000001','Synthetic historical tenant','UTC','en-US','USD')`);
+  await rows(db,`INSERT INTO "TENANCY_BRANCHES" (id,organization_id,name,address,phone)
+    VALUES ('10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','Synthetic branch','Fixture address','5550105')`);
+  await rows(db,`INSERT INTO "TENANCY_BRANCH_SETTINGS" (branch_id,organization_id,locale,currency)
+    VALUES ('10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','en-IN','INR')`);
+  await rows(db,`INSERT INTO "TENANCY_BRANCH_SETTINGS_HISTORY" (branch_id,organization_id,changes)
+    VALUES ('10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','{"locale":"en-IN"}')`);
+  const tables = ['TENANCY_ORGANIZATIONS','TENANCY_BRANCHES','TENANCY_BRANCH_SETTINGS','TENANCY_BRANCH_SETTINGS_HISTORY'];
+  async function business() {
+    return JSON.parse(JSON.stringify(await Promise.all(tables.map(table=>rows(db,`SELECT * FROM "${table}" ORDER BY id`)))));
+  }
+  const oldIndex = await rows(db,`SELECT indisunique, indisvalid FROM pg_index WHERE indexrelid='public."IDX_branch_settings_branch_org"'::regclass`);
+  assert.deepEqual(oldIndex,[{indisunique:false,indisvalid:true}]);
+  const base = await catalogCheck(db,'historical-before',['capture']);
+  assert.equal(base.ledger.length,54);
+  const beforeRows = await business();
+  await migrate(db,'historical-upgrade');
+  const after=await catalogCheck(db,'historical-after',['capture']);
+  const newIndex = await rows(db,`SELECT indisunique, indisvalid FROM pg_index WHERE indexrelid='public."IDX_branch_settings_branch_org"'::regclass`);
+  assert.deepEqual(newIndex,[{indisunique:true,indisvalid:true}]);
+  assert.deepEqual(await business(),beforeRows);
+  assert.deepEqual(after.ledger.slice(0,54),base.ledger);
+  assert.deepEqual(after.ledger.slice(54).map(r=>r.name),['AddMemberSearchIndexes1792402551256','RepairHistoricalBranchSettingsIndex1792402551257','DropRedundantBranchSettingsUniqueConstraint1792939267116',name]);
+  assert.deepEqual(after.authorization,base.authorization);
+  const afterMap=new Map(after.permissions.map(p=>[p.id,p]));
+  for (const p of base.permissions) assert.deepEqual(afterMap.get(p.id),p);
+  assert.deepEqual(keys(after),keys(fresh.state));
+  assert.equal(await schema(db,'historical-after-schema'),fresh.freshSchema);
+  assert.match(await migrate(db,'historical-repeat'),/No migrations are pending/);
+  assert.deepEqual(await catalogCheck(db,'historical-repeat-state',['capture']),after);
+  fs.writeFileSync('raw/historical-tenant-fixture.json',JSON.stringify(beforeRows,null,2)+'\n');
+  note('H: genuine 3451ad8a ledger 54→58, branch-settings compatibility preceded reconciliation and catalog, exact tenant settings/history/grants kept');
+}
+
+async function compiled(fresh) {
+  for (const start of ['empty','previous']) {
+    const db='p003b2_compiled_'+start;
+    await create(db,start==='empty'?undefined:prior);
+    const same=start==='previous';
+    const label='compiled-'+start+'-before';
+    if (same) await catalogCheck(db,label,['capture']);
+    await migrate(db,'compiled-'+start+'-migrate','compiled');
+    const state = await catalogCheck(db,'compiled-'+start+'-verify',['verify',json(same ? label:'baseline-capture'),...(same?[]:['--fresh'])]);
+    assert.equal(await schema(db,'compiled-'+start+'-schema'),fresh.freshSchema);
+    assert.deepEqual(state.ledger,fresh.state.ledger);
+    assert.deepEqual(keys(state),keys(fresh.state));
+    assert.deepEqual(state.grantKeys,fresh.state.grantKeys);
+    assert.match(await migrate(db,'compiled-'+start+'-repeat','compiled'),/No migrations are pending/);
+    note(`I: compiled ${start} startup matches source ledger, key set, grants and canonical schema`);
+  }
+}
+
+async function harnessFailures() {
+  const db='p003b2_verifier';
+  await create(db,freshDb);
+  // Capture the measured independent positive first; each negative is a new clone.
+  await catalogCheck(db,'verifier-positive',['verify',json('baseline-capture'),'--fresh']);
+  await create('p003b2_verifier_inactive',db);
+  await rows('p003b2_verifier_inactive',`UPDATE ${catalog} SET is_active=false WHERE name=$1`,[fixture[0]]);
+  await catalogCheck('p003b2_verifier_inactive','verifier-inactive',['verify',json('baseline-capture'),'--fresh'],/inactive required key tenant-settings:read/);
+  await create('p003b2_verifier_duplicate',db);
+  await rows('p003b2_verifier_duplicate',inserted,[...fixture,true]);
+  await catalogCheck('p003b2_verifier_duplicate','verifier-duplicate',['verify',json('baseline-capture'),'--fresh'],/duplicate catalog definition for tenant-settings:read/);
+  await create('p003b2_verifier_assignment',db);
+  await rows('p003b2_verifier_assignment',`INSERT INTO "IDENTITY_USERS" (email,password_hash,first_name,last_name)
+    VALUES ('p003b2-new@example.invalid','fixture-disabled','Synthetic','Unexpected')`);
+  await rows('p003b2_verifier_assignment',`INSERT INTO "IDENTITY_USER_ROLES" (user_id,role_id)
+    SELECT u.id,r.id FROM "IDENTITY_USERS" u CROSS JOIN "IDENTITY_ROLES" r
+    WHERE u.email='p003b2-new@example.invalid' AND r.name='owner'`);
+  await catalogCheck('p003b2_verifier_assignment','verifier-assignment',['verify',json('baseline-capture'),'--fresh'],/unexpected fresh users/);
+  const changed = 'p003b2_verifier_changed';
+  await create(changed,prior);
+  await rows(changed,`INSERT INTO "IDENTITY_USERS" (email,password_hash,first_name,last_name)
+    VALUES ('p003b2-change@example.invalid','fixture-disabled','Synthetic','Existing')`);
+  await rows(changed,`INSERT INTO "TENANCY_ORGANIZATIONS" (name,timezone,locale,currency)
+    VALUES ('Fixture authorization control','UTC','en-US','USD')`);
+  await rows(changed,`INSERT INTO "IDENTITY_USER_ORGANIZATIONS" (user_id,organization_id,role_id,is_active)
+    SELECT u.id,o.id,NULL,true FROM "IDENTITY_USERS" u CROSS JOIN "TENANCY_ORGANIZATIONS" o`);
+  await catalogCheck(changed,'verifier-changed-before',['capture']);
+  await migrate(changed,'verifier-changed-migrate');
+  await catalogCheck(changed,'verifier-changed-positive',['verify',json('verifier-changed-before')]);
+  await rows(changed,'UPDATE "IDENTITY_USER_ORGANIZATIONS" SET is_active=false');
+  await catalogCheck(changed,'verifier-exact-change',['verify',json('verifier-changed-before')],/previous roles, grants or user assignments changed/);
+  const dev='p003b2_bootstrap_control';
+  await create(dev,prior);
+  await rows(dev,`INSERT INTO "IDENTITY_USERS" (email,password_hash,first_name,last_name)
+    VALUES ('test2@example.com','fixture-disabled','Synthetic','Bootstrap')`);
+  await command(dev,'bootstrap-negative-fixture','npm',['run','bootstrap:dev']);
+  const state=await catalogCheck(dev,'bootstrap-negative-capture',['capture']);
+  assert.equal(state.permissions.length,77);
+  await catalogCheck(dev,'verifier-bootstrap-mask',['verify',json('baseline-capture'),'--fresh'],/unexpected grant for branch:create/);
+  note('Verifier negative controls detected missing keys, inactive and duplicate keys, unexpected identity rows, exact authorization-state changes and development bootstrap masking');
+}
+
+async function main() {
+  if (!process.argv.includes('--reuse-prior')) {
+    await create(prior);
+    await migrate(prior,'baseline-migrate','previous');
+  }
+  const state=await catalogCheck(prior,'baseline-capture',['capture']);
+  assert.equal(state.ledger.length,57);
+  assert.equal(state.permissions.length,57);
+  assert.equal(state.authorization.grants.count,57);
+  assert.equal(state.authorization.users.count,0);
+  await catalogCheck(prior,'verifier-previous-baseline',['verify',json('baseline-capture'),'--fresh'],/missing required key branch:create/);
+  const fresh=await roundtrip();
+  await validExisting();
+  await faults();
+  await atomicity();
+  await historical(fresh);
+  await compiled(fresh);
+  await harnessFailures();
+}
+main().catch(error=> { console.error(error); process.exitCode=1; });

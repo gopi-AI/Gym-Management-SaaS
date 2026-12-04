@@ -1,0 +1,458 @@
+api-gate
+COMMAND npm run api:gate -- --env-path=/tmp/gym-p003b2.J1v2CL6A/gate.env --scratch-name=gym_gate_p003b2_j1v2cl6a --redis-db=15 --built --boot-timeout-ms=150000 --log=/tmp/gym-p003b2.J1v2CL6A/gate.local.log
+EXIT=0 ELAPSED_SECONDS=116
+
+atomic-ledger-migrate-after
+TARGET=p003b2_atomic HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=415
+
+atomic-ledger-migrate-before
+TARGET=p003b2_atomic HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=150
+
+atomic-ledger-migrate
+TARGET=p003b2_atomic HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2993
+
+authorization-capture-before
+TARGET=p003b2_auth_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=155
+
+authorization-catalog-upgrade
+TARGET=p003b2_auth_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3085
+
+authorization-verify-after-probe
+TARGET=p003b2_auth_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/authorization-capture-before.stdout
+EXIT=0 ELAPSED_MS=170
+
+authorization-verify-after
+TARGET=p003b2_auth_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/authorization-capture-before.stdout
+EXIT=0 ELAPSED_MS=160
+
+backend-build
+COMMAND env GIT_REVISION=fd93d7aec957fc796a383f7e19fa7b67e24e72ac npm run build
+EXIT=0 ELAPSED_SECONDS=40
+
+baseline-capture
+TARGET=p003b2_baseline HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=236
+
+baseline-migrate
+TARGET=p003b2_baseline HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003b2.J1v2CL6A-histories/previous/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=40770
+
+bootstrap-negative-capture
+TARGET=p003b2_bootstrap_control HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=238
+
+bootstrap-negative-fixture
+TARGET=p003b2_bootstrap_control HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=npm run bootstrap:dev
+EXIT=0 ELAPSED_MS=6647
+
+case_alias-migrate-after
+TARGET=p003b2_case_alias HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=160
+
+case_alias-migrate-before
+TARGET=p003b2_case_alias HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=146
+
+case_alias-migrate
+TARGET=p003b2_case_alias HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2976
+
+compiled-empty-migrate
+TARGET=p003b2_compiled_empty HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=41301
+
+compiled-empty-repeat
+TARGET=p003b2_compiled_empty HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=764
+
+compiled-empty-verify
+TARGET=p003b2_compiled_empty HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=0 ELAPSED_MS=163
+
+compiled-previous-before
+TARGET=p003b2_compiled_previous HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=152
+
+compiled-previous-migrate
+TARGET=p003b2_compiled_previous HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=1088
+
+compiled-previous-repeat
+TARGET=p003b2_compiled_previous HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=789
+
+compiled-previous-verify
+TARGET=p003b2_compiled_previous HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/compiled-previous-before.stdout
+EXIT=0 ELAPSED_MS=169
+
+contracts-build
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0 ELAPSED_SECONDS=16
+
+custom-roles-before
+TARGET=p003b2_custom_roles HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=145
+
+custom-roles-upgrade
+TARGET=p003b2_custom_roles HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=2893
+
+custom-roles-verify
+TARGET=p003b2_custom_roles HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/custom-roles-before.stdout
+EXIT=0 ELAPSED_MS=166
+
+custom-roles
+COMMAND node custom-roles.cjs
+EXIT=0 ELAPSED_SECONDS=6
+
+description_conflict-migrate-after
+TARGET=p003b2_description_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=205
+
+description_conflict-migrate-before
+TARGET=p003b2_description_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=197
+
+description_conflict-migrate
+TARGET=p003b2_description_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=4194
+
+duplicate-migrate-after
+TARGET=p003b2_duplicate HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=190
+
+duplicate-migrate-before
+TARGET=p003b2_duplicate HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=437
+
+duplicate-migrate
+TARGET=p003b2_duplicate HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=3352
+
+effective-authorization
+COMMAND node authorization.cjs
+EXIT=0 ELAPSED_SECONDS=14
+
+forward-only-revert-after
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=151
+
+forward-only-revert-before
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=285
+
+forward-only-revert
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:revert -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=3547
+
+fresh-after-repeat
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=265
+
+fresh-migrate
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=30827
+
+fresh-repeat
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=5054
+
+fresh-runtime-after
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=0 ELAPSED_MS=224
+
+fresh-runtime-before
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=0 ELAPSED_MS=184
+
+fresh-runtime
+COMMAND node fresh-runtime.cjs
+EXIT=0 ELAPSED_SECONDS=5
+
+fresh-verify
+TARGET=p003b2_fresh_verified HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=0 ELAPSED_MS=175
+
+historical-3451ad8a
+TARGET=p003b2_original HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003b2.J1v2CL6A-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=28907
+
+historical-after
+TARGET=p003b2_original HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=142
+
+historical-before
+TARGET=p003b2_original HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=160
+
+historical-repeat-state
+TARGET=p003b2_original HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=228
+
+historical-repeat
+TARGET=p003b2_original HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3350
+
+historical-upgrade
+TARGET=p003b2_original HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=4137
+
+hook-migrate-after
+TARGET=p003b2_hook HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=151
+
+hook-migrate-before
+TARGET=p003b2_hook HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=148
+
+hook-migrate
+TARGET=p003b2_hook HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2979
+
+inactive-migrate-after
+TARGET=p003b2_inactive HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=175
+
+inactive-migrate-before
+TARGET=p003b2_inactive HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=180
+
+inactive-migrate
+TARGET=p003b2_inactive HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=3978
+
+initial-effective-authorization
+COMMAND node authorization.cjs
+EXIT=1 ELAPSED_SECONDS=13
+
+initial-migration-matrix
+COMMAND node matrix.cjs
+EXIT=1 ELAPSED_SECONDS=105
+
+linked-migrate-after
+TARGET=p003b2_linked HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=268
+
+linked-migrate-before
+TARGET=p003b2_linked HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=188
+
+linked-migrate
+TARGET=p003b2_linked HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=4822
+
+migration-matrix
+COMMAND node matrix.cjs --reuse-prior
+EXIT=0 ELAPSED_SECONDS=307
+
+migration-specs
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/1788965263230-ProvisionAiRetentionPermission.spec.ts src/migrations/__specs__/1788965263231-ProvisionAiPlanPerformancePermission.spec.ts src/migrations/__specs__/1788965263232-ProvisionAiUsagePermission.spec.ts src/migrations/__specs__/1788965263235-ProvisionAttendanceAndFinancePermissions.spec.ts src/migrations/__specs__/1788965263237-CreateMeasurementLogTable.spec.ts src/migrations/__specs__/1788965263238-ProvisionMeasurementPermissions.spec.ts src/migrations/__specs__/1788965263253-CreateFinanceLedgerViews.spec.ts src/migrations/__specs__/1788965263270-CreatePtCommissionPayoutTables.spec.ts src/migrations/__specs__/1788965263271-ProvisionPtPayoutPermission.spec.ts src/migrations/__specs__/1788965263273-ProvisionLoyaltyPermission.spec.ts src/migrations/__specs__/1792195200000-ProvisionLoyaltyAdjustPermission.spec.ts src/migrations/__specs__/1792195200001-AddLoyaltyAdjustIdempotencyAndActor.spec.ts src/migrations/__specs__/1792264431869-ProvisionMembershipExtendTransferPermission.spec.ts src/migrations/__specs__/1792264431870-AddMembershipExtendIdempotency.spec.ts src/migrations/__specs__/1792402551256-AddMemberSearchIndexes.spec.ts src/migrations/__specs__/1792939267116-DropRedundantBranchSettingsUniqueConstraint.spec.ts src/migrations/__specs__/1796386698128-ProvisionCorePermissionCatalog.spec.ts src/migrations/__specs__/migration-loader.contract.spec.ts
+EXIT=0 ELAPSED_SECONDS=56
+
+name_conflict-migrate-after
+TARGET=p003b2_name_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=148
+
+name_conflict-migrate-before
+TARGET=p003b2_name_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=170
+
+name_conflict-migrate
+TARGET=p003b2_name_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2831
+
+no_fk-migrate-after
+TARGET=p003b2_no_fk HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=234
+
+no_fk-migrate-before
+TARGET=p003b2_no_fk HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=207
+
+no_fk-migrate
+TARGET=p003b2_no_fk HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=4727
+
+outbox-migrate
+COMMAND npm run migration:run
+EXIT=0 ELAPSED_SECONDS=124
+
+outbox-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox-lease.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=22
+
+pair_conflict-migrate-after
+TARGET=p003b2_pair_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=181
+
+pair_conflict-migrate-before
+TARGET=p003b2_pair_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=233
+
+pair_conflict-migrate
+TARGET=p003b2_pair_conflict HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=3128
+
+pg-regression-migrate
+COMMAND npm run migration:run
+EXIT=0 ELAPSED_SECONDS=70
+
+pg-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=93
+
+root-lint
+COMMAND npm run lint
+EXIT=0 ELAPSED_SECONDS=37
+
+root-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=43
+
+valid-existing-before
+TARGET=p003b2_valid HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=152
+
+valid-existing-migrate
+TARGET=p003b2_valid HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3229
+
+valid-existing-verify
+TARGET=p003b2_valid HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/valid-existing-before.stdout
+EXIT=0 ELAPSED_MS=181
+
+verifier-assignment
+TARGET=p003b2_verifier_assignment HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=1 ELAPSED_MS=161
+
+verifier-bootstrap-mask
+TARGET=p003b2_bootstrap_control HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=1 ELAPSED_MS=186
+
+verifier-changed-before
+TARGET=p003b2_verifier_changed HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=171
+
+verifier-changed-migrate
+TARGET=p003b2_verifier_changed HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=4959
+
+verifier-changed-positive
+TARGET=p003b2_verifier_changed HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/verifier-changed-before.stdout
+EXIT=0 ELAPSED_MS=146
+
+verifier-duplicate
+TARGET=p003b2_verifier_duplicate HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=1 ELAPSED_MS=164
+
+verifier-exact-change
+TARGET=p003b2_verifier_changed HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/verifier-changed-before.stdout
+EXIT=1 ELAPSED_MS=155
+
+verifier-inactive
+TARGET=p003b2_verifier_inactive HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=1 ELAPSED_MS=150
+
+verifier-positive
+TARGET=p003b2_verifier HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=0 ELAPSED_MS=335
+
+verifier-previous-baseline
+TARGET=p003b2_baseline HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs verify raw/baseline-capture.stdout --fresh
+EXIT=1 ELAPSED_MS=220
+
+writer-lock-migrate-after
+TARGET=p003b2_lock HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=155
+
+writer-lock-migrate-before
+TARGET=p003b2_lock HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node scripts/verify-production-permission-catalog.cjs capture
+EXIT=0 ELAPSED_MS=153
+
+writer-lock-migrate
+TARGET=p003b2_lock HOST=127.0.0.1:32770 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=8552
