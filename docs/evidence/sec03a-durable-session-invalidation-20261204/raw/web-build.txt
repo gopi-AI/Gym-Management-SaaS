@@ -1,0 +1,251 @@
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+<w> [webpack.cache.PackFileCacheStrategy] Skipped not serializable cache item 'Compilation/modules|/tmp/gym-sec03a.Hx6U88KS/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!/tmp/gym-sec03a.Hx6U88KS/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!/tmp/gym-sec03a.Hx6U88KS/node_modules/@tabler/core/dist/css/tabler.min.css': No serializer registered for Warning
+<w> while serializing webpack/lib/cache/PackFileCacheStrategy.PackContentItems -> webpack/lib/NormalModule -> Array { 2 items } -> webpack/lib/ModuleWarning -> Warning
+ ⚠ Compiled with warnings in 9.6s
+
+../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!../../node_modules/@tabler/core/dist/css/tabler.min.css
+Warning
+
+(7:518270) autoprefixer: start value has mixed support, consider using flex-start instead
+
+Import trace for requested module:
+../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!../../node_modules/@tabler/core/dist/css/tabler.min.css
+./src/app/globals.css.webpack[javascript/auto]!=!../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!./src/app/globals.css
+./src/app/globals.css
+
+../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!../../node_modules/@tabler/core/dist/css/tabler.min.css
+Warning
+
+(7:523892) autoprefixer: end value has mixed support, consider using flex-end instead
+
+Import trace for requested module:
+../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!../../node_modules/@tabler/core/dist/css/tabler.min.css
+./src/app/globals.css.webpack[javascript/auto]!=!../../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!./src/app/globals.css
+./src/app/globals.css
+
+ ✓ Compiled successfully in 17.7s
+   Linting and checking validity of types ...
+
+./src/app/ai-usage/page.tsx
+28:5  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/app/ai-usage/page.tsx:28:5
+  26 |
+  27 |   React.useEffect(() => {
+> 28 |     setOrgId(getOrganizationId());
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  29 |   }, []);
+  30 |
+  31 |   const usage = useAiUsage(orgId);  react-hooks/set-state-in-effect
+49:35  Warning: Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+./src/app/check-in/page.tsx
+91:9  Warning: The 'members' logical expression could make the dependencies of useMemo Hook (at line 102) change on every render. To fix this, wrap the initialization of 'members' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/app/membership-plans/[id]/page.tsx
+34:7  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/app/membership-plans/[id]/page.tsx:34:7
+  32 |   React.useEffect(() => {
+  33 |     if (plan && !loaded) {
+> 34 |       setName(plan.name);
+     |       ^^^^^^^ Avoid calling setState() directly within an effect
+  35 |       setDescription(plan.description ?? '');
+  36 |       setPrice(plan.price);
+  37 |       setCurrency(plan.currency);  react-hooks/set-state-in-effect
+152:15  Warning: Do not use an `<a>` element to navigate to `/membership-plans/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+./src/app/memberships/[id]/page.tsx
+110:7  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/app/memberships/[id]/page.tsx:110:7
+  108 |   React.useEffect(() => {
+  109 |     if (membership && !editMode) {
+> 110 |       setEditPlanId(membership.plan_id ?? '');
+      |       ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  111 |       setEditBranchId(membership.branch_id ?? '');
+  112 |       setEditStartDate(membership.start_date ?? '');
+  113 |       setEditEndDate(membership.end_date ?? '');  react-hooks/set-state-in-effect
+168:11  Warning: Do not use an `<a>` element to navigate to `/memberships/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+./src/app/payments/page.tsx
+94:9  Warning: The 'members' logical expression could make the dependencies of useMemo Hook (at line 103) change on every render. To fix this, wrap the initialization of 'members' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/app/plan-performance/page.tsx
+40:5  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/app/plan-performance/page.tsx:40:5
+  38 |
+  39 |   React.useEffect(() => {
+> 40 |     setOrgId(getOrganizationId());
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  41 |   }, []);
+  42 |
+  43 |   const branchesQuery = useBranches();  react-hooks/set-state-in-effect
+67:35  Warning: Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+./src/app/retention-analysis/page.tsx
+40:5  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/app/retention-analysis/page.tsx:40:5
+  38 |
+  39 |   React.useEffect(() => {
+> 40 |     setOrgId(getOrganizationId());
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  41 |   }, []);
+  42 |
+  43 |   const branchesQuery = useBranches();  react-hooks/set-state-in-effect
+67:35  Warning: Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+./src/app/settings/page.tsx
+19:5  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/app/settings/page.tsx:19:5
+  17 |
+  18 |   React.useEffect(() => {
+> 19 |     setOrgId(getOrganizationId());
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  20 |   }, []);
+  21 |
+  22 |   const settingsQuery = useTenantSettings(orgId ?? '');  react-hooks/set-state-in-effect
+32:7  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/app/settings/page.tsx:32:7
+  30 |   React.useEffect(() => {
+  31 |     if (settingsQuery.data) {
+> 32 |       setForm({
+     |       ^^^^^^^ Avoid calling setState() directly within an effect
+  33 |         time_zone: settingsQuery.data.time_zone,
+  34 |         locale: settingsQuery.data.locale,
+  35 |         currency: settingsQuery.data.currency,  react-hooks/set-state-in-effect
+65:59  Warning: Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+./src/components/auth/MfaForm.tsx
+30:7  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/components/auth/MfaForm.tsx:30:7
+  28 |     const stored = window.sessionStorage.getItem(CHALLENGE_KEY);
+  29 |     if (!stored) {
+> 30 |       setError('Your verification session has expired. Please sign in again.');
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  31 |       return;
+  32 |     }
+  33 |     setChallenge(stored);  react-hooks/set-state-in-effect
+
+./src/components/layout/AuthLayout.tsx
+31:13  Warning: Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+./src/components/layout/Footer.tsx
+28:17  Warning: Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+./src/components/layout/Navbar.tsx
+63:7  Warning: Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/tmp/gym-sec03a.Hx6U88KS/apps/web/src/components/layout/Navbar.tsx:63:7
+  61 |   React.useEffect(() => {
+  62 |     if (userName) {
+> 63 |       setDisplayName(userName);
+     |       ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  64 |       return;
+  65 |     }
+  66 |     const token = getAccessToken();  react-hooks/set-state-in-effect
+
+./src/components/layout/Sidebar.tsx
+236:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/20) ...
+   Generating static pages (5/20)
+   Generating static pages (10/20)
+   Generating static pages (15/20)
+ ✓ Generating static pages (20/20)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      126 B         103 kB
+├ ○ /_not-found                            126 B         103 kB
+├ ○ /ai-usage                            3.13 kB         126 kB
+├ ○ /branches                            1.85 kB         124 kB
+├ ○ /check-in                            3.76 kB         126 kB
+├ ○ /dashboard                             872 B         123 kB
+├ ○ /forgot-password                     1.22 kB         104 kB
+├ ○ /login                               2.07 kB         121 kB
+├ ○ /members                             2.56 kB         125 kB
+├ ƒ /members/[id]                         5.7 kB         128 kB
+├ ○ /membership-plans                    3.32 kB         126 kB
+├ ƒ /membership-plans/[id]               2.61 kB         125 kB
+├ ○ /memberships                         3.38 kB         126 kB
+├ ƒ /memberships/[id]                    3.01 kB         126 kB
+├ ○ /mfa-challenge                       2.02 kB         121 kB
+├ ○ /organizations                       1.92 kB         124 kB
+├ ○ /payments                            4.17 kB         127 kB
+├ ○ /plan-performance                    3.96 kB         126 kB
+├ ○ /register                            2.26 kB         121 kB
+├ ○ /retention-analysis                  3.25 kB         126 kB
+└ ○ /settings                               2 kB         125 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/18-68d7739dcfa59da4.js        46.6 kB
+  ├ chunks/87c73c54-24122e7b92478d00.js  54.2 kB
+  └ other shared chunks (total)          1.93 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

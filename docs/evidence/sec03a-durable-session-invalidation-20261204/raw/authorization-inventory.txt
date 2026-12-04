@@ -1,0 +1,2 @@
+All method, path and route-authorization metadata match SEC-03.
+{"organization":112,"systemWide":4,"authOnly":13,"jwtPublic":6}

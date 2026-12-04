@@ -1,0 +1,49 @@
+const fs = require('node:fs');
+const { setTimeout: wait } = require('node:timers/promises');
+const Module = require('node:module');
+const bcrypt = require('bcrypt');
+const redis = require('cache-manager-redis-yet');
+require('reflect-metadata');
+const { MfaService } = require('./dist/identity/services/mfa.service');
+
+async function pause(kind) {
+  const path = process.env.SEC03A_TEST_BARRIER + '/' + kind;
+  if (!fs.existsSync(path + '.armed')) return;
+  fs.unlinkSync(path + '.armed');
+  fs.writeFileSync(path + '.entered', 'entered');
+  for (let attempt = 0; !fs.existsSync(path + '.release'); attempt++) {
+    if (attempt >= 220) throw new Error(kind + ' barrier did not release');
+    await wait(25);
+  }
+}
+
+const compare = bcrypt.compare;
+bcrypt.compare = async function (...args) {
+  const valid = await compare.apply(this, args);
+  if (valid) await pause('password');
+  return valid;
+};
+
+const verify = MfaService.prototype.verifyTotp;
+MfaService.prototype.verifyTotp = async function (...args) {
+  const valid = await verify.apply(this, args);
+  if (valid) await pause('mfa');
+  return valid;
+};
+
+const createStore = redis.redisStore;
+async function fixtureStore(...args) {
+  const store = await createStore(...args);
+  const storeSet = store.set.bind(store);
+  store.set = async (key, ...entry) => {
+    if (key.startsWith('blacklisted:')) await pause('refresh');
+    return storeSet(key, ...entry);
+  };
+  return store;
+}
+
+const load = Module._load;
+Module._load = function (request, ...args) {
+  if (request === 'cache-manager-redis-yet') return { ...redis, redisStore: fixtureStore };
+  return load.call(this, request, ...args);
+};

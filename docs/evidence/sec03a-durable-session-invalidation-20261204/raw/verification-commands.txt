@@ -1,0 +1,148 @@
+Scratch install
+COMMAND npm ci --offline --ignore-scripts --no-audit --no-fund
+EXIT=0
+
+Contracts build
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0
+
+Baseline build
+COMMAND GIT_REVISION=143e170909ebc2ead1ab9531793c38fb59429214 npm run build
+EXIT=0
+
+Baseline gate
+COMMAND npm run api:gate -- --env-path=/tmp/gym-sec03a.Hx6U88KS/gate.env --scratch-name=gym_gate_sec03a_base --redis-db=13 --built --boot-timeout-ms=150000 --only=seed,auth-lifecycle --log=/tmp/gym-sec03a.Hx6U88KS/baseline-app.fixture.log
+exit=1 seconds=41
+
+backend-build
+COMMAND GIT_REVISION=3ef363868ddafc120cc1b1a69a501e12a6b4bb23 npm run build
+exit=0 seconds=8
+
+typecheck
+COMMAND npm run typecheck
+exit=0 seconds=45
+
+root-lint-final
+COMMAND npm run lint
+exit=0 seconds=26
+
+lifecycle
+COMMAND node lifecycle-evidence.cjs
+exit=0 seconds=35
+
+migration-evidence
+COMMAND node migrations-evidence.cjs
+exit=0 seconds=174
+
+repo-lifecycle
+COMMAND node repo-lifecycle.cjs
+exit=0 seconds=3
+
+redis-outage
+COMMAND node redis-outage.cjs
+exit=0 seconds=8
+
+web-browser
+COMMAND bash browser-production.sh
+exit=0 seconds=139
+
+baseline-58-migrations
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":18919}
+
+behavior-migrate
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":21239}
+
+candidate-gate
+COMMAND npm run api:gate -- --env-path=/tmp/gym-sec03a.Hx6U88KS/gate.env --scratch-name=gym_gate_sec03a_candidate --redis-db=15 --built --boot-timeout-ms=150000 --log=/tmp/gym-sec03a.Hx6U88KS/candidate-gate.fixture.log
+EXIT=0 ELAPSED_SECONDS=76
+
+catalog-59-verifier
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","scripts/catalog-sec03a-fixture.cjs","verify","raw/catalog-57-reference.json","--fresh"],"exit":0,"durationMs":351}
+
+focused-auth
+COMMAND npm test -- --runInBand --runTestsByPath src/app.boot.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/shared/auth/auth.module.spec.ts src/shared/auth/jwt-secret.spec.ts src/shared/auth/permissions.guard.spec.ts src/shared/cache/service-unavailable-retry.filter.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts src/shared/tenant/tenant-context.service.spec.ts src/shared/throttling/public-route-coverage.spec.ts src/identity/controllers/auth.controller.spec.ts src/identity/services/auth.service.spec.ts src/identity/services/session-security.spec.ts src/identity/services/identity.service.spec.ts scripts/api-gate.spec.ts
+EXIT=0 ELAPSED_SECONDS=24
+
+forward-only-down
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:revert"],"exit":1,"durationMs":1227}
+
+gym_test_sec03a_outbox-migrate
+COMMAND node node_modules/typeorm/cli.js -d ./dist/data-source.js migration:run
+EXIT=0 ELAPSED_SECONDS=20
+
+gym_test_sec03a_regress-migrate
+COMMAND node node_modules/typeorm/cli.js -d ./dist/data-source.js migration:run
+EXIT=0 ELAPSED_SECONDS=29
+
+migration-contract
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+EXIT=0 ELAPSED_SECONDS=9
+
+missing-access-comparison-behavior
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/jwt-auth.guard.spec.ts -t prior generation of an active account
+EXIT=1 ELAPSED_SECONDS=33.49
+
+missing-access-comparison-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=31.70
+
+outbox-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox-lease.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=15
+
+pg-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts src/shared/auth/def-15-cache-hang.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=81
+
+pg-schema-sec03a_compiled
+{"argv":["pg_dump","--schema-only","--no-owner","--no-privileges","-h","127.0.0.1","-p","32768","-U","sec03a","sec03a_compiled"],"exit":0,"durationMs":1050}
+
+pg-schema-sec03a_source
+{"argv":["pg_dump","--schema-only","--no-owner","--no-privileges","-h","127.0.0.1","-p","32768","-U","sec03a","sec03a_source"],"exit":0,"durationMs":772}
+
+pg-schema-sec03a_upgrade
+{"argv":["pg_dump","--schema-only","--no-owner","--no-privileges","-h","127.0.0.1","-p","32768","-U","sec03a","sec03a_upgrade"],"exit":0,"durationMs":489}
+
+refresh-rebinding-behavior
+COMMAND npm test -- --runInBand --runTestsByPath src/identity/services/session-security.spec.ts -t crosses deactivation and reactivation during rotation
+EXIT=1 ELAPSED_SECONDS=27.18
+
+refresh-rebinding-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=43.45
+
+sec03a_compiled-fresh
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":28873}
+
+sec03a_compiled-repeat
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":1335}
+
+sec03a_source-fresh
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","-r","ts-node/register","node_modules/typeorm/cli.js","-d","src/data-source.ts","migration:run"],"exit":0,"durationMs":59176}
+
+sec03a_source-repeat
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","-r","ts-node/register","node_modules/typeorm/cli.js","-d","src/data-source.ts","migration:run"],"exit":0,"durationMs":53901}
+
+stale-mfa-issuance-behavior
+COMMAND npm test -- --runInBand --runTestsByPath src/identity/services/session-security.spec.ts -t rebind an MFA challenge
+EXIT=1 ELAPSED_SECONDS=18.10
+
+stale-mfa-issuance-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=19.38
+
+upgrade-58-to-59
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":1265}
+
+upgrade-repeat
+{"argv":["/home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":938}
+
+web-jest
+COMMAND npm test -w @gym-management/web -- --runInBand
+EXIT=0 ELAPSED_SECONDS=6
+
+web-typecheck
+COMMAND npm run typecheck -w @gym-management/web
+EXIT=0 ELAPSED_SECONDS=4
+
+The run log for each Jest invocation contains suites, test counts and skips. The HTTP gate output separately states 121 passed, zero failed and zero skipped.

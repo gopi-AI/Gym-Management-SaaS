@@ -1,0 +1,69 @@
+{
+  "two lifecycle cycles with old read/write/refresh denial and independent account": {
+    "from": 1,
+    "after": 3,
+    "deniedWriteDeltas": 0
+  },
+  "membership inactive, independent account authentication intact": [
+    403,
+    200,
+    1
+  ],
+  "signed legacy, wrong-generation and malformed credential pairs": {
+    "pairsDenied": 8,
+    "expirylessAccessDenied": true
+  },
+  "delayed password after completed deactivate/reactivate cycle": 401,
+  "delayed refresh after completed deactivate/reactivate cycle": 401,
+  "delayed mfa after completed deactivate/reactivate cycle": 401,
+  "fresh MFA and legacy challenge policy": [
+    200,
+    401
+  ],
+  "rollback, row-lock serialization and direct generation modification defense": {
+    "rolledBack": {
+      "is_active": true,
+      "auth_generation": 1
+    },
+    "committed": [
+      {
+        "is_active": false,
+        "auth_generation": 2
+      },
+      {
+        "is_active": true,
+        "auth_generation": 2
+      },
+      {
+        "is_active": false,
+        "auth_generation": 3
+      }
+    ],
+    "generationUpdateRefusals": 3,
+    "repeatedInactiveWrite": 3
+  },
+  "disposable SQL control omit increment": {
+    "expected": 401,
+    "actual": 200
+  },
+  "disposable SQL control reset on reactivation": {
+    "expected": 401,
+    "actual": 200
+  },
+  "identity database unavailable": {
+    "access": 503,
+    "refresh": 503,
+    "login": 503,
+    "retryAfter": 5
+  },
+  "restart and dedicated Redis state loss": {
+    "emptyRedisBeforeRestart": true,
+    "oldAccess": 401,
+    "oldRefresh": 401,
+    "freshGeneration": 3
+  },
+  "known fixture credential log matches": {
+    "tested": 34,
+    "matches": 0
+  }
+}

@@ -1,0 +1,9 @@
+Generated user default, generic account updates and soft deactivation passed through real TypeORM repositories.
+Limit (actual time=0.051..0.052 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Index Scan using "PK_5b0db5ab78aca60c44a8e7eb93a" on "IDENTITY_USERS" (actual time=0.049..0.050 rows=1 loops=1)
+        Index Cond: (id = 'b5619b4d-c65e-4de5-bf57-645d0ca8e214'::uuid)
+        Filter: is_active
+        Buffers: shared hit=2
+Planning Time: 0.087 ms
+Execution Time: 0.083 ms

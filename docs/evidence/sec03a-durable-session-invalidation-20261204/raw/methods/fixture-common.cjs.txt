@@ -1,0 +1,56 @@
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
+const { Client } = require('pg');
+const { createClient } = require('redis');
+
+const { DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, PG_CLUSTER, REDIS_HOST, REDIS_PORT } = process.env;
+assert.equal(DB_HOST, '127.0.0.1');
+assert.equal(REDIS_HOST, '127.0.0.1');
+assert.equal(DB_USERNAME, 'sec03a');
+assert.match(PG_CLUSTER, /^\d+$/);
+assert.notEqual(DB_PORT, '5433');
+assert.notEqual(REDIS_PORT, '6379');
+
+function env(database) {
+  return { ...process.env, DB_DATABASE: database };
+}
+async function connect(database) {
+  const client = new Client({ host: DB_HOST, port: Number(DB_PORT), user: DB_USERNAME,
+    password: DB_PASSWORD, database, connectionTimeoutMillis: 5000 });
+  await client.connect();
+  return client;
+}
+async function query(database, sql, params) {
+  const client = await connect(database);
+  try { return (await client.query(sql, params)).rows; } finally { await client.end(); }
+}
+async function create(database) {
+  assert.match(database, /^sec03a_\w+$/);
+  await query('sec03a_anchor', 'CREATE DATABASE "' + database + '"');
+}
+function command(label, argv, options = {}) {
+  const fs = require('node:fs');
+  const started = performance.now();
+  const result = spawnSync(argv[0], argv.slice(1), { cwd: options.cwd ?? __dirname,
+    env: options.env ?? process.env, encoding: 'utf8', maxBuffer: 15 * 1024 * 1024 });
+  const out = path.join(__dirname, 'raw', label);
+  fs.writeFileSync(out + '.stdout', result.stdout ?? '');
+  fs.writeFileSync(out + '.stderr', result.stderr ?? '');
+  fs.writeFileSync(out + '.run', JSON.stringify({ argv, exit: result.status,
+    durationMs: Math.round(performance.now() - started) }) + '\n');
+  assert.equal(result.status, options.exit ?? 0, label + ' did not have expected exit');
+  return result.stdout;
+}
+function migrate(database, label, { source = false, baseline = false, revert = false } = {}) {
+  const cwd = baseline ? path.join(__dirname, 'baseline') : __dirname;
+  return command(label, [process.execPath, ...(source ? ['-r', 'ts-node/register'] : []),
+    'node_modules/typeorm/cli.js', '-d', source ? 'src/data-source.ts' : 'dist/data-source.js',
+    revert ? 'migration:revert' : 'migration:run'], { cwd, env: env(database), exit: revert ? 1 : 0 });
+}
+async function redisForFixture() {
+  const client = createClient({ socket: { host: REDIS_HOST, port: Number(REDIS_PORT) }, database: 14 });
+  await client.connect();
+  return client;
+}
+module.exports = { env, connect, query, create, migrate, command, redisForFixture };

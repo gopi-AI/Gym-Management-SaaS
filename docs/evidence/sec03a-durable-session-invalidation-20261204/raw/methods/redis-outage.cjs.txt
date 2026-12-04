@@ -1,0 +1,84 @@
+const assert = require('node:assert/strict');
+const net = require('node:net');
+const { once } = require('node:events');
+const { spawn } = require('node:child_process');
+const { randomBytes } = require('node:crypto');
+const { createWriteStream } = require('node:fs');
+const { setTimeout: wait } = require('node:timers/promises');
+const { env, redisForFixture } = require('./fixture-common.cjs');
+
+const appEnvironment = {
+  ...env('sec03a_behavior'), NODE_ENV: 'test', DB_MIGRATIONS_RUN: 'false', REDIS_DATABASE: '14',
+  JWT_SECRET: randomBytes(48).toString('hex'), JWT_REFRESH_SECRET: randomBytes(48).toString('hex'),
+  MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'), CACHE_CALL_TIMEOUT_MS: '500',
+  SENTRY_DSN: '', AI_ENABLED: 'false', WORKERS_ENABLED: 'false',
+};
+
+async function main() {
+  const probe = net.createServer().listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const { port } = probe.address();
+  await new Promise(resolve => probe.close(resolve));
+  const child = spawn(process.execPath, ['dist/main.js'], { env: { ...appEnvironment, PORT: String(port) } });
+  const terminated = once(child, 'exit');
+  const log = createWriteStream('raw/redis-outage-app.fixture.log', { mode: 0o600 });
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', data => log.write(data));
+
+  const redis = await redisForFixture();
+  try {
+    assert.equal(await redis.dbSize(), 0);
+    const origin = 'http://127.0.0.1:' + port;
+    const deadline = Date.now() + 45_000;
+    while (true) {
+      assert.ok(child.exitCode === null && Date.now() < deadline, 'scratch app did not become healthy');
+      if (await fetch(origin + '/v1/health', { signal: AbortSignal.timeout(750) }).then(r => r.ok).catch(() => false)) break;
+      await wait(40);
+    }
+    const post = async (route, body, accessToken) => {
+      const result = await fetch(origin + route, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}) },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(9000),
+      });
+      return { status: result.status, retry: result.headers.get('Retry-After'), json: await result.json() };
+    };
+    const email = 'redis-outage-' + randomBytes(8).toString('hex') + '@example.invalid';
+    const password = randomBytes(20).toString('hex');
+    const created = await post('/v1/auth/register', { email, password, first_name: 'Synthetic', last_name: 'Cache' });
+    assert.equal(created.status, 201);
+    const loggedIn = await post('/v1/auth/login', { email, password });
+    assert.equal(loggedIn.status, 200);
+    const { accessToken, refreshToken } = loggedIn.json;
+    assert.ok(accessToken && refreshToken);
+    assert.equal((await post('/v1/auth/mfa-check', {}, accessToken)).status, 200);
+
+    // Limit the pause to the disposable Redis instance, after every other Redis
+    // verification has finished. The server also has a fixed automatic release.
+    assert.equal(await redis.sendCommand(['CLIENT', 'PAUSE', '4000', 'ALL']), 'OK');
+    const [access, refresh] = await Promise.all([
+      post('/v1/auth/mfa-check', {}, accessToken),
+      post('/v1/auth/refresh', { refreshToken }),
+    ]);
+    for (const answer of [access, refresh]) {
+      assert.equal(answer.status, 503);
+      assert.equal(answer.retry, '5');
+      assert.equal(answer.json.message, 'Authentication backend unavailable');
+      assert.ok(!answer.json.accessToken && !answer.json.refreshToken);
+    }
+    await redis.sendCommand(['CLIENT', 'UNPAUSE']);
+    assert.equal((await post('/v1/auth/mfa-check', {}, accessToken)).status, 200);
+    console.log(JSON.stringify({ access: access.status, refresh: refresh.status, retryAfter: 5, restoredAccess: 200, appPort: port }));
+  } finally {
+    await redis.sendCommand(['CLIENT', 'UNPAUSE']).catch(() => undefined);
+    child.kill('SIGTERM');
+    const force = setTimeout(() => child.kill('SIGKILL'), 5000);
+    await terminated;
+    clearTimeout(force);
+    log.end();
+    await once(log, 'finish');
+    await redis.flushDb();
+    assert.equal(await redis.dbSize(), 0);
+    await redis.quit();
+  }
+}
+main().catch(error => { console.error(error.message); process.exitCode = 1; });

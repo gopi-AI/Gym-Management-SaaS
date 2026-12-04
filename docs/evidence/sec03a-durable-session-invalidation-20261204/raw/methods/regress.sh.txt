@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source fixture.env
+export DB_HOST DB_PORT DB_USERNAME DB_PASSWORD REDIS_HOST REDIS_PORT PG_CLUSTER
+export PGPASSWORD="$DB_PASSWORD"
+export NODE_OPTIONS="--require=$PWD/loopback.cjs"
+export REDIS_DATABASE=15
+unset JWT_SECRET
+test "$(docker port "$PG_CONTAINER" 5432/tcp)" = "127.0.0.1:$DB_PORT"
+test "$(docker port "$REDIS_CONTAINER" 6379/tcp)" = "127.0.0.1:$REDIS_PORT"
+
+capture() {
+  local name="$1" started="$SECONDS" rc=0
+  shift
+  { printf 'COMMAND'; printf ' %q' "$@"; printf '\n'; } > "raw/$name.run"
+  "$@" > "raw/$name.stdout" 2> "raw/$name.stderr" || rc=$?
+  printf 'EXIT=%d ELAPSED_SECONDS=%d\n' "$rc" "$((SECONDS-started))" >> "raw/$name.run"
+  if [[ "$rc" != 0 ]]; then tail -45 "raw/$name.stderr"; return "$rc"; fi
+  rg 'Test Suites:|Tests:|^TOTAL ' "raw/$name.stderr" "raw/$name.stdout" || true
+}
+
+psql_scratch() {
+  psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p "$DB_PORT" -U sec03a "$@"
+}
+target() {
+  local actual
+  actual=$(psql_scratch -d "$1" -Atc 'SELECT system_identifier,current_database(),current_user FROM pg_control_system()')
+  test "$actual" = "$PG_CLUSTER|$1|sec03a"
+  printf 'Verified scratch PostgreSQL %s\n' "$actual"
+}
+empty_redis() {
+  test "$(docker exec "$REDIS_CONTAINER" redis-cli -n 15 DBSIZE)" = 0
+  printf 'Verified dedicated Redis DB 15 empty\n'
+}
+make_db() {
+  local database="$1"
+  target sec03a_anchor
+  psql_scratch -d sec03a_anchor -c "CREATE DATABASE \"$database\""
+  target "$database"
+  export DB_DATABASE="$database"
+  capture "$database-migrate" node node_modules/typeorm/cli.js -d ./dist/data-source.js migration:run
+}
+target sec03a_anchor
+case "${1:-}" in
+  plain)
+    unset RUN_DB_INTEGRATION
+    capture focused-auth npm test -- --runInBand --runTestsByPath       src/app.boot.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/shared/auth/auth.module.spec.ts       src/shared/auth/jwt-secret.spec.ts src/shared/auth/permissions.guard.spec.ts       src/shared/cache/service-unavailable-retry.filter.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts       src/shared/tenant/tenant-context.service.spec.ts src/shared/throttling/public-route-coverage.spec.ts       src/identity/controllers/auth.controller.spec.ts src/identity/services/auth.service.spec.ts       src/identity/services/session-security.spec.ts src/identity/services/identity.service.spec.ts       scripts/api-gate.spec.ts
+    capture migration-contract env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand       --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/       --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+    capture web-typecheck npm run typecheck -w @gym-management/web
+    capture web-jest npm test -w @gym-management/web -- --runInBand
+    ;;
+  real)
+    empty_redis
+    make_db gym_test_sec03a_regress
+    export RUN_DB_INTEGRATION=1
+    capture pg-regression npm test -- --runInBand --runTestsByPath       src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts       src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts       src/members/services/members.service.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts       src/shared/auth/def-15-cache-hang.integration.spec.ts
+    empty_redis
+    ;;
+  outbox)
+    empty_redis
+    export DB_DATABASE=gym_test_outbox_sec03a OUTBOX_TEST_DATABASE=gym_test_outbox_sec03a
+    export RUN_DB_INTEGRATION=1
+    target "$DB_DATABASE"
+    capture outbox-regression npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox-lease.integration.spec.ts
+    empty_redis
+    ;;
+  gate)
+    empty_redis
+    test "$(psql_scratch -d sec03a_anchor -Atc "SELECT count(*) FROM pg_database WHERE datname='gym_gate_sec03a_candidate'")" = 0
+    export DEV_DB_PUBLISHED_PORT="$DB_PORT"
+    export TMPDIR="$PWD/gate-temp"
+    capture candidate-gate npm run api:gate -- "--env-path=$PWD/gate.env" --scratch-name=gym_gate_sec03a_candidate       --redis-db=15 --built --boot-timeout-ms=150000 "--log=$PWD/candidate-gate.fixture.log"
+    test "$(psql_scratch -d sec03a_anchor -Atc "SELECT count(*) FROM pg_database WHERE datname='gym_gate_sec03a_candidate'")" = 0
+    empty_redis
+    test -z "$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -type d -name 'gym-api-gate-storage-*' -print -quit)"
+    rg -n 'local bind|verified PostgreSQL identity' raw/candidate-gate.stderr candidate-gate.fixture.log > raw/gate-listeners.txt
+    grep -x 'TOTAL      pass 121  fail 0  skip 0' raw/candidate-gate.stdout
+    ;;
+  *) exit 64 ;;
+esac
