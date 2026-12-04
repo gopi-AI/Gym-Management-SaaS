@@ -61,6 +61,13 @@ jobs:
       - name: Backend lint
         run: npm run lint
 
+      - name: Verify compiled migration discovery
+        run: |
+          npm run build
+          VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand \
+            --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ \
+            --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+
       # ── Backend test suite ────────────────────────────────────────────────────
       # Hermetic by construction: `jest.config.js` declares no `setupFiles` and
       # nothing loads `.env`, so this needs neither Postgres nor Redis. The
