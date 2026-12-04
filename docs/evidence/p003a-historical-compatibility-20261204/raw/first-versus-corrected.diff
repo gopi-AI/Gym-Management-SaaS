@@ -1,0 +1,7 @@
+diff --git a/src/migrations/1792402551252-CreateBranchSettingsTable.ts b/src/migrations/1792402551252-CreateBranchSettingsTable.ts
+index ba2e17bc..f47666d2 100644
+--- a/src/migrations/1792402551252-CreateBranchSettingsTable.ts
++++ b/src/migrations/1792402551252-CreateBranchSettingsTable.ts
+@@ -32 +32 @@ export class CreateBranchSettingsTable1792402551252 implements MigrationInterfac
+-      `CREATE INDEX "IDX_branch_settings_branch_org"
++      `CREATE UNIQUE INDEX "IDX_branch_settings_branch_org"

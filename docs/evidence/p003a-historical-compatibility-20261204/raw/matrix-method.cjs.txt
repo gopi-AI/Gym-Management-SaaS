@@ -1,0 +1,418 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { spawn } = require('node:child_process');
+const { Client } = require('pg');
+const { setTimeout: pause } = require('node:timers/promises');
+const { createHash } = require('node:crypto');
+
+const target = { host: '127.0.0.1', port: 32768, user: 'p003a', password: process.env.DB_PASSWORD };
+const system = '7715394188225359906';
+const repair = 'RepairHistoricalBranchSettingsIndex1792402551257';
+const reconcile = 'DropRedundantBranchSettingsUniqueConstraint1792939267116';
+const search = 'AddMemberSearchIndexes1792402551256';
+const indexName = 'IDX_branch_settings_branch_org';
+const table = 'public."TENANCY_BRANCH_SETTINGS"';
+const firstOrg = '10000000-0000-4000-8000-000000000001';
+const firstBranch = '10000000-0000-4000-8000-000000000002';
+const secondOrg = '20000000-0000-4000-8000-000000000001';
+const secondBranch = '20000000-0000-4000-8000-000000000002';
+const duplicate = `INSERT INTO ${table} (id,branch_id,organization_id,locale)
+  VALUES ('f0000000-0000-4000-8000-000000000003','${firstBranch}','${firstOrg}','en-GB')`;
+const txDuplicate = `${duplicate} RETURNING id`;
+
+function env(database) {
+  return { ...process.env, DB_HOST: target.host, DB_PORT: String(target.port), DB_USERNAME: target.user,
+    DB_PASSWORD: target.password, DB_DATABASE: database, PGHOST: target.host, PGPORT: String(target.port),
+    PGUSER: target.user, PGPASSWORD: target.password, PGDATABASE: database,
+    TZ: 'UTC', PGOPTIONS: '-c timezone=UTC -c statement_timeout=45000' };
+}
+
+async function connect(database) {
+  assert.match(database, /^(p003a_[a-z0-9_]+|postgres)$/);
+  const client = new Client({ ...target, database, connectionTimeoutMillis: 3000, options: env(database).PGOPTIONS });
+  await client.connect();
+  try {
+    const { rows: [identity] } = await client.query(`SELECT current_database() AS db, current_user AS username,
+        system_identifier::text AS system, current_setting('server_version_num') AS version
+        FROM pg_control_system()`);
+    assert.deepEqual(identity, { db: database, username: target.user, system, version: '160015' });
+    return client;
+  } catch (error) {
+    await client.end();
+    throw error;
+  }
+}
+
+async function rows(db, statement, params = []) {
+  const client = await connect(db);
+  try { return (await client.query(statement, params)).rows; }
+  finally { await client.end(); }
+}
+
+async function create(db) {
+  assert.match(db, /^p003a_[a-z0-9_]+$/);
+  await rows('p003a_anchor', `CREATE DATABASE "${db}"`);
+}
+
+async function command(db, label, bin, args, expect = {}) {
+  const identity = await connect(db);
+  await identity.end();
+  const start = Date.now();
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn(bin, args, { env: env(db), timeout: 95000 });
+    const chunks = [[], []];
+    child.stdout.on('data', data => chunks[0].push(data));
+    child.stderr.on('data', data => chunks[1].push(data));
+    child.on('error', reject);
+    child.on('close', (code, signal) => resolve({
+      code, signal, out: Buffer.concat(chunks[0]).toString(), err: Buffer.concat(chunks[1]).toString(),
+    }));
+  });
+  if (label) {
+    fs.writeFileSync(`raw/${label}.run`, `TARGET=${db} HOST=127.0.0.1:${target.port} POSTGRES=16.15\nCOMMAND=${[bin, ...args].join(' ')}\nEXIT=${result.code} ELAPSED_MS=${Date.now() - start}\n`);
+    fs.writeFileSync(`raw/${label}.stdout`, result.out);
+    fs.writeFileSync(`raw/${label}.stderr`, result.err);
+  }
+  assert.equal(result.signal, null, label);
+  assert.equal(result.code, expect.error ? 1 : 0, `${label} ${result.err.slice(-1800)}`);
+  if (expect.error) assert.match(result.err + result.out, expect.error, label);
+  if (expect.out) assert.match(result.out, expect.out, label);
+  return result.out;
+}
+
+function migrate(db, label, source = 'source', expect = {}, operation = 'run') {
+  const entry = source === 'source' ? 'src/data-source.ts' :
+    source === 'compiled' ? 'dist/data-source.js' : `../gym-p003a.tIVjHLDi-histories/${source}/src/data-source.ts`;
+  const args = source === 'compiled' ? ['node_modules/typeorm/cli.js'] :
+    ['-r', 'ts-node/register/transpile-only', 'node_modules/typeorm/cli.js'];
+  return command(db, label, 'node', [...args, `migration:${operation}`, '-d', entry, '-t', 'all'], expect);
+}
+
+async function fixture(db, settings = true) {
+  await rows(db, `INSERT INTO "TENANCY_ORGANIZATIONS" (id,name,timezone,locale,currency)
+    VALUES ('${firstOrg}','Fixture org A','UTC','en-US','USD'), ('${secondOrg}','Fixture org B','UTC','en-GB','GBP')`);
+  await rows(db, `INSERT INTO "TENANCY_BRANCHES" (id,organization_id,name,address,phone)
+    VALUES ('${firstBranch}','${firstOrg}','Fixture branch A','Fixture address','5550101'),
+           ('${secondBranch}','${secondOrg}','Fixture branch B','Fixture address','5550102')`);
+  if (settings) {
+    await rows(db, `INSERT INTO ${table} (id,branch_id,organization_id,time_zone,locale,currency,created_at,updated_at) VALUES
+      ('10000000-0000-4000-8000-000000000003','${firstBranch}','${firstOrg}','Asia/Kolkata','en-IN','INR',
+        '2025-12-01T12:00:00Z','2025-12-02T12:00:00Z'),
+      ('20000000-0000-4000-8000-000000000003','${secondBranch}','${secondOrg}',NULL,NULL,NULL,
+        '2025-12-03T12:00:00Z','2025-12-04T12:00:00Z')`);
+    await rows(db, `INSERT INTO "TENANCY_BRANCH_SETTINGS_HISTORY" (id,branch_id,organization_id,changes,occurred_at)
+      VALUES ('10000000-0000-4000-8000-000000000004','${firstBranch}','${firstOrg}','{"locale":{"from":null,"to":"en-IN"}}','2025-12-02T12:00:00Z'),
+             ('20000000-0000-4000-8000-000000000004','${secondBranch}','${secondOrg}','{"locale":{"from":"en-IN","to":null}}','2025-12-04T12:00:00Z')`);
+  }
+}
+
+const resume = process.argv.includes('--resume-compiled');
+const log = resume ? fs.readFileSync('raw/matrix-summary.txt', 'utf8').trimEnd().split('\n') : [];
+const note = content => { log.push(content); console.log(content); fs.writeFileSync('raw/matrix-summary.txt', log.join('\n') + '\n'); };
+const digest = text => createHash('sha256').update(text).digest('hex');
+const names = results => results.map(row => row.name);
+async function snapshot(db, label) {
+  const schema = (await command(db, null, 'pg_dump', ['--schema-only', '--no-owner', '--no-privileges']))
+    .split('\n').filter(line => !/^\\(un)?restrict |^-- Dumped (from|by)/.test(line)).join('\n');
+  const business = {};
+  for (const table of ['TENANCY_ORGANIZATIONS', 'TENANCY_BRANCHES', 'TENANCY_BRANCH_SETTINGS', 'TENANCY_BRANCH_SETTINGS_HISTORY',
+    'IDENTITY_PERMISSIONS', 'IDENTITY_ROLE_PERMISSIONS', 'IDENTITY_ROLES']) {
+    const [{ present }] = await rows(db, 'SELECT to_regclass($1) IS NOT NULL AS present', [`public."${table}"`]);
+    if (present) business[table] = await rows(db, `SELECT * FROM public."${table}" ORDER BY id`);
+  }
+  const ledger = await rows(db, 'SELECT id,timestamp::text,name FROM typeorm_migrations ORDER BY id');
+  const index = await rows(db, `SELECT c.oid::text, i.indisunique AS unique, i.indisvalid AS valid, i.indisready AS ready,
+     pg_get_indexdef(c.oid) AS definition
+     FROM pg_class c JOIN pg_index i ON i.indexrelid = c.oid WHERE c.oid = to_regclass($1)`, [`public."${indexName}"`]);
+  const seeded = await rows(db, `SELECT r.name AS role, p.name, p.resource, p.action, p.description FROM "IDENTITY_ROLE_PERMISSIONS" rp
+     JOIN "IDENTITY_ROLES" r ON rp.role_id = r.id JOIN "IDENTITY_PERMISSIONS" p ON rp.permission_id = p.id
+     ORDER BY 1,2,3,4,5`);
+  const state = JSON.parse(JSON.stringify({ schemaSha256: digest(schema), business, ledger, index, seeded }));
+  fs.writeFileSync(`raw/${label}.schema.sql`, schema);
+  fs.writeFileSync(`raw/${label}.snapshot.json`, JSON.stringify(state, null, 2) + '\n');
+  return state;
+}
+
+function canonical(state) {
+  assert.equal(state.index.length, 1);
+  const { unique, valid, ready, definition } = state.index[0];
+  assert.deepEqual({ unique, valid, ready, definition }, {
+    unique: true, valid: true, ready: true,
+    definition: 'CREATE UNIQUE INDEX "IDX_branch_settings_branch_org" ON public."TENANCY_BRANCH_SETTINGS" USING btree (branch_id, organization_id)',
+  });
+}
+
+function preserves(before, after) {
+  assert.deepEqual(after.ledger.slice(0, before.ledger.length), before.ledger, 'ledger prefix');
+  for (const [table, records] of Object.entries(before.business)) {
+    const retained = after.business[table].filter(row => records.some(record => record.id === row.id));
+    assert.deepEqual(retained, records, `previous rows of ${table}`);
+    if (table.startsWith('TENANCY_')) assert.deepEqual(after.business[table], records, table);
+  }
+}
+
+async function bootstrap(db, label, source = 'source') {
+  await create(db);
+  await migrate(db, label, source);
+}
+
+async function failed(db, label, baseline, error, source = 'source', operation = 'run') {
+  await migrate(db, label, source, { error }, operation);
+  const after = await snapshot(db, `${label}-after`);
+  assert.deepEqual(after, baseline, `${label} must preserve schema, exact rows, permission records, index OID and ledger`);
+  note(`${label}: expected rejection and exact preservation`);
+}
+
+async function first() {
+  const fresh = 'p003a_fresh_verified';
+  const repeat = 'p003a_repeat';
+  await bootstrap(fresh, 'fresh-run');
+  const a = await snapshot(fresh, 'fresh');
+  canonical(a);
+  assert.equal(a.ledger.length, 57);
+  assert.equal(a.ledger.findIndex(row => row.name === repair), 55);
+  assert.equal(a.ledger.at(-1).name, reconcile);
+  await migrate(fresh, 'fresh-repeat', 'source', { out: /No migrations are pending/ });
+  assert.deepEqual(await snapshot(fresh, 'fresh-repeat'), a);
+  await bootstrap(repeat, 'independent-run');
+  const b = await snapshot(repeat, 'independent');
+  assert.deepEqual([b.schemaSha256, b.ledger, b.seeded], [a.schemaSha256, a.ledger, a.seeded]);
+  note(`1–2: 57 source migrations, no-op repeat, independent schemas match ${a.schemaSha256}`);
+  return a;
+}
+
+async function historical(fresh) {
+  for (const [history, count, added] of [
+    ['pre', 51, null], ['original', 54, [search, repair, reconcile]],
+    ['corrected', 54, [search, repair, reconcile]], ['previous', 56, [repair]],
+  ]) {
+    const db = `p003a_${history}`;
+    await bootstrap(db, `${history}-bootstrap`, history);
+    await fixture(db, history !== 'pre');
+    const before = await snapshot(db, `${history}-before`);
+    assert.equal(before.ledger.length, count);
+    if (history === 'original') {
+      assert.equal(before.index[0].unique, false);
+      assert.equal(before.index[0].valid, true);
+    }
+    await migrate(db, `${history}-upgrade`);
+    const after = await snapshot(db, `${history}-after`);
+    canonical(after);
+    assert.equal(after.schemaSha256, fresh.schemaSha256);
+    assert.equal(after.ledger.length, 57);
+    assert.deepEqual(after.seeded, fresh.seeded);
+    preserves(before, after);
+    if (added) assert.deepEqual(names(after.ledger.slice(count)), added);
+    if (history === 'corrected' || history === 'previous') assert.deepEqual(after.index, before.index);
+    if (history === 'original') assert.notEqual(after.index[0].oid, before.index[0].oid);
+    await migrate(db, `${history}-repeat`, 'source', { out: /No migrations are pending/ });
+    assert.deepEqual(await snapshot(db, `${history}-repeat`), after);
+    note(`${history}: ${count} to 57, exact previous rows and ledger prefix preserved; appended ${names(after.ledger.slice(count)).join(', ')}`);
+    if (history === 'original') {
+      await assert.rejects(rows(db, duplicate), error => error.code === '23505' && error.constraint === indexName);
+      assert.deepEqual(await snapshot(db, 'original-after-uniqueness-probe'), after);
+      note('9: committed unique index rejects an ordinary duplicate insert with 23505; rows and ledger unchanged');
+    }
+    if (history === 'previous') {
+      await failed(db, 'forward-only-revert', after, /repair is forward-only/, 'source', 'revert');
+    }
+  }
+}
+
+async function invalidAndDuplicates() {
+  for (const [variant, ddl] of [
+    ['duplicate', [duplicate]],
+    ['wrong_columns', [`DROP INDEX public."${indexName}" RESTRICT`, `CREATE UNIQUE INDEX "${indexName}" ON ${table} (organization_id,branch_id)`]],
+    ['missing', [`DROP INDEX public."${indexName}" RESTRICT`]],
+    ['owned', [`DROP INDEX public."${indexName}" RESTRICT`,
+      `ALTER TABLE ${table} ADD CONSTRAINT "${indexName}" UNIQUE (branch_id,organization_id)`]],
+    ['partial', [`DROP INDEX public."${indexName}" RESTRICT`, `CREATE UNIQUE INDEX "${indexName}" ON ${table} (branch_id,organization_id) WHERE locale IS NOT NULL`]],
+    ['invalid', [duplicate, `DROP INDEX public."${indexName}" RESTRICT`]],
+  ]) {
+    const db = `p003a_${variant}`;
+    await bootstrap(db, `${variant}-bootstrap`, 'original');
+    await fixture(db);
+    for (const sql of ddl) await rows(db, sql);
+    if (variant === 'invalid') {
+      await assert.rejects(rows(db, `CREATE UNIQUE INDEX CONCURRENTLY "${indexName}" ON ${table} (branch_id,organization_id)`),
+        error => error.code === '23505');
+    }
+    const before = await snapshot(db, `${variant}-before`);
+    if (variant === 'invalid') assert.equal(before.index[0].valid, false);
+    await failed(db, `${variant}-upgrade`, before, variant === 'duplicate' ? /found duplicate/ : /unexpected canonical index definition/);
+  }
+}
+
+async function residual(fresh) {
+  for (const fixtureHistory of ['original', 'previous']) {
+    const variant = `redundant_${fixtureHistory}`;
+    const db = `p003a_${variant}`;
+    await bootstrap(db, `${variant}-bootstrap`, fixtureHistory);
+    await fixture(db);
+    await rows(db, `ALTER TABLE ${table} ADD CONSTRAINT "UQ_branch_settings_branch_org" UNIQUE (branch_id,organization_id)`);
+    const before = await snapshot(db, `${variant}-before`);
+    await migrate(db, `${variant}-upgrade`);
+    const after = await snapshot(db, `${variant}-after`);
+    preserves(before, after);
+    canonical(after);
+    if (fixtureHistory === 'original') {
+      assert.equal(after.schemaSha256, fresh.schemaSha256);
+      note('Pending reconciliation: redundant constraint was removed after validated canonical replacement');
+    } else {
+      assert.equal(after.schemaSha256, before.schemaSha256);
+      assert.deepEqual(after.index, before.index);
+      note('Already recorded reconciliation: redundant constraint is preserved as residual drift');
+    }
+  }
+}
+
+async function compiled(fresh, sources = [null, 'original', 'previous']) {
+  for (const source of sources) {
+    const tag = `compiled_${source || 'empty'}`;
+    const db = `p003a_${tag}`;
+    let before;
+    if (resume && source === 'original') {
+      before = JSON.parse(fs.readFileSync(`raw/${tag}-before.snapshot.json`, 'utf8'));
+    } else if (source) {
+      await bootstrap(db, `${tag}-bootstrap`, source);
+      await fixture(db);
+      before = await snapshot(db, `${tag}-before`);
+    } else {
+      await create(db);
+    }
+    if (!resume || source !== 'original') await migrate(db, `${tag}-run`, 'compiled');
+    const after = await snapshot(db, `${tag}-after`);
+    canonical(after);
+    const reference = source ? JSON.parse(fs.readFileSync(`raw/${source}-after.snapshot.json`, 'utf8')) : fresh;
+    assert.deepEqual(after.ledger, reference.ledger);
+    assert.equal(after.schemaSha256, reference.schemaSha256);
+    assert.deepEqual(after.seeded, reference.seeded);
+    if (before) {
+      preserves(before, after);
+      for (const key of ['TENANCY_BRANCH_SETTINGS', 'TENANCY_BRANCH_SETTINGS_HISTORY']) {
+        assert.deepEqual(after.business[key], reference.business[key]);
+      }
+    }
+    await migrate(db, `${tag}-repeat`, 'compiled', { out: /No migrations are pending/ });
+    assert.deepEqual(await snapshot(db, `${tag}-repeat`), after);
+    note(`${tag}: canonical schema, ledger, seeded invariants and fixtures match source path`);
+  }
+}
+
+async function rollbackAfterRepair() {
+  const db = 'p003a_rollback';
+  await bootstrap(db, 'rollback-bootstrap', 'original');
+  await fixture(db);
+  await rows(db, `CREATE FUNCTION p003a_force_rollback() RETURNS event_trigger LANGUAGE plpgsql AS $$
+  BEGIN
+    IF strpos(current_query(), 'DROP CONSTRAINT IF EXISTS "UQ_branch_settings_branch_org"') > 0 THEN
+      IF NOT EXISTS (SELECT 1 FROM pg_index WHERE indexrelid = 'public."${indexName}"'::regclass AND indisunique AND indisvalid)
+        OR NOT EXISTS (SELECT 1 FROM typeorm_migrations WHERE name = '${repair}') THEN
+        RAISE EXCEPTION 'fixture did not observe completed compatibility repair';
+      END IF;
+      RAISE EXCEPTION 'P003A synthetic failure after index replacement and ledger append';
+    END IF;
+  END $$`);
+  await rows(db, `CREATE EVENT TRIGGER p003a_force_rollback ON ddl_command_end WHEN TAG IN ('ALTER TABLE')
+       EXECUTE FUNCTION p003a_force_rollback()`);
+  const before = await snapshot(db, 'rollback-before');
+  await failed(db, 'rollback-upgrade', before, /synthetic failure after index replacement and ledger append/);
+}
+
+async function waitUntil(query, predicate) {
+  for (let attempt = 0; attempt < 75; attempt++) {
+    const result = await query();
+    if (predicate(result)) return;
+    await pause(100);
+  }
+  throw new Error('Expected PostgreSQL lock state was not observed');
+}
+
+async function concurrency() {
+  const db = 'p003a_locks';
+  await bootstrap(db, 'locks-bootstrap', 'original');
+  await fixture(db);
+  const before = await snapshot(db, 'locks-before');
+  const writer = await connect(db);
+  try {
+    await writer.query('BEGIN');
+    await writer.query(txDuplicate);
+    await migrate(db, 'held-write-upgrade', 'source', { error: /canceling statement due to lock timeout/ });
+    await writer.query('ROLLBACK');
+    assert.deepEqual(await snapshot(db, 'held-write-after'), before);
+    note('10a: active writer prevents lock acquisition; five-second lock timeout rolls back candidate DDL and ledger changes');
+  } finally {
+    await writer.end();
+  }
+
+  await rows(db, `CREATE FUNCTION p003a_pause_ddl() RETURNS event_trigger LANGUAGE plpgsql AS $$
+  BEGIN
+    IF strpos(current_query(), 'CREATE UNIQUE INDEX "${indexName}"') > 0 THEN
+      PERFORM pg_advisory_xact_lock(3700310);
+    END IF;
+  END $$`);
+  await rows(db, `CREATE EVENT TRIGGER p003a_pause_ddl ON ddl_command_end WHEN TAG IN ('CREATE INDEX')
+    EXECUTE FUNCTION p003a_pause_ddl()`);
+
+  const barrier = await connect(db);
+  const contender = await connect(db);
+  const inspect = await connect(db);
+  let migration;
+  let assertion;
+  try {
+    await barrier.query('SELECT pg_advisory_lock(3700310)');
+    migration = migrate(db, 'concurrent-upgrade');
+    void migration.catch(() => {});
+    const lockSql = `SELECT a.wait_event AS wait, l.granted, l.mode, l.relation::regclass::text AS relation
+      FROM pg_locks l JOIN pg_stat_activity a ON l.pid=a.pid
+      WHERE a.datname=current_database() AND l.relation='${table}'::regclass
+      ORDER BY l.granted DESC, l.mode`;
+    await waitUntil(() => inspect.query(lockSql), result => result.rows.some(row => row.granted && row.mode === 'AccessExclusiveLock' && row.wait === 'advisory'));
+    assertion = assert.rejects(contender.query(txDuplicate), error => error.code === '23505' && error.constraint === indexName);
+    void assertion.catch(() => {});
+    await waitUntil(() => inspect.query(lockSql), result => result.rows.some(row => !row.granted && row.mode === 'RowExclusiveLock'));
+    fs.writeFileSync('raw/concurrent-locks.json', JSON.stringify((await inspect.query(lockSql)).rows, null, 2) + '\n');
+    await barrier.query('SELECT pg_advisory_unlock(3700310)');
+    await migration;
+    await assertion;
+    const after = await snapshot(db, 'concurrent-after');
+    preserves(before, after);
+    canonical(after);
+    assert.equal(after.ledger.length, 57);
+    note('10b: duplicate writer queued behind actual migration ACCESS EXCLUSIVE lock, then failed with 23505 after commit');
+  } finally {
+    await barrier.end();
+    await Promise.allSettled([migration, assertion]);
+    await contender.end();
+    await inspect.end();
+  }
+}
+
+async function mutants() {
+  for (const variant of ['removed', 'misordered']) {
+    const db = `p003a_mutant_${variant}`;
+    await bootstrap(db, `${variant}-bootstrap`, 'original');
+    await fixture(db);
+    const before = await snapshot(db, `${variant}-before`);
+    await failed(db, `${variant}-upgrade`, before, /Refusing to drop UQ_branch_settings_branch_org/, variant);
+  }
+}
+
+async function main() {
+  if (resume) {
+    const fresh = JSON.parse(fs.readFileSync('raw/fresh.snapshot.json', 'utf8'));
+    await compiled(fresh, ['original', 'previous']);
+  } else {
+    const fresh = await first();
+    await historical(fresh);
+    await invalidAndDuplicates();
+    await residual(fresh);
+    await rollbackAfterRepair();
+    await concurrency();
+    await compiled(fresh);
+  }
+  await mutants();
+  await bootstrap('p003a_regression', 'regression-bootstrap');
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

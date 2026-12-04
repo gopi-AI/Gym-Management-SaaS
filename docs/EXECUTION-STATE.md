@@ -1,6 +1,16 @@
 # Execution state
 
+## P0-03A checkpoint on 4 December 2026
+
+**Starting checkpoint.** Clean `integration/continuation-20261201` at `120ff51aa7067ea03c40ff07e28999b844220438`, tree `4e7f86e0235759bf3ddcd3adb1cff39a54c1c20f`. The owner accepted the P0-03 investigation and authorized only the compatibility migration and loader fitness function. [Evidence and source identity](evidence/p003a-historical-compatibility-20261204/README.md)
+
+**Measured disposition.** P0-03A bounded acceptance and P0-03 historical replay pass at source `42b31743c07425189169731421837cf909aad9cc`, tree `d60e6a470c6bc4196b17aad3ecdadcced88b4353`. The genuine original ledger upgrades from 54 to 57 in both source and compiled execution. The prior 56-entry ledger appends only the earlier-timestamp repair. The repair is forward-only. F-20 is controlled under the exact three-name exception. R04, R05, R09, R39 and the broader migration consistency fitness function remain PARTIAL. The loader contract passes in scope.
+
+**Release status.** Database integrity and deployment/rollback readiness remain BLOCKED. Production permission provisioning, the historical permission down defect, migration-runner serialization, catalog drift and zero-downtime rollout remain open. F-46 OPEN, R35 PARTIAL and dependency-security FAIL carry forward. Pilot and production remain NO-GO. Recommend separate P0-03B permission provisioning and approval of single-runner operational controls. [Remaining blockers](evidence/p003a-historical-compatibility-20261204/README.md#n-remaining-blockers-and-next-package)
+
 ## P0-03 checkpoint on 4 December 2026 — migration replay and schema discipline
+
+This section records the investigation checkpoint before P0-03A.
 
 **Disposition and identity.** P0-03 is PARTIAL. The clean campaign began at `325a95b25ad7a9901917b192f72b90413ce13d07`, tree `fb7f572fa07dd287f41079c2e7570b65a4869e03`. SEC-02 source `3970155b3b9296d5da9ff9a946305c30e10ef042`, tree `730ab97085c784afa1b2e2c6db2c8720b999ebd2`, remains the application source checkpoint. All five protected snapshots match. The owner accepted SEC-02 and ratified sharp 0.35.6 in its scope. [Preflight and source proposal](evidence/p003-migration-replay-20261204/README.md#a-preflight-and-preservation)
 
@@ -188,7 +198,7 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 | Architecture conformance | PARTIAL | 55-requirement matrix and a 12-area fitness-function inventory recorded in `EXECUTION-PLAN.md` [M] | Multiple deviations remain: JWT TTL, password policy, token storage, unwired inbox, audit logging, P0-07 cache-aside degradation, API-plan conventions, duplicate migration timestamp, outbox index; most fitness areas have only partial checks or none |
 | Tenant security | PARTIAL | WP-09 HTTP gate 111/111 and direct PostgreSQL side-effect checks on documents, consents and measurements [M]. WP-03A frontend cache isolation accepted | OD-02, OD-03, wider resource coverage, token storage/XSS and full-stack browser verification remain open |
 | Financial correctness | PARTIAL | Gate fin-01..11 pass [M]; discount-before-tax unit specs; webhook lease real-DB proof reported [R] | Payment retry can duplicate an external charge across instances; no reconciliation job; PT clawback and payout money paths are mock-only |
-| Database integrity | PARTIAL | 56 migrations applied from zero in the gate (boot-02) and on `gym_test` [M]; loader contract [M] | Three migration files share timestamp 1792402551252; P0-03 repeat replay and entity-versus-migration drift check pending |
+| Database integrity | BLOCKED | 57 migrations replayed successfully. Historical compatibility and loader fitness verified under P0-03A [M]. | Production permission keys, entity/schema divergence, member and tenant FKs, uniqueness and outbox/inbox gaps remain open. |
 | Event reliability | PARTIAL | Members real-DB rollback tests 30/30 [M]; gate asserts outbox rows [M]; WP-01 integrated at `e0d2ea88`; focused hermetic 24/24, real-DB lease 4/4, API gate 103/103 reproduced [M] | Claim/finalize race is closed; inbox unwired; F-04 consumer idempotency open; F-09 CRM/inventory producers write row and event separately |
 | API and frontend integration | PARTIAL | WP-09 local backend HTTP gate 111/111 [M]. WP-03A web static checks, 82 web tests, production build and 11 intercepted Chromium journeys [R] | Full-stack browser verification and frontend authentication architecture remain open |
 | Regression testing | PARTIAL | Historical backend run 145/146 executed suites green, with the two timeouts re-run 10/10 in isolation [R]. WP-03A web suite passed 82 tests and intercepted Chromium passed 11 journeys [M] | A fully green serialized backend run and full-stack browser verification remain pending |
@@ -196,7 +206,7 @@ Statuses are evidence-based and conservative. A missing execution is BLOCKED or 
 | Observability | PARTIAL | pino structured logs, Sentry and a health endpoint [M] | No metrics, tracing, alerting or dependency-checking readiness probe; health can pass while PostgreSQL and Redis are down |
 | Backup and disaster recovery | BLOCKED | Design documents only; no backup, restore, PITR or drill has been executed [M] | Level 2 operational validation requires explicit owner authorization |
 | Performance and load testing | BLOCKED | No load, capacity or latency test executed; scale targets unverified [M] | Requires authorization and dedicated infrastructure; page caps and outbox scan are known risks |
-| Deployment and rollback readiness | PARTIAL | CI workflow, Dockerfile and 111-check local gate exist [M/R]. WP-10 verified the packaging design and advisory scope [M] | Current release digests and scans, SBOM, staging/production smoke, rollback rehearsal and external secret management remain unverified |
+| Deployment and rollback readiness | BLOCKED | P0-03A verified forward-only repair, scoped atomicity and 115-check HTTP gate in scratch [M]. | Single-runner enforcement, historical permission down, zero-downtime rollout, backup/restore, release evidence and external secret management remain open. |
 
 **Preliminary program assessment.** Pilot and production remain NO-GO. Remaining blockers include F-46 dependency remediation and release-artifact assurance, tenant authorization outside accepted WP-09 scope, consumer idempotency and producer transactionality, token-storage/XSS risk, audit logging, backup/recovery, full-stack browser integration and performance evidence.
 
