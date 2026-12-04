@@ -1,0 +1,15 @@
+key	name	description	provisioning	observed grant	disposition
+diet:assignment-manage	diet:assignment-manage	Assign/unassign diet plans	1788965263249-ProvisionDietPermissions.ts	owner	No registered route requires the key; preserve and review separately
+diet:assignment-read	diet:assignment-read	View diet plan assignments	1788965263249-ProvisionDietPermissions.ts	owner	No registered route requires the key; preserve and review separately
+diet:log-manage	diet:log-manage	Log/edit meals	1788965263249-ProvisionDietPermissions.ts	owner	No registered route requires the key; preserve and review separately
+diet:log-read	diet:log-read	View nutrition logs	1788965263249-ProvisionDietPermissions.ts	owner	No registered route requires the key; preserve and review separately
+diet:plan-manage	diet:plan-manage	Create/edit diet plans	1788965263249-ProvisionDietPermissions.ts	owner	No registered route requires the key; preserve and review separately
+pt:commission-read	pt:commission-read	View trainer commissions	1788965263246-ProvisionPtPermissions.ts	owner	No registered route requires the key; preserve and review separately
+pt:create	pt:create	Create PT packages, enrollments	1788965263246-ProvisionPtPermissions.ts	owner	No registered route requires the key; preserve and review separately
+pt:session-check-in	pt:session-check-in	Mark session as completed (staff-facing)	1788965263246-ProvisionPtPermissions.ts	owner	No registered route requires the key; preserve and review separately
+pt:update	pt:update	Update enrollments, reschedule sessions	1788965263246-ProvisionPtPermissions.ts	owner	No registered route requires the key; preserve and review separately
+workout:assignment-manage	workout:assignment-manage	Assign/unassign plans	1788965263244-ProvisionWorkoutPermissions.ts	owner	No registered route requires the key; preserve and review separately
+workout:exercise-manage	workout:exercise-manage	Create/edit exercises	1788965263244-ProvisionWorkoutPermissions.ts	owner	No registered route requires the key; preserve and review separately
+workout:session-manage	workout:session-manage	Log/edit workout sessions	1788965263244-ProvisionWorkoutPermissions.ts	owner	No registered route requires the key; preserve and review separately
+workout:template-manage	workout:template-manage	Create/edit templates	1788965263244-ProvisionWorkoutPermissions.ts	owner	No registered route requires the key; preserve and review separately
+workout:template-read	workout:template-read	View workout templates	1788965263244-ProvisionWorkoutPermissions.ts	owner	No registered route requires the key; preserve and review separately

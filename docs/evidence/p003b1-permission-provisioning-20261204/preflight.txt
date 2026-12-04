@@ -1,0 +1,15 @@
+Read-only baseline observed before documentation edits
+integration/continuation-20261201
+HEAD d45ad2363cff5760578a3047329e554aabe5471f
+tree 42099c4ea963885efb0b08044951ecdb017fef3b
+verified source 42b31743c07425189169731421837cf909aad9cc
+verified source tree d60e6a470c6bc4196b17aad3ecdadcced88b4353
+git status --porcelain=v1 returned no entries
+git merge-base --is-ancestor 42b3174 HEAD exited 0
+git rev-list --left-right --count main...HEAD returned 0 31
+Tracked top-level migration filenames: 57
+Static HTTP gate inventory from node scripts/api-gate.js --list-checks: 115
+Five protected snapshots matched retained P0-03A hashes before work
+AST symbol census: 23 local modules, 40 registered controller classes, 135 unique declared method/path pairs, exact equality with retained P0-03 runtime metadata signatures
+Current required key set: 63. Retained permission catalog intersection: 43. Exact missing set: 20.
+Source, history snapshots and read-only code inventory only. Tests, builds, application startup and database connections were not executed.

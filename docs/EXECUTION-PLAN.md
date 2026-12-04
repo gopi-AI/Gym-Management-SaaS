@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## P0-03B1 production permission provisioning assessment on 4 December 2026
+
+The owner accepted P0-03A and authorized a read-only provisioning assessment. The AST census reconciled 135 registered routes and 63 distinct permission keys against the retained runtime evidence. The 57-entry migration ledger seeds 57 active keys and links them to the observed `owner` role. Of the 63 route keys, 43 are present and 20 are missing. The 20 contain 17 organization-scoped and three system-wide keys. [Census, matrices and provisioning plan](evidence/p003b1-permission-provisioning-20261204/README.md)
+
+**Next proposed authorization.** Rule on each catalog entry separately from its grant. Recommend a transactional, forward-only catalog-only P0-03B2 slice first. Each new grant requires an approved permission, exact role identity, and deployment-specific assignment scope. Production onboarding remains deferred under the existing owner ruling. The 115-check development-bootstrap gate remains the baseline; production provisioning requires its own verification without bootstrap. A single deployment-owned migration runner per database requires separate operational approval. **F-38 is OPEN.** Database integrity and deployment/rollback readiness are **BLOCKED**. Pilot and production remain **NO-GO**.
+
 ## P0-03A historical branch-settings compatibility on 4 December 2026
 
 The owner approved a forward-only repair and the exact three-name timestamp exception. The migration at `1792402551257` is the one approved exception to chronological authoring. It runs after branch-settings creation and before reconciliation when both are pending. TypeORM can also append it to an already complete ledger. The loader now checks effective identities, rejects new collisions, protects the 57 recorded hashes and compares compiled discovery in CI.
@@ -253,7 +259,8 @@ flowchart TD
 | P0-01/02 | task-backlog.md workspace/contracts requirements. Built package entry point resolves and consumers compile | package build, runtime import, consumer typecheck, backend/web builds |
 | P0-03 | PARTIAL overall. Historical replay acceptance established by P0-03A. | Historical ledgers, catalog, rollback, permission census and PostgreSQL regression. |
 | P0-03A | Bounded historical compatibility and loader integration verified with 57 migrations. | Original, corrected, fully migrated, fresh, fail-closed, concurrent-write and compiled paths. API gate 115/115. |
-| P0-03B | Proposed production permission provisioning. Requires an approved key/grant matrix and separate authorization. | Migration-only grant census, clean and historical upgrades, idempotency and tenant-authorization regression. |
+| P0-03B1 | Read-only route, catalog and grant assessment complete. F-38 OPEN. | 135 routes, 63 keys, 20 missing, complete matrices and individual decision register. |
+| P0-03B2 | Proposed catalog-only slice and separately approved grants. Owner decisions and execution authorization pending. | Verify fresh and historical migration-only provisioning and role scope without development bootstrap; retain the 115-check gate. |
 | DEF-26 | reconcile corrected evidence register and lifecycle proposal with P0-05 decisions | record conflicting approvals and applicable gate contracts. Implement only explicitly approved behavior |
 
 Read relevant original requirements before each change. Reproduce defects where feasible, reuse candidates, write meaningful regressions, run focused tests, review security and scope, commit each task and checkpoint state. Milestones require affected suites, typecheck/lint and isolation checks. Final verification requires full backend/web suites, production builds, typechecks/lint, real PostgreSQL/Redis, applicable HTTP gates and Playwright journeys. Record exact commands, revision and limits. A passing mock cannot replace database or HTTP evidence.

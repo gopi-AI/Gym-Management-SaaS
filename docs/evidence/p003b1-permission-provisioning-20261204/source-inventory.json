@@ -1,0 +1,3592 @@
+{
+  "routes": [
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "register",
+      "source": "src/identity/controllers/auth.controller.ts:34",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "register",
+      "path": "/v1/auth/register",
+      "publicRoute": true,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "authService.registerUser"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "login",
+      "source": "src/identity/controllers/auth.controller.ts:45",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "login",
+      "path": "/v1/auth/login",
+      "publicRoute": true,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "authService.validateUser",
+        "authService.login"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "refresh",
+      "source": "src/identity/controllers/auth.controller.ts:59",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "refresh",
+      "path": "/v1/auth/refresh",
+      "publicRoute": true,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "authService.refreshToken"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "verifyMfa",
+      "source": "src/identity/controllers/auth.controller.ts:67",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "verify-mfa",
+      "path": "/v1/auth/verify-mfa",
+      "publicRoute": true,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "authService.verifyMfaAndLogin"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "enableMfa",
+      "source": "src/identity/controllers/auth.controller.ts:80",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "mfa-enable",
+      "path": "/v1/auth/mfa-enable",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "CurrentUser()",
+        "Body()"
+      ],
+      "calls": [],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "verifyMfaSetup",
+      "source": "src/identity/controllers/auth.controller.ts:106",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "mfa-verify",
+      "path": "/v1/auth/mfa-verify",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "CurrentUser()",
+        "Body()"
+      ],
+      "calls": [],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "disableMfa",
+      "source": "src/identity/controllers/auth.controller.ts:126",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "mfa-disable",
+      "path": "/v1/auth/mfa-disable",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "CurrentUser()",
+        "Body()"
+      ],
+      "calls": [],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "checkMfaStatus",
+      "source": "src/identity/controllers/auth.controller.ts:140",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "mfa-check",
+      "path": "/v1/auth/mfa-check",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "CurrentUser()"
+      ],
+      "calls": [],
+      "inherited": false
+    },
+    {
+      "module": "IdentityModule",
+      "controller": "AuthController",
+      "handler": "logout",
+      "source": "src/identity/controllers/auth.controller.ts:148",
+      "method": "POST",
+      "prefix": "v1/auth",
+      "route": "logout",
+      "path": "/v1/auth/logout",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "CurrentUser()",
+        "Req()",
+        "Body()"
+      ],
+      "calls": [
+        "authService.logout"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "OrganizationsController",
+      "handler": "findAll",
+      "source": "src/tenancy/controllers/organizations.controller.ts:28",
+      "method": "GET",
+      "prefix": "v1/organizations",
+      "route": "/",
+      "path": "/v1/organizations",
+      "publicRoute": false,
+      "systemWide": true,
+      "keys": [
+        "organization:read"
+      ],
+      "params": [],
+      "calls": [
+        "organizationsService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "OrganizationsController",
+      "handler": "findOne",
+      "source": "src/tenancy/controllers/organizations.controller.ts:36",
+      "method": "GET",
+      "prefix": "v1/organizations",
+      "route": ":id",
+      "path": "/v1/organizations/:id",
+      "publicRoute": false,
+      "systemWide": true,
+      "keys": [
+        "organization:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "organizationsService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "OrganizationsController",
+      "handler": "create",
+      "source": "src/tenancy/controllers/organizations.controller.ts:46",
+      "method": "POST",
+      "prefix": "v1/organizations",
+      "route": "/",
+      "path": "/v1/organizations",
+      "publicRoute": false,
+      "systemWide": true,
+      "keys": [
+        "organization:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "organizationsService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "OrganizationsController",
+      "handler": "update",
+      "source": "src/tenancy/controllers/organizations.controller.ts:54",
+      "method": "PATCH",
+      "prefix": "v1/organizations",
+      "route": ":id",
+      "path": "/v1/organizations/:id",
+      "publicRoute": false,
+      "systemWide": true,
+      "keys": [
+        "organization:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "organizationsService.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "OrganizationsBranchController",
+      "handler": "createBranchForOrganization",
+      "source": "src/tenancy/controllers/organizations-branch.controller.ts:15",
+      "method": "POST",
+      "prefix": "v1/organizations",
+      "route": ":orgId/branches",
+      "path": "/v1/organizations/:orgId/branches",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch:create"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "branchesService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "OrganizationsBranchController",
+      "handler": "findBranchesByOrganization",
+      "source": "src/tenancy/controllers/organizations-branch.controller.ts:28",
+      "method": "GET",
+      "prefix": "v1/organizations",
+      "route": ":orgId/branches",
+      "path": "/v1/organizations/:orgId/branches",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch:read"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "branchesService.findByOrganization"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "BranchesController",
+      "handler": "findAll",
+      "source": "src/tenancy/controllers/branches.controller.ts:21",
+      "method": "GET",
+      "prefix": "v1/branches",
+      "route": "/",
+      "path": "/v1/branches",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch:read"
+      ],
+      "params": [],
+      "calls": [
+        "branchesService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "BranchesController",
+      "handler": "findOne",
+      "source": "src/tenancy/controllers/branches.controller.ts:28",
+      "method": "GET",
+      "prefix": "v1/branches",
+      "route": ":id",
+      "path": "/v1/branches/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "branchesService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "BranchesController",
+      "handler": "create",
+      "source": "src/tenancy/controllers/branches.controller.ts:37",
+      "method": "POST",
+      "prefix": "v1/branches",
+      "route": "/",
+      "path": "/v1/branches",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "branchesService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "BranchesController",
+      "handler": "update",
+      "source": "src/tenancy/controllers/branches.controller.ts:44",
+      "method": "PATCH",
+      "prefix": "v1/branches",
+      "route": ":id",
+      "path": "/v1/branches/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "branchesService.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "TenantSettingsController",
+      "handler": "createTenantSettings",
+      "source": "src/tenancy/controllers/tenant-settings.controller.ts:27",
+      "method": "POST",
+      "prefix": "v1/organizations",
+      "route": ":orgId/tenant-settings",
+      "path": "/v1/organizations/:orgId/tenant-settings",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "tenant-settings:create"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "tenantSettingsService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "TenantSettingsController",
+      "handler": "getTenantSettings",
+      "source": "src/tenancy/controllers/tenant-settings.controller.ts:49",
+      "method": "GET",
+      "prefix": "v1/organizations",
+      "route": ":orgId/tenant-settings",
+      "path": "/v1/organizations/:orgId/tenant-settings",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "tenant-settings:read"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "tenantSettingsService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "TenantSettingsController",
+      "handler": "updateTenantSettings",
+      "source": "src/tenancy/controllers/tenant-settings.controller.ts:59",
+      "method": "PATCH",
+      "prefix": "v1/organizations",
+      "route": ":orgId/tenant-settings",
+      "path": "/v1/organizations/:orgId/tenant-settings",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "tenant-settings:update"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "tenantSettingsService.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "BranchSettingsController",
+      "handler": "getBranchSettings",
+      "source": "src/tenancy/controllers/branch-settings.controller.ts:45",
+      "method": "GET",
+      "prefix": "v1/branches",
+      "route": ":id/settings",
+      "path": "/v1/branches/:id/settings",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch-settings:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "branchSettingsService.getEffective"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "TenancyModule",
+      "controller": "BranchSettingsController",
+      "handler": "updateBranchSettings",
+      "source": "src/tenancy/controllers/branch-settings.controller.ts:68",
+      "method": "PATCH",
+      "prefix": "v1/branches",
+      "route": ":id/settings",
+      "path": "/v1/branches/:id/settings",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "branch-settings:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()",
+        "CurrentUser()"
+      ],
+      "calls": [
+        "branchSettingsService.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "InvoicesController",
+      "handler": "findAll",
+      "source": "src/finance/controllers/invoices.controller.ts:29",
+      "method": "GET",
+      "prefix": "v1/invoices",
+      "route": "/",
+      "path": "/v1/invoices",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "invoicesService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "InvoicesController",
+      "handler": "findOne",
+      "source": "src/finance/controllers/invoices.controller.ts:36",
+      "method": "GET",
+      "prefix": "v1/invoices",
+      "route": ":id",
+      "path": "/v1/invoices/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "invoicesService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "InvoicesController",
+      "handler": "create",
+      "source": "src/finance/controllers/invoices.controller.ts:43",
+      "method": "POST",
+      "prefix": "v1/invoices",
+      "route": "/",
+      "path": "/v1/invoices",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "invoicesService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "InvoicesController",
+      "handler": "voidInvoice",
+      "source": "src/finance/controllers/invoices.controller.ts:50",
+      "method": "POST",
+      "prefix": "v1/invoices",
+      "route": ":id/void",
+      "path": "/v1/invoices/:id/void",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "invoicesService.voidInvoice"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "TaxRatesController",
+      "handler": "findAll",
+      "source": "src/finance/controllers/tax-rates.controller.ts:35",
+      "method": "GET",
+      "prefix": "v1/tax-rates",
+      "route": "/",
+      "path": "/v1/tax-rates",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "taxRatesService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "TaxRatesController",
+      "handler": "findOne",
+      "source": "src/finance/controllers/tax-rates.controller.ts:42",
+      "method": "GET",
+      "prefix": "v1/tax-rates",
+      "route": ":id",
+      "path": "/v1/tax-rates/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "taxRatesService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "TaxRatesController",
+      "handler": "create",
+      "source": "src/finance/controllers/tax-rates.controller.ts:51",
+      "method": "POST",
+      "prefix": "v1/tax-rates",
+      "route": "/",
+      "path": "/v1/tax-rates",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:admin"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "taxRatesService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "PaymentsController",
+      "handler": "findAll",
+      "source": "src/finance/controllers/payments.controller.ts:28",
+      "method": "GET",
+      "prefix": "v1",
+      "route": "payments",
+      "path": "/v1/payments",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "paymentsService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "PaymentsController",
+      "handler": "findOne",
+      "source": "src/finance/controllers/payments.controller.ts:35",
+      "method": "GET",
+      "prefix": "v1",
+      "route": "payments/:id",
+      "path": "/v1/payments/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "paymentsService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "PaymentsController",
+      "handler": "process",
+      "source": "src/finance/controllers/payments.controller.ts:42",
+      "method": "POST",
+      "prefix": "v1",
+      "route": "payments/:id/process",
+      "path": "/v1/payments/:id/process",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:record-payment"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "paymentsService.process"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "PaymentsController",
+      "handler": "recordForInvoice",
+      "source": "src/finance/controllers/payments.controller.ts:49",
+      "method": "POST",
+      "prefix": "v1",
+      "route": "invoices/:id/payments",
+      "path": "/v1/invoices/:id/payments",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:record-payment"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "paymentsService.recordForInvoice"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "RefundsController",
+      "handler": "findAll",
+      "source": "src/finance/controllers/refunds.controller.ts:35",
+      "method": "GET",
+      "prefix": "v1",
+      "route": "refunds",
+      "path": "/v1/refunds",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "refundsService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "RefundsController",
+      "handler": "findOne",
+      "source": "src/finance/controllers/refunds.controller.ts:42",
+      "method": "GET",
+      "prefix": "v1",
+      "route": "refunds/:id",
+      "path": "/v1/refunds/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "refundsService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "RefundsController",
+      "handler": "createForPayment",
+      "source": "src/finance/controllers/refunds.controller.ts:49",
+      "method": "POST",
+      "prefix": "v1",
+      "route": "payments/:id/refunds",
+      "path": "/v1/payments/:id/refunds",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:refund"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "refundsService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "CreditNotesController",
+      "handler": "findAll",
+      "source": "src/finance/controllers/credit-notes.controller.ts:33",
+      "method": "GET",
+      "prefix": "v1",
+      "route": "credit-notes",
+      "path": "/v1/credit-notes",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "creditNotesService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "CreditNotesController",
+      "handler": "findOne",
+      "source": "src/finance/controllers/credit-notes.controller.ts:40",
+      "method": "GET",
+      "prefix": "v1",
+      "route": "credit-notes/:id",
+      "path": "/v1/credit-notes/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "creditNotesService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "CreditNotesController",
+      "handler": "createForInvoice",
+      "source": "src/finance/controllers/credit-notes.controller.ts:47",
+      "method": "POST",
+      "prefix": "v1",
+      "route": "invoices/:id/credit-notes",
+      "path": "/v1/invoices/:id/credit-notes",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:credit-note"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "creditNotesService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "MemberOutstandingBalanceController",
+      "handler": "findOne",
+      "source": "src/finance/controllers/member-outstanding-balance.controller.ts:31",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": ":id/outstanding-balance",
+      "path": "/v1/members/:id/outstanding-balance",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "ledgerService.getMemberOutstandingBalance"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "FinancialReportsController",
+      "handler": "revenueSummary",
+      "source": "src/finance/controllers/financial-reports.controller.ts:26",
+      "method": "GET",
+      "prefix": "v1/financial-reports",
+      "route": "revenue-summary",
+      "path": "/v1/financial-reports/revenue-summary",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "ledgerService.getRevenueSummary"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "FinancialReportsController",
+      "handler": "outstandingByStatus",
+      "source": "src/finance/controllers/financial-reports.controller.ts:33",
+      "method": "GET",
+      "prefix": "v1/financial-reports",
+      "route": "outstanding-by-status",
+      "path": "/v1/financial-reports/outstanding-by-status",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:read"
+      ],
+      "params": [],
+      "calls": [
+        "ledgerService.getOutstandingByStatus"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "GatewayWebhookController",
+      "handler": "receive",
+      "source": "src/finance/controllers/gateway-webhook.controller.ts:13",
+      "method": "POST",
+      "prefix": "v1/webhooks",
+      "route": "payment-gateway",
+      "path": "/v1/webhooks/payment-gateway",
+      "publicRoute": true,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Req()",
+        "Headers('stripe-signature')"
+      ],
+      "calls": [
+        "service.receive"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "FinanceModule",
+      "controller": "PaymentMethodsController",
+      "handler": "attach",
+      "source": "src/finance/controllers/payment-methods.controller.ts:10",
+      "method": "POST",
+      "prefix": "v1/members",
+      "route": ":id/payment-methods",
+      "path": "/v1/members/:id/payment-methods",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "finance:record-payment"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "paymentMethodsService.attachPaymentMethod"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipPlansController",
+      "handler": "findAll",
+      "source": "src/memberships/controllers/membership-plans.controller.ts:24",
+      "method": "GET",
+      "prefix": "v1/membership-plans",
+      "route": "/",
+      "path": "/v1/membership-plans",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership-plan:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "membershipPlansService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipPlansController",
+      "handler": "findOne",
+      "source": "src/memberships/controllers/membership-plans.controller.ts:31",
+      "method": "GET",
+      "prefix": "v1/membership-plans",
+      "route": ":id",
+      "path": "/v1/membership-plans/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership-plan:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "membershipPlansService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipPlansController",
+      "handler": "create",
+      "source": "src/memberships/controllers/membership-plans.controller.ts:40",
+      "method": "POST",
+      "prefix": "v1/membership-plans",
+      "route": "/",
+      "path": "/v1/membership-plans",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership-plan:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "membershipPlansService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipPlansController",
+      "handler": "update",
+      "source": "src/memberships/controllers/membership-plans.controller.ts:47",
+      "method": "PATCH",
+      "prefix": "v1/membership-plans",
+      "route": ":id",
+      "path": "/v1/membership-plans/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership-plan:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipPlansService.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "findAll",
+      "source": "src/memberships/controllers/memberships.controller.ts:32",
+      "method": "GET",
+      "prefix": "v1/memberships",
+      "route": "/",
+      "path": "/v1/memberships",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "membershipsService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "findByMember",
+      "source": "src/memberships/controllers/memberships.controller.ts:39",
+      "method": "GET",
+      "prefix": "v1/memberships",
+      "route": "/member/:memberId",
+      "path": "/v1/memberships/member/:memberId",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Query()"
+      ],
+      "calls": [
+        "membershipsService.findByMember"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "findOne",
+      "source": "src/memberships/controllers/memberships.controller.ts:48",
+      "method": "GET",
+      "prefix": "v1/memberships",
+      "route": ":id",
+      "path": "/v1/memberships/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "membershipsService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "create",
+      "source": "src/memberships/controllers/memberships.controller.ts:57",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": "/",
+      "path": "/v1/memberships",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "update",
+      "source": "src/memberships/controllers/memberships.controller.ts:64",
+      "method": "PATCH",
+      "prefix": "v1/memberships",
+      "route": ":id",
+      "path": "/v1/memberships/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "addDiscount",
+      "source": "src/memberships/controllers/memberships.controller.ts:74",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/discount",
+      "path": "/v1/memberships/:id/discount",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.addDiscount"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "pause",
+      "source": "src/memberships/controllers/memberships.controller.ts:84",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/pause",
+      "path": "/v1/memberships/:id/pause",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:pause"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.pause"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "resume",
+      "source": "src/memberships/controllers/memberships.controller.ts:94",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/resume",
+      "path": "/v1/memberships/:id/resume",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:resume"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.resume"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "freeze",
+      "source": "src/memberships/controllers/memberships.controller.ts:104",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/freeze",
+      "path": "/v1/memberships/:id/freeze",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:freeze"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.freeze"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "unfreeze",
+      "source": "src/memberships/controllers/memberships.controller.ts:114",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/unfreeze",
+      "path": "/v1/memberships/:id/unfreeze",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:unfreeze"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.unfreeze"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "cancel",
+      "source": "src/memberships/controllers/memberships.controller.ts:124",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/cancel",
+      "path": "/v1/memberships/:id/cancel",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:cancel"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.cancel"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "extend",
+      "source": "src/memberships/controllers/memberships.controller.ts:134",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/extend",
+      "path": "/v1/memberships/:id/extend",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:extend"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.extend"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembershipsModule",
+      "controller": "MembershipsController",
+      "handler": "transfer",
+      "source": "src/memberships/controllers/memberships.controller.ts:144",
+      "method": "POST",
+      "prefix": "v1/memberships",
+      "route": ":id/transfer",
+      "path": "/v1/memberships/:id/transfer",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "membership:transfer"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membershipsService.transfer"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "checkIn",
+      "source": "src/attendance/controllers/attendance.controller.ts:37",
+      "method": "POST",
+      "prefix": "v1/attendance",
+      "route": "events",
+      "path": "/v1/attendance/events",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:check-in"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "attendanceService.recordCheckIn"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "checkOut",
+      "source": "src/attendance/controllers/attendance.controller.ts:44",
+      "method": "POST",
+      "prefix": "v1/attendance",
+      "route": "check-out",
+      "path": "/v1/attendance/check-out",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:check-out"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "attendanceService.recordCheckOut"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "findRecords",
+      "source": "src/attendance/controllers/attendance.controller.ts:51",
+      "method": "GET",
+      "prefix": "v1/attendance",
+      "route": "records",
+      "path": "/v1/attendance/records",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "attendanceService.findRecords"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "findRecord",
+      "source": "src/attendance/controllers/attendance.controller.ts:58",
+      "method": "GET",
+      "prefix": "v1/attendance",
+      "route": "records/:id",
+      "path": "/v1/attendance/records/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "attendanceService.findRecord"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "findAccessDecisions",
+      "source": "src/attendance/controllers/attendance.controller.ts:65",
+      "method": "GET",
+      "prefix": "v1/attendance",
+      "route": "access-decisions",
+      "path": "/v1/attendance/access-decisions",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "attendanceService.findAccessDecisions"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "getMemberHistory",
+      "source": "src/attendance/controllers/attendance.controller.ts:76",
+      "method": "GET",
+      "prefix": "v1/attendance",
+      "route": "members/:memberId/history",
+      "path": "/v1/attendance/members/:memberId/history",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Query()"
+      ],
+      "calls": [
+        "attendanceService.getMemberAttendanceHistory"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "getMemberTrends",
+      "source": "src/attendance/controllers/attendance.controller.ts:86",
+      "method": "GET",
+      "prefix": "v1/attendance",
+      "route": "members/:memberId/trends",
+      "path": "/v1/attendance/members/:memberId/trends",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Query()"
+      ],
+      "calls": [
+        "attendanceService.getMemberCheckInTrends"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "getMemberStreak",
+      "source": "src/attendance/controllers/attendance.controller.ts:96",
+      "method": "GET",
+      "prefix": "v1/attendance",
+      "route": "members/:memberId/streak",
+      "path": "/v1/attendance/members/:memberId/streak",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "attendanceService.getMemberAttendanceStreak"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AttendanceModule",
+      "controller": "AttendanceController",
+      "handler": "getMemberSummary",
+      "source": "src/attendance/controllers/attendance.controller.ts:105",
+      "method": "GET",
+      "prefix": "v1/attendance",
+      "route": "members/:memberId/summary",
+      "path": "/v1/attendance/members/:memberId/summary",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "attendance:read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "attendanceService.getMemberSummaryForHeader"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "WorkoutsModule",
+      "controller": "WorkoutsTabController",
+      "handler": "getWorkouts",
+      "source": "src/workouts/controllers/workouts-tab.controller.ts:33",
+      "method": "GET",
+      "prefix": "v1/members/:memberId/workouts",
+      "route": "/",
+      "path": "/v1/members/:memberId/workouts",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "workout:assignment-read",
+        "workout:exercise-read",
+        "workout:session-read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "workoutsService.findAllAssignments",
+        "workoutsService.findAllSessions",
+        "workoutsService.findAllExercises",
+        "workoutsService.getAssignmentProgress"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "PtModule",
+      "controller": "PtEnrollmentsController",
+      "handler": "cancel",
+      "source": "src/pt/controllers/pt-enrollments.controller.ts:18",
+      "method": "POST",
+      "prefix": "v1/pt/enrollments",
+      "route": ":id/cancel",
+      "path": "/v1/pt/enrollments/:id/cancel",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "pt:delete"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "enrollments.cancel"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "PtModule",
+      "controller": "CommissionPayoutsController",
+      "handler": "create",
+      "source": "src/pt/controllers/commission-payouts.controller.ts:10",
+      "method": "POST",
+      "prefix": "v1/pt/commission-payouts",
+      "route": "/",
+      "path": "/v1/pt/commission-payouts",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "pt:payout"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "payouts.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "PtModule",
+      "controller": "CommissionPayoutsController",
+      "handler": "process",
+      "source": "src/pt/controllers/commission-payouts.controller.ts:17",
+      "method": "POST",
+      "prefix": "v1/pt/commission-payouts",
+      "route": ":id/process",
+      "path": "/v1/pt/commission-payouts/:id/process",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "pt:payout"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "payouts.process"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "PtModule",
+      "controller": "CommissionPayoutsController",
+      "handler": "findOne",
+      "source": "src/pt/controllers/commission-payouts.controller.ts:24",
+      "method": "GET",
+      "prefix": "v1/pt/commission-payouts",
+      "route": ":id",
+      "path": "/v1/pt/commission-payouts/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "pt:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "payouts.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "PtModule",
+      "controller": "PtTabController",
+      "handler": "getPt",
+      "source": "src/pt/controllers/pt-tab.controller.ts:48",
+      "method": "GET",
+      "prefix": "v1/members/:memberId/pt",
+      "route": "/",
+      "path": "/v1/members/:memberId/pt",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "pt:read",
+        "workout:assignment-read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "enrollmentsService.findAll",
+        "sessionsService.findAll",
+        "workoutsService.findAllAssignments",
+        "workoutsService.getAssignmentProgress"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "DietModule",
+      "controller": "DietTabController",
+      "handler": "getDiet",
+      "source": "src/diet/controllers/diet-tab.controller.ts:60",
+      "method": "GET",
+      "prefix": "v1/members/:memberId/diet",
+      "route": "/",
+      "path": "/v1/members/:memberId/diet",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "diet:plan-read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Query()"
+      ],
+      "calls": [
+        "dietService.findAllAssignments",
+        "dietService.findAllLogs",
+        "dietService.getDailyTotals"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "DietModule",
+      "controller": "MealTemplatesController",
+      "handler": "findAll",
+      "source": "src/diet/controllers/meal-templates.controller.ts:43",
+      "method": "GET",
+      "prefix": "v1/meal-templates",
+      "route": "/",
+      "path": "/v1/meal-templates",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "diet:template-read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "dietService.findAllMealTemplates"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "DietModule",
+      "controller": "MealTemplatesController",
+      "handler": "findOne",
+      "source": "src/diet/controllers/meal-templates.controller.ts:50",
+      "method": "GET",
+      "prefix": "v1/meal-templates",
+      "route": ":id",
+      "path": "/v1/meal-templates/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "diet:template-read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "dietService.findMealTemplateById"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "DietModule",
+      "controller": "MealTemplatesController",
+      "handler": "create",
+      "source": "src/diet/controllers/meal-templates.controller.ts:59",
+      "method": "POST",
+      "prefix": "v1/meal-templates",
+      "route": "/",
+      "path": "/v1/meal-templates",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "diet:template-manage"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "dietService.createMealTemplate"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "DietModule",
+      "controller": "MealTemplatesController",
+      "handler": "update",
+      "source": "src/diet/controllers/meal-templates.controller.ts:66",
+      "method": "PATCH",
+      "prefix": "v1/meal-templates",
+      "route": ":id",
+      "path": "/v1/meal-templates/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "diet:template-manage"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "dietService.updateMealTemplate"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "DietModule",
+      "controller": "MealTemplatesController",
+      "handler": "remove",
+      "source": "src/diet/controllers/meal-templates.controller.ts:76",
+      "method": "DELETE",
+      "prefix": "v1/meal-templates",
+      "route": ":id",
+      "path": "/v1/meal-templates/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "diet:template-manage"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "dietService.deleteMealTemplate"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MembersController",
+      "handler": "findAll",
+      "source": "src/members/controllers/members.controller.ts:11",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": "/",
+      "path": "/v1/members",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "membersService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MembersController",
+      "handler": "findOne",
+      "source": "src/members/controllers/members.controller.ts:17",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": ":id",
+      "path": "/v1/members/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "membersService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MembersController",
+      "handler": "create",
+      "source": "src/members/controllers/members.controller.ts:23",
+      "method": "POST",
+      "prefix": "v1/members",
+      "route": "/",
+      "path": "/v1/members",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "membersService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MembersController",
+      "handler": "update",
+      "source": "src/members/controllers/members.controller.ts:29",
+      "method": "PATCH",
+      "prefix": "v1/members",
+      "route": ":id",
+      "path": "/v1/members/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "membersService.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MemberIdentifiersController",
+      "handler": "findAll",
+      "source": "src/members/controllers/member-identifiers.controller.ts:9",
+      "method": "GET",
+      "prefix": "v1/members/:memberId/identifiers",
+      "route": "/",
+      "path": "/v1/members/:memberId/identifiers",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "identifiersService.findAllByMember"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MemberIdentifiersController",
+      "handler": "create",
+      "source": "src/members/controllers/member-identifiers.controller.ts:15",
+      "method": "POST",
+      "prefix": "v1/members/:memberId/identifiers",
+      "route": "/",
+      "path": "/v1/members/:memberId/identifiers",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "identifiersService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MemberIdentifiersController",
+      "handler": "remove",
+      "source": "src/members/controllers/member-identifiers.controller.ts:24",
+      "method": "DELETE",
+      "prefix": "v1/members/:memberId/identifiers",
+      "route": ":identifierId",
+      "path": "/v1/members/:memberId/identifiers/:identifierId",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Param('identifierId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "identifiersService.remove"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MeasurementsController",
+      "handler": "create",
+      "source": "src/members/controllers/measurements.controller.ts:23",
+      "method": "POST",
+      "prefix": "v1/members",
+      "route": ":memberId/measurements",
+      "path": "/v1/members/:memberId/measurements",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "measurement:create"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "measurementLogsService.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "MeasurementsController",
+      "handler": "findAll",
+      "source": "src/members/controllers/measurements.controller.ts:35",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": ":memberId/measurements",
+      "path": "/v1/members/:memberId/measurements",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "measurement:read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Query()"
+      ],
+      "calls": [
+        "measurementLogsService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "ConsentsController",
+      "handler": "grant",
+      "source": "src/members/controllers/consents.controller.ts:24",
+      "method": "POST",
+      "prefix": "v1/members",
+      "route": ":memberId/consents",
+      "path": "/v1/members/:memberId/consents",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:consent-manage"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "consentsService.grant"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "ConsentsController",
+      "handler": "revoke",
+      "source": "src/members/controllers/consents.controller.ts:34",
+      "method": "POST",
+      "prefix": "v1/members",
+      "route": ":memberId/consents/revoke",
+      "path": "/v1/members/:memberId/consents/revoke",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:consent-manage"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "consentsService.revoke"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "ConsentsController",
+      "handler": "findAll",
+      "source": "src/members/controllers/consents.controller.ts:44",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": ":memberId/consents",
+      "path": "/v1/members/:memberId/consents",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:consent-read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "consentsService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "ConsentsController",
+      "handler": "getCurrentStatus",
+      "source": "src/members/controllers/consents.controller.ts:53",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": ":memberId/consents/current",
+      "path": "/v1/members/:memberId/consents/current",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:consent-read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Query('consent_type')"
+      ],
+      "calls": [
+        "consentsService.getCurrentStatus",
+        "consentsService.getAllCurrentStatuses"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "DocumentsController",
+      "handler": "upload",
+      "source": "src/members/controllers/documents.controller.ts:25",
+      "method": "POST",
+      "prefix": "v1/members",
+      "route": ":memberId/documents",
+      "path": "/v1/members/:memberId/documents",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:document-upload"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "UploadedFile()",
+        "Body()"
+      ],
+      "calls": [
+        "documentsService.upload"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "DocumentsController",
+      "handler": "findAll",
+      "source": "src/members/controllers/documents.controller.ts:52",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": ":memberId/documents",
+      "path": "/v1/members/:memberId/documents",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:document-read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "documentsService.findAll"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "DocumentsController",
+      "handler": "findOne",
+      "source": "src/members/controllers/documents.controller.ts:61",
+      "method": "GET",
+      "prefix": "v1/members",
+      "route": ":memberId/documents/:documentId",
+      "path": "/v1/members/:memberId/documents/:documentId",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:document-read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Param('documentId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "documentsService.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "DocumentsController",
+      "handler": "softDelete",
+      "source": "src/members/controllers/documents.controller.ts:71",
+      "method": "DELETE",
+      "prefix": "v1/members",
+      "route": ":memberId/documents/:documentId",
+      "path": "/v1/members/:memberId/documents/:documentId",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "member:document-delete"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Param('documentId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "documentsService.softDelete"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "MembersModule",
+      "controller": "Member360Controller",
+      "handler": "getHeader",
+      "source": "src/members/controllers/member-360.controller.ts:37",
+      "method": "GET",
+      "prefix": "v1/members/:memberId/360",
+      "route": "header",
+      "path": "/v1/members/:memberId/360/header",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "member360Service.getHeader"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "list",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "GET",
+      "prefix": "v1/leads",
+      "route": "/",
+      "path": "/v1/leads",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "service.list"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "pipeline",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "GET",
+      "prefix": "v1/leads",
+      "route": "pipeline",
+      "path": "/v1/leads/pipeline",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:read"
+      ],
+      "params": [],
+      "calls": [
+        "service.pipeline"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "find",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "GET",
+      "prefix": "v1/leads",
+      "route": ":id",
+      "path": "/v1/leads/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({version:'4'}))"
+      ],
+      "calls": [
+        "service.findOne"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "create",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "POST",
+      "prefix": "v1/leads",
+      "route": "/",
+      "path": "/v1/leads",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "service.create"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "update",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "PATCH",
+      "prefix": "v1/leads",
+      "route": ":id",
+      "path": "/v1/leads/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({version:'4'}))",
+        "Body()"
+      ],
+      "calls": [
+        "service.update"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "activity",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "POST",
+      "prefix": "v1/leads",
+      "route": ":id/activities",
+      "path": "/v1/leads/:id/activities",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({version:'4'}))",
+        "Body()"
+      ],
+      "calls": [
+        "service.addActivity"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "convert",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "POST",
+      "prefix": "v1/leads",
+      "route": ":id/convert",
+      "path": "/v1/leads/:id/convert",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:convert"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({version:'4'}))"
+      ],
+      "calls": [
+        "service.convert"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "CrmController",
+      "handler": "scheduleFollowUp",
+      "source": "src/crm/controllers/crm.controller.ts:3",
+      "method": "POST",
+      "prefix": "v1/leads",
+      "route": ":id/follow-ups",
+      "path": "/v1/leads/:id/follow-ups",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({version:'4'}))",
+        "Body()"
+      ],
+      "calls": [
+        "followUps.schedule"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "FollowUpsController",
+      "handler": "due",
+      "source": "src/crm/controllers/follow-ups.controller.ts:17",
+      "method": "GET",
+      "prefix": "v1/follow-ups",
+      "route": "due",
+      "path": "/v1/follow-ups/due",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "service.listDue"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "FollowUpsController",
+      "handler": "complete",
+      "source": "src/crm/controllers/follow-ups.controller.ts:23",
+      "method": "POST",
+      "prefix": "v1/follow-ups",
+      "route": ":id/complete",
+      "path": "/v1/follow-ups/:id/complete",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "service.complete"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "SlaController",
+      "handler": "reports",
+      "source": "src/crm/controllers/sla.controller.ts:32",
+      "method": "GET",
+      "prefix": "v1/sla",
+      "route": "reports",
+      "path": "/v1/sla/reports",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "service.report"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "SlaController",
+      "handler": "listPolicies",
+      "source": "src/crm/controllers/sla.controller.ts:38",
+      "method": "GET",
+      "prefix": "v1/sla",
+      "route": "policies",
+      "path": "/v1/sla/policies",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:read"
+      ],
+      "params": [],
+      "calls": [
+        "service.listPolicies"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "SlaController",
+      "handler": "createPolicy",
+      "source": "src/crm/controllers/sla.controller.ts:44",
+      "method": "POST",
+      "prefix": "v1/sla",
+      "route": "policies",
+      "path": "/v1/sla/policies",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:update"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "service.createPolicy"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "CrmModule",
+      "controller": "SlaController",
+      "handler": "updatePolicy",
+      "source": "src/crm/controllers/sla.controller.ts:50",
+      "method": "PATCH",
+      "prefix": "v1/sla",
+      "route": "policies/:id",
+      "path": "/v1/sla/policies/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "crm:update"
+      ],
+      "params": [
+        "Param(\"id\", new ParseUUIDPipe({ version: \"4\" }))",
+        "Body()"
+      ],
+      "calls": [
+        "service.updatePolicy"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "LoyaltyModule",
+      "controller": "LoyaltyTabController",
+      "handler": "getLoyalty",
+      "source": "src/loyalty/controllers/loyalty-tab.controller.ts:34",
+      "method": "GET",
+      "prefix": "v1/members/:memberId/loyalty",
+      "route": "/",
+      "path": "/v1/members/:memberId/loyalty",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "loyalty:read"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "loyaltyReadService.findAccountByMemberId",
+        "loyaltyReadService.findAllTransactionsByMemberId"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "LoyaltyModule",
+      "controller": "PointsController",
+      "handler": "adjust",
+      "source": "src/loyalty/controllers/points.controller.ts:36",
+      "method": "POST",
+      "prefix": "v1/members/:memberId/points",
+      "route": "adjust",
+      "path": "/v1/members/:memberId/points/adjust",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "loyalty:adjust"
+      ],
+      "params": [
+        "Param('memberId', new ParseUUIDPipe({ version: '4' }))",
+        "Body()",
+        "CurrentUser()"
+      ],
+      "calls": [
+        "adjustService.adjust"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AiModule",
+      "controller": "RetentionController",
+      "handler": "analyzeRetention",
+      "source": "src/ai/controllers/retention.controller.ts:49",
+      "method": "POST",
+      "prefix": "v1/organizations",
+      "route": ":orgId/ai/retention-analysis",
+      "path": "/v1/organizations/:orgId/ai/retention-analysis",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "ai:retention-analysis"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))",
+        "CurrentUser()",
+        "Body()"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "aiUsageLimitService.assertRequestAllowed",
+        "retentionService.analyze"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AiModule",
+      "controller": "PlanPerformanceController",
+      "handler": "analyzePlanPerformance",
+      "source": "src/ai/controllers/plan-performance.controller.ts:50",
+      "method": "POST",
+      "prefix": "v1/organizations",
+      "route": ":orgId/ai/plan-performance",
+      "path": "/v1/organizations/:orgId/ai/plan-performance",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "ai:plan-performance"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))",
+        "CurrentUser()",
+        "Body()"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "aiUsageLimitService.assertRequestAllowed",
+        "planPerformanceService.analyze"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "AiModule",
+      "controller": "AiUsageController",
+      "handler": "getUsage",
+      "source": "src/ai/controllers/ai-usage.controller.ts:30",
+      "method": "GET",
+      "prefix": "v1/organizations",
+      "route": ":orgId/ai/usage",
+      "path": "/v1/organizations/:orgId/ai/usage",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "ai:usage-read"
+      ],
+      "params": [
+        "Param('orgId', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "tenantContextService.requireOrganizationAccess",
+        "aiUsageService.summarize"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "HealthModule",
+      "controller": "HealthController",
+      "handler": "getHealth",
+      "source": "src/shared/health/health.controller.ts:43",
+      "method": "GET",
+      "prefix": "v1/health",
+      "route": "/",
+      "path": "/v1/health",
+      "publicRoute": true,
+      "systemWide": false,
+      "keys": [],
+      "params": [],
+      "calls": [],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "listSuppliers",
+      "source": "src/inventory/controllers/inventory.controller.ts:10",
+      "method": "GET",
+      "prefix": "v1/inventory",
+      "route": "suppliers",
+      "path": "/v1/inventory/suppliers",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:read"
+      ],
+      "params": [],
+      "calls": [
+        "service.listSuppliers"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "createSupplier",
+      "source": "src/inventory/controllers/inventory.controller.ts:11",
+      "method": "POST",
+      "prefix": "v1/inventory",
+      "route": "suppliers",
+      "path": "/v1/inventory/suppliers",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "service.createSupplier"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "listItems",
+      "source": "src/inventory/controllers/inventory.controller.ts:12",
+      "method": "GET",
+      "prefix": "v1/inventory",
+      "route": "items",
+      "path": "/v1/inventory/items",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "service.listItems"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "createItem",
+      "source": "src/inventory/controllers/inventory.controller.ts:13",
+      "method": "POST",
+      "prefix": "v1/inventory",
+      "route": "items",
+      "path": "/v1/inventory/items",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "service.createItem"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "getItem",
+      "source": "src/inventory/controllers/inventory.controller.ts:14",
+      "method": "GET",
+      "prefix": "v1/inventory",
+      "route": "items/:id",
+      "path": "/v1/inventory/items/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "service.getItem"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "updateItem",
+      "source": "src/inventory/controllers/inventory.controller.ts:15",
+      "method": "PATCH",
+      "prefix": "v1/inventory",
+      "route": "items/:id",
+      "path": "/v1/inventory/items/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:update"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "service.updateItem"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "listLots",
+      "source": "src/inventory/controllers/inventory.controller.ts:16",
+      "method": "GET",
+      "prefix": "v1/inventory",
+      "route": "lots",
+      "path": "/v1/inventory/lots",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "service.listLots"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "listPurchaseOrders",
+      "source": "src/inventory/controllers/inventory.controller.ts:17",
+      "method": "GET",
+      "prefix": "v1/inventory",
+      "route": "purchase-orders",
+      "path": "/v1/inventory/purchase-orders",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "service.listPurchaseOrders"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "getPurchaseOrder",
+      "source": "src/inventory/controllers/inventory.controller.ts:18",
+      "method": "GET",
+      "prefix": "v1/inventory",
+      "route": "purchase-orders/:id",
+      "path": "/v1/inventory/purchase-orders/:id",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:read"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))"
+      ],
+      "calls": [
+        "service.getPurchaseOrder"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "createPurchaseOrder",
+      "source": "src/inventory/controllers/inventory.controller.ts:19",
+      "method": "POST",
+      "prefix": "v1/inventory",
+      "route": "purchase-orders",
+      "path": "/v1/inventory/purchase-orders",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:create"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "service.createPurchaseOrder"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "receive",
+      "source": "src/inventory/controllers/inventory.controller.ts:20",
+      "method": "POST",
+      "prefix": "v1/inventory",
+      "route": "purchase-orders/:id/receive",
+      "path": "/v1/inventory/purchase-orders/:id/receive",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:receive"
+      ],
+      "params": [
+        "Param('id', new ParseUUIDPipe({ version: '4' }))",
+        "Body()"
+      ],
+      "calls": [
+        "service.receivePurchaseOrder"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "stock",
+      "source": "src/inventory/controllers/inventory.controller.ts:21",
+      "method": "GET",
+      "prefix": "v1/inventory",
+      "route": "stock",
+      "path": "/v1/inventory/stock",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:read"
+      ],
+      "params": [
+        "Query()"
+      ],
+      "calls": [
+        "service.stock"
+      ],
+      "inherited": false
+    },
+    {
+      "module": "InventoryModule",
+      "controller": "InventoryController",
+      "handler": "consume",
+      "source": "src/inventory/controllers/inventory.controller.ts:22",
+      "method": "POST",
+      "prefix": "v1/inventory",
+      "route": "transactions/consume",
+      "path": "/v1/inventory/transactions/consume",
+      "publicRoute": false,
+      "systemWide": false,
+      "keys": [
+        "inventory:update"
+      ],
+      "params": [
+        "Body()"
+      ],
+      "calls": [
+        "service.consumeStock"
+      ],
+      "inherited": false
+    }
+  ],
+  "keys": [
+    "ai:plan-performance",
+    "ai:retention-analysis",
+    "ai:usage-read",
+    "attendance:check-in",
+    "attendance:check-out",
+    "attendance:read",
+    "branch-settings:read",
+    "branch-settings:update",
+    "branch:create",
+    "branch:read",
+    "branch:update",
+    "crm:convert",
+    "crm:create",
+    "crm:read",
+    "crm:update",
+    "diet:plan-read",
+    "diet:template-manage",
+    "diet:template-read",
+    "finance:admin",
+    "finance:create",
+    "finance:credit-note",
+    "finance:read",
+    "finance:record-payment",
+    "finance:refund",
+    "finance:update",
+    "inventory:create",
+    "inventory:read",
+    "inventory:receive",
+    "inventory:update",
+    "loyalty:adjust",
+    "loyalty:read",
+    "measurement:create",
+    "measurement:read",
+    "member:consent-manage",
+    "member:consent-read",
+    "member:document-delete",
+    "member:document-read",
+    "member:document-upload",
+    "membership-plan:create",
+    "membership-plan:read",
+    "membership-plan:update",
+    "membership:cancel",
+    "membership:create",
+    "membership:extend",
+    "membership:freeze",
+    "membership:pause",
+    "membership:read",
+    "membership:resume",
+    "membership:transfer",
+    "membership:unfreeze",
+    "membership:update",
+    "organization:create",
+    "organization:read",
+    "organization:update",
+    "pt:delete",
+    "pt:payout",
+    "pt:read",
+    "tenant-settings:create",
+    "tenant-settings:read",
+    "tenant-settings:update",
+    "workout:assignment-read",
+    "workout:exercise-read",
+    "workout:session-read"
+  ],
+  "moduleGraph": [
+    {
+      "module": "AppModule",
+      "location": "src/app.module.ts:123",
+      "imports": [
+        "LoggerModule.forRoot",
+        "SentryModule.forRoot",
+        "ConfigModule.forRoot",
+        "TypeOrmModule.forRootAsync",
+        "CacheModule.registerAsync",
+        "ThrottlingModule",
+        "AuthModule",
+        "IdentityModule",
+        "MembersModule",
+        "MembershipsModule",
+        "TenancyModule",
+        "FinanceModule",
+        "AttendanceModule",
+        "WorkoutsModule",
+        "PtModule",
+        "DietModule",
+        "ScheduleModule.forRoot",
+        "WorkersModule",
+        "LoyaltyModule",
+        "EventHandlerModule",
+        "AiModule",
+        "CryptoModule",
+        "HealthModule",
+        "InventoryModule",
+        "CrmModule"
+      ],
+      "controllers": []
+    },
+    {
+      "module": "ThrottlingModule",
+      "location": "src/shared/throttling/throttling.module.ts:23",
+      "imports": [
+        "ThrottlerModule.forRootAsync"
+      ],
+      "controllers": []
+    },
+    {
+      "module": "AuthModule",
+      "location": "src/shared/auth/auth.module.ts:10",
+      "imports": [
+        "IdentityModule",
+        "JwtModule.registerAsync"
+      ],
+      "controllers": []
+    },
+    {
+      "module": "IdentityModule",
+      "location": "src/identity/identity.module.ts:16",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "IdentityMfaModule"
+      ],
+      "controllers": [
+        "AuthController"
+      ]
+    },
+    {
+      "module": "IdentityMfaModule",
+      "location": "src/identity/mfa.module.ts:7",
+      "imports": [
+        "TypeOrmModule.forFeature"
+      ],
+      "controllers": []
+    },
+    {
+      "module": "MembersModule",
+      "location": "src/members/members.module.ts:32",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "S3Module",
+        "TenancyModule",
+        "MembershipsModule",
+        "AttendanceModule",
+        "PtModule",
+        "WorkoutsModule",
+        "DietModule"
+      ],
+      "controllers": [
+        "MembersController",
+        "MemberIdentifiersController",
+        "MeasurementsController",
+        "ConsentsController",
+        "DocumentsController",
+        "Member360Controller"
+      ]
+    },
+    {
+      "module": "OutboxModule",
+      "location": "src/shared/outbox/outbox.module.ts:17",
+      "imports": [
+        "TypeOrmModule.forFeature"
+      ],
+      "controllers": []
+    },
+    {
+      "module": "S3Module",
+      "location": "src/shared/storage/s3.module.ts:16",
+      "imports": [],
+      "controllers": []
+    },
+    {
+      "module": "TenancyModule",
+      "location": "src/tenancy/tenancy.module.ts:22",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "IdentityModule"
+      ],
+      "controllers": [
+        "OrganizationsController",
+        "OrganizationsBranchController",
+        "BranchesController",
+        "TenantSettingsController",
+        "BranchSettingsController"
+      ]
+    },
+    {
+      "module": "MembershipsModule",
+      "location": "src/memberships/memberships.module.ts:15",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "TenancyModule",
+        "FinanceModule"
+      ],
+      "controllers": [
+        "MembershipPlansController",
+        "MembershipsController"
+      ]
+    },
+    {
+      "module": "FinanceModule",
+      "location": "src/finance/finance.module.ts:57",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "TenancyModule",
+        "MembersModule"
+      ],
+      "controllers": [
+        "InvoicesController",
+        "TaxRatesController",
+        "PaymentsController",
+        "RefundsController",
+        "CreditNotesController",
+        "MemberOutstandingBalanceController",
+        "FinancialReportsController",
+        "GatewayWebhookController",
+        "PaymentMethodsController"
+      ]
+    },
+    {
+      "module": "AttendanceModule",
+      "location": "src/attendance/attendance.module.ts:28",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "TenancyModule",
+        "MembershipsModule"
+      ],
+      "controllers": [
+        "AttendanceController"
+      ]
+    },
+    {
+      "module": "PtModule",
+      "location": "src/pt/pt.module.ts:46",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "TenancyModule",
+        "MembersModule",
+        "WorkoutsModule"
+      ],
+      "controllers": [
+        "PtEnrollmentsController",
+        "CommissionPayoutsController",
+        "PtTabController"
+      ]
+    },
+    {
+      "module": "WorkoutsModule",
+      "location": "src/workouts/workouts.module.ts:27",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "TenancyModule"
+      ],
+      "controllers": [
+        "WorkoutsTabController"
+      ]
+    },
+    {
+      "module": "DietModule",
+      "location": "src/diet/diet.module.ts:23",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "TenancyModule"
+      ],
+      "controllers": [
+        "DietTabController",
+        "MealTemplatesController"
+      ]
+    },
+    {
+      "module": "WorkersModule",
+      "location": "src/shared/workers/workers.module.ts:26",
+      "imports": [
+        "OutboxModule",
+        "MembershipsModule",
+        "FinanceModule",
+        "CrmModule"
+      ],
+      "controllers": []
+    },
+    {
+      "module": "CrmModule",
+      "location": "src/crm/crm.module.ts:30",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "TenancyModule",
+        "OutboxModule",
+        "MembersModule"
+      ],
+      "controllers": [
+        "CrmController",
+        "FollowUpsController",
+        "SlaController"
+      ]
+    },
+    {
+      "module": "LoyaltyModule",
+      "location": "src/loyalty/loyalty.module.ts:50",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "OutboxModule",
+        "TenancyModule",
+        "WorkersModule"
+      ],
+      "controllers": [
+        "LoyaltyTabController",
+        "PointsController"
+      ]
+    },
+    {
+      "module": "EventHandlerModule",
+      "location": "src/shared/event-handler/event-handler.module.ts:15",
+      "imports": [],
+      "controllers": []
+    },
+    {
+      "module": "AiModule",
+      "location": "src/ai/ai.module.ts:48",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "TenancyModule"
+      ],
+      "controllers": [
+        "RetentionController",
+        "PlanPerformanceController",
+        "AiUsageController"
+      ]
+    },
+    {
+      "module": "CryptoModule",
+      "location": "src/shared/crypto/crypto.module.ts:8",
+      "imports": [],
+      "controllers": []
+    },
+    {
+      "module": "HealthModule",
+      "location": "src/shared/health/health.module.ts:10",
+      "imports": [],
+      "controllers": [
+        "HealthController"
+      ]
+    },
+    {
+      "module": "InventoryModule",
+      "location": "src/inventory/inventory.module.ts:14",
+      "imports": [
+        "TypeOrmModule.forFeature",
+        "TenancyModule",
+        "OutboxModule"
+      ],
+      "controllers": [
+        "InventoryController"
+      ]
+    }
+  ],
+  "excludedDynamic": [
+    "CacheModule.registerAsync",
+    "ConfigModule.forRoot",
+    "JwtModule.registerAsync",
+    "LoggerModule.forRoot",
+    "ScheduleModule.forRoot",
+    "SentryModule.forRoot",
+    "ThrottlerModule.forRootAsync",
+    "TypeOrmModule.forFeature",
+    "TypeOrmModule.forRootAsync"
+  ],
+  "inspectedDecorators": [
+    "HttpCode",
+    "SkipThrottle",
+    "UseGuards",
+    "UseInterceptors"
+  ],
+  "registeredControllers": 40,
+  "bootstrapPermissions": [
+    {
+      "name": "organization:read",
+      "description": "Read organizations",
+      "resource": "organization",
+      "action": "read"
+    },
+    {
+      "name": "organization:create",
+      "description": "Create organizations",
+      "resource": "organization",
+      "action": "create"
+    },
+    {
+      "name": "organization:update",
+      "description": "Update organizations",
+      "resource": "organization",
+      "action": "update"
+    },
+    {
+      "name": "branch:read",
+      "description": "Read branches",
+      "resource": "branch",
+      "action": "read"
+    },
+    {
+      "name": "branch:create",
+      "description": "Create branches",
+      "resource": "branch",
+      "action": "create"
+    },
+    {
+      "name": "branch:update",
+      "description": "Update branches",
+      "resource": "branch",
+      "action": "update"
+    },
+    {
+      "name": "tenant-settings:read",
+      "description": "Read tenant settings",
+      "resource": "tenant-settings",
+      "action": "read"
+    },
+    {
+      "name": "tenant-settings:create",
+      "description": "Create tenant settings",
+      "resource": "tenant-settings",
+      "action": "create"
+    },
+    {
+      "name": "tenant-settings:update",
+      "description": "Update tenant settings",
+      "resource": "tenant-settings",
+      "action": "update"
+    },
+    {
+      "name": "membership-plan:read",
+      "description": "Read membership plans",
+      "resource": "membership-plan",
+      "action": "read"
+    },
+    {
+      "name": "membership-plan:create",
+      "description": "Create membership plans",
+      "resource": "membership-plan",
+      "action": "create"
+    },
+    {
+      "name": "membership-plan:update",
+      "description": "Update membership plans",
+      "resource": "membership-plan",
+      "action": "update"
+    },
+    {
+      "name": "membership:read",
+      "description": "Read memberships",
+      "resource": "membership",
+      "action": "read"
+    },
+    {
+      "name": "membership:create",
+      "description": "Create memberships",
+      "resource": "membership",
+      "action": "create"
+    },
+    {
+      "name": "membership:update",
+      "description": "Update memberships",
+      "resource": "membership",
+      "action": "update"
+    },
+    {
+      "name": "membership:pause",
+      "description": "Pause memberships",
+      "resource": "membership",
+      "action": "pause"
+    },
+    {
+      "name": "membership:resume",
+      "description": "Resume memberships",
+      "resource": "membership",
+      "action": "resume"
+    },
+    {
+      "name": "membership:freeze",
+      "description": "Freeze memberships",
+      "resource": "membership",
+      "action": "freeze"
+    },
+    {
+      "name": "membership:unfreeze",
+      "description": "Unfreeze memberships",
+      "resource": "membership",
+      "action": "unfreeze"
+    },
+    {
+      "name": "membership:cancel",
+      "description": "Cancel memberships",
+      "resource": "membership",
+      "action": "cancel"
+    },
+    {
+      "name": "attendance:read",
+      "description": "Read attendance records and access decisions",
+      "resource": "attendance",
+      "action": "read"
+    },
+    {
+      "name": "attendance:check-in",
+      "description": "Check members in",
+      "resource": "attendance",
+      "action": "check-in"
+    },
+    {
+      "name": "attendance:check-out",
+      "description": "Check members out",
+      "resource": "attendance",
+      "action": "check-out"
+    },
+    {
+      "name": "finance:read",
+      "description": "Read invoices and payments",
+      "resource": "finance",
+      "action": "read"
+    },
+    {
+      "name": "finance:create",
+      "description": "Create invoices",
+      "resource": "finance",
+      "action": "create"
+    },
+    {
+      "name": "finance:update",
+      "description": "Void invoices",
+      "resource": "finance",
+      "action": "update"
+    },
+    {
+      "name": "finance:record-payment",
+      "description": "Record payments against invoices",
+      "resource": "finance",
+      "action": "record-payment"
+    },
+    {
+      "name": "ai:retention-analysis",
+      "description": "Run AI retention analysis",
+      "resource": "ai",
+      "action": "retention-analysis"
+    },
+    {
+      "name": "ai:plan-performance",
+      "description": "Run AI membership plan performance analysis",
+      "resource": "ai",
+      "action": "plan-performance"
+    },
+    {
+      "name": "ai:usage-read",
+      "description": "View organization AI usage and cost",
+      "resource": "ai",
+      "action": "usage-read"
+    },
+    {
+      "name": "pt:read",
+      "description": "List and view PT packages, trainers, enrollments, and sessions",
+      "resource": "pt",
+      "action": "read"
+    },
+    {
+      "name": "pt:create",
+      "description": "Create PT packages, trainer profiles, and enrollments",
+      "resource": "pt",
+      "action": "create"
+    },
+    {
+      "name": "pt:update",
+      "description": "Update PT packages, trainer profiles, and enrollments",
+      "resource": "pt",
+      "action": "update"
+    },
+    {
+      "name": "pt:delete",
+      "description": "Delete PT packages and trainer profiles",
+      "resource": "pt",
+      "action": "delete"
+    },
+    {
+      "name": "pt:session-check-in",
+      "description": "Mark session as completed (staff-facing)",
+      "resource": "pt",
+      "action": "session-check-in"
+    },
+    {
+      "name": "pt:commission-read",
+      "description": "View trainer commissions",
+      "resource": "pt",
+      "action": "commission-read"
+    }
+  ],
+  "matchedHistoricalRuntime": true
+}

@@ -1,5 +1,13 @@
 # Execution state
 
+## P0-03B1 checkpoint on 4 December 2026
+
+The owner accepted the P0-03A historical compatibility result. This read-only assessment began at `d45ad2363cff5760578a3047329e554aabe5471f`, tree `42099c4ea963885efb0b08044951ecdb017fef3b`. Verified source remains `42b31743c07425189169731421837cf909aad9cc`, tree `d60e6a470c6bc4196b17aad3ecdadcced88b4353`. The five protected worktree preservation snapshots matched. [Assessment evidence](evidence/p003b1-permission-provisioning-20261204/README.md)
+
+**Measured disposition.** Source and retained runtime evidence agree on 135 routes and 63 required keys. The migration-only catalog snapshot supplies 43 required keys and 14 other keys. The 20 missing keys and their role grants are separate owner decisions. The development-bootstrap gate remains 115 checks. No new runtime checks were executed for this assessment.
+
+**Release status.** F-38 OPEN, P0-03 and migration consistency PARTIAL, database integrity and deployment/rollback readiness BLOCKED, tenant security PARTIAL. Pilot and production remain NO-GO. Pending next authority is P0-03B2 catalog-only provisioning for individually approved entries. Role grant activation, runner controls and production onboarding each require their own decision.
+
 ## P0-03A checkpoint on 4 December 2026
 
 **Starting checkpoint.** Clean `integration/continuation-20261201` at `120ff51aa7067ea03c40ff07e28999b844220438`, tree `4e7f86e0235759bf3ddcd3adb1cff39a54c1c20f`. The owner accepted the P0-03 investigation and authorized only the compatibility migration and loader fitness function. [Evidence and source identity](evidence/p003a-historical-compatibility-20261204/README.md)
