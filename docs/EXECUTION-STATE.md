@@ -1,5 +1,11 @@
 # Execution state
 
+## SEC-03A local closure and WP-02A read-only assessment on 5 December 2026
+
+**SEC-03A closed in the verified candidate.** Source commit `38241187e29f43ced5ef5ee191ced70833ef1a99` matches verified tree `ee0eb9a92d55795b2f0b8b6a430e0e79b0d80116`. The separate evidence commit is `d11adbe1ddcab6fcbbde6354864b63bb5e0967d0`, tree `1cc77917713d94b29b6118c334e72494f5b3cb16`. The clean checkpoint was 39 ahead of local main and all five protected worktrees matched. F-47 is remediated within this candidate. The migration and HTTP baselines are 59 and 121 respectively. [Closure evidence](evidence/sec03a-durable-session-invalidation-20261204/README.md)
+
+**WP-02A assessed.** Source review confirmed the F-04 consumer gaps and the F-05 adjustment/expiry paths. Production data and race outcomes were not measured during planning. The proposal uses a tenant-scoped loyalty receipt, the existing credit remainders and account row lock, with a narrow forward migration subject to owner execution approval. Interim planning has no implementation, database or new test results. Relevant F-17/F-21 and F-32 remain open beyond the scoped proposal. F-38 and F-46 remain OPEN. OD-02, OD-03, nine original OD provenance gaps and all 63 grant dispositions remain open. Pilot and production remain **NO-GO**. [Assessment and acceptance criteria](evidence/wp02a-loyalty-integrity-20261205/README.md)
+
 ## SEC-03A checkpoint on 5 December 2026
 
 The owner accepted D1–D13 and explicitly authorized AD-01–AD-10. The three approved documentation edits were committed first at `3ef363868ddafc120cc1b1a69a501e12a6b4bb23`, tree `86fe78a71a0186cc63adec8b3120722f61689404`. SEC-03A used that clean checkpoint and verified protected-worktree preservation. [Checkpoint and evidence](evidence/sec03a-durable-session-invalidation-20261204/README.md)

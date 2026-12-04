@@ -1,0 +1,31 @@
+Read-only source provenance on 5 December 2026
+
+d11adbe1ddcab6fcbbde6354864b63bb5e0967d0 1cc77917713d94b29b6118c334e72494f5b3cb16 docs(campaign): close SEC-03A verification checkpoint
+38241187e29f43ced5ef5ee191ced70833ef1a99 ee0eb9a92d55795b2f0b8b6a430e0e79b0d80116 fix(auth): persist account-wide credential invalidation
+
+Closed checkpoint before assessment: empty git status --porcelain, 0 behind and 39 ahead of local main.
+All five protected worktree snapshots matched the retained SEC-03A hashes.
+Existing runtime evidence was retained; this assessment made no database connection and ran no new test or build.
+
+Document digests and origin:
+b7af3f28326f066b95f4f0a78c0a668dcc70eba8bbd8d0fee4ffbf149e25cec3  /home/cyberbeast/Projects/Gym-Management-SaaS/INDEPENDENT-ARCHITECTURE-AUDIT-2026-12-02.md
+84d58ef6052f6a1f57060575b56d6603f957a5aba0e41c801a216947bcdda939  /home/cyberbeast/Projects/Gym-Management-SaaS/FINAL_RECOVERY_AUDIT_RECONCILIATION_REPORT.md
+def40be13fe63a7ecc3d661151d0d159a0bf1be548a01c950576537be956f317  /home/cyberbeast/Projects/Gym-Management-SaaS/PROJECT-WIDE-STATUS-AND-ROADMAP-RECONCILED-BASELINE-v1.0.3.md
+4460b9e841846c7612c20fdc7d92af0032c8fb2cf95819f73aac79906fb1547e  /home/cyberbeast/Downloads/p2-08-loyalty-points-adjust.md
+
+The independent audit records F-04 and F-21 in section 10, F-05/F-17/F-32 in its findings and D-05 in section 19. It labels its own baseline and measurements. Its decision IDs are D-01 through D-14. This document cannot establish meanings or owner approvals for unidentified OD entries.
+The final recovery reconciliation is an earlier Git/worktree recovery record. The campaign execution documents and the owner-decision register contain later reconciliations. A search of campaign and original project documentation, Git history, supplied attachments and the prior connected architecture-review chat did not recover the authoritative full OD-01 through OD-18 register. The prior chat provides secondary cross-references for OD-05 and OD-13.
+The P2-08 adjustment instruction identifies the 17 October decisions and its historical starting revision. The tracked task backlog, current migration and current code corroborate the relevant shipped contract.
+OD-04, OD-07, OD-09, OD-10, OD-11, OD-15, OD-16, OD-17 and OD-18 remain unresolved pending their authoritative source. OD-02 and OD-03 remain separate open decisions.
+
+Prior observed gate output and existing test scope:
+PASS  loyalty-01 seed a loyalty account and one ledger entry for the member fixture LOYALTY_ACCOUNTS id=6b5bb087-677c-45e8-a277-e09c8e40ef63 + 1 ledger row
+PASS  loyalty-02 GET the loyalty tab with the provisioned permission -> 200, not 403 GET /v1/members/:id/loyalty -> 200, account=true, ledger=true
+PASS  loyalty-03 without the permission row the same token gets 403; restoring it returns 200 row removed=1; without -> 403 "Missing permission loyalty:read"; restored -> 200
+PASS  loyalty-04 POST /points/adjust credits the balance and writes one adjust row POST .../points/adjust -> 200, before=120, after=170, created=true
+PASS  loyalty-05 replaying the same idempotency key returns the original transaction and writes no second row replay -> 200, created=false, ledger rows=1, balance unchanged=true
+PASS  loyalty-06 a debit beyond the balance is rejected 409 and leaves the balance unchanged debit -100000 -> 409, balance 170 -> 170
+PASS  loyalty-07 tenant B cannot adjust a tenant A member (cross-org 404)       POST as tenant B for tenant A member -> 404
+PASS  loyalty-08 without loyalty:adjust the same token gets 403; restoring it returns 200 row removed=1; without -> 403 "Missing permission loyalty:adjust"; restored -> 200
+TOTAL      pass 121  fail 0  skip 0
+The loyalty accrual spec named integration builds with mocked repositories, transaction manager and query builders. The adjustment integration spec is RUN_DB_INTEGRATION-gated, uses actual account and ledger persistence, and mocks tenant-context resolution. WP-01 provides a distinct real-PostgreSQL outbox lease proof. None establishes current end-to-end PostgreSQL loyalty consumer replay/expiry safety.

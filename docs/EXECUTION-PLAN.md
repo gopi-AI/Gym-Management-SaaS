@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-02A loyalty integrity preparation on 5 December 2026
+
+The owner authorized a read-only assessment after SEC-03A closure. The clean starting checkpoint is `d11adbe1ddcab6fcbbde6354864b63bb5e0967d0`, with **59 migrations and 121 previously verified HTTP checks**. The assessment confirmed the missing award receipt, swallowed transaction errors, stale expiry reads and unmatched credit consumption on negative adjustments. Attendance source UUID and envelope UUID carry separate identities, and both check-in and checkout share the session correlation. WP-01 lease verification remains in scope and does not settle consumer idempotency. [Implementation assessment and event inventory](evidence/wp02a-loyalty-integrity-20261205/README.md)
+
+**Proposed execution scope.** Add a scoped, transactional loyalty receipt for live check-in awards. Serialize account/credit mutations for accrual, expiry and existing adjustments. Preserve the existing API and grants. One forward migration and three additive gate checks are proposed, with planned inventories of 60 and 124. Rewards redemption, workout activation, production rule provisioning, historical reconciliation writes and shared event-schema changes remain separately gated. Record the outstanding choices for rule selection, mixed-lot consumption, exact time semantics, historical conflicts and rule changes before authorizing the bounded slice. D4 and D5 stay approved. Pilot and production remain **NO-GO**. [LD matrix](evidence/wp02a-loyalty-integrity-20261205/owner-decisions.md) · [Migration and acceptance plan](evidence/wp02a-loyalty-integrity-20261205/verification-plan.md)
+
 ## SEC-03A durable authentication invalidation on 5 December 2026
 
 The owner accepted the D1–D13 documentation update and authorized AD-01–AD-10 for SEC-03A only. The separate policy checkpoint is `3ef363868ddafc120cc1b1a69a501e12a6b4bb23`, tree `86fe78a71a0186cc63adec8b3120722f61689404`. A single forward-only migration adds durable account authentication generation and preserves all 58 previous migration hashes. The shared guard, refresh, password and MFA flows bind credentials to the verified generation. Legacy credentials require fresh login. [SEC-03A report](evidence/sec03a-durable-session-invalidation-20261204/README.md)
@@ -292,6 +298,7 @@ flowchart TD
 | SEC-02 (F-46 and R35) | Bounded framework and native image dependency patch verified. Actual production artifact and six historical browser failures remain open | Full and production-only installs and audits, native standalone runtime, WP-03A, HTTP 115/115 and PostgreSQL. |
 | SEC-02B | Open lifecycle migration before release approval or 31 January 2027 | Supported framework line, auth/cache compatibility, native/platform build and browser verification. |
 | P2-08 | phase2-scoping-plan.md section 5 and Q17–22. Unique org/member account, approved per-trigger caps and atomic balances/ledger/outbox under concurrency | concurrent initial/existing accounts, caps, independent tenants and rollback in PostgreSQL |
+| WP-02A | Assessed and awaiting separate execution approval. Bind D4/D5 and retain P2-08 authority. Scope to the live attendance consumer, existing expiry and adjustment writers. | Real PostgreSQL leases, deduplication, effects and deterministic balance races, and three proposed additions to the 121-check baseline. |
 | P0-01/02 | task-backlog.md workspace/contracts requirements. Built package entry point resolves and consumers compile | package build, runtime import, consumer typecheck, backend/web builds |
 | P0-03 | PARTIAL overall. Historical replay acceptance established by P0-03A. | Historical ledgers, catalog, rollback, permission census and PostgreSQL regression. |
 | P0-03A | Bounded historical compatibility and loader integration verified with 57 migrations. | Original, corrected, fully migrated, fresh, fail-closed, concurrent-write and compiled paths. API gate 115/115. |
