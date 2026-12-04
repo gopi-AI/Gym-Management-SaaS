@@ -36,7 +36,7 @@ export class AuthController {
   async register(@Body() dto: RegisterDto): Promise<any> {
     // Hash the password and create user via AuthService (fixed)
     const user = await this.authService.registerUser(dto);
-    const { password_hash, ...result } = user;
+    const { password_hash, auth_generation, ...result } = user;
     return result;
   }
 

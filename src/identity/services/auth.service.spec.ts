@@ -75,7 +75,7 @@ describe('AuthService', () => {
     mockIdentityService = {
       createUser: jest.fn(),
       hasPermission: jest.fn(),
-      findActiveAuthenticationIdentity: jest.fn().mockResolvedValue({ id: 'user-1', email: 'user@example.com' }),
+      findActiveAuthenticationIdentity: jest.fn().mockResolvedValue({ id: 'user-1', email: 'user@example.com', auth_generation: 1 }),
     } as unknown as jest.Mocked<Partial<IdentityService>>;
 
     mockMfaService = {
@@ -107,7 +107,7 @@ describe('AuthService', () => {
   });
 
   describe('development JWT fallback scope (owner ruling 2026-10-05)', () => {
-    const user = { id: 'user-1', email: 'user@example.com' } as IdentityUser;
+    const user = { id: 'user-1', email: 'user@example.com', auth_generation: 1 } as IdentityUser;
 
     it('signs access and challenge tokens with the fallback in test, where it is allowed', async () => {
       mockJwtSecret = undefined; // no real secret; `test` still allows the fallback
@@ -286,6 +286,7 @@ describe('AuthService', () => {
         sub: 'user-1',
         email: 'probe@example.test',
         tokenType: 'challenge',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 300,
       });
       mockCache.store.client.set.mockImplementation(neverSettles);
@@ -310,6 +311,7 @@ describe('AuthService', () => {
         sub: 'user-1',
         email: 'probe@example.test',
         tokenType: 'refresh',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 3_000,
       });
       mockCache.get.mockResolvedValue('true');
@@ -328,6 +330,7 @@ describe('AuthService', () => {
         sub: 'user-1',
         email: 'probe@example.test',
         tokenType: 'challenge',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 300,
       });
       mockCache.store.client.set.mockResolvedValue(null);

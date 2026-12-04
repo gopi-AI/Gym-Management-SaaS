@@ -39,11 +39,11 @@ export class IdentityService {
     });
   }
 
-  async findActiveAuthenticationIdentity(id: string): Promise<Pick<IdentityUser, 'id' | 'email'> | null> {
+  async findActiveAuthenticationIdentity(id: string): Promise<Pick<IdentityUser, 'id' | 'email' | 'auth_generation'> | null> {
     if (!isUUID(id)) return null;
     try {
       return await this.userRepository.findOne({
-        select: { id: true, email: true },
+        select: { id: true, email: true, auth_generation: true },
         where: { id, is_active: true },
       });
     } catch {
@@ -71,7 +71,7 @@ export class IdentityService {
     return this.userRepository.save(user);
   }
 
-  async updateUser(id: string, updates: Partial<IdentityUser>): Promise<IdentityUser | null> {
+  async updateUser(id: string, updates: Partial<Omit<IdentityUser, 'auth_generation'>>): Promise<IdentityUser | null> {
     await this.userRepository.update(id, updates);
     return this.findUserById(id);
   }

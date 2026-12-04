@@ -18,7 +18,7 @@ describe('AuthService — Session Security (H2)', () => {
   let mockUserRepository: jest.Mocked<Partial<Repository<IdentityUser>>>;
   let mockCache: { set: jest.Mock; get: jest.Mock; store: { client: { set: jest.Mock } } };
   let activeIdentity: jest.Mock;
-  let mockMfaService: jest.Mocked<Partial<MfaService>>;
+  let verifyTotp: jest.MockedFunction<MfaService['verifyTotp']>;
 
   beforeEach(async () => {
     mockConfigService = {
@@ -50,13 +50,14 @@ describe('AuthService — Session Security (H2)', () => {
       create: jest.fn(),
     } as unknown as jest.Mocked<Partial<Repository<IdentityUser>>>;
 
-    activeIdentity = jest.fn().mockResolvedValue({ id: 'user-1', email: 'a@b.com' });
+    activeIdentity = jest.fn().mockResolvedValue({ id: 'user-1', email: 'a@b.com', auth_generation: 1 });
     const mockIdentityService = { findActiveAuthenticationIdentity: activeIdentity };
 
-    mockMfaService = {
+    verifyTotp = jest.fn();
+    const mockMfaService = {
       isMfaEnabled: jest.fn().mockResolvedValue(false),
-      verifyTotp: jest.fn(),
-    } as unknown as jest.Mocked<Partial<MfaService>>;
+      verifyTotp,
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -79,14 +80,13 @@ describe('AuthService — Session Security (H2)', () => {
         sub: 'user-1',
         email: 'a@b.com',
         tokenType: 'challenge',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 300,
       });
       mockUserRepository.findOne = jest
         .fn()
-        .mockResolvedValue({ id: 'user-1', email: 'a@b.com' });
-      mockMfaService = {
-        verifyTotp: jest.fn().mockResolvedValue(true),
-      } as unknown as jest.Mocked<Partial<MfaService>>;
+        .mockResolvedValue({ id: 'user-1', email: 'a@b.com', auth_generation: 1 });
+      verifyTotp.mockResolvedValue(true);
     });
 
     it('rejects a non-challenge token in verifyMfaAndLogin', async () => {
@@ -112,8 +112,8 @@ describe('AuthService — Session Security (H2)', () => {
     });
 
     it('rejects a challenge when the OTP is invalid', async () => {
-      (mockCache.store as any).client.set.mockResolvedValue('OK');
-      mockMfaService.verifyTotp = jest.fn().mockResolvedValue(false);
+      mockCache.store.client.set.mockResolvedValue('OK');
+      verifyTotp.mockResolvedValue(false);
 
       await expect(
         authService.verifyMfaAndLogin('challenge-token', 'wrong-otp'),
@@ -121,11 +121,34 @@ describe('AuthService — Session Security (H2)', () => {
     });
   });
 
+  it('refuses to rebind an MFA challenge to the generation of a reactivated account', async () => {
+    mockCache.store.client.set.mockResolvedValue('OK');
+    verifyTotp.mockResolvedValue(true);
+    mockJwtService.verify = jest.fn().mockReturnValue({
+      sub: 'user-1', tokenType: 'challenge', authGeneration: 1, exp: 2_000_000_000,
+    });
+    activeIdentity.mockResolvedValue({ id: 'user-1', email: 'a@b.com', auth_generation: 2 });
+    await expect(authService.verifyMfaAndLogin('old-challenge', '123456'))
+      .rejects.toThrow('Invalid authentication credentials');
+    expect(verifyTotp).toHaveBeenCalledWith('user-1', '123456');
+    expect(mockJwtService.sign).not.toHaveBeenCalled();
+  });
+
+  it('refuses a proved password flow after the account deactivates and reactivates', async () => {
+    activeIdentity.mockResolvedValue({ id: 'user-1', email: 'a@b.com', auth_generation: 2 });
+    await expect(authService.login({ id: 'user-1', auth_generation: 1 }))
+      .rejects.toThrow('Invalid authentication credentials');
+    expect(mockJwtService.sign).not.toHaveBeenCalled();
+    await expect(authService.login({ id: 'user-1', auth_generation: 2 })).resolves.toHaveProperty('refreshToken');
+    expect(mockJwtService.sign).toHaveBeenCalledWith(expect.objectContaining({ authGeneration: 2, tokenType: 'access' }), expect.anything());
+  });
+
   describe('refresh-token replay', () => {
     function validRefresh() {
       mockJwtService.verify = jest.fn().mockReturnValue({
         sub: 'user-1',
         tokenType: 'refresh',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 3600,
       });
     }
@@ -167,16 +190,33 @@ describe('AuthService — Session Security (H2)', () => {
 
     it('refuses issuance when the final identity read fails', async () => {
       validRefresh();
-      activeIdentity.mockResolvedValueOnce({ id: 'user-1', email: 'a@b.com' })
+      activeIdentity.mockResolvedValueOnce({ id: 'user-1', email: 'a@b.com', auth_generation: 1 })
         .mockRejectedValueOnce(new ServiceUnavailableWithRetryException('Authentication backend unavailable'));
       await expect(authService.refreshToken('refresh-token')).rejects.toBeInstanceOf(ServiceUnavailableWithRetryException);
       expect(mockJwtService.sign).not.toHaveBeenCalled();
+    });
+
+    it('refuses a refresh that crosses deactivation and reactivation during rotation', async () => {
+      validRefresh();
+      activeIdentity.mockResolvedValueOnce({ id: 'user-1', email: 'a@b.com', auth_generation: 1 })
+        .mockResolvedValueOnce({ id: 'user-1', email: 'a@b.com', auth_generation: 2 });
+      await expect(authService.refreshToken('old-generation-refresh')).rejects.toThrow('Invalid authentication credentials');
+      expect(mockCache.set).toHaveBeenCalledTimes(1);
+      expect(mockJwtService.sign).not.toHaveBeenCalled();
+    });
+
+    it('rejects a legacy refresh token before reading or writing revocation state', async () => {
+      mockJwtService.verify = jest.fn().mockReturnValue({ sub: 'user-1', tokenType: 'refresh', exp: 2_000_000_000 });
+      await expect(authService.refreshToken('legacy-refresh')).rejects.toThrow('Invalid refresh credentials');
+      expect(mockCache.get).not.toHaveBeenCalled();
+      expect(mockCache.set).not.toHaveBeenCalled();
     });
 
     it('rejects a refresh token that has already been blacklisted (reuse detection)', async () => {
       mockJwtService.verify = jest.fn().mockReturnValue({
         sub: 'user-1',
         tokenType: 'refresh',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 3600,
       });
       mockCache.get.mockResolvedValue('true');
@@ -202,6 +242,7 @@ describe('AuthService — Session Security (H2)', () => {
       mockJwtService.verify = jest.fn().mockReturnValue({
         sub: 'user-1',
         tokenType: 'refresh',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 3600,
       });
       mockJwtService.decode = jest.fn().mockReturnValue({
@@ -228,6 +269,7 @@ describe('AuthService — Session Security (H2)', () => {
       mockJwtService.verify = jest.fn().mockReturnValue({
         sub: 'user-1',
         tokenType: 'refresh',
+        authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 3600,
       });
       mockCache.get.mockRejectedValue(new Error('Redis connection refused'));

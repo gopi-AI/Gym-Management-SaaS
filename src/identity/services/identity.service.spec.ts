@@ -199,11 +199,11 @@ describe('IdentityService — authorization (T1 + T2)', () => {
     const id = '10000000-0000-4000-8000-000000000001';
 
     it('uses the active row and projects only the authenticated identity', async () => {
-      const identity = { id, email: 'current@example.test' } as IdentityUser;
+      const identity = { id, email: 'current@example.test', auth_generation: 1 } as IdentityUser;
       userRepository.findOne.mockResolvedValue(identity);
       await expect(service.findActiveAuthenticationIdentity(id)).resolves.toEqual(identity);
       expect(userRepository.findOne).toHaveBeenCalledWith({
-        select: { id: true, email: true },
+        select: { id: true, email: true, auth_generation: true },
         where: { id, is_active: true },
       });
     });

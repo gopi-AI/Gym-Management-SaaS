@@ -17,6 +17,7 @@ import { IdentityService } from './identity.service';
 import { RegisterDto } from '../dto/register.dto';
 import { MfaService } from './mfa.service';
 import { resolveJwtSecret } from '../../shared/auth/jwt-secret';
+import { AuthenticationClaims, hasCredentialClaims, isAuthenticationGeneration } from '../../shared/auth/authentication-claims';
 
 /**
  * Token purpose claims.
@@ -28,6 +29,10 @@ import { resolveJwtSecret } from '../../shared/auth/jwt-secret';
 const TOKEN_TYPE_ACCESS = 'access';
 const TOKEN_TYPE_REFRESH = 'refresh';
 const TOKEN_TYPE_CHALLENGE = 'challenge';
+
+type PasswordIdentity = Pick<IdentityUser, 'id' | 'auth_generation'>;
+type TokenIdentity = Pick<IdentityUser, 'id' | 'email' | 'auth_generation'>;
+type IssuedClaims = { sub: string; email: string; authGeneration: number };
 
 /** The node-redis subset the MFA challenge claim needs (`SET ... NX`). */
 interface RedisSetClient {
@@ -72,10 +77,16 @@ export class AuthService {
     });
   }
 
-  async validateUser(email: string, password: string): Promise<IdentityUser | null> {
-    const user = await this.userRepository.findOne({
-      where: { email, is_active: true },
-    });
+  async validateUser(email: string, password: string): Promise<PasswordIdentity | null> {
+    let user: IdentityUser | null;
+    try {
+      user = await this.userRepository.findOne({
+        select: { id: true, password_hash: true, auth_generation: true },
+        where: { email, is_active: true },
+      });
+    } catch {
+      throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
+    }
 
     if (!user) {
       return null;
@@ -83,7 +94,7 @@ export class AuthService {
 
     const passwordValid = await bcrypt.compare(password, user.password_hash);
     if (passwordValid) {
-      return user;
+      return { id: user.id, auth_generation: user.auth_generation };
     }
     return null;
   }
@@ -96,27 +107,26 @@ export class AuthService {
    *   (tokenType "challenge") that must be exchanged via `verifyMfaAndLogin`
    *   together with a valid TOTP code. No credentials are issued yet.
    */
-  async login(user: IdentityUser): Promise<{
+  async login(user: PasswordIdentity): Promise<{
     accessToken?: string;
     refreshToken?: string;
     mfaRequired?: boolean;
     challenge?: string;
   }> {
     const mfaEnabled = await this.mfaService.isMfaEnabled(user.id);
-    const identity = await this.requireActiveTokenIdentity(user.id);
+    // Bind the issuance boundary to the generation read alongside the password
+    // hash, before any password verification or MFA-state lookup can yield.
+    const identity = await this.requireActiveTokenIdentity(user.id, user.auth_generation);
+    const claims = this.issuedClaims(identity);
 
     if (mfaEnabled) {
       return {
         mfaRequired: true,
-        challenge: this.signChallengeToken(identity.id, identity.email),
+        challenge: this.signChallengeToken(claims),
       };
     }
 
-    const userPayload = { sub: identity.id, email: identity.email };
-    return {
-      accessToken: this.signAccessToken(userPayload),
-      refreshToken: this.signRefreshToken(userPayload),
-    };
+    return this.signTokenPair(claims);
   }
 
   /**
@@ -131,7 +141,7 @@ export class AuthService {
     otpCode: string,
   ): Promise<{ accessToken: string; refreshToken: string }> {
     // 1) The challenge must be a valid, purpose-typed JWT that is not consumed.
-    let challengePayload: { sub: string; email: string; tokenType?: string; exp?: number };
+    let challengePayload: AuthenticationClaims;
     try {
       challengePayload = this.jwtService.verify(challengeToken, {
         secret: this.getAccessSecret(),
@@ -140,7 +150,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired MFA challenge');
     }
 
-    if (challengePayload.tokenType !== TOKEN_TYPE_CHALLENGE || !challengePayload.sub) {
+    if (challengePayload.tokenType !== TOKEN_TYPE_CHALLENGE || !challengePayload.sub ||
+        !hasCredentialClaims(challengePayload)) {
       throw new UnauthorizedException('Invalid MFA challenge');
     }
 
@@ -180,14 +191,10 @@ export class AuthService {
     }
 
     // 4) The account must still exist and be active before issuing credentials.
-    const user = await this.requireActiveTokenIdentity(challengePayload.sub);
+    const user = await this.requireActiveTokenIdentity(challengePayload.sub, challengePayload.authGeneration);
 
     // 5) Issue the access/refresh token pair.
-    const userPayload = { sub: user.id, email: user.email };
-    return {
-      accessToken: this.signAccessToken(userPayload),
-      refreshToken: this.signRefreshToken(userPayload),
-    };
+    return this.signTokenPair(this.issuedClaims(user));
   }
 
   /**
@@ -199,7 +206,7 @@ export class AuthService {
    */
   async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string }> {
     // 1) Signature and expiry must be valid against the refresh secret.
-    let payload: { sub: string; email: string; tokenType?: string; exp?: number };
+    let payload: AuthenticationClaims;
     try {
       payload = this.jwtService.verify(refreshToken, {
         secret: this.getRefreshSecret(),
@@ -212,6 +219,9 @@ export class AuthService {
     if (payload.tokenType !== TOKEN_TYPE_REFRESH || !payload.sub) {
       throw new UnauthorizedException('Refresh token type mismatch');
     }
+    if (!hasCredentialClaims(payload)) {
+      throw new UnauthorizedException('Invalid refresh credentials');
+    }
 
     // 3) Revocation check (logout / reuse detection).
     if (await this.isTokenBlacklisted(refreshToken)) {
@@ -219,7 +229,7 @@ export class AuthService {
     }
 
     // 4) Reject inactive accounts before consuming the refresh token.
-    await this.requireActiveTokenIdentity(payload.sub);
+    await this.requireActiveTokenIdentity(payload.sub, payload.authGeneration);
 
     // 5) Rotate: revoke the presented token for its remaining lifetime, then
     //    issue a brand new access/refresh pair.
@@ -227,13 +237,9 @@ export class AuthService {
 
     // The revocation write can wait on Redis while account state changes.
     // Read current identity again at the issuance boundary.
-    const user = await this.requireActiveTokenIdentity(payload.sub);
+    const user = await this.requireActiveTokenIdentity(payload.sub, payload.authGeneration);
 
-    const userPayload = { sub: user.id, email: user.email };
-    return {
-      accessToken: this.signAccessToken(userPayload),
-      refreshToken: this.signRefreshToken(userPayload),
-    };
+    return this.signTokenPair(this.issuedClaims(user));
   }
 
   /**
@@ -292,10 +298,20 @@ export class AuthService {
   // Token minting and blacklisting helpers
   // ---------------------------------------------------------------------------
 
-  private async requireActiveTokenIdentity(id: string): Promise<Pick<IdentityUser, 'id' | 'email'>> {
+  private async requireActiveTokenIdentity(id: string, generation: number): Promise<TokenIdentity> {
+    if (!isAuthenticationGeneration(generation)) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
     const identity = await this.identityService.findActiveAuthenticationIdentity(id);
     if (!identity) throw new UnauthorizedException('User not found or inactive');
+    if (identity.auth_generation !== generation) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
     return identity;
+  }
+
+  private issuedClaims(identity: TokenIdentity): IssuedClaims {
+    return { sub: identity.id, email: identity.email, authGeneration: identity.auth_generation };
   }
 
   private getAccessSecret(): string {
@@ -398,29 +414,27 @@ export class AuthService {
     }
   }
 
-  private signAccessToken(userPayload: { sub: string; email: string }): string {
-    return this.jwtService.sign(
+  private signTokenPair(userPayload: IssuedClaims): { accessToken: string; refreshToken: string } {
+    const accessToken = this.jwtService.sign(
       { ...userPayload, tokenType: TOKEN_TYPE_ACCESS },
       {
         secret: this.getAccessSecret(),
         expiresIn: this.expiresIn(this.configService.get('JWT_EXPIRATION', '3600'), 3600),
       },
     );
-  }
-
-  private signRefreshToken(userPayload: { sub: string; email: string }): string {
-    return this.jwtService.sign(
+    const refreshToken = this.jwtService.sign(
       { ...userPayload, tokenType: TOKEN_TYPE_REFRESH },
       {
         secret: this.getRefreshSecret(),
         expiresIn: this.expiresIn(this.configService.get('JWT_REFRESH_EXPIRATION', '7d'), '7d'),
       },
     );
+    return { accessToken, refreshToken };
   }
 
-  private signChallengeToken(sub: string, email: string): string {
+  private signChallengeToken(userPayload: IssuedClaims): string {
     return this.jwtService.sign(
-      { sub, email, tokenType: TOKEN_TYPE_CHALLENGE },
+      { ...userPayload, tokenType: TOKEN_TYPE_CHALLENGE },
       {
         secret: this.getAccessSecret(),
         expiresIn: this.expiresIn(this.configService.get('MFA_CHALLENGE_EXPIRATION', '300'), 300),

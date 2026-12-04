@@ -15,6 +15,7 @@ import { boundedCacheCall, cacheCallTimeoutFrom, CacheUnavailableError } from '.
 import { ServiceUnavailableWithRetryException } from '../cache/cache-unavailable.exception';
 import { IS_PUBLIC_KEY } from './public.decorator';
 import { IdentityService } from '../../identity/services/identity.service';
+import { AuthenticationClaims, hasCredentialClaims } from './authentication-claims';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -47,7 +48,7 @@ export class JwtAuthGuard implements CanActivate {
     const token = authHeader.slice(7).trim();
     if (!token) throw new UnauthorizedException('Empty bearer token');
 
-    let payload: { sub: string; jti?: string; exp?: number; tokenType?: string };
+    let payload: AuthenticationClaims;
     try {
       payload = await this.jwtService.verifyAsync(token, {
         secret: this.configService.get<string>('JWT_SECRET'),
@@ -61,6 +62,9 @@ export class JwtAuthGuard implements CanActivate {
     // when their signature and expiry are valid.
     if (payload.tokenType !== 'access') {
       throw new UnauthorizedException('Invalid token type for this endpoint');
+    }
+    if (!hasCredentialClaims(payload)) {
+      throw new UnauthorizedException('Invalid authentication credentials');
     }
 
     // Blacklist check (fail closed: an unreachable Redis must not accept a token
@@ -90,7 +94,9 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const identity = await this.identityService.findActiveAuthenticationIdentity(payload.sub);
-    if (!identity) throw new UnauthorizedException('Invalid authentication credentials');
+    if (!identity || identity.auth_generation !== payload.authGeneration) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
 
     req.user = {
       userId: identity.id,

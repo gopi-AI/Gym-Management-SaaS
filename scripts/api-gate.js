@@ -67,6 +67,8 @@ const { gzipSync } = require('zlib');
 // service verifies against this same library, so a code generated here is the
 // real thing rather than a stub.
 const speakeasy = require('speakeasy');
+const { JwtService } = require('@nestjs/jwt');
+const jwt = new JwtService();
 
 const ROOT = path.resolve(__dirname, '..');
 const GUARD = path.join(ROOT, 'scripts', 'dev-db-env.sh');
@@ -1119,6 +1121,95 @@ check({
     const preserved = before.members === after.members && before.branches === after.branches && before.events === after.events;
     return verdict(member.status === 401 && branch.status === 401 && preserved,
       `inactive member write=${member.status}, branch write=${branch.status}; business and outbox counts preserved=${preserved}`);
+  },
+});
+
+check({
+  id: 'auth-f47-04',
+  group: 'auth-lifecycle',
+  title: 'reactivated accounts require fresh login and their old tokens remain invalid',
+  requires: ['f47Identity', 'orgA'],
+  run: async (ctx) => {
+    const { email, password, accessToken, refreshToken } = ctx.f47Identity;
+    const rows = await ctx.queryScratch(
+      'UPDATE "IDENTITY_USERS" SET is_active = true WHERE email = $1 AND NOT is_active RETURNING id', [email],
+    );
+    const oldAccess = await call(ctx, { method: 'GET', path: '/v1/invoices', token: accessToken, org: ctx.orgA });
+    const oldRefresh = await call(ctx, { method: 'POST', path: '/v1/auth/refresh', body: { refreshToken } });
+    const fresh = await call(ctx, { method: 'POST', path: '/v1/auth/login', body: { email, password } });
+    const freshAccess = await call(ctx, {
+      method: 'GET', path: '/v1/invoices', token: fresh.body?.accessToken, org: ctx.orgA,
+    });
+    return verdict(rows.length === 1 && oldAccess.status === 401 && oldRefresh.status === 401 &&
+      !oldRefresh.body?.accessToken && !oldRefresh.body?.refreshToken && fresh.status === 200 &&
+      !!fresh.body?.refreshToken && freshAccess.status === 200,
+    `reactivated=${rows.length}; old access/refresh=${oldAccess.status}/${oldRefresh.status}; ` +
+      `fresh login/access=${fresh.status}/${freshAccess.status}`);
+  },
+});
+
+check({
+  id: 'auth-f47-05',
+  group: 'auth-lifecycle',
+  title: 'correctly signed legacy access and refresh tokens are rejected for an active account',
+  requires: ['tokenA'],
+  run: async (ctx) => {
+    const { sub } = jwt.decode(ctx.tokenA);
+    const legacyAccess = ctx.signLegacyCredential(sub, 'access');
+    const legacyRefresh = ctx.signLegacyCredential(sub, 'refresh');
+    const checkMfa = token => call(ctx, { method: 'POST', path: '/v1/auth/mfa-check', token, body: {} });
+    const current = await checkMfa(ctx.tokenA);
+    const legacy = await checkMfa(legacyAccess);
+    const exchange = await call(ctx, {
+      method: 'POST', path: '/v1/auth/refresh', body: { refreshToken: legacyRefresh },
+    });
+    return verdict(current.status === 200 && legacy.status === 401 && exchange.status === 401 &&
+      !exchange.body?.accessToken && !exchange.body?.refreshToken,
+    `current access=${current.status}; legacy access/refresh=${legacy.status}/${exchange.status}`);
+  },
+});
+
+check({
+  id: 'auth-f47-06',
+  group: 'auth-lifecycle',
+  title: 'one lifecycle transition invalidates both device sessions without affecting another account',
+  requires: ['tokenB'],
+  run: async (ctx) => {
+    const email = `gate-f47-devices-${ctx.runId}@example.com`;
+    const password = `Gate-${random(12)}!`;
+    const registered = await call(ctx, {
+      method: 'POST', path: '/v1/auth/register',
+      body: { email, password, first_name: 'Gate', last_name: 'Devices' },
+    });
+    const login = () => call(ctx, { method: 'POST', path: '/v1/auth/login', body: { email, password } });
+    const first = await login();
+    if (registered.status !== 201 || first.status !== 200 || !first.body?.refreshToken) {
+      return verdict(false, `device fixture registration/login=${registered.status}/${first.status}`);
+    }
+    // This issuer can mint identical inputs in the same JWT clock second.
+    const nextIssue = (jwt.decode(first.body.refreshToken).iat + 1) * 1000;
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, nextIssue - Date.now())));
+    const second = await login();
+    if (second.status !== 200 || !second.body?.refreshToken || second.body.refreshToken === first.body.refreshToken) {
+      return verdict(false, `second login=${second.status}; distinct device token required`);
+    }
+    const checkMfa = token => call(ctx, { method: 'POST', path: '/v1/auth/mfa-check', token, body: {} });
+    const before = await Promise.all([first, second].map(device => checkMfa(device.body.accessToken)));
+    const deactivated = await ctx.queryScratch(
+      'UPDATE "IDENTITY_USERS" SET is_active = false WHERE email = $1 AND is_active RETURNING id', [email],
+    );
+    const reactivated = await ctx.queryScratch(
+      'UPDATE "IDENTITY_USERS" SET is_active = true WHERE email = $1 AND NOT is_active RETURNING id', [email],
+    );
+    const revoked = await Promise.all([first, second].flatMap(device => [
+      checkMfa(device.body.accessToken),
+      call(ctx, { method: 'POST', path: '/v1/auth/refresh', body: { refreshToken: device.body.refreshToken } }),
+    ]));
+    const other = await checkMfa(ctx.tokenB);
+    return verdict(deactivated.length === 1 && reactivated.length === 1 && before.every(r => r.status === 200) &&
+      revoked.every(r => r.status === 401 && !r.body?.accessToken && !r.body?.refreshToken) && other.status === 200,
+    `device access before=${before.map(r => r.status)}; old access/refresh pairs=${revoked.map(r => r.status)}; ` +
+      `independent account=${other.status}`);
   },
 });
 
@@ -3925,6 +4016,10 @@ async function runGuarded(opts) {
     userBEmail: `gate-b-${runId}@example.com`,
     userBPassword: `Gate-${random(8)}`,
     webhookSecret: childEnv.STRIPE_WEBHOOK_SECRET,
+    signLegacyCredential: (sub, tokenType) => jwt.sign(
+      { sub, tokenType },
+      { secret: tokenType === 'access' ? childEnv.JWT_SECRET : childEnv.JWT_REFRESH_SECRET, expiresIn: '5m' },
+    ),
     signWebhook: (payload, secret) => {
       const Stripe = require('stripe');
       return new Stripe(childEnv.STRIPE_SECRET_KEY).webhooks.generateTestHeaderString({

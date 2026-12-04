@@ -108,7 +108,7 @@ describe('api-gate CLI', () => {
       // id, group, title, requires, provides — the trailing field may be empty.
       const fields = line.split('\t');
       expect(fields.length).toBeGreaterThanOrEqual(5);
-      expect(fields[0]).toMatch(/^[a-z]+-\d+$/);
+      expect(fields[0]).toMatch(/^(?:[a-z]+|auth-f47|wh-sec01)-\d+$/);
       expect(fields[1].length).toBeGreaterThan(0);
     }
 
@@ -117,6 +117,8 @@ describe('api-gate CLI', () => {
     const groupCount = (group: string) =>
       lines.filter((line) => line.split('\t')[1] === group).length;
     expect(groupCount('seed')).toBeGreaterThanOrEqual(11);
+    expect(groupCount('auth-lifecycle')).toBeGreaterThanOrEqual(6);
+    expect(ids).toEqual(expect.arrayContaining(['auth-f47-04', 'auth-f47-05', 'auth-f47-06']));
     expect(groupCount('inventory')).toBeGreaterThanOrEqual(16);
     expect(groupCount('finance')).toBeGreaterThanOrEqual(10);
     expect(groupCount('crm')).toBeGreaterThanOrEqual(12);

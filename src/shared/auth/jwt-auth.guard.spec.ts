@@ -69,7 +69,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
       store: { client: { isReady: true } },
     };
 
-    activeIdentity = jest.fn().mockResolvedValue({ id: 'u1', email: 'current@example.test' });
+    activeIdentity = jest.fn().mockResolvedValue({ id: 'u1', email: 'current@example.test', auth_generation: 4 });
     guard = new JwtAuthGuard(
       mockReflector,
       mockJwtService,
@@ -156,6 +156,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
       sub: 'u1',
       email: 'test@test.com',
       tokenType: 'access',
+      authGeneration: 4, exp: 2_000_000_000,
     });
     const ctx = mockContext('Bearer valid-access-token');
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
@@ -167,15 +168,36 @@ describe('JwtAuthGuard — Security (H2)', () => {
   });
 
   it('rejects a valid access token for an inactive or missing account', async () => {
-    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access' });
+    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access', authGeneration: 4, exp: 2_000_000_000 });
     activeIdentity.mockResolvedValue(null);
     const ctx = mockContext('Bearer existing-token');
     await expect(guard.canActivate(ctx)).rejects.toThrow('Invalid authentication credentials');
     expect(ctx.switchToHttp().getRequest().user).toBeUndefined();
   });
 
+  it('rejects a correctly signed access token from a prior generation of an active account', async () => {
+    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access', authGeneration: 3, exp: 2_000_000_000 });
+    const ctx = mockContext('Bearer old-generation');
+    await expect(guard.canActivate(ctx)).rejects.toThrow('Invalid authentication credentials');
+    expect(activeIdentity).toHaveBeenCalledWith('u1');
+    expect(ctx.switchToHttp().getRequest().user).toBeUndefined();
+  });
+
+  it.each([undefined, '4', null, -1, 0, 4.5, 2_147_483_648])('rejects invalid access generation %p before any store lookup', async (authGeneration) => {
+    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access', authGeneration, exp: 2_000_000_000 });
+    await expect(guard.canActivate(mockContext('Bearer malformed-claims'))).rejects.toThrow('Invalid authentication credentials');
+    expect(activeIdentity).not.toHaveBeenCalled();
+    expect(mockCache.get).not.toHaveBeenCalled();
+  });
+
+  it('rejects a signed access token without an expiry', async () => {
+    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access', authGeneration: 4 });
+    await expect(guard.canActivate(mockContext('Bearer no-expiry'))).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(activeIdentity).not.toHaveBeenCalled();
+  });
+
   it('fails closed when current identity status is unavailable', async () => {
-    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access' });
+    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access', authGeneration: 4, exp: 2_000_000_000 });
     activeIdentity.mockRejectedValue(new ServiceUnavailableWithRetryException('Authentication backend unavailable'));
     const ctx = mockContext('Bearer existing-token');
     await expect(guard.canActivate(ctx)).rejects.toBeInstanceOf(ServiceUnavailableWithRetryException);
@@ -188,6 +210,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
       sub: 'u1',
       email: 'test@test.com',
       tokenType: 'access',
+      authGeneration: 4, exp: 2_000_000_000,
     });
     mockCache.get.mockResolvedValue('true'); // blacklisted
 
@@ -201,6 +224,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
       sub: 'u1',
       email: 'test@test.com',
       tokenType: 'access',
+      authGeneration: 4, exp: 2_000_000_000,
     });
     mockCache.get.mockRejectedValue(new Error('Redis connection refused'));
 
@@ -221,6 +245,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
         sub: 'u1',
         email: 'test@test.com',
         tokenType: 'access',
+        authGeneration: 4, exp: 2_000_000_000,
       });
     });
 

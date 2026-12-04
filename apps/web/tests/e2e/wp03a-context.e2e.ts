@@ -313,6 +313,33 @@ test('cross-tab logout clears the peer and guards its protected route', async ({
   expect(listCalls(api, page)).toHaveLength(1);
 });
 
+test('invalidated access and refresh credentials clear the tenant session in both tabs', async ({ page, context, api }) => {
+  await signInViaUI(page, A, PASSWORD);
+  await chooseOrganization(page, ORG_A);
+  await openMembers(page, A, ORG_A);
+  const peer = await context.newPage();
+  await openMembers(peer, A, ORG_A);
+
+  const access = api.holdNext(call => call.path === '/v1/members' && call.search === 'invalidated');
+  const refresh = api.holdNext(call => call.path === '/v1/auth/refresh');
+  await search(page, 'invalidated');
+  await access.started;
+  access.release(401);
+  expect(await refresh.started).toMatchObject({ payload: { refreshToken: tokenPair(A).refreshToken } });
+  refresh.release(401);
+
+  for (const tab of [page, peer]) {
+    await expect(tab).toHaveURL(/\/login(?:\?|$)/);
+    await expect(tab.getByRole('row', { name: /Alice Gym Alpha/ })).toHaveCount(0);
+    expect(await readSession(tab)).toEqual({ accessToken: null, refreshToken: null, organization: null });
+  }
+  expect(api.calls.filter(call => call.path === '/v1/auth/refresh')).toHaveLength(1);
+  await signInViaUI(peer, B, PASSWORD);
+  await chooseOrganization(peer, ORG_A);
+  await openMembers(peer, B, ORG_A);
+  await expect(peer.getByRole('row', { name: /Alice Gym Alpha/ })).toHaveCount(0);
+});
+
 for (const [entry, outcome] of [['Sidebar', 200], ['Navbar', 401], ['Sidebar', 'transport']] as const) {
   test(`${entry} delayed logout ${outcome} cannot disturb a login in a peer tab`, async ({ page, context, api }) => {
     await signInViaUI(page, A, PASSWORD);
