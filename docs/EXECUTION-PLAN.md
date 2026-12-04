@@ -2,11 +2,27 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## Owner policy approvals on 4 December 2026
+
+The owner explicitly approved D1–D13 under **OWNER DECISION RECORD — 2026-12-04**. The existing register records each policy's approval, implementation, verification, remaining acceptance criteria and dependencies. It reconciles the original OD entries supported by available records and flags the entries whose original wording still needs recovery. Prior scoped decisions retain their original provenance. [Owner-decision register](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#owner-decision-record-of-4-december-2026)
+
+| Policies | Execution and acceptance dependencies |
+|---|---|
+| D1, D2, D11 · Account lifecycle and fail-closed verification | **Immediate priority is F-47.** SEC-03 verified D1 and scoped outage behavior. D2 is binding and the current candidate fails reactivation acceptance. Separately authorize the durable invalidation follow-up, proposed as SEC-03A, and verify access, refresh, fresh login, legacy credentials, concurrency and failure behavior. |
+| D3, D10 · Tenant authorization and least privilege | Preserve P0-05 membership-before-RBAC, resource ownership, no global fallback and separate system-wide authority. Review applicability of D3 to the eight historical A-1 tenant member routes. P0-03B3 needs exact approval of all selected role/key/scope pairs and their assignment populations. OD-02 and OD-03 remain open. |
+| D4 · At-least-once event delivery and durable consumer idempotency | P0-06 lease evidence carries forward. WP-02 must verify replay and concurrency without duplicate committed effects. |
+| D5, D6 · Loyalty and payment integrity | WP-02A/P2-08 must verify nonnegative balances, unique awards and safe concurrent balance changes. Payment work must verify organization-scoped keys and financial effects. Detailed loyalty semantics, membership lifecycle, billing and failed-payment retries stay separately gated. |
+| D7, D8, D9 · Migration discipline, runner and provisioning | Preserve published migrations, the exact historical exception and automated uniqueness and consistency checks. P0-03/F-39 needs separately authorized runner implementation and mutual-exclusion evidence. P0-03B3 and onboarding need production-equivalent evidence independent of development bootstrap and credentials. |
+| D12 · Dependency exceptions | SEC-01/02 candidate evidence carries forward. F-46 and the dependency release gate require remaining remediation and release-artifact assessment. Any exception needs individual evidence, compensating controls, expiry, reassessment and owner approval. |
+| D13 · Integrated release verification | Satisfy the integrated regression, security, database, recovery, deployment, rollback, performance and operational gates before separate pilot or production approval. Both remain **NO-GO**. |
+
+**Separate execution approval required.** Authorize a bounded durable account-invalidation design and verification package for SEC-03A, including any required forward migration and the legacy-credential cutover and rollback policy. It must invalidate prior sessions across devices atomically with deactivation and keep them invalid after reactivation. Prove fresh login succeeds and uncertain state fails closed with isolated integration and HTTP tests. This sequence takes priority over WP-02A and precedes P0-03B3 privileged activation. Address the remaining decision-register provenance before the following package. [SEC-03 evidence](evidence/sec03-f47-auth-lifecycle-20261204/README.md)
+
 ## SEC-03 authentication lifecycle on 4 December 2026
 
 The owner accepted P0-03B2 and authorized F-47 enforcement. SEC-03 is **PARTIAL**. The candidate verifies current active identity in the shared access guard and at credential issuance. Isolated PostgreSQL and HTTP probes reproduced the original bypass and verified rejection after deactivation, safe failure during identity-store loss, and the delayed refresh check. Every previous gate check was retained. Three new checks set the HTTP baseline to **118**. [SEC-03 evidence](evidence/sec03-f47-auth-lifecycle-20261204/README.md)
 
-**F-47 remains OPEN.** Original unrevoked access and refresh credentials can regain validity after reactivation. Durable account-scoped invalidation and migration/rollout policy require owner approval. P0-03B3 privileged activation remains pending that security disposition and individual role grants. F-38 remains OPEN. Prepare a separate authentication lifecycle authorization and consider WP-02A independently if discretionary role policy remains outstanding. Pilot and production remain NO-GO. [P0-03B3 matrix](evidence/p003b1-permission-provisioning-20261204/grant-decisions.tsv)
+**F-47 remains OPEN.** Original unrevoked access and refresh credentials can regain validity after reactivation. D2 now requires fresh authentication. The durable mechanism, any required schema change and rollout require separate execution approval. P0-03B3 privileged activation remains pending F-47 acceptance and individual role grants. F-38 remains OPEN. Pilot and production remain NO-GO. [P0-03B3 matrix](evidence/p003b1-permission-provisioning-20261204/grant-decisions.tsv)
 
 ## P0-03B2 production permission catalog on 4 December 2026
 
@@ -276,6 +292,7 @@ flowchart TD
 | P0-03B1 | Read-only route, catalog and grant assessment complete. F-38 OPEN. | 135 routes, 63 keys, 20 missing, complete matrices and individual decision register. |
 | P0-03B2 | Bounded catalog-only verification passed. Role grants and F-38 remain open. | 58 migrations; 77 active permissions; existing links preserved; separate migration-only and 115-check bootstrap gate evidence. |
 | P0-03B3 | Proposed exact role grants and related onboarding decisions. Owner approval pending. | Review the 63 grant dispositions and address F-47 before privileged activation. |
+| SEC-03 / proposed SEC-03A | D1/D2/D11 are approved and binding. SEC-03 remains PARTIAL and F-47 OPEN. Durable account invalidation requires separate execution approval. | Verify old credentials stay invalid after reactivation, fresh authentication works, and failure and concurrency at the lifecycle boundary stay safe. |
 | DEF-26 | reconcile corrected evidence register and lifecycle proposal with P0-05 decisions | record conflicting approvals and applicable gate contracts. Implement only explicitly approved behavior |
 
 Read relevant original requirements before each change. Reproduce defects where feasible, reuse candidates, write meaningful regressions, run focused tests, review security and scope, commit each task and checkpoint state. Milestones require affected suites, typecheck/lint and isolation checks. Final verification requires full backend/web suites, production builds, typechecks/lint, real PostgreSQL/Redis, applicable HTTP gates and Playwright journeys. Record exact commands, revision and limits. A passing mock cannot replace database or HTTP evidence.

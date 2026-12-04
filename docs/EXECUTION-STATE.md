@@ -1,8 +1,28 @@
 # Execution state
 
+## Owner policy checkpoint on 4 December 2026
+
+**Owner-approved policies.** D1–D13 are approved under the owner's 4 December 2026 decision record. This checkpoint records policy and reconciles available provenance. Its status uses retained implementation and verification findings. [Per-policy evidence, acceptance criteria and dependencies](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#owner-decision-record-of-4-december-2026)
+
+| Policies | Current implementation and verification disposition |
+|---|---|
+| D1 · Inactive accounts | Implemented and verified in the bounded SEC-03 candidate after committed deactivation. |
+| D2 · Reactivation | Open. SEC-03 verified the failure case where old unrevoked access and refresh tokens work after reactivation. Fresh authentication is now an explicit acceptance requirement. |
+| D3 and D10 · Authorization | Scoped controls verified through P0-05, WP-09 and SEC-03. The historical A-1 tenant exceptions need review against D3. OD-02, OD-03 and all 63 individual grants remain open. F-38 stays OPEN. |
+| D4 · Delivery and idempotency | Outbox lease verification stands. Durable prevention of duplicate consumer effects remains partial. |
+| D5 and D6 · Loyalty and payments | Selected behavior verified. Broader loyalty balance and tenant-scoped payment side-effect guarantees remain partial. Detailed business and retry semantics stay owner-gated. |
+| D7 · Migration consistency | Scoped loader, published hashes and replay verified. Broader schema and migration consistency remain PARTIAL. |
+| D8 · Migration runner | Policy settled. Implementation and operational verification of single-runner enforcement remain open. |
+| D9 · Production initialization | Catalog-only verification stands. Operator onboarding and production-equivalent initialization remain open. |
+| D11 · Fail closed | Scoped identity-store and revocation-store outages verified. Durable lifecycle enforcement and wider infrastructure-failure verification remain open. |
+| D12 · Dependency exceptions | F-46 stays OPEN and the dependency-security release gate remains FAIL. Each exception requires its own owner ruling. |
+| D13 · Release | Pilot and production remain **NO-GO**. The approved policy requires integrated readiness evidence and separate release authorization. |
+
+**Next execution approval.** SEC-03 remains **PARTIAL** and F-47 stays **OPEN**. D1, D2 and D11 are binding. The immediate dependency is separate approval for the proposed SEC-03A durable account-wide invalidation, including any required schema change and legacy-credential rollout. P0-03B3 privileged activation remains gated. WP-02A follows F-47 and the remaining owner-decision reconciliation, subject to separate authority. The original entries for nine OD IDs still require their source record. [Execution plan](EXECUTION-PLAN.md#owner-policy-approvals-on-4-december-2026) · [OD reconciliation](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#od-01-through-od-18-reconciliation)
+
 ## SEC-03 checkpoint on 4 December 2026
 
-The owner accepted P0-03B2 and authorized F-47 remediation. The campaign began clean at `c3d246034a40fc4b9313560080b39410c1af7a1f`, tree `bbd1d89655cd4914383f04c17b68ce22025439fd`. SEC-03 is **PARTIAL**. Access and refresh denial while an account is inactive passed in the verified scratch candidate. The baseline bypass and token resurrection after reactivation were both measured. F-47 remains OPEN for durable invalidation policy. [SEC-03 results](evidence/sec03-f47-auth-lifecycle-20261204/README.md)
+The owner accepted P0-03B2 and authorized F-47 remediation. The campaign began clean at `c3d246034a40fc4b9313560080b39410c1af7a1f`, tree `bbd1d89655cd4914383f04c17b68ce22025439fd`. SEC-03 is **PARTIAL**. Access and refresh denial while an account is inactive passed in the verified scratch candidate. The baseline bypass and token resurrection after reactivation were both measured. F-47 remains OPEN for durable invalidation implementation under the now-approved reactivation policy. [SEC-03 results](evidence/sec03-f47-auth-lifecycle-20261204/README.md)
 
 R07/R17 retain scoped verification and broader gaps. The lifecycle fitness function, tenant security and API/frontend integration are PARTIAL. The HTTP gate passed 118/118 with zero failures or skips. P0-03B3 readiness remains pending F-47 and individual role decisions. F-38 remains OPEN. Pilot and production remain NO-GO.
 
