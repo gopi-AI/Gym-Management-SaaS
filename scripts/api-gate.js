@@ -3514,6 +3514,120 @@ check({
   },
 });
 
+check({
+  id: 'loyalty-09',
+  group: 'loyalty',
+  title: 'live attendance records one durable loyalty award and acknowledges the delivery',
+  requires: ['tokenA', 'orgA', 'branchA', 'planA'],
+  provides: ['loyaltyGateFixture'],
+  run: async (ctx) => {
+    const request = (path, body) => call(ctx, { method: 'POST', path, body, token: ctx.tokenA, org: ctx.orgA });
+    const member = await request('/v1/members', { branch_id: ctx.branchA, first_name: 'Gate', last_name: 'Loyalty' });
+    if (member.status !== 201) return verdict(false, `loyalty member creation -> ${member.status} (${fragment(member)})`);
+    const memberId = member.body.id;
+    const membership = await request('/v1/memberships', { member_id: memberId, plan_id: ctx.planA, branch_id: ctx.branchA });
+    if (membership.status !== 201) return verdict(false, `loyalty membership -> ${membership.status} (${fragment(membership)})`);
+    await ctx.queryScratch(
+      `INSERT INTO "LOYALTY_RULES" (organization_id, name, trigger_event, points_per_event, max_per_day)
+       VALUES ($1, 'Gate check-in points', 'check_in', 20, 1)`, [ctx.orgA],
+    );
+    const attendance = await request('/v1/attendance/events', { member_id: memberId, branch_id: ctx.branchA });
+    if (attendance.status !== 201) return verdict(false, `check-in -> ${attendance.status} (${fragment(attendance)})`);
+    const sourceId = attendance.body.event.id;
+    await ctx.runLoyaltyTick('outbox');
+    const rows = await ctx.queryScratch(
+      `SELECT acct.id AS account, txn.id AS credit, outbox.id AS delivery, acct.balance,
+              txn.balance_delta, receipt.outcome, outbox.processed, outbox.attempts
+       FROM "LOYALTY_ACTIVITY_RECEIPTS" receipt
+       JOIN "LOYALTY_TRANSACTIONS" txn ON txn.id = receipt.transaction_id
+       JOIN "LOYALTY_ACCOUNTS" acct ON acct.id = txn.account_id
+       JOIN "LOYALTY_DELIVERY_IDENTITIES" delivery ON delivery.organization_id = receipt.organization_id
+         AND delivery.source_event_id = receipt.source_event_id
+       JOIN shared.outbox outbox ON outbox."eventType" = 'AttendanceEventRecorded'
+         AND outbox.payload::jsonb->>'eventId' = delivery.envelope_id::text
+       WHERE receipt.organization_id = $1 AND receipt.source_event_id = $2 AND acct.member_id = $3`,
+      [ctx.orgA, sourceId, memberId],
+    );
+    const row = rows[0];
+    const ledger = await call(ctx, { method: 'GET', path: `/v1/members/${memberId}/loyalty`, token: ctx.tokenA, org: ctx.orgA });
+    const ok = rows.length === 1 && row.outcome === 'awarded' && row.processed && row.attempts === 0 &&
+      row.balance === 20 && row.balance_delta === 20 && ledger.status === 200 && ledger.body.account.balance === 20 &&
+      ledger.body.transactions.length === 1 && !Object.hasOwn(ledger.body.transactions[0], 'balance_delta');
+    return verdict(ok, `check-in=${attendance.status}; loyalty GET=${ledger.status}; awards=${rows.length}; outcome=${row?.outcome}; acknowledged=${row?.processed}`,
+      ok ? { loyaltyGateFixture: { ...row, memberId, sourceId } } : undefined);
+  },
+});
+
+check({
+  id: 'loyalty-10',
+  group: 'loyalty',
+  title: 'original and republished attendance deliveries leave one committed award',
+  requires: ['orgA', 'loyaltyGateFixture'],
+  run: async (ctx) => {
+    const fixture = ctx.loyaltyGateFixture;
+    const alias = crypto.randomUUID();
+    await ctx.queryScratch(
+      `INSERT INTO shared.outbox ("eventType", payload, "correlationId")
+       SELECT "eventType", jsonb_set(payload::jsonb, '{eventId}', to_jsonb($2::text))::text, "correlationId"
+       FROM shared.outbox WHERE id = $1`, [fixture.delivery, alias],
+    );
+    await ctx.queryScratch('UPDATE shared.outbox SET processed = false WHERE id = $1', [fixture.delivery]);
+    await ctx.runLoyaltyTick('outbox');
+    const [row] = await ctx.queryScratch(
+      `SELECT acct.balance, acct.lifetime_points_earned,
+              (SELECT count(*)::int FROM "LOYALTY_TRANSACTIONS" txn WHERE txn.account_id = acct.id) AS ledger,
+              (SELECT count(*)::int FROM "LOYALTY_DELIVERY_IDENTITIES"
+               WHERE organization_id = $2 AND source_event_id = $3) AS deliveries,
+              (SELECT count(*)::int FROM shared.outbox WHERE "eventType" = 'LoyaltyPointsAwarded'
+               AND "correlationId" = $4) AS awards,
+              (SELECT count(*)::int FROM shared.outbox WHERE processed AND attempts = 0 AND
+               (id = $5 OR ("eventType" = 'AttendanceEventRecorded' AND payload::jsonb->>'eventId' = $6))) AS acknowledged
+       FROM "LOYALTY_ACCOUNTS" acct WHERE acct.id = $1`,
+      [fixture.account, ctx.orgA, fixture.sourceId, fixture.credit, fixture.delivery, alias],
+    );
+    return verdict(row?.balance === 20 && row.lifetime_points_earned === 20 && row.ledger === 1 &&
+      row.deliveries === 2 && row.awards === 1 && row.acknowledged === 2,
+    `ledger=${row?.ledger}; outgoing awards=${row?.awards}; durable deliveries=${row?.deliveries}; acknowledged=${row?.acknowledged}`);
+  },
+});
+
+check({
+  id: 'loyalty-11',
+  group: 'loyalty',
+  title: 'partial negative adjustment consumes a credit; expiry debits only its remainder',
+  requires: ['tokenA', 'orgA', 'loyaltyGateFixture'],
+  run: async (ctx) => {
+    const fixture = ctx.loyaltyGateFixture;
+    const result = await call(ctx, {
+      method: 'POST', path: `/v1/members/${fixture.memberId}/points/adjust`, token: ctx.tokenA, org: ctx.orgA,
+      body: { points: -7, reason: 'gate partial debit', idempotency_key: `gate-partial-${ctx.runId}` },
+    });
+    const [partial] = await ctx.queryScratch('SELECT remaining_points FROM "LOYALTY_TRANSACTIONS" WHERE id = $1', [fixture.credit]);
+    if (result.status !== 200 || result.body.balance !== 13 || partial.remaining_points !== 13 ||
+        Object.hasOwn(result.body.transaction, 'balance_delta')) {
+      return verdict(false, `adjustment -> ${result.status}, balance=${result.body?.balance}, remainder=${partial?.remaining_points}`);
+    }
+    // Move only this scratch credit into the past so the test needs no wall-clock sleep.
+    await ctx.queryScratch(`UPDATE "LOYALTY_TRANSACTIONS" SET expires_at = clock_timestamp() - interval '1 second' WHERE id = $1`, [fixture.credit]);
+    await ctx.runLoyaltyTick('expiry');
+    await ctx.runLoyaltyTick('expiry');
+    const rows = await ctx.queryScratch(
+      `SELECT acct.balance, acct.lifetime_points_earned, credit.remaining_points, expiry.balance_delta, expiry.points,
+              (SELECT count(*)::int FROM shared.outbox WHERE "eventType" = 'LoyaltyPointsExpired'
+               AND "correlationId" = expiry.id::text) AS expiry_events
+       FROM "LOYALTY_ACCOUNTS" acct
+       JOIN "LOYALTY_TRANSACTIONS" credit ON credit.account_id = acct.id AND credit.id = $1
+       JOIN "LOYALTY_TRANSACTIONS" expiry ON expiry.account_id = acct.id AND expiry.reference_id = credit.id::text
+           AND expiry.transaction_type = 'expire'
+       WHERE acct.id = $2`, [fixture.credit, fixture.account],
+    );
+    const row = rows[0];
+    return verdict(rows.length === 1 && row.balance === 0 && row.lifetime_points_earned === 20 &&
+      row.remaining_points === 0 && row.balance_delta === -13 && row.points === 13 && row.expiry_events === 1,
+    `partial remainder=${partial.remaining_points}; expiry rows=${rows.length}; expiry events=${row?.expiry_events}; balance=${row?.balance}`);
+  },
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Selection
 // ─────────────────────────────────────────────────────────────────────────────
@@ -4044,6 +4158,34 @@ async function runGuarded(opts) {
       const result = await scratchClient.query(sql, params);
       return result.rows;
     },
+    runLoyaltyTick: async (tick) => {
+      const root = opts.built ? './dist' : './src';
+      const sourceArgs = opts.built ? [] : ['-r', 'ts-node/register/transpile-only'];
+      const program = `
+        const { NestFactory } = require('@nestjs/core');
+        const { AppModule } = require('${root}/app.module');
+        const { OutboxPoller } = require('${root}/shared/outbox/outbox.poller');
+        const { LoyaltyExpiryService } = require('${root}/loyalty/services/loyalty-expiry.service');
+        (async () => {
+          const app = await NestFactory.createApplicationContext(AppModule);
+          try {
+            if (process.argv[1] === 'outbox') {
+              await app.get(OutboxPoller).processPendingEvents('gate-loyalty', 500, 60000);
+            } else {
+              await app.get(LoyaltyExpiryService).sweepExpiredTransactions();
+            }
+          } finally { await app.close(); }
+        })().then(
+          () => process.exit(0),
+          error => { console.error(error.message); process.exit(1); },
+        );
+      `;
+      const result = await runProcess(process.execPath, [...sourceArgs, '-e', program, tick], {
+        env: { ...childEnv, DB_MIGRATIONS_RUN: 'false' },
+        timeoutMs: opts.bootTimeoutMs,
+      });
+      if (result.code !== 0) throw new Error(`Loyalty ${tick} tick failed: ${result.tail}`);
+    },
     runBootstrap: async () => {
       const result = await runProcess(TS_NODE, ['--transpile-only', 'src/scripts/bootstrap-dev.ts'], {
         env: { ...childEnv, DB_DATABASE: scratchName },
@@ -4245,9 +4387,13 @@ async function waitForHealth(baseUrl, timeoutMs, child) {
   return { ok: false, reason: lastReason };
 }
 
-function runProcess(cmd, args, { env }) {
+function runProcess(cmd, args, { env, timeoutMs }) {
   return new Promise((resolve) => {
     const child = spawn(cmd, args, { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const timeout = timeoutMs ? setTimeout(() => {
+      tail.push(`child reached its ${timeoutMs}ms deadline`);
+      child.kill('SIGKILL');
+    }, timeoutMs) : undefined;
     const tail = [];
     const collect = (chunk) => {
       for (const line of chunk.toString('utf8').split('\n')) {
@@ -4257,7 +4403,14 @@ function runProcess(cmd, args, { env }) {
     };
     child.stdout.on('data', collect);
     child.stderr.on('data', collect);
-    child.on('exit', (code) => resolve({ code: code == null ? 1 : code, tail: tail.slice(-6).join(' | ') }));
+    child.on('error', error => {
+      clearTimeout(timeout);
+      resolve({ code: 1, tail: error.message });
+    });
+    child.on('close', code => {
+      clearTimeout(timeout);
+      resolve({ code: code == null ? 1 : code, tail: tail.slice(-6).join(' | ') });
+    });
   });
 }
 
