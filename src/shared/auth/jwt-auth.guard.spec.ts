@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { IdentityService } from '../../identity/services/identity.service';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -45,6 +46,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
   let mockReflector: jest.Mocked<Reflector>;
   let mockJwtService: jest.Mocked<JwtService>;
   let mockConfigService: jest.Mocked<ConfigService>;
+  let activeIdentity: jest.Mock;
   // `store.client` is part of the shape a real cache-manager `Cache` always has,
   // and DEF-15 reads it to check readiness before the blacklist round trip.
   let mockCache: { get: jest.Mock; set: jest.Mock; store: { client: { isReady: boolean } } };
@@ -67,11 +69,13 @@ describe('JwtAuthGuard — Security (H2)', () => {
       store: { client: { isReady: true } },
     };
 
+    activeIdentity = jest.fn().mockResolvedValue({ id: 'u1', email: 'current@example.test' });
     guard = new JwtAuthGuard(
       mockReflector,
       mockJwtService,
       mockConfigService,
       mockCache as any,
+      { findActiveAuthenticationIdentity: activeIdentity } as unknown as IdentityService,
     );
   });
 
@@ -80,6 +84,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
     await expect(
       guard.canActivate(mockContext(undefined, true)),
     ).resolves.toBe(true);
+    expect(activeIdentity).not.toHaveBeenCalled();
   });
 
   // ---- Missing / malformed Authorization header ----
@@ -156,7 +161,25 @@ describe('JwtAuthGuard — Security (H2)', () => {
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
     const req = ctx.switchToHttp().getRequest();
     expect(req.user).toBeDefined();
-    expect(req.user.userId).toBe('u1');
+    expect(req.user).toMatchObject({ userId: 'u1', email: 'current@example.test' });
+    expect(activeIdentity).toHaveBeenCalledTimes(1);
+    expect(activeIdentity).toHaveBeenCalledWith('u1');
+  });
+
+  it('rejects a valid access token for an inactive or missing account', async () => {
+    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access' });
+    activeIdentity.mockResolvedValue(null);
+    const ctx = mockContext('Bearer existing-token');
+    await expect(guard.canActivate(ctx)).rejects.toThrow('Invalid authentication credentials');
+    expect(ctx.switchToHttp().getRequest().user).toBeUndefined();
+  });
+
+  it('fails closed when current identity status is unavailable', async () => {
+    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'u1', tokenType: 'access' });
+    activeIdentity.mockRejectedValue(new ServiceUnavailableWithRetryException('Authentication backend unavailable'));
+    const ctx = mockContext('Bearer existing-token');
+    await expect(guard.canActivate(ctx)).rejects.toBeInstanceOf(ServiceUnavailableWithRetryException);
+    expect(ctx.switchToHttp().getRequest().user).toBeUndefined();
   });
 
   // ---- Blacklist / fail-closed ----

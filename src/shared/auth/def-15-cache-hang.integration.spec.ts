@@ -55,6 +55,7 @@ import {
   ServiceUnavailableWithRetryException,
 } from '../cache/cache-unavailable.exception';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { IdentityService } from '../../identity/services/identity.service';
 
 const RUN = process.env.RUN_DB_INTEGRATION === '1';
 const describeIntegration = RUN ? describe : describe.skip;
@@ -235,6 +236,7 @@ describeIntegration('DEF-15: request-path cache calls are bounded (real Redis)',
       new JwtService({ secret: JWT_SECRET }),
       new ConfigService({ JWT_SECRET }),
       cache,
+      { findActiveAuthenticationIdentity: jest.fn().mockResolvedValue({ id: 'user-1', email: 'probe@example.test' }) } as unknown as IdentityService,
     );
     token = new JwtService({ secret: JWT_SECRET }).sign(
       { sub: 'user-1', email: 'probe@example.test', tokenType: 'access' },

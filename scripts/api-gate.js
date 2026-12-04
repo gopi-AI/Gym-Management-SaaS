@@ -87,7 +87,7 @@ const WORKER_NAMES = [
   'CRM_SLA_MONITOR',
 ];
 
-const GROUPS = ['seed', 'boot', 'auth', 'tenancy', 'inventory', 'finance', 'crm', 'pt', 'loyalty', 'membership', 'webhook'];
+const GROUPS = ['seed', 'boot', 'auth', 'auth-lifecycle', 'tenancy', 'inventory', 'finance', 'crm', 'pt', 'loyalty', 'membership', 'webhook'];
 
 const EXIT = { OK: 0, CHECK_FAILED: 1, REFUSED: 2, CANT_RUN: 3, INTERNAL: 4, USAGE: 64 };
 
@@ -1032,6 +1032,96 @@ check({
 });
 
 // ── tenancy ──────────────────────────────────────────────────────────────────
+check({
+  id: 'auth-f47-01',
+  group: 'auth-lifecycle',
+  title: 'an active synthetic identity can use tenant, system and auth-only operations before deactivation',
+  requires: ['orgA', 'branchA'],
+  provides: ['f47Identity'],
+  run: async (ctx) => {
+    const email = `gate-f47-${ctx.runId}@example.com`;
+    const password = 'Gate-F47-Passw0rd!';
+    const registration = await call(ctx, {
+      method: 'POST', path: '/v1/auth/register',
+      body: { email, password, first_name: 'Gate', last_name: 'Lifecycle' },
+    });
+    if (registration.status !== 201) return verdict(false, `fixture registration -> ${registration.status}`);
+    const assigned = await ctx.grantOwnerMembership(email, ctx.orgA);
+    if (!assigned.ok) return verdict(false, assigned.evidence);
+    const login = await call(ctx, {
+      method: 'POST', path: '/v1/auth/login', body: { email, password },
+    });
+    const { accessToken, refreshToken } = login.body || {};
+    if (login.status !== 200 || !accessToken || !refreshToken) {
+      return verdict(false, `active fixture login -> ${login.status}`);
+    }
+    const responses = await Promise.all([
+      call(ctx, { method: 'GET', path: '/v1/invoices', token: accessToken, org: ctx.orgA }),
+      call(ctx, { method: 'GET', path: '/v1/organizations', token: accessToken }),
+      call(ctx, { method: 'POST', path: '/v1/auth/mfa-check', token: accessToken, body: {} }),
+    ]);
+    const statuses = responses.map(response => response.status);
+    if (!statuses.every(status => status === 200)) return verdict(false, `active fixture paths -> ${statuses}`);
+    const inactive = await ctx.queryScratch(
+      'UPDATE "IDENTITY_USERS" SET is_active = false WHERE email = $1 AND is_active = true RETURNING id',
+      [email],
+    );
+    return verdict(inactive.length === 1, `active paths -> ${statuses}; committed inactive users=${inactive.length}`, {
+      f47Identity: { email, password, accessToken, refreshToken },
+    });
+  },
+});
+
+check({
+  id: 'auth-f47-02',
+  group: 'auth-lifecycle',
+  title: 'committed account deactivation denies issued tokens and fresh login across authentication paths',
+  requires: ['f47Identity', 'orgA'],
+  run: async (ctx) => {
+    const { email, password, accessToken, refreshToken } = ctx.f47Identity;
+    const responses = await Promise.all([
+      call(ctx, { method: 'GET', path: '/v1/invoices', token: accessToken, org: ctx.orgA }),
+      call(ctx, { method: 'GET', path: '/v1/organizations', token: accessToken }),
+      call(ctx, { method: 'POST', path: '/v1/auth/mfa-check', token: accessToken, body: {} }),
+      call(ctx, { method: 'POST', path: '/v1/auth/refresh', body: { refreshToken } }),
+      call(ctx, { method: 'POST', path: '/v1/auth/login', body: { email, password } }),
+    ]);
+    const [invoice, platform, mfa, refresh, login] = responses.map(response => response.status);
+    return verdict(
+      responses.every(response => response.status === 401 && !response.body?.accessToken && !response.body?.refreshToken),
+      `inactive invoice=${invoice}, platform=${platform}, MFA check=${mfa}, refresh=${refresh}, login=${login}`,
+    );
+  },
+});
+
+check({
+  id: 'auth-f47-03',
+  group: 'auth-lifecycle',
+  title: 'deactivated identity writes are rejected without new members, branches or outbox events',
+  requires: ['f47Identity', 'orgA', 'branchA'],
+  run: async (ctx) => {
+    const snapshot = () => ctx.queryScratch(`
+      SELECT (SELECT count(*) FROM "MEMBERS_MEMBERS") AS members,
+             (SELECT count(*) FROM "TENANCY_BRANCHES") AS branches,
+             (SELECT count(*) FROM shared.outbox) AS events
+    `);
+    const [before] = await snapshot();
+    const token = ctx.f47Identity.accessToken;
+    const member = await call(ctx, {
+      method: 'POST', path: '/v1/members', token, org: ctx.orgA,
+      body: { branch_id: ctx.branchA, first_name: 'Gate', last_name: 'DeniedLifecycle' },
+    });
+    const branch = await call(ctx, {
+      method: 'POST', path: '/v1/branches', token, org: ctx.orgA,
+      body: { organization_id: ctx.orgA, name: 'Denied lifecycle branch', address: '1 Gate Street', phone: '+1-555-0100' },
+    });
+    const [after] = await snapshot();
+    const preserved = before.members === after.members && before.branches === after.branches && before.events === after.events;
+    return verdict(member.status === 401 && branch.status === 401 && preserved,
+      `inactive member write=${member.status}, branch write=${branch.status}; business and outbox counts preserved=${preserved}`);
+  },
+});
+
 check({
   id: 'ten-01',
   group: 'tenancy',

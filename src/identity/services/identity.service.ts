@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
+import { isUUID } from 'class-validator';
+import { ServiceUnavailableWithRetryException } from '../../shared/cache/cache-unavailable.exception';
 import { IdentityUser } from '../entities/identity-users.entity';
 import { IdentityRole } from '../entities/identity-roles.entity';
 import { IdentityPermission } from '../entities/identity-permissions.entity';
@@ -35,6 +37,18 @@ export class IdentityService {
     return this.userRepository.findOne({
       where: { id, is_active: true },
     });
+  }
+
+  async findActiveAuthenticationIdentity(id: string): Promise<Pick<IdentityUser, 'id' | 'email'> | null> {
+    if (!isUUID(id)) return null;
+    try {
+      return await this.userRepository.findOne({
+        select: { id: true, email: true },
+        where: { id, is_active: true },
+      });
+    } catch {
+      throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
+    }
   }
 
   async findAllUsers(): Promise<IdentityUser[]> {

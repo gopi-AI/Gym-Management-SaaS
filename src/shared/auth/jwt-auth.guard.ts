@@ -14,6 +14,7 @@ import { Cache } from 'cache-manager';
 import { boundedCacheCall, cacheCallTimeoutFrom, CacheUnavailableError } from '../cache/bounded-cache-call';
 import { ServiceUnavailableWithRetryException } from '../cache/cache-unavailable.exception';
 import { IS_PUBLIC_KEY } from './public.decorator';
+import { IdentityService } from '../../identity/services/identity.service';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -26,6 +27,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+    private readonly identityService: IdentityService,
   ) {
     this.cacheTimeoutMs = cacheCallTimeoutFrom(this.configService);
   }
@@ -45,7 +47,7 @@ export class JwtAuthGuard implements CanActivate {
     const token = authHeader.slice(7).trim();
     if (!token) throw new UnauthorizedException('Empty bearer token');
 
-    let payload: { sub: string; email: string; jti?: string; exp?: number; tokenType?: string };
+    let payload: { sub: string; jti?: string; exp?: number; tokenType?: string };
     try {
       payload = await this.jwtService.verifyAsync(token, {
         secret: this.configService.get<string>('JWT_SECRET'),
@@ -83,15 +85,16 @@ export class JwtAuthGuard implements CanActivate {
       // Anything that is not a `CacheUnavailableError` is not an outage and is
       // not ours to relabel: rethrow it rather than claim the session is invalid.
       if (!(err instanceof CacheUnavailableError)) throw err;
-      this.logger.error(
-        'Blacklist check failed (failing closed): ' + err.message,
-      );
+      this.logger.error('Blacklist check failed (failing closed)');
       throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
     }
 
+    const identity = await this.identityService.findActiveAuthenticationIdentity(payload.sub);
+    if (!identity) throw new UnauthorizedException('Invalid authentication credentials');
+
     req.user = {
-      userId: payload.sub,
-      email: payload.email,
+      userId: identity.id,
+      email: identity.email,
       jti: payload.jti,
       exp: payload.exp,
     };

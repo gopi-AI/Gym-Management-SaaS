@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   UnauthorizedException,
-  UseGuards,
   Req,
 } from '@nestjs/common';
 import { RegisterDto } from '../dto/register.dto';
@@ -15,7 +14,6 @@ import { VerifyMfaDto } from '../dto/verify-mfa.dto';
 import { MfaEnableDto, MfaDisableDto, MfaVerifyDto, MfaCheckDto } from '../dto/mfa-enable.dto';
 import { AuthService } from '../services/auth.service';
 import { CurrentUser } from '../../shared/auth/current-user.decorator';
-import { JwtAuthGuard } from '../../shared/auth/jwt-auth.guard';
 import { Public } from '../../shared/auth/public.decorator';
 import {
   ThrottleLogin,
@@ -80,7 +78,6 @@ export class AuthController {
   @ThrottleMfaEnable()
   @Post('mfa-enable')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
   async enableMfa(@CurrentUser() user: { userId: string }, @Body() dto: MfaEnableDto): Promise<{ secret: string; provisioningUri: string }> {
     // `startEnrollment` enforces the re-authentication rule (owner ruling
     // 2026-10-05): when MFA is already enabled the CURRENT TOTP must be valid
@@ -106,7 +103,6 @@ export class AuthController {
   @ThrottleMfaVerify()
   @Post('mfa-verify')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
   async verifyMfaSetup(@CurrentUser() user: { userId: string }, @Body() dto: MfaVerifyDto): Promise<{ success: boolean }> {
     // Verify the OTP code against the stored secret
     const isValid = await this.authService.mfaService.verifyTotp(user.userId, dto.otpCode);
@@ -126,7 +122,6 @@ export class AuthController {
   @ThrottleMfaDisable()
   @Post('mfa-disable')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
   async disableMfa(@CurrentUser() user: { userId: string }, @Body() dto: MfaDisableDto): Promise<{ success: boolean }> {
     const success = await this.authService.mfaService.disableMfa(user.userId, dto.otpCode);
 
@@ -139,7 +134,6 @@ export class AuthController {
 
   @Post('mfa-check')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
   async checkMfaStatus(@CurrentUser() user: { userId: string }): Promise<MfaCheckDto> {
     const isMfaEnabled = await this.authService.mfaService.isMfaEnabled(user.userId);
     return { isMfaEnabled };
@@ -147,7 +141,6 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
   async logout(
     @CurrentUser() user: { userId: string },
     @Req() req: { headers: Record<string, string | undefined> },

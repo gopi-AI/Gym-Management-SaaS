@@ -103,15 +103,16 @@ export class AuthService {
     challenge?: string;
   }> {
     const mfaEnabled = await this.mfaService.isMfaEnabled(user.id);
+    const identity = await this.requireActiveTokenIdentity(user.id);
 
     if (mfaEnabled) {
       return {
         mfaRequired: true,
-        challenge: this.signChallengeToken(user.id, user.email),
+        challenge: this.signChallengeToken(identity.id, identity.email),
       };
     }
 
-    const userPayload = { sub: user.id, email: user.email };
+    const userPayload = { sub: identity.id, email: identity.email };
     return {
       accessToken: this.signAccessToken(userPayload),
       refreshToken: this.signRefreshToken(userPayload),
@@ -166,9 +167,7 @@ export class AuthService {
       );
     } catch (error) {
       if (!(error instanceof CacheUnavailableError)) throw error;
-      this.logger.error(
-        'MFA challenge claim failed (failing closed): ' + error.message,
-      );
+      this.logger.error('MFA challenge claim failed (failing closed)');
       throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
     }
     if (claimed === null) {
@@ -181,12 +180,7 @@ export class AuthService {
     }
 
     // 4) The account must still exist and be active before issuing credentials.
-    const user = await this.userRepository.findOne({
-      where: { id: challengePayload.sub, is_active: true },
-    });
-    if (!user) {
-      throw new UnauthorizedException('User not found or inactive');
-    }
+    const user = await this.requireActiveTokenIdentity(challengePayload.sub);
 
     // 5) Issue the access/refresh token pair.
     const userPayload = { sub: user.id, email: user.email };
@@ -224,17 +218,16 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token has been revoked');
     }
 
-    // 4) The account must still exist and be active.
-    const user = await this.userRepository.findOne({
-      where: { id: payload.sub, is_active: true },
-    });
-    if (!user) {
-      throw new UnauthorizedException('User not found or inactive');
-    }
+    // 4) Reject inactive accounts before consuming the refresh token.
+    await this.requireActiveTokenIdentity(payload.sub);
 
     // 5) Rotate: revoke the presented token for its remaining lifetime, then
     //    issue a brand new access/refresh pair.
     await this.blacklistToken(refreshToken, payload.exp);
+
+    // The revocation write can wait on Redis while account state changes.
+    // Read current identity again at the issuance boundary.
+    const user = await this.requireActiveTokenIdentity(payload.sub);
 
     const userPayload = { sub: user.id, email: user.email };
     return {
@@ -290,9 +283,7 @@ export class AuthService {
       return result !== undefined;
     } catch (err) {
       if (!(err instanceof CacheUnavailableError)) throw err;
-      this.logger.error(
-        'Blacklist lookup failed (failing closed): ' + err.message,
-      );
+      this.logger.error('Blacklist lookup failed (failing closed)');
       throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
     }
   }
@@ -300,6 +291,12 @@ export class AuthService {
   // ---------------------------------------------------------------------------
   // Token minting and blacklisting helpers
   // ---------------------------------------------------------------------------
+
+  private async requireActiveTokenIdentity(id: string): Promise<Pick<IdentityUser, 'id' | 'email'>> {
+    const identity = await this.identityService.findActiveAuthenticationIdentity(id);
+    if (!identity) throw new UnauthorizedException('User not found or inactive');
+    return identity;
+  }
 
   private getAccessSecret(): string {
     // Same shared rule as `validateEnv` and the `JwtModule` factory: the
@@ -462,7 +459,7 @@ export class AuthService {
       );
     } catch (error) {
       if (!(error instanceof CacheUnavailableError)) throw error;
-      this.logger.error('Blacklist write failed (failing closed): ' + error.message);
+      this.logger.error('Blacklist write failed (failing closed)');
       throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
     }
   }

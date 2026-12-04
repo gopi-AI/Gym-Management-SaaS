@@ -195,6 +195,34 @@ describe('IdentityService — authorization (T1 + T2)', () => {
     service = module.get(IdentityService);
   });
 
+  describe('findActiveAuthenticationIdentity', () => {
+    const id = '10000000-0000-4000-8000-000000000001';
+
+    it('uses the active row and projects only the authenticated identity', async () => {
+      const identity = { id, email: 'current@example.test' } as IdentityUser;
+      userRepository.findOne.mockResolvedValue(identity);
+      await expect(service.findActiveAuthenticationIdentity(id)).resolves.toEqual(identity);
+      expect(userRepository.findOne).toHaveBeenCalledWith({
+        select: { id: true, email: true },
+        where: { id, is_active: true },
+      });
+    });
+
+    it('does not submit invalid subjects to PostgreSQL', async () => {
+      await expect(service.findActiveAuthenticationIdentity('bad-subject')).resolves.toBeNull();
+      expect(userRepository.findOne).not.toHaveBeenCalled();
+    });
+
+    it('converts store failure to a generic retriable authentication error', async () => {
+      userRepository.findOne.mockRejectedValue(new Error('internal connection details'));
+      await expect(service.findActiveAuthenticationIdentity(id)).rejects.toMatchObject({
+        message: 'Authentication backend unavailable',
+        status: 503,
+        retryAfterSeconds: 5,
+      });
+    });
+  });
+
   describe('hasPermission — global authorization (T1)', () => {
     it('allows active role + active permission', async () => {
       roleRows = [activeRole()];

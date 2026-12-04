@@ -129,6 +129,7 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     // (`| npx pino-pretty`).
     LoggerModule.forRoot({
       pinoHttp: {
+        redact: ['req.headers.authorization'],
         // In production, omit the transport entirely for raw JSON (consumed by log
         // shippers). In development, pass --transport or pipe through pino-pretty.
         // Custom per-request props (from headers / tenant context).

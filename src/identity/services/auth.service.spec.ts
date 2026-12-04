@@ -75,6 +75,7 @@ describe('AuthService', () => {
     mockIdentityService = {
       createUser: jest.fn(),
       hasPermission: jest.fn(),
+      findActiveAuthenticationIdentity: jest.fn().mockResolvedValue({ id: 'user-1', email: 'user@example.com' }),
     } as unknown as jest.Mocked<Partial<IdentityService>>;
 
     mockMfaService = {
