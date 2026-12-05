@@ -108,3 +108,24 @@ The consolidated WP-02A authorization reconfirmed the recorded LD-01 through LD-
 The owner authorized atomic publication in four CRM paths and inventory item creation under D3, D4, D10 and D11. Scope includes the existing conversion member and local-ID effects. The transaction change preserves all route authority, event payloads and current member rules. F-08 replay policy, historical reconciliation, deployment and other data-integrity packages remain separately gated. [WP-02B scope, verification and recovery](../wp02b-transactional-publication-20261205/README.md)
 
 OD-02 and OD-03 remain open. The original provenance for OD-04, OD-07, OD-09, OD-10, OD-11, OD-15, OD-16, OD-17 and OD-18 remains unresolved. All 63 individual role-grant dispositions remain open.
+
+## WP-02C membership lifecycle owner decisions on 6 December 2026
+
+The owner accepted the read-only assessment and approved ML-01 through ML-10 in **OWNER DECISION RECORD — WP-02C Membership Lifecycle**. ML-02 through ML-04 are new owner decisions related to OD-04. The original OD-04 wording and approval provenance remain unresolved.
+
+| Decision | Approved policy |
+| --- | --- |
+| ML-01 | Cancelled and expired memberships remain terminal. |
+| ML-02 | Resume applies only to paused memberships. |
+| ML-03 | Unfreeze applies only to frozen memberships. |
+| ML-04 | Preserve the distinct `membership:resume` and `membership:unfreeze` permissions. Each authorizes its corresponding operation. |
+| ML-05 | Every committed lifecycle transition must be valid from its authoritative current state. |
+| ML-06 | Membership changes, history and required outgoing events must remain transactionally consistent. |
+| ML-07 | Preserve existing approved effective-date calculations. |
+| ML-08 | Assess in-flight renewal payments and cancellation in a separate financial reconciliation assessment. Preserve successful payment outcomes and keep cancelled memberships terminal. |
+| ML-09 | F-07 membership creation concurrency remains a separate package. |
+| ML-10 | The bounded F-06 remediation has no proposed schema migration. |
+
+**Pending verification and follow-up.** Verify administrative PATCH date edits against concurrent lifecycle operations that read or change effective dates. Assess renewal finalization when cancellation commits while payment is in flight, including how to reconcile a successful payment outcome while preserving the terminal membership state. D1–D13, AD-01–AD-10 and the approved LD-01–LD-12 dispositions remain in force.
+
+**Status.** Policy approved. Implementation and verification await separate authorization. F-06 remains OPEN. The accepted baseline remains 60 migrations and 129 HTTP checks. Pilot and production remain **NO-GO**.
