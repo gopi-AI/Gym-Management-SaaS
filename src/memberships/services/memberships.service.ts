@@ -672,6 +672,7 @@ export class MembershipsService {
         if (openRenewal) return false;
       }
 
+      const expiredAt = new Date();
       await membershipRepo.update({ id, organization_id: organizationId } as any, {
         status: MEMBERSHIP_STATUS.EXPIRED,
       });
@@ -684,13 +685,14 @@ export class MembershipsService {
         to_status: MEMBERSHIP_STATUS.EXPIRED,
         transition: 'expire',
         reason: 'Membership end date reached',
+        occurred_at: expiredAt,
       });
       await historyRepo.save(history);
 
       const payload: MembershipExpiredPayloadShape = {
         membershipId: membership.id,
         memberId: membership.member_id,
-        expiredAt: new Date().toISOString(),
+        expiredAt: expiredAt.toISOString(),
         endDate: membership.end_date,
       };
       await this.outboxService.saveEventEnvelope(
@@ -903,19 +905,28 @@ export class MembershipsService {
     });
   }
 
-  private async transitionState(id: string, targetStatus: MembershipStatus, dto: MembershipLifecycleDto): Promise<Membership> {
+  private async transitionState(
+    id: string,
+    targetStatus: MembershipStatus,
+    dto: MembershipLifecycleDto,
+    requiredSource?: MembershipStatus,
+  ): Promise<Membership> {
     const organizationId = await this.resolveAuthorizedOrg();
     const userId = await this.tenantContextService.getCurrentUserId();
-    const membership = await this.membershipRepository.findOne({ where: { id, organization_id: organizationId } as any });
-    if (!membership) throw new NotFoundException('Membership not found');
-    const currentStatus = membership.status;
-    const allowed = VALID_TRANSITIONS[currentStatus];
-    if (!allowed || !allowed.includes(targetStatus)) throw new BadRequestException(`Invalid transition from '${currentStatus}' to '${targetStatus}'`);
-    const transitionKey = `${currentStatus}->${targetStatus}`;
-    const transitionName = TRANSITION_NAMES[transitionKey] || targetStatus;
     return this.dataSource.transaction(async (manager) => {
       const membershipRepo = manager.getRepository(Membership);
       const historyRepo = manager.getRepository(MembershipHistory);
+      const scope = { id, organization_id: organizationId };
+      // Match the lock order used by expiry and extension. A waiting request
+      // must validate the status and dates committed by the previous writer.
+      const membership = await membershipRepo.findOne({ where: scope, lock: { mode: 'pessimistic_write' } });
+      if (!membership) throw new NotFoundException('Membership not found');
+      const currentStatus = membership.status;
+      if (!VALID_TRANSITIONS[currentStatus]?.includes(targetStatus) ||
+          (requiredSource !== undefined && currentStatus !== requiredSource)) {
+        throw new BadRequestException(`Invalid transition from '${currentStatus}' to '${targetStatus}'`);
+      }
+      const transitionName = TRANSITION_NAMES[`${currentStatus}->${targetStatus}`] || targetStatus;
       const updates: Partial<Membership> = { status: targetStatus };
       const now = new Date();
       if (targetStatus === MEMBERSHIP_STATUS.CANCELLED) { updates.cancelled_at = now; updates.cancellation_reason = dto.reason || undefined; }
@@ -938,14 +949,15 @@ export class MembershipsService {
         // Both resume and unfreeze report the corrected end_date (extended term).
         effectiveEndDate = updates.end_date || membership.end_date;
       }
-      await membershipRepo.update({ id, organization_id: organizationId } as any, updates);
+      const result = await membershipRepo.update({ ...scope, status: currentStatus }, updates);
+      if (result.affected !== 1) throw new ConflictException('Membership changed during transition');
       const history = historyRepo.create({
         membership_id: id, organization_id: organizationId, member_id: membership.member_id,
         from_status: currentStatus, to_status: targetStatus, transition: transitionName,
-        reason: dto.reason || undefined, changed_by: userId || undefined,
+        reason: dto.reason || undefined, changed_by: userId || undefined, occurred_at: now,
       });
       await historyRepo.save(history);
-      const eventPayload = this.buildLifecycleEventPayload(transitionName, membership, dto, effectiveEndDate);
+      const eventPayload = this.buildLifecycleEventPayload(transitionName, membership, dto, now, effectiveEndDate);
       if (eventPayload) {
         await this.outboxService.saveEventEnvelope(
           eventPayload.eventType,
@@ -957,14 +969,18 @@ export class MembershipsService {
           manager,
         );
       }
-      return membershipRepo.findOne({ where: { id, organization_id: organizationId } as any }) as Promise<Membership>;
+      return membershipRepo.findOneByOrFail(scope);
     });
   }
 
   async pause(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.PAUSED as MembershipStatus, dto); }
-  async resume(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE as MembershipStatus, dto); }
+  async resume(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> {
+    return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE, dto, MEMBERSHIP_STATUS.PAUSED);
+  }
   async freeze(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.FROZEN as MembershipStatus, dto); }
-  async unfreeze(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE as MembershipStatus, dto); }
+  async unfreeze(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> {
+    return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE, dto, MEMBERSHIP_STATUS.FROZEN);
+  }
   async cancel(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.CANCELLED as MembershipStatus, dto); }
   async expire(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.EXPIRED as MembershipStatus, dto); }
 
@@ -1206,30 +1222,28 @@ export class MembershipsService {
     return start.toISOString().split('T')[0];
   }
 
-  private buildLifecycleEventPayload(transitionName: string, membership: Membership, dto: MembershipLifecycleDto, effectiveEndDate?: string): { eventType: string; payload: Record<string, any> } | null {
+  private buildLifecycleEventPayload(transitionName: string, membership: Membership, dto: MembershipLifecycleDto, now: Date, effectiveEndDate?: string): { eventType: string; payload: Record<string, any> } | null {
+    const transitionedAt = now.toISOString();
     switch (transitionName) {
-      case 'pause': return { eventType: 'MembershipPaused', payload: { membershipId: membership.id, pauseStartDate: new Date().toISOString(), pauseFee: '0' } };
+      case 'pause': return { eventType: 'MembershipPaused', payload: { membershipId: membership.id, pauseStartDate: transitionedAt, pauseFee: '0' } };
       case 'resume': {
-        const resumeDate = new Date().toISOString();
         const endDate = effectiveEndDate || membership.end_date;
-        const remainingDays = endDate ? diffDays(new Date(resumeDate), new Date(endDate + 'T00:00:00Z')) : 0;
-        return { eventType: 'MembershipResumed', payload: { membershipId: membership.id, resumeDate, remainingDays } };
+        const remainingDays = endDate ? diffDays(now, new Date(endDate + 'T00:00:00Z')) : 0;
+        return { eventType: 'MembershipResumed', payload: { membershipId: membership.id, resumeDate: transitionedAt, remainingDays } };
       }
       case 'freeze': {
-        const freezeStartDate = new Date().toISOString();
         // freezeDurationDays is a placeholder until the freeze-duration feature is implemented.
         // Currently all freezes are open-ended (see docs/event-contracts.md — freezeEndDate
         // is documented as optional for this reason).
-        return { eventType: 'MembershipFreezeStarted', payload: { membershipId: membership.id, freezeStartDate, freezeDurationDays: 0 } };
+        return { eventType: 'MembershipFreezeStarted', payload: { membershipId: membership.id, freezeStartDate: transitionedAt, freezeDurationDays: 0 } };
       }
       case 'unfreeze': {
-        const freezeEndDate = new Date().toISOString();
         const endDate = effectiveEndDate || membership.end_date;
-        const daysRemaining = endDate ? diffDays(new Date(freezeEndDate), new Date(endDate + 'T00:00:00Z')) : 0;
-        return { eventType: 'MembershipFreezeEnded', payload: { membershipId: membership.id, freezeEndDate, actualEndDate: endDate, daysRemaining } };
+        const daysRemaining = endDate ? diffDays(now, new Date(endDate + 'T00:00:00Z')) : 0;
+        return { eventType: 'MembershipFreezeEnded', payload: { membershipId: membership.id, freezeEndDate: transitionedAt, actualEndDate: endDate, daysRemaining } };
       }
-      case 'cancel': return { eventType: 'MembershipCancelled', payload: { membershipId: membership.id, cancellationDate: new Date().toISOString(), reason: dto.reason } };
-      case 'expire': return { eventType: 'MembershipExpired', payload: { membershipId: membership.id, memberId: membership.member_id, expiredAt: new Date().toISOString(), endDate: membership.end_date } };
+      case 'cancel': return { eventType: 'MembershipCancelled', payload: { membershipId: membership.id, cancellationDate: transitionedAt, reason: dto.reason } };
+      case 'expire': return { eventType: 'MembershipExpired', payload: { membershipId: membership.id, memberId: membership.member_id, expiredAt: transitionedAt, endDate: membership.end_date } };
       default: return null;
     }
   }

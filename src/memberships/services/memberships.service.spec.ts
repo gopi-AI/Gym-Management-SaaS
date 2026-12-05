@@ -96,9 +96,10 @@ describe('MembershipsService', () => {
     mockMembershipRepo = {
       findAndCount: jest.fn(),
       findOne: jest.fn(),
+      findOneByOrFail: jest.fn((where) => mockMembershipRepo.findOne({ where })),
       create: jest.fn(),
       save: jest.fn(),
-      update: jest.fn(),
+      update: jest.fn().mockResolvedValue({ affected: 1 }),
       createQueryBuilder: jest.fn(() => membershipQueryBuilder),
     };
 
@@ -830,7 +831,6 @@ describe('MembershipsService', () => {
 
     beforeEach(() => {
       mockMembershipRepo.findOne.mockResolvedValue(membership);
-      mockMembershipRepo.update.mockResolvedValue({});
       mockHistoryRepo.create.mockImplementation((dto: any) => dto);
       mockHistoryRepo.save.mockResolvedValue({});
     });
@@ -878,8 +878,7 @@ describe('MembershipsService', () => {
     it('extends end_date by the whole days frozen when unfreezing', async () => {
       // Membership frozen 5 days ago with a known end date; unfreezing today must push
       // the end date forward by those 5 whole days so frozen time is not lost.
-      const frozenAt = new Date();
-      frozenAt.setUTCDate(frozenAt.getUTCDate() - 5);
+      const frozenAt = new Date(Date.now() - (5 * 24 + 1) * 60 * 60 * 1000);
       const frozenMembership = {
         ...membership, status: 'frozen', frozen_at: frozenAt, end_date: FUTURE_END_DATE,
       } as Membership;
@@ -924,6 +923,14 @@ describe('MembershipsService', () => {
       const cancelledMembership = { ...membership, status: 'cancelled' };
       mockMembershipRepo.findOne.mockResolvedValue(cancelledMembership);
       await expect(service.pause('m1')).rejects.toThrow(BadRequestException);
+    });
+
+    it('writes neither history nor an event if the scoped update affects no membership', async () => {
+      mockMembershipRepo.findOne.mockResolvedValueOnce(membership);
+      mockMembershipRepo.update.mockResolvedValueOnce({ affected: 0 });
+      await expect(service.pause('m1')).rejects.toThrow(ConflictException);
+      expect(mockHistoryRepo.save).not.toHaveBeenCalled();
+      expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
     });
 
     it('should throw NotFoundException if membership does not exist', async () => {
@@ -1274,7 +1281,6 @@ describe('MembershipsService', () => {
     } as Membership;
 
     beforeEach(() => {
-      mockMembershipRepo.update.mockResolvedValue({});
       mockHistoryRepo.create.mockImplementation((dto: any) => dto);
       mockHistoryRepo.save.mockResolvedValue({});
     });
@@ -1657,7 +1663,6 @@ describe('MembershipsService', () => {
     } as Membership;
 
     beforeEach(() => {
-      mockMembershipRepo.update.mockResolvedValue({});
       mockHistoryRepo.create.mockImplementation((dto: any) => dto);
       mockHistoryRepo.save.mockResolvedValue({});
     });

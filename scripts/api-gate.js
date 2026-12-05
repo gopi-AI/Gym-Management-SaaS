@@ -3767,6 +3767,147 @@ check({
   },
 });
 
+async function membershipLifecycleEffects(ctx, id) {
+  const [membership] = await ctx.queryScratch(
+    'SELECT status, paused_at, frozen_at, cancelled_at FROM "MEMBERSHIPS_MEMBERSHIPS" WHERE id = $1 AND organization_id = $2',
+    [id, ctx.orgA],
+  );
+  const history = await ctx.queryScratch(
+    `SELECT from_status, to_status, transition FROM "MEMBERSHIPS_MEMBERSHIP_HISTORY"
+     WHERE membership_id = $1 AND organization_id = $2
+       AND transition IN ('pause', 'resume', 'freeze', 'unfreeze', 'cancel')
+     ORDER BY occurred_at, id`,
+    [id, ctx.orgA],
+  );
+  const events = await ctx.queryScratch(
+    `SELECT "eventType", payload::jsonb AS envelope FROM shared.outbox
+     WHERE "correlationId" = $1 AND payload::jsonb->>'organizationId' = $2
+       AND "eventType" IN ('MembershipPaused', 'MembershipResumed', 'MembershipFreezeStarted',
+                           'MembershipFreezeEnded', 'MembershipCancelled')
+     ORDER BY "createdAt", id`,
+    [id, ctx.orgA],
+  );
+  return { membership, history, events };
+}
+
+const membershipAction = (ctx, action, token = ctx.tokenA, org = ctx.orgA) =>
+  call(ctx, { method: 'POST', path: `/v1/memberships/${ctx.membershipA}/${action}`, token, org, body: {} });
+
+check({
+  id: 'membership-life-01',
+  group: 'membership',
+  title: 'pause and resume commit one matching history and event per transition',
+  requires: ['tokenA', 'orgA', 'membershipA'],
+  provides: ['lifecycleResumed'],
+  run: async (ctx) => {
+    const pause = await membershipAction(ctx, 'pause');
+    const denied = await membershipAction(ctx, 'unfreeze');
+    const resume = await membershipAction(ctx, 'resume');
+    const { membership, history, events } = await membershipLifecycleEffects(ctx, ctx.membershipA);
+    const ok = pause.status === 200 && pause.body?.status === 'paused' &&
+      denied.status === 400 && resume.status === 200 && resume.body?.status === 'active' &&
+      membership?.status === 'active' && membership.paused_at === null &&
+      history.map(row => `${row.from_status}:${row.transition}:${row.to_status}`).join() ===
+        'active:pause:paused,paused:resume:active' &&
+      events.map(row => row.eventType).join() === 'MembershipPaused,MembershipResumed' &&
+      events.every(row => row.envelope.eventVersion === 'v1' && row.envelope.payload.membershipId === ctx.membershipA);
+    return verdict(ok, `pause/wrong unfreeze/resume=${pause.status}/${denied.status}/${resume.status}; history=${history.length}; events=${events.length}`, ok ? { lifecycleResumed: true } : undefined);
+  },
+});
+
+check({
+  id: 'membership-life-02',
+  group: 'membership',
+  title: 'freeze and unfreeze commit their own transitions and reject resume from frozen',
+  requires: ['tokenA', 'orgA', 'membershipA', 'lifecycleResumed'],
+  provides: ['lifecycleUnfrozen'],
+  run: async (ctx) => {
+    const freeze = await membershipAction(ctx, 'freeze');
+    const denied = await membershipAction(ctx, 'resume');
+    const unfreeze = await membershipAction(ctx, 'unfreeze');
+    const { membership, history, events } = await membershipLifecycleEffects(ctx, ctx.membershipA);
+    const ok = freeze.status === 200 && freeze.body?.status === 'frozen' &&
+      denied.status === 400 && unfreeze.status === 200 && unfreeze.body?.status === 'active' &&
+      membership?.status === 'active' && membership.frozen_at === null &&
+      history.slice(2).map(row => `${row.from_status}:${row.transition}:${row.to_status}`).join() ===
+        'active:freeze:frozen,frozen:unfreeze:active' &&
+      events.slice(2).map(row => row.eventType).join() === 'MembershipFreezeStarted,MembershipFreezeEnded' &&
+      events.slice(2).every(row => row.envelope.eventVersion === 'v1' && row.envelope.payload.membershipId === ctx.membershipA);
+    return verdict(ok, `freeze/wrong resume/unfreeze=${freeze.status}/${denied.status}/${unfreeze.status}; history=${history.length}; events=${events.length}`, ok ? { lifecycleUnfrozen: true } : undefined);
+  },
+});
+
+check({
+  id: 'membership-life-03',
+  group: 'membership',
+  title: 'resume and unfreeze require their distinct permissions',
+  requires: ['tokenA', 'orgA', 'membershipA', 'lifecycleUnfrozen'],
+  provides: ['lifecyclePermissionsVerified'],
+  run: async (ctx) => {
+    const outcomes = [];
+    for (const [setup, operation, expected] of [['pause', 'resume', 'paused'], ['freeze', 'unfreeze', 'frozen']]) {
+      const setupResponse = await membershipAction(ctx, setup);
+      const before = await membershipLifecycleEffects(ctx, ctx.membershipA);
+      const removed = await ctx.queryScratch(
+        `DELETE FROM "IDENTITY_ROLE_PERMISSIONS" rp
+           USING "IDENTITY_ROLES" r, "IDENTITY_PERMISSIONS" p
+         WHERE rp.role_id = r.id AND rp.permission_id = p.id
+           AND r.name = 'owner' AND p.resource = 'membership' AND p.action = $1
+         RETURNING rp.id, rp.role_id, rp.permission_id`, [operation],
+      );
+      let denied, after;
+      try {
+        denied = await membershipAction(ctx, operation);
+        after = await membershipLifecycleEffects(ctx, ctx.membershipA);
+      } finally {
+        for (const row of removed) {
+          await ctx.queryScratch(
+            'INSERT INTO "IDENTITY_ROLE_PERMISSIONS" (id, role_id, permission_id) VALUES ($1, $2, $3)',
+            [row.id, row.role_id, row.permission_id],
+          );
+        }
+      }
+      const restored = await membershipAction(ctx, operation);
+      outcomes.push({
+        ok: setupResponse.status === 200 && before.membership?.status === expected && removed.length === 1 &&
+          denied.status === 403 && hasFragment(denied, `Missing permission membership:${operation}`) &&
+          JSON.stringify(before) === JSON.stringify(after) && restored.status === 200,
+        detail: `${operation} without/restored=${denied.status}/${restored.status}`,
+      });
+    }
+    const ok = outcomes.every(outcome => outcome.ok);
+    return verdict(ok, outcomes.map(outcome => outcome.detail).join('; '), ok ? { lifecyclePermissionsVerified: true } : undefined);
+  },
+});
+
+check({
+  id: 'membership-life-04',
+  group: 'membership',
+  title: 'foreign and invalidated callers leave lifecycle state intact and cancellation remains terminal',
+  requires: ['tokenA', 'orgA', 'tokenB', 'orgB', 'membershipA', 'f47Identity', 'lifecyclePermissionsVerified'],
+  run: async (ctx) => {
+    const before = await membershipLifecycleEffects(ctx, ctx.membershipA);
+    const foreign = await membershipAction(ctx, 'cancel', ctx.tokenB, ctx.orgB);
+    const invalidated = await membershipAction(ctx, 'cancel', ctx.f47Identity.accessToken);
+    const afterDenied = await membershipLifecycleEffects(ctx, ctx.membershipA);
+    const cancel = await membershipAction(ctx, 'cancel');
+    const repeat = await membershipAction(ctx, 'cancel');
+    const pause = await membershipAction(ctx, 'pause');
+    const after = await membershipLifecycleEffects(ctx, ctx.membershipA);
+    const history = after.history.slice(before.history.length);
+    const events = after.events.slice(before.events.length);
+    const ok = foreign.status === 404 && invalidated.status === 401 &&
+      JSON.stringify(before) === JSON.stringify(afterDenied) &&
+      cancel.status === 200 && repeat.status === 400 && pause.status === 400 &&
+      after.membership?.status === 'cancelled' && history.length === 1 &&
+      history[0].transition === 'cancel' && history[0].from_status === 'active' && history[0].to_status === 'cancelled' &&
+      events.length === 1 && events[0].eventType === 'MembershipCancelled' &&
+      events[0].envelope.eventVersion === 'v1' && events[0].envelope.payload.membershipId === ctx.membershipA &&
+      events[0].envelope.payload.cancellationDate === after.membership.cancelled_at?.toISOString();
+    return verdict(ok, `foreign/invalidated/cancel/repeat/pause=${foreign.status}/${invalidated.status}/${cancel.status}/${repeat.status}/${pause.status}; history=${history.length}; events=${events.length}`);
+  },
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Selection
 // ─────────────────────────────────────────────────────────────────────────────
