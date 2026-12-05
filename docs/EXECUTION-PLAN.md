@@ -8,6 +8,10 @@ The owner approved LD-01 through LD-12 and authorized the one forward migration,
 
 **Disposition.** F-04 is remediated for the live loyalty consumer. F-05 is remediated for the existing loyalty writers. F-17 and F-21 remain open outside their narrow verified loyalty facets. D4/D5 pass in this slice and R23/R24 remain PARTIAL at campaign scope. The local HTTP and migration checks pass. Event reliability remains PARTIAL. F-32, F-38 and F-46 remain OPEN and the dependency-security condition remains FAIL. Preserve the 63 grant decisions, OD-02/OD-03 and the nine unresolved original OD entries. Pilot and production remain **NO-GO**. The recommended next authorization is a bounded WP-02B for F-09 transactional publication in the five identified CRM and inventory paths. [Final LD decisions](evidence/wp02a-loyalty-integrity-20261205/owner-decisions.md#owner-execution-amendment-of-5-december-2026)
 
+### Consolidated authorization follow-up
+
+The additional acceptance review covers first-account rule ordering, existing-account cap lock placement, process-turnover replay, concurrent expiry, expiry rollback, the dead-letter ceiling and preserved unsigned historical adjustments. The supplementary source and evidence checkpoint retains one WP-02A migration and the 124-check gate. [Consolidated verification](evidence/wp02a-loyalty-integrity-20261205/CONSOLIDATED.md)
+
 ## WP-02A loyalty integrity preparation on 5 December 2026
 
 The owner authorized a read-only assessment after SEC-03A closure. The clean starting checkpoint is `d11adbe1ddcab6fcbbde6354864b63bb5e0967d0`, with **59 migrations and 121 previously verified HTTP checks**. The assessment confirmed the missing award receipt, swallowed transaction errors, stale expiry reads and unmatched credit consumption on negative adjustments. Attendance source UUID and envelope UUID carry separate identities, and both check-in and checkout share the session correlation. WP-01 lease verification remains in scope and does not settle consumer idempotency. [Implementation assessment and event inventory](evidence/wp02a-loyalty-integrity-20261205/README.md)

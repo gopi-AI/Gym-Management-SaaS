@@ -8,6 +8,10 @@ The owner approved the bounded package and LD-01 through LD-12. The planning che
 
 **Disposition.** F-04 and F-05 are remediated within the verified live loyalty slice. R23/R24 and event reliability remain PARTIAL overall. F-17/F-21 remain open outside that slice. F-32, F-38 and F-46 remain OPEN. R35 remains PARTIAL and dependency security remains FAIL. OD-02/OD-03, the nine unreconciled OD entries, all 63 grant dispositions and production decisions remain open. Pilot and production remain **NO-GO**. Recommend separately authorizing the bounded WP-02B transactional publication work for the five F-09 producers. [Decision register](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-02a-final-owner-execution-amendment-on-5-december-2026)
 
+### Consolidated acceptance verification
+
+The follow-up serializes rule resolution for the first award on the tenant's member row until an account exists. The exact HTTP check bodies from the preceding baseline are retained. The strengthened 124-check candidate, fault controls, real PostgreSQL results and preserved history are recorded against the supplemental source checkpoint. [Consolidated verification](evidence/wp02a-loyalty-integrity-20261205/CONSOLIDATED.md)
+
 ## SEC-03A local closure and WP-02A read-only assessment on 5 December 2026
 
 **SEC-03A closed in the verified candidate.** Source commit `38241187e29f43ced5ef5ee191ced70833ef1a99` matches verified tree `ee0eb9a92d55795b2f0b8b6a430e0e79b0d80116`. The separate evidence commit is `d11adbe1ddcab6fcbbde6354864b63bb5e0967d0`, tree `1cc77917713d94b29b6118c334e72494f5b3cb16`. The clean checkpoint was 39 ahead of local main and all five protected worktrees matched. F-47 is remediated within this candidate. The migration and HTTP baselines are 59 and 121 respectively. [Closure evidence](evidence/sec03a-durable-session-invalidation-20261204/README.md)

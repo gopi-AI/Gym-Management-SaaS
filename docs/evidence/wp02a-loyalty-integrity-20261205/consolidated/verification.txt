@@ -1,0 +1,57 @@
+WP-02A consolidated verification
+Commands ran from disposable exports with a verified loopback PostgreSQL, dedicated Redis and synthetic credentials.
+Dependency installation used npm ci --offline --ignore-scripts --no-audit --no-fund.
+
+contracts
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0 DURATION_SECONDS=3
+
+backend
+COMMAND npm run build
+EXIT=0 DURATION_SECONDS=14
+
+migration
+COMMAND env DB_DATABASE=gym_test_wp02a_loyalty node node_modules/typeorm/cli.js -d dist/data-source.js migration:run
+EXIT=0 DURATION_SECONDS=20
+
+loyalty
+COMMAND env DB_DATABASE=gym_test_wp02a_loyalty npm test -- --runInBand --verbose src/loyalty scripts/api-gate.spec.ts
+EXIT=0 DURATION_SECONDS=75
+
+gate
+COMMAND npm run api:gate -- --env-path=<scratch>/fixture.env --scratch-name=gym_gate_wp02a_consolidated --redis-db=15 --built --boot-timeout-ms=120000 --log=<scratch>/results/app.log
+EXIT=0 DURATION_SECONDS=77
+
+lint
+COMMAND npm run lint
+EXIT=0 DURATION_SECONDS=12
+
+history-baseline
+COMMAND env DB_DATABASE=wp02a_upgrade node -r ts-node/register/transpile-only node_modules/typeorm/cli.js -d src/data-source.ts migration:run
+EXIT=0 DURATION_SECONDS=20
+
+history
+COMMAND env DB_DATABASE=wp02a_upgrade node wp02a-history.cjs
+EXIT=0 DURATION_SECONDS=8
+
+final-rule
+COMMAND npm test -- --runInBand --runTestsByPath src/loyalty/services/loyalty-accrual.integration.spec.ts -t resolves\ a\ delayed\ first\ account\ rule
+EXIT=0 DURATION_SECONDS=18
+
+final-typecheck
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=17
+
+restamp
+COMMAND npm run build:info
+EXIT=0 DURATION_SECONDS=0
+
+Focused loyalty: 10 suites, 104 passed, zero failures, zero skips.
+
+Final exact-tree targeted rule check: one passed, 36 intentionally omitted by name filter.
+
+HTTP: 124 passed, zero failures, zero skips.
+
+Sixteen isolated variants compiled with exit 0 and failed the intended PostgreSQL assertions with exit 1.
+The initial tenant variant still hit a new ownership check. The corrected variant removed the scoped member-reservation check as well and demonstrated the unsafe award outcome. The supplement retains both transcripts.
+Prior 32 outbox/inbox, 103 PostgreSQL/Redis, 11 migration fitness and permission catalog results carry forward for their unchanged code and migrations. The accumulated HTTP gate exercised the existing SEC-03A lifecycle checks.

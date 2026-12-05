@@ -1,5 +1,7 @@
 # WP-02A bounded implementation verification
 
+The following report records the first bounded checkpoint. The later consolidated authorization added verification and corrected first-account rule ordering. [Consolidated verification and latest checkpoint](CONSOLIDATED.md)
+
 ## A. Preflight and preservation
 
 The accepted SEC-03A evidence checkpoint was `d11adbe1ddcab6fcbbde6354864b63bb5e0967d0`, tree `1cc77917713d94b29b6118c334e72494f5b3cb16`. The pending planning edits were inspected and committed separately at `d4d30ca7f0a12b955108abc032b2cee74aa85f2f`, tree `68a7eff5cabeaf57f6c912032b237d8e0cbc4a5c`. Implementation began on this clean checkpoint on `integration/continuation-20261201`. The five protected worktrees were hashed using the campaign preservation method, which covers tracked modifications and untracked file contents. [Identities and preservation](raw/checkpoint.txt)
