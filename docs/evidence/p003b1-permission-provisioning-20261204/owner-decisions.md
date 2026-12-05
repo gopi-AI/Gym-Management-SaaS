@@ -133,3 +133,24 @@ The owner accepted the read-only assessment and approved ML-01 through ML-10 in 
 ### WP-02C verification outcome on 6 December 2026
 
 Separate WP-02C execution authorization was received. F-06 is remediated in the verified local candidate under ML-01 through ML-10. The new ML-02 through ML-04 approvals govern resume and unfreeze. Original OD-04 provenance remains unresolved. Administrative PATCH/unfreeze ordering passed the dedicated PostgreSQL checks. Reconciliation of successful payments during an in-flight renewal and cancellation remains separately gated under ML-08. ML-09 leaves F-07 for a separate package. OD-02, OD-03, the nine original provenance entries and all 63 role-grant decisions remain open. Pilot and production remain **NO-GO**. [WP-02C verification](../wp02c-membership-lifecycle-20261205/README.md)
+
+## WP-02D active membership slot owner decisions on 6 December 2026
+
+The owner accepted the WP-02D assessment, approved Model A and MC-01 through MC-12, and authorized bounded F-07 implementation and one forward migration in **EXECUTE — WP-02D: Membership Creation Concurrency and Active-Slot Integrity**.
+
+| Decision | Approved disposition |
+| --- | --- |
+| MC-01 | Allow at most one row with status `active` per organization and member. The invariant is status-based. |
+| MC-02 | Paused, frozen, cancelled and expired rows leave the slot available. Eligible sales can coexist with earlier paused or frozen rows. Preserve terminal protection and leave earlier memberships intact. |
+| MC-03 | Organization and member identify the slot across branches, plans and categories. Preserve existing authorization and retain OD-03 separately. |
+| MC-04 | Future-start and past-end rows reserve the slot while active. Preserve access dates, status handling and invoice timing. Scheduled activation and membership queues remain outside WP-02D. |
+| MC-05 | Serialize conflicting acquisitions. While a release is uncommitted, an acquirer may return 409. A fresh request after release or rollback may succeed. |
+| MC-06 | Preserve ML-02 through ML-04 and current reactivation eligibility. Resume and unfreeze require an available slot. Conflicts return 409 and preserve membership status, dates, history, finance and outgoing events. |
+| MC-07 | Preserve the existing creation conflict and error conventions. Translate only a unique violation from the named index, after rollback. Apply the conflict category to resume and unfreeze. |
+| MC-08 | Enrollment replay remains a separate contract. A valid new sale may acquire a subsequently released slot. |
+| MC-09 | Commit one complete set of membership, history, invoice, counter, line, applicable tax and outbox effects for a successful sale. Rejected sales add zero committed effects. Preserve payment timing. |
+| MC-10 | One forward, transactional partial unique index on active rows. Preserve the 60 published migration identities and hashes. Proposed inventory is 61. |
+| MC-11 | Compatibility inspection is limited to synthetic scratch data and supplied historical evidence. Duplicates fail migration safely. Historical repair and production compatibility remain separate. |
+| MC-12 | Coordinate eventual writers with the deployment-owned migration runner. Keep the index during application rollback and pause incompatible writers. Operational execution remains separately authorized. |
+
+F-07 remains OPEN at this policy checkpoint. F-06 remains remediated within WP-02C. ML-10 governed WP-02C and the single WP-02D migration has separate authorization. D1–D13, AD-01–AD-10 and LD-01–LD-12 remain binding. Original OD provenance gaps, OD-02, OD-03 and all 63 grant dispositions remain open. Pilot and production remain **NO-GO**.
