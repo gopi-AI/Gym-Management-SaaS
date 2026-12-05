@@ -1,0 +1,2 @@
+d44bcfccaaca7a4637a0bf035154bb4c6d10332852ae8866222488990a213697  src/crm/services/crm.service.ts
+14069bbb3aa4dc8029c4883aaaabce3274d1cfd594866b7a44ae286bc6e40b3d  src/inventory/services/inventory.service.ts

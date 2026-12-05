@@ -1,0 +1,8 @@
+Runtime baseline, genuine campaign source d08781b9e76e67c6a1621152a0019603294d9014.
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after outbox persistence failure
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after outbox persistence failure
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after outbox persistence failure
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after outbox persistence failure
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after outbox persistence failure
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 31 skipped, 36 total

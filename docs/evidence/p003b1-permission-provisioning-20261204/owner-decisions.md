@@ -102,3 +102,9 @@ The owner accepted the loyalty assessment and finalized LD-01 through LD-12 in *
 OD-05 and OD-13 retain their prior traceability to D4/D5 and the published loyalty acceptance. OD-02 and OD-03, all 63 individual role-grant decisions and the original provenance for OD-04, OD-07, OD-09, OD-10, OD-11, OD-15, OD-16, OD-17 and OD-18 remain open. F-32, F-38 and F-46 remain OPEN. Pilot and production remain **NO-GO**.
 
 The consolidated WP-02A authorization reconfirmed the recorded LD-01 through LD-12 dispositions and tightened required evidence. It establishes no new grant or unresolved original OD provenance. [Consolidated verification](../wp02a-loyalty-integrity-20261205/CONSOLIDATED.md)
+
+## WP-02B transactional publication authorization on 5 December 2026
+
+The owner authorized atomic publication in four CRM paths and inventory item creation under D3, D4, D10 and D11. Scope includes the existing conversion member and local-ID effects. The transaction change preserves all route authority, event payloads and current member rules. F-08 replay policy, historical reconciliation, deployment and other data-integrity packages remain separately gated. [WP-02B scope, verification and recovery](../wp02b-transactional-publication-20261205/README.md)
+
+OD-02 and OD-03 remain open. The original provenance for OD-04, OD-07, OD-09, OD-10, OD-11, OD-15, OD-16, OD-17 and OD-18 remains unresolved. All 63 individual role-grant dispositions remain open.

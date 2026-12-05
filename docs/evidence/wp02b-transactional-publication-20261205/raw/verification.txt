@@ -1,0 +1,65 @@
+WP-02B verification commands and measured durations
+Disposable source exports used a dedicated loopback PostgreSQL and Redis, the approved lockfile, and synthetic identities.
+Install command npm ci --offline --ignore-scripts --no-audit --no-fund; the existing bcrypt native binding was copied into the scratch install.
+Fresh migration command DB_DATABASE=gym_test_wp02b_atomic node -r ts-node/register/transpile-only node_modules/typeorm/cli.js -d src/data-source.ts migration:run.
+
+atomic-final
+COMMAND env DB_DATABASE=gym_test_wp02b_atomic RUN_DB_INTEGRATION=1 WP02B_ONE_CONNECTION=1 npm test -- --runInBand --verbose --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+EXIT=0 DURATION_SECONDS=25
+
+final-typecheck
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=14
+
+final-lint
+COMMAND npm run lint
+EXIT=0 DURATION_SECONDS=9
+
+final-hermetic
+COMMAND npm test -- --runInBand src/crm src/inventory src/members/services/members.service.spec.ts src/identity/services/identity.service.spec.ts src/shared/tenant/tenant-context.service.spec.ts --testPathIgnorePatterns=integration.spec.ts
+EXIT=0 DURATION_SECONDS=29
+
+final-ownership
+COMMAND env DB_DATABASE=gym_test_wp02b_regress RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/inventory/services/inventory-tenancy.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts
+EXIT=0 DURATION_SECONDS=45
+
+final-build
+COMMAND npm run build
+EXIT=0 DURATION_SECONDS=11
+
+final-gate
+COMMAND npm run api:gate -- --env-path=<scratch>/fixture.env --scratch-name=gym_gate_wp02b_retry --redis-db=15 --built --boot-timeout-ms=120000 --log=<scratch>/results/final-app.log
+EXIT=0 DURATION_SECONDS=65
+
+contracts
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0 DURATION_SECONDS=2
+
+migration-fitness
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+EXIT=0 DURATION_SECONDS=13
+
+outbox
+COMMAND env DB_DATABASE=gym_test_outbox_wp02b OUTBOX_TEST_DATABASE=gym_test_outbox_wp02b RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox.service.spec.ts src/shared/outbox/outbox.poller.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts src/shared/inbox/inbox.service.spec.ts
+EXIT=0 DURATION_SECONDS=18
+
+loyalty
+COMMAND env DB_DATABASE=gym_test_wp02a_loyalty RUN_DB_INTEGRATION=1 npm test -- --runInBand src/loyalty
+EXIT=0 DURATION_SECONDS=61
+
+catalog
+COMMAND env DB_DATABASE=p003b2_wp02b EXPECTED_PG_SYSTEM_IDENTIFIER=7715874745790107682 node scripts/catalog-wp02b-fixture.cjs verify <scratch>/catalog-reference.json --fresh
+EXIT=0 DURATION_SECONDS=0
+
+original-five
+COMMAND env RUN_DB_INTEGRATION=1 DB_DATABASE=gym_test_wp02b_atomic node_modules/.bin/jest --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts -t rolls\ back\ after\ outbox\ persistence\ failure
+EXIT=1 DURATION_SECONDS=18
+
+control-run
+COMMAND python3 controls.py
+EXIT=0 DURATION_SECONDS=126
+
+Final focused PostgreSQL 36; final hermetic 170; final PostgreSQL authorization/ownership and inventory/members 88. Each passed with zero skips.
+Earlier-in-package unchanged-scope regressions: 32 outbox/inbox, 90 loyalty, 11 migration fitness, all passed with zero skips. Permissions reconcile with the migration-only baseline before dev bootstrap.
+Original-five intentionally selected five genuine vulnerable baseline cases; exit 1 and 31 skips reflect that selection. Each of six typed source variants selected one assertion, exited 1 and restored the source bytes.
+The final gate expected 129, observed 129 passes, zero failures and zero skips. The first 129-check gate preceded the transaction-bound authorization-read changes; the final gate and its metadata use the exact committed tree.
