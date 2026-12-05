@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-02C membership lifecycle concurrency on 6 December 2026
+
+F-06 is remediated in the verified local candidate. Under ML-01 through ML-10, each lifecycle action validates the current organization-scoped membership under a row lock and commits the change, history and required outbox event together. Resume requires a paused membership and unfreeze requires a frozen membership. Distinct route permissions and existing effective-date rules carry forward. The original OD-04 approval provenance remains unresolved. [Implementation and verification](evidence/wp02c-membership-lifecycle-20261205/README.md)
+
+The local membership lifecycle and transactional-publication checks pass for this slice. R23/R24 and the overall transactional-integrity and API integration release gates remain PARTIAL. The gate baseline is 133 passed checks with zero failures and zero skips, including all 129 previous check bodies. All 60 migrations are preserved. Administrative PATCH date concurrency was verified in both orders against unfreeze. Cancellation during in-flight renewal remains a separate financial reconciliation assessment. F-07 and the remaining F-08, F-17, F-21, F-32, F-38 and F-46 facets retain their existing dispositions. Pilot and production remain **NO-GO**. Recommend WP-02D for F-07 creation concurrency under separate authorization.
+
 ## WP-02B CRM and inventory transactional publication on 5 December 2026
 
 The owner authorized the five F-09 producer paths and retained all architectural, tenant and role decisions. WP-02B couples CRM lead creation, qualification, activity and conversion, and inventory item creation to their required outbox records. Conversion includes the existing member and local-ID writes. The five original runtime failures are reproduced on the baseline and remediated in the scoped PostgreSQL verification. [Implementation and verification](evidence/wp02b-transactional-publication-20261205/README.md)

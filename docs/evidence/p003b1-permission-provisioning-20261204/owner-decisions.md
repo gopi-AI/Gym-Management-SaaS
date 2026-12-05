@@ -129,3 +129,7 @@ The owner accepted the read-only assessment and approved ML-01 through ML-10 in 
 **Pending verification and follow-up.** Verify administrative PATCH date edits against concurrent lifecycle operations that read or change effective dates. Assess renewal finalization when cancellation commits while payment is in flight, including how to reconcile a successful payment outcome while preserving the terminal membership state. D1–D13, AD-01–AD-10 and the approved LD-01–LD-12 dispositions remain in force.
 
 **Status.** Policy approved. Implementation and verification await separate authorization. F-06 remains OPEN. The accepted baseline remains 60 migrations and 129 HTTP checks. Pilot and production remain **NO-GO**.
+
+### WP-02C verification outcome on 6 December 2026
+
+Separate WP-02C execution authorization was received. F-06 is remediated in the verified local candidate under ML-01 through ML-10. The new ML-02 through ML-04 approvals govern resume and unfreeze. Original OD-04 provenance remains unresolved. Administrative PATCH/unfreeze ordering passed the dedicated PostgreSQL checks. Reconciliation of successful payments during an in-flight renewal and cancellation remains separately gated under ML-08. ML-09 leaves F-07 for a separate package. OD-02, OD-03, the nine original provenance entries and all 63 role-grant decisions remain open. Pilot and production remain **NO-GO**. [WP-02C verification](../wp02c-membership-lifecycle-20261205/README.md)

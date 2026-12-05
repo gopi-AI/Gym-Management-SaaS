@@ -1,5 +1,11 @@
 # Execution state
 
+## WP-02C local verification checkpoint on 6 December 2026
+
+F-06 is remediated within the local candidate. The source commit is `3f213e6266d7965e72a85ef5aa60647c4fba661f`, tree `7896eb90879c3d8eee8ccef737e70639c06167a2`. All 37 dedicated PostgreSQL lifecycle cases passed. The baseline and four typed fault controls failed their intended behavioral assertions. The compiled gate passed **133 checks with zero failures and zero skips**, and all 60 migration files and historical identities carry forward. The existing 129 check bodies and their order were retained. [Evidence and source identity](evidence/wp02c-membership-lifecycle-20261205/README.md)
+
+The scoped lifecycle and transactional-publication checks pass. R23/R24 and the overall transactional-integrity and API integration release gates remain PARTIAL. The original OD-04 provenance and the 63 individual role-grant decisions remain open. PATCH/unfreeze date ordering passed designated checks. In-flight renewal and cancellation remain a financial reconciliation follow-up. Recommend WP-02D for F-07 under separate authority. Pilot and production remain **NO-GO**.
+
 ## WP-02B local implementation checkpoint on 5 December 2026
 
 WP-02B verifies the five CRM and inventory F-09 paths with genuine baseline reproductions, PostgreSQL failure injection and independent worker visibility checks. The same transaction now owns the conversion counter, member, lead, conversion link and both events. F-09 is remediated for these five paths. F-08 partial-state remediation is bounded and the broader finding remains OPEN. F-17/F-21 wider contract and schema work remains OPEN. R23/R24 and broader event reliability remain PARTIAL. [Five-path disposition and evidence](evidence/wp02b-transactional-publication-20261205/README.md)
