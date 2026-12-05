@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { isUUID } from 'class-validator';
+import { Member } from '../../members/entities/member.entity';
 import { assertLoyaltyBalance, lockLoyaltyAccount, loyaltyCutoff } from './loyalty-ledger';
 import { LoyaltyAccount } from '../entities/loyalty-account.entity';
 import { LoyaltyTransaction } from '../entities/loyalty-transaction.entity';
@@ -166,7 +167,17 @@ export class LoyaltyAccrualService {
       }
 
       let account = await lockLoyaltyAccount(manager, organizationId, memberId);
-      let historical = await this.historicalAttendanceAwards(manager, account);
+      if (!account) {
+        // An account row cannot be locked before it exists. Serialize first
+        // processing on the member row and re-read before resolving the rule.
+        await manager.getRepository(Member).findOneOrFail({
+          where: { organization_id: organizationId, id: memberId },
+          select: { id: true },
+          lock: { mode: 'pessimistic_write' },
+        });
+        account = await lockLoyaltyAccount(manager, organizationId, memberId);
+      }
+      const historical = await this.historicalAttendanceAwards(manager, account);
       const historicAward = historical.find(row => row.reference_id === sourceId.toLowerCase());
       if (historicAward) {
         return this.completeAttendance(manager, scope, 'historical_award', historicAward.id);
@@ -192,11 +203,7 @@ export class LoyaltyAccrualService {
       }
       if (rule.max_per_day === 0) return this.completeAttendance(manager, scope, 'cap');
 
-      if (!account) {
-        account = await this.getOrCreateAccount(manager, scope);
-        // A concurrent first creation could have won the unique insert.
-        historical = await this.historicalAttendanceAwards(manager, account);
-      }
+      account ??= await this.getOrCreateAccount(manager, scope);
       const [{ count }]: { count: string }[] = await manager.query(`
         SELECT COUNT(*) AS count FROM "LOYALTY_ACTIVITY_RECEIPTS"
         WHERE organization_id = $1 AND member_id = $2 AND outcome = 'awarded'

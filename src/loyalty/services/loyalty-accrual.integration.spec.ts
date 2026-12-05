@@ -353,6 +353,47 @@ integration('WP-02A loyalty integrity on PostgreSQL', () => {
     expect(await snapshot()).toMatchObject({ accounts: 1, receipts: 2, balance: 20, outgoing: 1 });
   });
 
+  it('resolves a delayed first account rule after waiting for the opening member lock', async () => {
+    const originalRule = await rule(20, 3);
+    const [firstEvent, delayed] = await Promise.all([activity(), activity()]);
+    const hold = holdBeforeCommit('LoyaltyPointsAwarded');
+    const first = accrual.handleCheckIn(firstEvent);
+    const pid = await hold.reached;
+    const second = accrual.handleCheckIn(delayed);
+    let waitingQuery: string;
+    try {
+      waitingQuery = await observeBlockedBy(pid);
+      await observer.query('UPDATE "LOYALTY_RULES" SET points_per_event = 30 WHERE id = $1', [originalRule]);
+    } finally {
+      hold.release();
+      await Promise.allSettled([first, second]);
+    }
+    expect((await first).points).toBe(20);
+    expect((await second).points).toBe(30);
+    expect(waitingQuery).toMatch(/MEMBERS_MEMBERS.*FOR UPDATE/s);
+    expect(await snapshot()).toMatchObject({ accounts: 1, receipts: 2, balance: 50, outgoing: 2 });
+  });
+
+  it('reads daily allowance under an existing account lock after the competing award commits', async () => {
+    await account(0);
+    await rule(20, 1);
+    const [firstEvent, secondEvent] = await Promise.all([activity(), activity()]);
+    const hold = holdBeforeCommit('LoyaltyPointsAwarded');
+    const first = accrual.handleCheckIn(firstEvent);
+    const pid = await hold.reached;
+    const second = accrual.handleCheckIn(secondEvent);
+    try {
+      expect(await observeBlockedBy(pid)).toMatch(/LOYALTY_ACCOUNTS.*FOR UPDATE/s);
+      expect(await snapshot()).toMatchObject({ receipts: 0, balance: 0, outgoing: 0 });
+    } finally {
+      hold.release();
+      await Promise.allSettled([first, second]);
+    }
+    expect((await first).awarded).toBe(true);
+    expect((await second).reason).toBe('cap');
+    expect(await snapshot()).toMatchObject({ receipts: 2, balance: 20, outgoing: 1 });
+  });
+
   it('uses the half-open UTC source day for delayed out-of-order deliveries and preserves a committed cap', async () => {
     const firstRule = await rule(20, 1);
     const lateSameDay = await activity({ at: '2026-11-10T23:59:59.999Z' });
@@ -368,15 +409,16 @@ integration('WP-02A loyalty integrity on PostgreSQL', () => {
   });
 
   it.each([
-    ['"LOYALTY_ACTIVITY_RECEIPTS"', "NEW.outcome = 'awarded'", 'UPDATE'],
-    ['"LOYALTY_TRANSACTIONS"', "NEW.transaction_type = 'earn'", 'INSERT'],
-    ['shared.outbox', "NEW.\"eventType\" = 'LoyaltyPointsAwarded'", 'INSERT'],
-  ])('rolls back receipts and business effects when PostgreSQL rejects %s', async (table, predicate, verb) => {
+    ['"LOYALTY_ACTIVITY_RECEIPTS"', "NEW.outcome = 'awarded'", 'UPDATE', 'P0001'],
+    ['"LOYALTY_TRANSACTIONS"', "NEW.transaction_type = 'earn'", 'INSERT', 'P0001'],
+    ['shared.outbox', "NEW.\"eventType\" = 'LoyaltyPointsAwarded'", 'INSERT', 'P0001'],
+    ['"LOYALTY_ACCOUNTS"', 'NEW.balance > OLD.balance', 'UPDATE', '40P01'],
+  ])('rolls back receipts and business effects when PostgreSQL rejects %s', async (table, predicate, verb, code) => {
     await rule();
     const event = await enqueue(await activity());
     await observer.query(`
       CREATE FUNCTION wp02a_reject_write() RETURNS trigger LANGUAGE plpgsql AS $$
-      BEGIN RAISE EXCEPTION 'WP02A injected database failure'; END $$;
+      BEGIN RAISE EXCEPTION 'WP02A injected database failure' USING ERRCODE = '${code}'; END $$;
       CREATE TRIGGER wp02a_fail BEFORE ${verb} ON ${table}
         FOR EACH ROW WHEN (${predicate}) EXECUTE FUNCTION wp02a_reject_write()
     `);
@@ -390,6 +432,18 @@ integration('WP-02A loyalty integrity on PostgreSQL', () => {
     }
     expect(await poller.processPendingEvents('wp02a')).toBe(1);
     expect(await snapshot()).toMatchObject({ receipts: 1, balance: 20, outgoing: 1 });
+  });
+
+  it('dead-letters ambiguous rules at the existing retry ceiling with no loyalty effects', async () => {
+    await rule();
+    await rule(30);
+    const row = await enqueue(await activity());
+    await observer.query('UPDATE shared.outbox SET attempts = $2 WHERE id = $1', [row.id, OutboxPoller.MAX_ATTEMPTS - 1]);
+    expect(await poller.processPendingEvents('wp02a')).toBe(0);
+    expect(await poller.processPendingEvents('wp02a')).toBe(0);
+    const [state] = await observer.query('SELECT processed, attempts, "deadLettered" FROM shared.outbox WHERE id = $1', [row.id]);
+    expect(state).toEqual({ processed: true, attempts: OutboxPoller.MAX_ATTEMPTS, deadLettered: true });
+    expect(await snapshot()).toMatchObject({ accounts: 0, receipts: 0, deliveries: 0, outgoing: 0 });
   });
 
   it('survives expiry of the original lease after business commit and before acknowledgement', async () => {
@@ -573,6 +627,56 @@ integration('WP-02A loyalty integrity on PostgreSQL', () => {
     } finally { hold.release(); }
     expect(await first).toBe(1);
     await failure;
+    expect(await snapshot()).toMatchObject({ balance: 0, remaining: 0, outgoing: 1 });
+  });
+
+  it('serializes concurrent expiry for one credit and commits one deduction and one event', async () => {
+    const id = await account(10);
+    const lot = await credit(id, 10, { expires: cutoff });
+    const hold = holdBeforeCommit('LoyaltyPointsExpired');
+    const first = expiry.sweepExpiredTransactions();
+    const pid = await hold.reached;
+    const second = expiry.sweepExpiredTransactions();
+    try {
+      expect(await observeBlockedBy(pid)).toMatch(/LOYALTY_ACCOUNTS.*FOR UPDATE/s);
+      expect(await snapshot()).toMatchObject({ balance: 10, remaining: 10, outgoing: 0 });
+    } finally {
+      hold.release();
+      await Promise.allSettled([first, second]);
+    }
+    expect(await first).toBe(1);
+    expect(await second).toBe(0);
+    expect(await remaining(lot)).toEqual([0]);
+    const [row] = await observer.query(`
+      SELECT count(*)::int AS deductions FROM "LOYALTY_TRANSACTIONS"
+      WHERE account_id = $1 AND reference_id = $2 AND transaction_type = 'expire' AND balance_delta = -10
+    `, [id, lot]);
+    expect(row.deductions).toBe(1);
+    expect(await snapshot()).toMatchObject({ balance: 0, remaining: 0, outgoing: 1 });
+  });
+
+  it('rolls back expiry credit, ledger and account when its outgoing event fails', async () => {
+    const id = await account(10);
+    const lot = await credit(id, 10, { expires: cutoff });
+    const before = await snapshot();
+    await observer.query(`
+      CREATE FUNCTION wp02a_reject_expiry() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'WP02A injected expiry event failure'; END $$;
+      CREATE TRIGGER wp02a_fail_expiry BEFORE INSERT ON shared.outbox
+        FOR EACH ROW WHEN (NEW."eventType" = 'LoyaltyPointsExpired') EXECUTE FUNCTION wp02a_reject_expiry()
+    `);
+    try {
+      expect(await expiry.sweepExpiredTransactions()).toBe(0);
+      expect(await snapshot()).toEqual(before);
+      expect(await remaining(lot)).toEqual([10]);
+      const [row] = await observer.query(
+        'SELECT count(*)::int AS movements FROM "LOYALTY_TRANSACTIONS" WHERE account_id = $1', [id],
+      );
+      expect(row.movements).toBe(1);
+    } finally {
+      await observer.query('DROP TRIGGER wp02a_fail_expiry ON shared.outbox; DROP FUNCTION wp02a_reject_expiry()');
+    }
+    expect(await expiry.sweepExpiredTransactions()).toBe(1);
     expect(await snapshot()).toMatchObject({ balance: 0, remaining: 0, outgoing: 1 });
   });
 

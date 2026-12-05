@@ -3525,6 +3525,12 @@ check({
     const member = await request('/v1/members', { branch_id: ctx.branchA, first_name: 'Gate', last_name: 'Loyalty' });
     if (member.status !== 201) return verdict(false, `loyalty member creation -> ${member.status} (${fragment(member)})`);
     const memberId = member.body.id;
+    const missingAccount = await request(`/v1/members/${memberId}/points/adjust`, {
+      points: 1, reason: 'gate missing loyalty account', idempotency_key: `gate-missing-${ctx.runId}`,
+    });
+    if (missingAccount.status !== 404) {
+      return verdict(false, `adjustment without an account -> ${missingAccount.status} (${fragment(missingAccount)})`);
+    }
     const membership = await request('/v1/memberships', { member_id: memberId, plan_id: ctx.planA, branch_id: ctx.branchA });
     if (membership.status !== 201) return verdict(false, `loyalty membership -> ${membership.status} (${fragment(membership)})`);
     await ctx.queryScratch(
@@ -3553,7 +3559,7 @@ check({
     const ok = rows.length === 1 && row.outcome === 'awarded' && row.processed && row.attempts === 0 &&
       row.balance === 20 && row.balance_delta === 20 && ledger.status === 200 && ledger.body.account.balance === 20 &&
       ledger.body.transactions.length === 1 && !Object.hasOwn(ledger.body.transactions[0], 'balance_delta');
-    return verdict(ok, `check-in=${attendance.status}; loyalty GET=${ledger.status}; awards=${rows.length}; outcome=${row?.outcome}; acknowledged=${row?.processed}`,
+    return verdict(ok, `missing-account adjustment=${missingAccount.status}; check-in=${attendance.status}; loyalty GET=${ledger.status}; awards=${rows.length}; outcome=${row?.outcome}; acknowledged=${row?.processed}`,
       ok ? { loyaltyGateFixture: { ...row, memberId, sourceId } } : undefined);
   },
 });
