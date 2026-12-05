@@ -3634,6 +3634,139 @@ check({
   },
 });
 
+// ── WP-02B business rows and event envelopes ───────────────────────────────
+async function publicationEvents(ctx, eventType, aggregateKey, aggregateId) {
+  return ctx.queryScratch(
+    `SELECT "correlationId", payload::jsonb AS envelope
+     FROM shared.outbox WHERE "eventType" = $1 AND payload::jsonb->>'organizationId' = $2
+       AND payload::jsonb->'payload'->>$3::text = $4`,
+    [eventType, ctx.orgA, aggregateKey, aggregateId],
+  );
+}
+
+check({
+  id: 'crm-pub-01',
+  group: 'crm',
+  title: 'lead creation commits its organization-scoped event',
+  requires: ['tokenA', 'orgA', 'branchA'],
+  provides: ['publicationLead'],
+  run: async (ctx) => {
+    const r = await call(ctx, {
+      method: 'POST', path: '/v1/leads', token: ctx.tokenA, org: ctx.orgA,
+      body: { branch_id: ctx.branchA, first_name: 'Publication', last_name: 'Fixture' },
+    });
+    if (r.status !== 201 || !r.body?.id) return verdict(false, `lead creation -> ${r.status}`);
+    const [lead] = await ctx.queryScratch('SELECT id, organization_id, branch_id, status FROM "CRM_LEADS" WHERE id = $1', [r.body.id]);
+    const events = await publicationEvents(ctx, 'LeadCreated', 'leadId', r.body.id);
+    const event = events[0]?.envelope;
+    const ok = lead?.organization_id === ctx.orgA && lead.branch_id === ctx.branchA && lead.status === 'new' &&
+      events.length === 1 && event.eventVersion === 'v1' && event.payload.organizationId === ctx.orgA &&
+      event.payload.branchId === ctx.branchA && event.payload.status === 'new';
+    return verdict(ok, `lead=${r.status}; business row and matching LeadCreated=${ok}; events=${events.length}`,
+      ok ? { publicationLead: lead.id } : undefined);
+  },
+});
+
+check({
+  id: 'crm-pub-02',
+  group: 'crm',
+  title: 'qualification publishes once and a repeated qualified update keeps the event count',
+  requires: ['tokenA', 'orgA', 'publicationLead'],
+  run: async (ctx) => {
+    const request = { method: 'PATCH', path: `/v1/leads/${ctx.publicationLead}`, token: ctx.tokenA, org: ctx.orgA };
+    const first = await call(ctx, { ...request, body: { status: 'qualified' } });
+    const repeat = await call(ctx, { ...request, body: { status: 'qualified', first_name: 'Qualified fixture' } });
+    const [lead] = await ctx.queryScratch('SELECT status, first_name FROM "CRM_LEADS" WHERE organization_id = $1 AND id = $2',
+      [ctx.orgA, ctx.publicationLead]);
+    const events = await publicationEvents(ctx, 'LeadQualified', 'leadId', ctx.publicationLead);
+    const event = events[0]?.envelope;
+    const ok = first.status === 200 && repeat.status === 200 && lead?.status === 'qualified' &&
+      lead.first_name === 'Qualified fixture' && events.length === 1 && event.eventVersion === 'v1' &&
+      event.payload.organizationId === ctx.orgA && event.payload.stage === 'qualified';
+    return verdict(ok, `qualification=${first.status}; ordinary repeat=${repeat.status}; qualified events=${events.length}`);
+  },
+});
+
+check({
+  id: 'crm-pub-03',
+  group: 'crm',
+  title: 'activity commits its actor and scoped contact event',
+  requires: ['tokenA', 'orgA', 'publicationLead'],
+  run: async (ctx) => {
+    const r = await call(ctx, {
+      method: 'POST', path: `/v1/leads/${ctx.publicationLead}/activities`, token: ctx.tokenA, org: ctx.orgA,
+      body: { activity_type: 'call', notes: 'Publication fixture' },
+    });
+    if (r.status !== 201 || !r.body?.id) return verdict(false, `activity -> ${r.status}`);
+    const [activity] = await ctx.queryScratch(
+      'SELECT id, lead_id, created_by FROM "CRM_LEAD_ACTIVITIES" WHERE organization_id = $1 AND id = $2', [ctx.orgA, r.body.id]);
+    const [actor] = await ctx.queryScratch('SELECT id FROM "IDENTITY_USERS" WHERE email = $1', [ctx.userAEmail]);
+    const events = await publicationEvents(ctx, 'LeadContacted', 'activityId', r.body.id);
+    const event = events[0]?.envelope;
+    const ok = activity?.lead_id === ctx.publicationLead && activity.created_by === actor?.id &&
+      events.length === 1 && event.eventVersion === 'v1' && event.payload.leadId === ctx.publicationLead &&
+      event.payload.organizationId === ctx.orgA && event.payload.activityType === 'call';
+    return verdict(ok, `activity=${r.status}; stored actor and matching event=${ok}; events=${events.length}`);
+  },
+});
+
+check({
+  id: 'crm-pub-04',
+  group: 'crm',
+  title: 'lead conversion commits member, conversion and both matching events',
+  requires: ['tokenA', 'orgA', 'tokenB', 'orgB', 'publicationLead'],
+  run: async (ctx) => {
+    const path = `/v1/leads/${ctx.publicationLead}/convert`;
+    const denied = await call(ctx, { method: 'POST', path, token: ctx.tokenB, org: ctx.orgB });
+    const r = await call(ctx, { method: 'POST', path, token: ctx.tokenA, org: ctx.orgA });
+    if (r.status !== 201 || !r.body?.member?.id) return verdict(false, `conversion -> ${r.status}`);
+    const memberId = r.body.member.id;
+    const rows = await ctx.queryScratch(
+      `SELECT c.id, c.membership_id, m.global_uuid, m.branch_id, l.status FROM "CRM_CONVERSIONS" c
+       JOIN "MEMBERS_MEMBERS" m ON m.id = c.member_id AND m.organization_id = c.organization_id
+       JOIN "CRM_LEADS" l ON l.id = c.lead_id AND l.organization_id = c.organization_id AND l.member_id = m.id
+       WHERE c.organization_id = $1 AND c.lead_id = $2 AND c.member_id = $3`,
+      [ctx.orgA, ctx.publicationLead, memberId],
+    );
+    const converted = await publicationEvents(ctx, 'MemberConverted', 'lead_id', ctx.publicationLead);
+    const created = await publicationEvents(ctx, 'MEMBER_CREATED', 'memberId', memberId);
+    const row = rows[0];
+    const ok = denied.status === 404 && rows.length === 1 && row.status === 'converted' && row.membership_id === null &&
+      row.branch_id === ctx.branchA && converted.length === 1 && created.length === 1 &&
+      converted[0].envelope.payload.member_id === memberId && converted[0].envelope.payload.organization_id === ctx.orgA &&
+      converted[0].envelope.eventVersion === 'v1' && created[0].envelope.eventVersion === 'v1' &&
+      converted[0].correlationId === row.id && created[0].correlationId === row.global_uuid;
+    return verdict(ok, `foreign=${denied.status}; conversion=${r.status}; business rows=${rows.length}; events=${converted.length}+${created.length}`);
+  },
+});
+
+check({
+  id: 'inv-pub-01',
+  group: 'inventory',
+  title: 'inventory creation commits the branch item and matching event once',
+  requires: ['tokenA', 'orgA', 'branchA', 'branchB'],
+  run: async (ctx) => {
+    const request = { method: 'POST', path: '/v1/inventory/items', token: ctx.tokenA, org: ctx.orgA };
+    const sku = `WP02B-${ctx.runId}`;
+    const body = { branch_id: ctx.branchA, name: 'Publication fixture', sku, selling_price: 1.25 };
+    const foreign = await call(ctx, { ...request, body: { ...body, branch_id: ctx.branchB } });
+    const r = await call(ctx, { ...request, body });
+    if (r.status !== 201 || !r.body?.id) return verdict(false, `inventory item -> ${r.status}`);
+    const duplicate = await call(ctx, { ...request, body });
+    const items = await ctx.queryScratch(
+      'SELECT id, branch_id, selling_price FROM "INVENTORY_ITEMS" WHERE organization_id = $1 AND sku = $2',
+      [ctx.orgA, sku],
+    );
+    const events = await publicationEvents(ctx, 'InventoryItemCreated', 'inventoryItemId', r.body.id);
+    const event = events[0]?.envelope;
+    const ok = foreign.status === 403 && duplicate.status === 409 && items.length === 1 &&
+      items[0].id === r.body.id && items[0].branch_id === ctx.branchA && items[0].selling_price === '1.25' &&
+      events.length === 1 && event.eventVersion === 'v1' && event.payload.organizationId === ctx.orgA &&
+      event.payload.branchId === ctx.branchA && event.payload.sku === sku;
+    return verdict(ok, `foreign=${foreign.status}; item=${r.status}; duplicate=${duplicate.status}; events=${events.length}`);
+  },
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Selection
 // ─────────────────────────────────────────────────────────────────────────────

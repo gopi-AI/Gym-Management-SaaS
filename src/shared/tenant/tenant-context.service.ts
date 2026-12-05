@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException, ForbiddenException, ParseUUIDPipe, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { Branch } from '../../tenancy/entities/branch.entity';
 import { IdentityService } from '../../identity/services/identity.service';
 import { RequestTenantContext, tenantAsyncLocal } from './tenant-context.store';
@@ -138,7 +138,7 @@ export class TenantContextService {
    * Boolean form of requireOrganizationAccess. Also establishes the org
    * context on success.
    */
-  async validateOrganizationAccess(orgId: string): Promise<boolean> {
+  async validateOrganizationAccess(orgId: string, manager?: EntityManager): Promise<boolean> {
     const userId = await this.getCurrentUserId();
     if (!userId) {
       return false;
@@ -149,7 +149,7 @@ export class TenantContextService {
       if (error instanceof BadRequestException) return false;
       throw error;
     }
-    const isMember = await this.identityService.isUserInOrganization(userId, orgId);
+    const isMember = await this.identityService.isUserInOrganization(userId, orgId, manager);
     if (!isMember) {
       return false;
     }
@@ -178,13 +178,14 @@ export class TenantContextService {
   /**
    * Boolean form of requireBranchAccess.
    */
-  async validateBranchAccess(orgId: string, branchId: string): Promise<boolean> {
-    const orgOk = await this.validateOrganizationAccess(orgId);
+  async validateBranchAccess(orgId: string, branchId: string, manager?: EntityManager): Promise<boolean> {
+    const orgOk = await this.validateOrganizationAccess(orgId, manager);
     if (!orgOk) {
       return false;
     }
 
-    const branch = await this.branchRepository.findOne({
+    const repository = manager?.getRepository(Branch) ?? this.branchRepository;
+    const branch = await repository.findOne({
       where: { id: branchId, organization_id: orgId, is_active: true },
     });
     if (!branch) {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { LocalIdCounter } from '../entities/local-id-counter.entity';
 
 @Injectable()
@@ -15,8 +15,8 @@ export class LocalIdService {
    * Generate the next unique local_id for a given organization.
    * Uses a transaction with row-level locking to prevent race conditions.
    */
-  async nextLocalId(organizationId: string): Promise<number> {
-    return this.dataSource.transaction(async (manager) => {
+  async nextLocalId(organizationId: string, outerManager?: EntityManager): Promise<number> {
+    const allocate = async (manager: EntityManager) => {
       const repo = manager.getRepository(LocalIdCounter);
 
       let counter = await repo.findOne({
@@ -36,6 +36,7 @@ export class LocalIdService {
       await repo.save(counter);
 
       return counter.last_local_id;
-    });
+    };
+    return outerManager ? allocate(outerManager) : this.dataSource.transaction(allocate);
   }
 }

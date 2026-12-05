@@ -117,6 +117,12 @@ describe('InventoryService', () => {
     await expect(service.createItem({ branch_id: 'branch-a', name: 'X', sku: 'NEW' })).rejects.toBe(fk);
   });
 
+  it('propagates an outbox uniqueness failure as a publication failure, not an item conflict', async () => {
+    const outboxFailure = { driverError: { code: '23505', constraint: 'fixture_outbox_unique' } };
+    outbox.saveEventEnvelope.mockRejectedValue(outboxFailure);
+    await expect(service.createItem({ branch_id: 'branch-a', name: 'X', sku: 'NEW' })).rejects.toBe(outboxFailure);
+  });
+
   // --- Batch 8d: duplicate PO lines are rejected before the transaction opens
   it('rejects duplicate inventory_item_id lines before the transaction opens', async () => {
     suppliers.findOne.mockResolvedValue({ id: 'sup-a', organization_id: 'org-a' });

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository, In, EntityManager } from 'typeorm';
 import { isUUID } from 'class-validator';
 import { ServiceUnavailableWithRetryException } from '../../shared/cache/cache-unavailable.exception';
 import { IdentityUser } from '../entities/identity-users.entity';
@@ -288,8 +288,9 @@ export class IdentityService {
    * organization. This is the authoritative tenant-authorization check used
    * by the tenant-context enforcement (Correction #10).
    */
-  async isUserInOrganization(userId: string, organizationId: string): Promise<boolean> {
-    const membership = await this.userOrganizationRepository.findOne({
+  async isUserInOrganization(userId: string, organizationId: string, manager?: EntityManager): Promise<boolean> {
+    const repository = manager?.getRepository(IdentityUserOrganization) ?? this.userOrganizationRepository;
+    const membership = await repository.findOne({
       where: { user_id: userId, organization_id: organizationId, is_active: true },
     });
     return !!membership;

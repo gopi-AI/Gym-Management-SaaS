@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { Repository, ILike, DataSource } from 'typeorm';
+import { Repository, ILike, DataSource, EntityManager } from 'typeorm';
 import { Member } from '../entities/member.entity';
 import { MemberProfile } from '../entities/member-profile.entity';
 import { OutboxEntity } from '../../shared/outbox/outbox.entity';
@@ -148,6 +148,7 @@ export class MembersService {
     dto: CreateMemberDto | UpdateMemberDto,
     organizationId: string,
     excludeId?: string,
+    repository = this.memberRepository,
   ): Promise<void> {
     const orConditions: any[] = [];
     if (dto.email) {
@@ -161,7 +162,7 @@ export class MembersService {
       return;
     }
 
-    const existing = await this.memberRepository.findOne({
+    const existing = await repository.findOne({
       where: orConditions.map((condition) => ({ ...condition, organization_id: organizationId, is_active: true })),
     });
 
@@ -173,27 +174,32 @@ export class MembersService {
   private async ensureBranchBelongsToOrg(
     organizationId: string,
     branchId?: string,
+    manager?: EntityManager,
   ): Promise<void> {
     if (!branchId) {
       return;
     }
-    const ok = await this.tenantContextService.validateBranchAccess(organizationId, branchId);
+    const ok = await this.tenantContextService.validateBranchAccess(organizationId, branchId, manager);
     if (!ok) {
       throw new BadRequestException('Branch does not belong to the authorized organization');
     }
   }
 
-  async create(dto: CreateMemberDto): Promise<Member> {
+  async create(dto: CreateMemberDto, outerManager?: EntityManager): Promise<Member> {
     const organizationId = await this.getOrganizationId();
     const branchId = dto.branch_id || (await this.tenantContextService.getCurrentBranchId()) || '';
 
     // The client-supplied branch must belong to the authorized organization.
-    await this.ensureBranchBelongsToOrg(organizationId, dto.branch_id);
+    await this.ensureBranchBelongsToOrg(organizationId, dto.branch_id, outerManager);
 
-    await this.ensureNoDuplicateContact(dto, organizationId);
+    await this.ensureNoDuplicateContact(dto, organizationId, undefined, outerManager?.getRepository(Member));
 
-    return this.dataSource.transaction(async (manager) => {
-      const localId = await this.localIdService.nextLocalId(organizationId);
+    const persist = async (manager: EntityManager) => {
+      // Standalone enrollment keeps its existing allocation policy. Conversion
+      // owns the counter write and member event as part of its outer transaction.
+      const localId = outerManager
+        ? await this.localIdService.nextLocalId(organizationId, outerManager)
+        : await this.localIdService.nextLocalId(organizationId);
       const globalUuid = randomUUID();
 
       const memberRepo = manager.getRepository(Member);
@@ -220,7 +226,8 @@ export class MembersService {
       );
 
       return saved;
-    });
+    };
+    return outerManager ? persist(outerManager) : this.dataSource.transaction(persist);
   }
 
   /**
