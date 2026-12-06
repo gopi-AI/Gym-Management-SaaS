@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, FindOneOptions, Repository } from 'typeorm';
 import { LocalIdCounter } from '../entities/local-id-counter.entity';
 
 @Injectable()
@@ -19,17 +19,19 @@ export class LocalIdService {
     const allocate = async (manager: EntityManager) => {
       const repo = manager.getRepository(LocalIdCounter);
 
-      let counter = await repo.findOne({
+      const lockedCounter: FindOneOptions<LocalIdCounter> = {
         where: { organization_id: organizationId },
         lock: { mode: 'pessimistic_write' },
-      });
+      };
+      let counter = await repo.findOne(lockedCounter);
 
       if (!counter) {
-        counter = repo.create({
-          organization_id: organizationId,
-          last_local_id: 0,
-        });
-        counter = await repo.save(counter);
+        // No row was available to lock. Let the organization index arbitrate first use.
+        await repo.createQueryBuilder().insert()
+          .values({ organization_id: organizationId, last_local_id: 0 })
+          .onConflict('("organization_id") DO NOTHING')
+          .execute();
+        counter = await repo.findOneOrFail(lockedCounter);
       }
 
       counter.last_local_id += 1;

@@ -7,7 +7,7 @@ import { LeadSource } from '../entities/lead-source.entity';
 import { LeadStage } from '../entities/lead-stage.entity';
 import { Conversion } from '../entities/conversion.entity';
 describe('CrmService', () => {
-  const repo = () => ({ findOne: jest.fn(), findAndCount: jest.fn(), find: jest.fn(), create: jest.fn((x) => x), save: jest.fn((x) => Promise.resolve({ id: 'lead-1', ...x })) });
+  const repo = () => ({ findOne: jest.fn(), existsBy: jest.fn().mockResolvedValue(false), update: jest.fn().mockResolvedValue({ affected: 1 }), findAndCount: jest.fn(), find: jest.fn(), create: jest.fn((x) => x), save: jest.fn((x) => Promise.resolve({ id: 'lead-1', ...x })) });
   const setup = () => {
     const leads = repo(); const sources = repo(); const stages = repo(); const activities = repo(); const conversions = repo();
     const tenant = { getCurrentOrganizationId: jest.fn().mockResolvedValue('org-1'), getRequestedOrganizationId: jest.fn().mockResolvedValue(null), requireOrganizationAccess: jest.fn(async (id) => id), requireBranchAccess: jest.fn(), getCurrentUserId: jest.fn().mockResolvedValue('user-1') };
@@ -45,10 +45,9 @@ describe('CrmService', () => {
     const x = setup();
     const lead = { id: 'lead-1', organization_id: 'org-1', branch_id: 'branch-1', first_name: 'A', last_name: 'B', phone: '123', email: 'a@example.com', status: 'qualified' };
     const member = { id: 'member-1', organization_id: 'org-1', branch_id: 'branch-1' };
-    x.leads.findOne.mockResolvedValue(lead);
+    x.leads.findOne.mockResolvedValueOnce(lead).mockResolvedValueOnce({ ...lead, member_id: 'member-1', status: 'converted' });
     x.members.create.mockResolvedValue(member);
     x.conversions.save.mockResolvedValue({ id: 'conversion-1', organization_id: 'org-1', lead_id: 'lead-1', member_id: 'member-1', membership_id: null });
-    x.leads.save.mockResolvedValue({ ...lead, member_id: 'member-1', status: 'converted' });
 
     const result = await x.service.convert('lead-1');
 
@@ -56,7 +55,10 @@ describe('CrmService', () => {
       first_name: 'A', last_name: 'B', phone: '123', email: 'a@example.com', branch_id: 'branch-1',
     }), x.manager);
     expect(x.conversions.create).toHaveBeenCalledWith({ organization_id: 'org-1', lead_id: 'lead-1', member_id: 'member-1', membership_id: null });
-    expect(x.leads.save).toHaveBeenCalledWith(expect.objectContaining({ member_id: 'member-1', status: 'converted' }));
+    expect(x.leads.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'lead-1', organization_id: 'org-1', status: 'qualified', member_id: expect.anything() }),
+      { member_id: 'member-1', status: 'converted' },
+    );
     expect(x.outbox.saveEventEnvelope).toHaveBeenCalledWith(CRM_EVENT_TYPES.MEMBER_CONVERTED, 'v1', 'org-1', { lead_id: 'lead-1', member_id: 'member-1', organization_id: 'org-1' }, 'conversion-1', undefined, x.manager);
     expect(result.conversion.member_id).toBe('member-1');
   });
@@ -72,7 +74,7 @@ describe('CrmService', () => {
     const x = setup();
     x.leads.findOne.mockResolvedValue(null);
     await expect(x.service.convert('other-lead')).rejects.toThrow('Lead not found');
-    expect(x.leads.findOne).toHaveBeenCalledWith({ where: { id: 'other-lead', organization_id: 'org-1' } });
+    expect(x.leads.findOne).toHaveBeenCalledWith({ where: { id: 'other-lead', organization_id: 'org-1' }, lock: { mode: 'for_no_key_update' } });
     expect(x.members.create).not.toHaveBeenCalled();
   });
 });

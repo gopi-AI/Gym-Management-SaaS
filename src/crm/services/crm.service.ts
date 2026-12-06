@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, IsNull, Repository } from 'typeorm';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
 import { MembersService } from '../../members/services/members.service';
@@ -11,6 +11,19 @@ import { LeadActivity } from '../entities/lead-activity.entity';
 import { Conversion } from '../entities/conversion.entity';
 import { CreateActivityDto, CreateLeadDto, ListLeadsDto, UpdateLeadDto } from '../dto/lead.dto';
 import { CRM_EVENT_TYPES, CRM_EVENT_VERSION, CRM_LEAD_STATUS } from '../crm.constants';
+import { isUniqueViolation } from '../../shared/utils/unique-violation';
+
+const CONVERSION_CONFLICT = 'Lead has already been converted';
+const CONVERSION_INDEX = 'UQ_crm_conversions_org_lead';
+
+function rethrowConversionError(error: unknown): never {
+  const failure = error as { constraint?: string; driverError?: { constraint?: string } };
+  if (isUniqueViolation(error) && (failure?.driverError?.constraint ?? failure?.constraint) === CONVERSION_INDEX) {
+    throw new ConflictException(CONVERSION_CONFLICT);
+  }
+  throw error;
+}
+
 @Injectable()
 export class CrmService {
   constructor(
@@ -38,10 +51,10 @@ export class CrmService {
     return this.tenant.requireOrganizationAccess(requestedOrgId);
   }
   private async branch(org: string, id: string) { await this.tenant.requireBranchAccess(org, id); }
-  private async lead(id: string, organizationId: string, repository = this.leads, forUpdate = false): Promise<Lead> {
+  private async lead(id: string, organizationId: string, repository = this.leads, lock?: 'pessimistic_write' | 'for_no_key_update'): Promise<Lead> {
     const lead = await repository.findOne({
       where: { id, organization_id: organizationId },
-      ...(forUpdate ? { lock: { mode: 'pessimistic_write' } } as const : {}),
+      ...(lock ? { lock: { mode: lock } } : {}),
     });
     if (!lead) throw new NotFoundException('Lead not found');
     return lead;
@@ -69,9 +82,13 @@ export class CrmService {
     const org = await this.org();
     return this.dataSource.transaction(async manager => {
       const leads = manager.getRepository(Lead);
-      const lead = await this.lead(id, org, leads, true);
+      const lead = await this.lead(id, org, leads, 'pessimistic_write');
       await this.validateRefs(org, dto.source_id, dto.stage_id, manager);
       const previous = lead.status;
+      if (dto.status !== undefined && dto.status !== previous &&
+          (dto.status === CRM_LEAD_STATUS.CONVERTED || await this.hasConversion(lead, manager))) {
+        throw new ConflictException('Only lead conversion may change converted status');
+      }
       Object.assign(lead, dto);
       const saved = await leads.save(lead);
       if (previous !== saved.status && saved.status === CRM_LEAD_STATUS.QUALIFIED) {
@@ -110,14 +127,10 @@ export class CrmService {
     return this.dataSource.transaction(async manager => {
       const leads = manager.getRepository(Lead);
       const conversions = manager.getRepository(Conversion);
-      const lead = await this.lead(id, organizationId, leads);
-      if (lead.status === CRM_LEAD_STATUS.CONVERTED || lead.member_id) {
-        throw new ConflictException('Lead has already been converted');
-      }
-
-      const existing = await conversions.findOne({ where: { organization_id: organizationId, lead_id: id } });
-      if (existing) {
-        throw new ConflictException('Lead has already been converted');
+      // Serialize with ordinary PATCH while allowing lead-child FK key-share locks.
+      const lead = await this.lead(id, organizationId, leads, 'for_no_key_update');
+      if (await this.hasConversion(lead, manager)) {
+        throw new ConflictException(CONVERSION_CONFLICT);
       }
 
       const member = await this.members.create({
@@ -134,9 +147,12 @@ export class CrmService {
         member_id: member.id,
         membership_id: null,
       }));
-      lead.member_id = member.id;
-      lead.status = CRM_LEAD_STATUS.CONVERTED;
-      const savedLead = await leads.save(lead);
+      const updated = await leads.update(
+        { id, organization_id: organizationId, status: lead.status, member_id: IsNull() },
+        { member_id: member.id, status: CRM_LEAD_STATUS.CONVERTED },
+      );
+      if (updated.affected !== 1) throw new ConflictException(CONVERSION_CONFLICT);
+      const savedLead = await this.lead(id, organizationId, leads);
 
       await this.outbox.saveEventEnvelope(
         CRM_EVENT_TYPES.MEMBER_CONVERTED, CRM_EVENT_VERSION, organizationId,
@@ -145,7 +161,12 @@ export class CrmService {
       );
 
       return { lead: savedLead, member, conversion };
-    });
+    }).catch(rethrowConversionError);
+  }
+
+  private async hasConversion(lead: Lead, manager: EntityManager): Promise<boolean> {
+    return lead.status === CRM_LEAD_STATUS.CONVERTED || Boolean(lead.member_id) ||
+      manager.getRepository(Conversion).existsBy({ organization_id: lead.organization_id, lead_id: lead.id });
   }
 
   private async validateRefs(org: string, sourceId?: string, stageId?: string, manager?: EntityManager): Promise<void> {

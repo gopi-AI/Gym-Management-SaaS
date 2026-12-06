@@ -4055,6 +4055,176 @@ check({
   },
 });
 
+function conversionRequest(ctx, leadId, method = 'POST') {
+  return {
+    method, token: ctx.tokenA, org: ctx.orgA,
+    path: '/v1/leads/' + leadId + (method === 'POST' ? '/convert' : ''),
+  };
+}
+
+async function createConversionLead(ctx, label) {
+  return call(ctx, {
+    method: 'POST', path: '/v1/leads', token: ctx.tokenA, org: ctx.orgA,
+    body: { branch_id: ctx.branchA, first_name: label, last_name: 'Conversion gate' },
+  });
+}
+
+async function conversionEffects(ctx, leadId) {
+  const [effects] = await ctx.queryScratch(
+    'SELECT (SELECT row_to_json(l) FROM "CRM_LEADS" l WHERE l.organization_id = $1 AND l.id = $2) AS lead, ' +
+    '(SELECT count(*)::int FROM "CRM_CONVERSIONS" WHERE organization_id = $1 AND lead_id = $2) AS links, ' +
+    '(SELECT count(*)::int FROM "MEMBERS_MEMBERS" WHERE organization_id = $1) AS members, ' +
+    '(SELECT last_local_id FROM "MEMBERS_LOCAL_ID_COUNTERS" WHERE organization_id = $1) AS counter',
+    [ctx.orgA, leadId],
+  );
+  const converted = await publicationEvents(ctx, 'MemberConverted', 'lead_id', leadId);
+  const created = effects.lead?.member_id
+    ? await publicationEvents(ctx, 'MEMBER_CREATED', 'memberId', effects.lead.member_id) : [];
+  return { ...effects, converted: converted.length, created: created.length };
+}
+
+function oneConversion(before, after) {
+  return after.lead?.status === 'converted' && Boolean(after.lead.member_id) &&
+    after.links === 1 && after.members === before.members + 1 &&
+    after.counter === (before.counter ?? 0) + 1 && after.converted === 1 && after.created === 1;
+}
+
+function alreadyConverted(response) {
+  return response.status === 409 && hasFragment(response, 'Lead has already been converted') &&
+    !response.body?.member && !response.body?.conversion;
+}
+
+check({
+  id: 'crm-conversion-01',
+  group: 'crm',
+  title: 'repeat conflicts and lost-response reconciliation uses existing authorized reads',
+  requires: ['tokenA', 'orgA', 'branchA'],
+  provides: ['reconciledConversionLead', 'reconciledConversionMember'],
+  run: async (ctx) => {
+    const fixture = await createConversionLead(ctx, 'Repeat');
+    if (fixture.status !== 201 || !fixture.body?.id) return verdict(false, 'fixture lead=' + fixture.status);
+    const id = fixture.body.id;
+    const before = await conversionEffects(ctx, id);
+    const request = conversionRequest(ctx, id);
+    // Retain the status only. Reconcile the committed identifiers through the existing reads.
+    const firstStatus = (await call(ctx, request)).status;
+    const committed = await conversionEffects(ctx, id);
+    const repeat = await call(ctx, request);
+    const lead = await call(ctx, conversionRequest(ctx, id, 'GET'));
+    const memberId = lead.body?.member_id;
+    const member = memberId && await call(ctx, {
+      ...conversionRequest(ctx, id, 'GET'), path: '/v1/members/' + memberId,
+    });
+    const after = await conversionEffects(ctx, id);
+    const ok = firstStatus === 201 && alreadyConverted(repeat) && lead.status === 200 &&
+      lead.body.status === 'converted' && memberId === committed.lead?.member_id &&
+      member?.status === 200 && member.body?.id === memberId && oneConversion(before, committed) &&
+      JSON.stringify(after) === JSON.stringify(committed);
+    return verdict(ok, ['first', firstStatus, 'repeat', repeat.status, 'readback', lead.status, member?.status,
+      'unchanged effects', JSON.stringify(after) === JSON.stringify(committed)].join(' '),
+    ok ? { reconciledConversionLead: id, reconciledConversionMember: memberId } : undefined);
+  },
+});
+
+check({
+  id: 'crm-conversion-02',
+  group: 'crm',
+  title: 'concurrent conversions yield one 201 and one domain conflict with one set of effects',
+  requires: ['tokenA', 'orgA', 'branchA'],
+  run: async (ctx) => {
+    const fixture = await createConversionLead(ctx, 'Concurrent');
+    if (fixture.status !== 201 || !fixture.body?.id) return verdict(false, 'fixture lead=' + fixture.status);
+    const id = fixture.body.id;
+    const before = await conversionEffects(ctx, id);
+    const request = conversionRequest(ctx, id);
+    const responses = await Promise.all([call(ctx, request), call(ctx, request)]);
+    const success = responses.find((response) => response.status === 201);
+    const after = await conversionEffects(ctx, id);
+    const ok = Boolean(success) && responses.some(alreadyConverted) && oneConversion(before, after) &&
+      success.body?.member?.id === after.lead?.member_id && success.body?.conversion?.membership_id === null;
+    return verdict(ok, 'responses=' + responses.map((response) => response.status).join('/') +
+      '; links=' + after.links + '; events=' + (after.converted + after.created));
+  },
+});
+
+async function withoutCrmGrant(ctx, action, operation) {
+  const rows = await ctx.queryScratch(
+    'DELETE FROM "IDENTITY_ROLE_PERMISSIONS" rp USING "IDENTITY_ROLES" r, "IDENTITY_PERMISSIONS" p ' +
+    'WHERE rp.role_id = r.id AND rp.permission_id = p.id AND r.name = $1 AND p.resource = $2 AND p.action = $3 ' +
+    'RETURNING rp.id, rp.role_id, rp.permission_id', ['owner', 'crm', action],
+  );
+  try {
+    return { count: rows.length, result: await operation() };
+  } finally {
+    for (const row of rows) {
+      await ctx.queryScratch(
+        'INSERT INTO "IDENTITY_ROLE_PERMISSIONS" (id, role_id, permission_id) VALUES ($1, $2, $3)',
+        [row.id, row.role_id, row.permission_id],
+      );
+    }
+  }
+}
+
+check({
+  id: 'crm-conversion-03',
+  group: 'crm',
+  title: 'converted leads retain independent authorization for repeat and readback',
+  requires: ['tokenA', 'orgA', 'tokenB', 'orgB', 'f47Identity', 'reconciledConversionLead', 'reconciledConversionMember'],
+  run: async (ctx) => {
+    const id = ctx.reconciledConversionLead;
+    const request = conversionRequest(ctx, id);
+    const read = conversionRequest(ctx, id, 'GET');
+    const memberRead = { ...read, path: '/v1/members/' + ctx.reconciledConversionMember };
+    const before = await conversionEffects(ctx, id);
+    const foreign = { token: ctx.tokenB, org: ctx.orgB };
+    const invalidated = { token: ctx.f47Identity.accessToken };
+    const foreignResponses = await Promise.all([request, read, memberRead].map((r) => call(ctx, { ...r, ...foreign })));
+    const invalidResponses = await Promise.all([request, read, memberRead].map((r) => call(ctx, { ...r, ...invalidated })));
+    const convert = await withoutCrmGrant(ctx, 'convert', () => call(ctx, request));
+    const lookup = await withoutCrmGrant(ctx, 'read', () => Promise.all([call(ctx, request), call(ctx, read)]));
+    const after = await conversionEffects(ctx, id);
+    const denied = [...foreignResponses, ...invalidResponses, convert.result, lookup.result[1]];
+    const ok = foreignResponses.every((r) => r.status === 404) && invalidResponses.every((r) => r.status === 401) &&
+      convert.count === 1 && convert.result.status === 403 && lookup.count === 1 && lookup.result[1].status === 403 &&
+      alreadyConverted(lookup.result[0]) && denied.every((r) => !JSON.stringify(r.body).includes(ctx.reconciledConversionMember)) &&
+      JSON.stringify(after) === JSON.stringify(before);
+    return verdict(ok, 'foreign=' + foreignResponses.map((r) => r.status).join('/') +
+      '; invalidated=' + invalidResponses.map((r) => r.status).join('/') +
+      '; missing convert/read=' + convert.result.status + '/' + lookup.result[1].status);
+  },
+});
+
+check({
+  id: 'crm-conversion-04',
+  group: 'crm',
+  title: 'ordinary PATCH enforces converted-state ownership while preserving legitimate edits',
+  requires: ['tokenA', 'orgA', 'branchA'],
+  run: async (ctx) => {
+    const fixture = await createConversionLead(ctx, 'Status boundary');
+    if (fixture.status !== 201 || !fixture.body?.id) return verdict(false, 'fixture lead=' + fixture.status);
+    const id = fixture.body.id;
+    const patch = conversionRequest(ctx, id, 'PATCH');
+    const before = await conversionEffects(ctx, id);
+    const forged = await call(ctx, { ...patch, body: { status: 'converted', first_name: 'Rejected' } });
+    const unforged = await conversionEffects(ctx, id);
+    const first = await call(ctx, conversionRequest(ctx, id));
+    const committed = await conversionEffects(ctx, id);
+    const demoted = await call(ctx, { ...patch, body: { status: 'new', first_name: 'Rejected' } });
+    const afterDenial = await conversionEffects(ctx, id);
+    const edited = await call(ctx, { ...patch, body: { status: 'converted', first_name: 'Edited CRM contact' } });
+    const afterEdit = await conversionEffects(ctx, id);
+    const member = await call(ctx, {
+      ...conversionRequest(ctx, id, 'GET'), path: '/v1/members/' + committed.lead?.member_id,
+    });
+    const ok = forged.status === 409 && demoted.status === 409 && first.status === 201 &&
+      JSON.stringify(before) === JSON.stringify(unforged) && JSON.stringify(committed) === JSON.stringify(afterDenial) &&
+      oneConversion(before, afterEdit) && edited.status === 200 && afterEdit.lead?.first_name === 'Edited CRM contact' &&
+      member.status === 200 && member.body?.first_name === before.lead?.first_name;
+    return verdict(ok, 'forged/convert/demoted/legitimate edit=' +
+      [forged.status, first.status, demoted.status, edited.status].join('/'));
+  },
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Selection
 // ─────────────────────────────────────────────────────────────────────────────
