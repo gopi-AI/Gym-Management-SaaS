@@ -234,3 +234,22 @@ The owner accepted the WP-04C1 assessment and authorized additive Stage 1 execut
 | PI-16 | Coordinate writers and retain identity protection during compatible recovery. Require separate authority for rollout, rollback and global-index retirement. |
 
 F-11 remains PARTIAL. F-22 remains OPEN. ML-08 and OD-06 detailed retry semantics remain unresolved. OD-02, OD-03, the nine original provenance gaps and all 63 grant decisions carry forward.
+
+## WP-04D invoice numbering owner decisions on 6 December 2026
+
+The owner accepted the read-only WP-04D assessment and authorized bounded implementation and isolated verification of the invoice allocator and renewal preparation. WP-04C1A remains deferred. Pilot and production remain **NO-GO**.
+
+| Decision | Approved disposition |
+| --- | --- |
+| IN-01 | Use one counter per organization and preserve organization-scoped invoice number uniqueness. |
+| IN-02 | Initialize a missing counter with targeted conflict handling and allocate under the authoritative row lock. Propagate unrelated persistence failures. |
+| IN-03 | Serialize eligible concurrent allocations. A waiter may proceed after the competing operation commits or rolls back. |
+| IN-04 | Start at INV-000001, preserve the INV- prefix and six-digit minimum width, and keep numbers beyond six digits. |
+| IN-05 | Allocate on invoice creation. Draft and void invoices retain their number. |
+| IN-06 | Keep allocation and dependent financial, membership and event writes in the caller transaction. Pre-commit failure rolls back allocation; a post-commit response failure cannot reclaim it. Request replay remains separate. |
+| IN-07 | Change only renewal preparation to FOR NO KEY UPDATE, subject to verification. Preserve scoped eligibility, same-cycle serialization, and the finalization lock. |
+| IN-08 | Refuse genuinely missing counters for organizations with existing numbered invoices within the protected initialization protocol. Preserve records and distinguish concurrent first-use winners. |
+| IN-09 | Retain all 61 published migration identities and hashes and use existing unique indexes. |
+| IN-10 | Coordinate eventual writer rollout and preserve counter, invoice, membership and outbox consistency during recovery. Production operations and historical repair require separate authorization. |
+
+F-22 remains OPEN at this checkpoint. F-11 remains PARTIAL and ML-08 remains unresolved. Prior owner approvals, unresolved provenance, and all outstanding grant dispositions carry forward.
