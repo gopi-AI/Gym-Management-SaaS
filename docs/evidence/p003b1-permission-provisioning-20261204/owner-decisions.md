@@ -209,3 +209,28 @@ F-11 and F-22 remain OPEN at this policy checkpoint. ML-08 remains unresolved. O
 ### WP-04B verification outcome on 6 December 2026
 
 MP-01 through MP-10 passed or carry forward within their approved manual payment scope. F-11 manual successive-payment and exercised manual concurrency facets are remediated. Gateway settlement remains OPEN and F-11 overall remains PARTIAL. F-22, ML-08 and OD-06 detailed retry semantics remain separate. Pilot and production remain **NO-GO**. [Exact scope and verification](../wp04b-manual-payment-integrity-20261206/README.md)
+
+## WP-04C1A payment identity owner decisions on 6 December 2026
+
+The owner accepted the WP-04C1 assessment and authorized additive Stage 1 execution with exactly one forward migration. Production and pilot remain NO-GO.
+
+| Decision | Approved disposition |
+| --- | --- |
+| PI-01 | Use authorized organization and normalized key as local operation identity across kinds. Retain the stronger global index through Stage 1. |
+| PI-02 | Classify new operations from their trusted writer as manual recording or membership renewal. Keep unknown historical rows unknown and supported identity writes immutable after creation. |
+| PI-03 | Persist a complete versioned manual binding for organization, trusted kind, invoice, amount, method, original reference and date intent. Reject malformed or unknown binding versions. |
+| PI-04 | Compare the existing accepted and persisted canonical amount without changing precision or rounding rules. |
+| PI-05 | Match omitted and null references, and preserve exact supplied text and current DTO behavior. |
+| PI-06 | Distinguish server-default and explicit date intent. Compare explicit effective instants, preserve timestamp behavior and report any accepted timezone-less form that cannot be deterministic under the current contract. |
+| PI-07 | Return the same stored payment with the existing HTTP 201 response for authorized matching replay, including after settlement, with zero additional effects. |
+| PI-08 | Use the generic 409 for incompatible reuse or a named global collision without an authorized winner. Preserve unrelated database failures and prevent disclosure. |
+| PI-09 | Enforce current authentication, permission and scoped invoice ownership before key lookup. Evaluate replay under the invoice lock before new-payment eligibility. |
+| PI-10 | Preserve invoice serialization, use named uniqueness for different invoices, and recover only after rollback. An eligible waiter may proceed after rollback. |
+| PI-11 | Preserve optional key validation, trim, case and generation. Absent or accepted blank keys create fresh identities. |
+| PI-12 | Reserve the renewal prefix for new internal operations and verify trusted classification and authoritative relationships before renewal reuse. Fail safely on incompatible or ambiguous rows. |
+| PI-13 | Preserve historical keys, payment evidence and unknown classification. Do not infer missing request provenance or terminalize historical pending payments. |
+| PI-14 | Preserve original provider keys, reserve raw keys for provider-capable and unknown rows, and exclude manual recordings from charging. Expanded provider acceptance remains separate. |
+| PI-15 | Add one forward migration for classification, binding and the two additive indexes. Preserve all 61 published migrations and keep the existing global index. |
+| PI-16 | Coordinate writers and retain identity protection during compatible recovery. Require separate authority for rollout, rollback and global-index retirement. |
+
+F-11 remains PARTIAL. F-22 remains OPEN. ML-08 and OD-06 detailed retry semantics remain unresolved. OD-02, OD-03, the nine original provenance gaps and all 63 grant decisions carry forward.
