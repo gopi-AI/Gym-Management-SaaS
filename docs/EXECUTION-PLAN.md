@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-02E CRM conversion concurrency and domain idempotency on 6 December 2026
+
+F-08 is remediated within the verified local conversion scope under CC-01 through CC-15. Conversion locks the authorized lead before reading its inputs and preserves the published organization/lead index and WP-02B transaction. Repeated conversion returns the approved conflict. Existing independently authorized reads support lost-response reconciliation. CRM PATCH preserves converted-state ownership, and a measured concurrent first-use race led to a bounded local-ID allocator correction. The compiled API gate passed 141 checks with zero failures or skips. All 137 preceding checks and all 61 migration identities and hashes carry forward. [WP-02E verification](evidence/wp02e-crm-conversion-20261206/README.md)
+
+R23 passes for this producer slice. Broader R23/R24, transactional integrity and API integration remain PARTIAL. Database integrity and deployment/rollback readiness remain BLOCKED at release scope. F-09 remediation carries forward. F-21d and broader F-17/F-21 remain open, as do F-32, F-38 and F-46. Historical conversion reconciliation and coordination of older active conversion and PATCH writers remain separate release prerequisites. Pilot and production remain **NO-GO**. Recommend a separately authorized financial-integrity assessment for F-11, F-22 and renewal/cancellation reconciliation.
+
 ## WP-02D membership creation and active-slot integrity on 6 December 2026
 
 F-07 is remediated within the verified local Model A candidate under MC-01 through MC-12. Create, resume and unfreeze serialize on the scoped member row, and one forward PostgreSQL partial unique index enforces the active slot across plans and branches. The local gate passed 137 checks and retained all 133 preceding checks. All 60 published migrations are preserved in the 61-entry history. [Implementation and verification](evidence/wp02d-membership-creation-20261206/README.md)

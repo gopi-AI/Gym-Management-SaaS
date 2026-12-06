@@ -1,0 +1,7 @@
+PostgreSQL 127.0.0.1:32770
+Redis 127.0.0.1:32771
+[WP-02E local bind] 127.0.0.1:46429
+[WP-02E local bind] 127.0.0.1:37575
+Connected clients verified the owned PostgreSQL cluster identifier, synthetic user, database allowlist and PostgreSQL 16.15.
+The dev-db wrapper prints its default development container label. It used the independently verified scratch port override; no default container probe ran.
+The dedicated gate database was absent after gate cleanup. Redis DB 15 was empty before and after the gate.

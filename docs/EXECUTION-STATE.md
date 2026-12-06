@@ -1,5 +1,11 @@
 # Execution state
 
+## WP-02E local verification checkpoint on 6 December 2026
+
+F-08 is remediated in the verified local conversion candidate at source commit `afb1384f02a2f1a44d502729e02b5a4647b2fe1b`, tree `9ea8fae055a53f53a17a0b0eb7b8c0882707e6f6`. Four genuine baseline behaviors reproduced. The candidate passed 29 dedicated PostgreSQL conversion cases, the 36-case WP-02B transaction regression and the required surrounding suites. Nine behavioral controls detected their intended defects. The compiled HTTP gate passed **141 checks with zero failures and zero skips**. The 137 original checks carry forward in their original order, and all 61 published migrations match. [Evidence and source identity](evidence/wp02e-crm-conversion-20261206/README.md)
+
+F-09 remains remediated in its verified scope. R23 passes for the measured producer, and R23/R24 and the integrated transactional and API gates remain PARTIAL overall. Database integrity and deployment/rollback readiness remain BLOCKED at release scope. F-21d, F-32, F-38 and F-46 remain OPEN. Preserve OD-02, OD-03, the nine original provenance gaps and all 63 grant dispositions. Historical conversion consistency, mixed-version writer coordination and the earlier WP-02A timing concern remain separate. Pilot and production remain **NO-GO**. Recommend a separately authorized F-11/F-22 financial-integrity assessment including in-flight renewal and cancellation.
+
 ## WP-02D local verification checkpoint on 6 December 2026
 
 F-07 is remediated within the approved local Model A scope. Verified source commit `4949b74ed1aca20872819384fe59214fbfa91dcf` has tree `1eb35320616ccb8bab859ea00c1a1d55f7023939`. PostgreSQL reproduced the free and paid F-07 baseline races. All 44 active-slot cases and 37 WP-02C lifecycle cases passed on the candidate. The compiled HTTP gate passed **137 checks with zero failures and zero skips**. The 61-migration ledger preserves all 60 prior files and matches source, compiled and authorized scratch-upgrade verification. [Verification and source identity](evidence/wp02d-membership-creation-20261206/README.md)
