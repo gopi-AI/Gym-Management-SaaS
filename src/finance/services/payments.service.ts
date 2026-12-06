@@ -194,7 +194,7 @@ export class PaymentsService {
           }),
         );
 
-        await this.applySuccessfulPaymentToInvoice(manager, invoice, organizationId);
+        await this.applySuccessfulPaymentToInvoice(manager, invoice, organizationId, 'manual');
 
         const payload: PaymentSucceededPayloadShape = {
           paymentId: payment.id,
@@ -241,6 +241,7 @@ export class PaymentsService {
     manager: EntityManager,
     invoice: Invoice,
     organizationId: string,
+    source: 'manual' | 'gateway',
   ): Promise<Invoice> {
     const totals = await this.invoicesService.paymentTotalsByInvoice(
       organizationId,
@@ -276,7 +277,10 @@ export class PaymentsService {
     const nextStatus = fullyPaid ? INVOICE_STATUS.PAID : INVOICE_STATUS.PARTIALLY_PAID;
 
     const allowed = VALID_INVOICE_TRANSITIONS[invoice.status] ?? [];
-    if (!allowed.includes(nextStatus)) {
+    // A newly recorded manual payment can reduce the receivable while leaving it open.
+    const continuedPartial = source === 'manual' &&
+      invoice.status === INVOICE_STATUS.PARTIALLY_PAID && nextStatus === INVOICE_STATUS.PARTIALLY_PAID;
+    if (!continuedPartial && !allowed.includes(nextStatus)) {
       throw new BadRequestException(
         `Invalid invoice transition from '${invoice.status}' to '${nextStatus}'`,
       );
@@ -456,7 +460,7 @@ export class PaymentsService {
         where: { id: payment.invoice_id, organization_id: organizationId },
       });
       if (invoice && PAYABLE_INVOICE_STATUSES.includes(invoice.status)) {
-        await this.applySuccessfulPaymentToInvoice(manager, invoice, organizationId);
+        await this.applySuccessfulPaymentToInvoice(manager, invoice, organizationId, 'gateway');
       }
 
       const payload: PaymentSucceededPayloadShape = {

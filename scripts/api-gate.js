@@ -4225,6 +4225,121 @@ check({
   },
 });
 
+// WP-04B manual settlement checks use the existing invoice and payment routes.
+function manualPaymentRequest(ctx, invoiceId, amount) {
+  return {
+    method: 'POST', path: '/v1/invoices/' + invoiceId + '/payments', token: ctx.tokenA, org: ctx.orgA,
+    body: { amount, payment_method: 'cash', idempotency_key: 'wp04b:' + crypto.randomUUID() },
+  };
+}
+
+function manualPaymentInvoice(ctx, issue = true) {
+  return call(ctx, {
+    method: 'POST', path: '/v1/invoices', token: ctx.tokenA, org: ctx.orgA,
+    body: {
+      member_id: ctx.memberA, branch_id: ctx.branchA, issue,
+      line_items: [{ description: 'Manual settlement fixture', quantity: 1, unit_price: 100 }],
+    },
+  });
+}
+
+async function manualPaymentEffects(ctx, invoiceId) {
+  const [row] = await ctx.queryScratch(
+    'SELECT (SELECT to_jsonb(i) FROM "FINANCE_INVOICES" i WHERE organization_id = $1 AND id = $2) AS invoice, ' +
+    '(SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY p.id), \'[]\') FROM "FINANCE_PAYMENTS" p ' +
+    'WHERE organization_id = $1 AND invoice_id = $2) AS payments, ' +
+    '(SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY c.id), \'[]\') FROM "FINANCE_CREDIT_NOTES" c ' +
+    'WHERE organization_id = $1 AND invoice_id = $2) AS credits, ' +
+    '(SELECT COALESCE(jsonb_agg(payload::jsonb ORDER BY id), \'[]\') FROM shared.outbox WHERE "eventType" = $3 ' +
+    'AND "correlationId" = $2::text AND payload::jsonb->>\'organizationId\' = $1::text) AS events',
+    [ctx.orgA, invoiceId, 'PaymentSucceeded'],
+  );
+  return row;
+}
+
+check({
+  id: 'fin-manual-01',
+  group: 'finance',
+  title: 'successive fresh partial payments retain partial status and settle the exact balance',
+  requires: ['tokenA', 'orgA', 'branchA', 'memberA'],
+  run: async (ctx) => {
+    const fixture = await manualPaymentInvoice(ctx);
+    const id = fixture.body?.invoice?.id;
+    if (fixture.status !== 201 || !id) return verdict(false, 'fixture invoice=' + fixture.status);
+    const stages = [
+      { amount: 20, paid: '20.00', balance: '80.00', status: 'partially_paid' },
+      { amount: 25, paid: '45.00', balance: '55.00', status: 'partially_paid' },
+      { amount: 15, paid: '60.00', balance: '40.00', status: 'partially_paid' },
+      { amount: 40, paid: '100.00', balance: '0.00', status: 'paid' },
+    ];
+    const recorded = [];
+    for (const stage of stages) {
+      const response = await call(ctx, manualPaymentRequest(ctx, id, stage.amount));
+      if (response.status !== 201 || !response.body?.id) return verdict(false, 'payment=' + response.status);
+      recorded.push(response.body.id);
+      const detail = await call(ctx, { method: 'GET', path: '/v1/invoices/' + id, token: ctx.tokenA, org: ctx.orgA });
+      const effects = await manualPaymentEffects(ctx, id);
+      const stateMatches = detail.status === 200 && detail.body?.invoice?.status === stage.status &&
+        detail.body.amount_paid === stage.paid && detail.body.outstanding_amount === stage.balance &&
+        effects.invoice?.status === stage.status && Boolean(effects.invoice.paid_at) === (stage.status === 'paid');
+      const paymentsMatch = effects.payments.length === recorded.length && effects.events.length === recorded.length &&
+        effects.payments.every((p) => p.status === 'succeeded' && p.member_id === ctx.memberA && p.branch_id === ctx.branchA &&
+          recorded.includes(p.id) && effects.events.filter((e) => e.eventVersion === 'v1' &&
+            e.payload?.paymentId === p.id && e.payload?.invoiceId === id && Number(e.payload?.amount) === Number(p.amount)).length === 1);
+      if (!stateMatches || !paymentsMatch) {
+        return verdict(false, 'stage ' + recorded.length + ': state=' + stateMatches + '; payments/events=' + paymentsMatch);
+      }
+    }
+    return verdict(true, '201 x4; partially_paid x3 then paid; remaining 80.00/55.00/40.00/0.00; 4 payments and 4 events');
+  },
+});
+
+check({
+  id: 'fin-manual-02',
+  group: 'finance',
+  title: 'excess, invalid amounts and ineligible manual payments retain financial and outbox state',
+  requires: ['tokenA', 'orgA', 'branchA', 'memberA', 'tokenB', 'orgB', 'f47Identity'],
+  run: async (ctx) => {
+    const fixture = await manualPaymentInvoice(ctx);
+    const draft = await manualPaymentInvoice(ctx, false);
+    const id = fixture.body?.invoice?.id;
+    const draftId = draft.body?.invoice?.id;
+    if (fixture.status !== 201 || draft.status !== 201 || !id || !draftId) return verdict(false, 'invoice fixtures failed');
+    const first = await call(ctx, manualPaymentRequest(ctx, id, 20));
+    if (first.status !== 201) return verdict(false, 'initial partial=' + first.status);
+    const before = await manualPaymentEffects(ctx, id);
+    const draftBefore = await manualPaymentEffects(ctx, draftId);
+    const rejected = [];
+    for (const amount of [81, 0, -1, 1.001]) {
+      rejected.push(await call(ctx, manualPaymentRequest(ctx, id, amount)));
+    }
+    rejected.push(await call(ctx, manualPaymentRequest(ctx, draftId, 1)));
+    const foreign = await call(ctx, { ...manualPaymentRequest(ctx, id, 1), token: ctx.tokenB, org: ctx.orgB });
+    const invalidated = await call(ctx, { ...manualPaymentRequest(ctx, id, 1), token: ctx.f47Identity.accessToken });
+    const grants = await ctx.queryScratch(
+      'DELETE FROM "IDENTITY_ROLE_PERMISSIONS" rp USING "IDENTITY_ROLES" r, "IDENTITY_PERMISSIONS" p ' +
+      'WHERE rp.role_id = r.id AND rp.permission_id = p.id AND r.name = $1 AND p.resource = $2 AND p.action = $3 ' +
+      'RETURNING rp.id, rp.role_id, rp.permission_id', ['owner', 'finance', 'record-payment'],
+    );
+    let forbidden;
+    try {
+      forbidden = await call(ctx, manualPaymentRequest(ctx, id, 1));
+    } finally {
+      for (const row of grants) {
+        await ctx.queryScratch('INSERT INTO "IDENTITY_ROLE_PERMISSIONS" (id, role_id, permission_id) VALUES ($1, $2, $3)',
+          [row.id, row.role_id, row.permission_id]);
+      }
+    }
+    const denied = [...rejected, foreign, invalidated, forbidden];
+    const unchanged = JSON.stringify(before) === JSON.stringify(await manualPaymentEffects(ctx, id)) &&
+      JSON.stringify(draftBefore) === JSON.stringify(await manualPaymentEffects(ctx, draftId));
+    const ok = rejected.every((r) => r.status === 400) && foreign.status === 404 && invalidated.status === 401 &&
+      grants.length === 1 && forbidden.status === 403 && unchanged &&
+      denied.every((r) => !JSON.stringify(r.body ?? {}).includes(first.body.id));
+    return verdict(ok, 'denials=' + denied.map((r) => r.status).join('/') + '; unchanged=' + unchanged);
+  },
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Selection
 // ─────────────────────────────────────────────────────────────────────────────
