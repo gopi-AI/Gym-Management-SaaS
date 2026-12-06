@@ -1,0 +1,348 @@
+control-accepted-excess-typecheck
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=9
+
+control-accepted-excess
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t denies\ overpayment
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t denies overpayment
+
+FAIL src/finance/services/manual-settlement.integration.spec.ts (15.014 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ denies overpayment without committed effects (482 ms)
+
+  ● WP-04B manual payments on PostgreSQL › denies overpayment without committed effects
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"amount": "101.00", "branch_id": "<synthetic UUID>", "created_at": 2026-12-06T12:42:04.414Z, "gateway_reference": null, "gateway_response": null, "gateway_status": null, "id": "<synthetic UUID>", "idempotency_key": "<synthetic UUID>", "invoice_id": "<synthetic UUID>", "last_attempt_at": 2020-02-03T04:05:06.000Z, "last_failure_reason": null, "member_id": "<synthetic UUID>", "next_retry_at": null, "organization_id": "<synthetic UUID>", "payment_date": 2020-02-03T04:05:06.000Z, "payment_method": "cash", "retry_count": 0, "status": "succeeded", "transaction_id": null}
+
+      253 |       if (state === 'collected-money void') await pay(30);
+      254 |       const before = await snapshot(scope);
+    > 255 |       await expect(state === 'collected-money void' ? voidInvoice() : pay(state === 'overpayment' ? 101 : 1, { scope }))
+          |             ^
+      256 |         .rejects.toMatchObject({ status: 400 });
+      257 |       expect(await snapshot(scope)).toEqual(before);
+      258 |     },
+
+      at expect (../source/node_modules/expect/build/index.js:113:15)
+      at src/finance/services/manual-settlement.integration.spec.ts:255:13
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        15.417 s, estimated 16 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=16
+
+control-ambient-payment-totals-typecheck
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=9
+
+control-ambient-payment-totals
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t settles\ a\ sent\ invoice
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t settles a sent invoice
+
+FAIL src/finance/services/manual-settlement.integration.spec.ts (15.188 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ settles a sent invoice with a single payment and preserves matching replay (524 ms)
+
+  ● WP-04B manual payments on PostgreSQL › settles a sent invoice with a single payment and preserves matching replay
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "status": "paid",
+    +   "status": "partially_paid",
+        "subtotal": "100.00",
+        "tax_amount": "0.00",
+        "total_amount": "100.00",
+      }
+
+      153 |   async function expectState(status: string, amounts: string[], credited: string, outstanding: string) {
+      154 |     const state = await snapshot();
+    > 155 |     expect(state.invoice).toMatchObject({ status, total_amount: '100.00', subtotal: '100.00', tax_amount: '0.00' });
+          |                           ^
+      156 |     expect(state.invoice.paid_at === null).toBe(status !== 'paid');
+      157 |     expect(state.records.map(row => row.amount).sort()).toEqual([...amounts].sort());
+      158 |     const detail = await scoped(own.org, () => invoices.findOne(own.invoice));
+
+      at expectState (src/finance/services/manual-settlement.integration.spec.ts:155:27)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:221:20)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        15.625 s, estimated 16 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=16
+
+control-escaped-success-event-typecheck
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=9
+
+control-escaped-success-event
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t serializes\ 60\ then\ 50
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t serializes 60 then 50
+
+FAIL src/finance/services/manual-settlement.integration.spec.ts (15.179 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ serializes 60 then 50 against an opening payment of 0 (530 ms)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 60 then 50 against an opening payment of 0
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 20
+
+    @@ -1,8 +1,27 @@
+      Object {
+        "adjustments": Array [],
+    -   "events": Array [],
+    +   "events": Array [
+    +     Object {
+    +       "correlationId": "<synthetic UUID>",
+    +       "envelope": Object {
+    +         "correlationId": "<synthetic UUID>",
+    +         "eventId": "<synthetic UUID>",
+    +         "eventType": "PaymentSucceeded",
+    +         "eventVersion": "v1",
+    +         "occurredAt": "2026-12-06T12:42:54.847Z",
+    +         "organizationId": "<synthetic UUID>",
+    +         "payload": Object {
+    +           "amount": "60.00",
+    +           "invoiceId": "<synthetic UUID>",
+    +           "paymentDate": "2020-02-03T04:05:06.000Z",
+    +           "paymentId": "<synthetic UUID>",
+    +           "paymentMethod": "cash",
+    +         },
+    +       },
+    +     },
+    +   ],
+        "invoice": Invoice {
+          "branch_id": "<synthetic UUID>",
+          "created_at": 2026-12-06T12:42:54.678Z,
+          "due_date": 2026-12-20T12:42:54.678Z,
+          "id": "<synthetic UUID>",
+
+      320 |       void behind.catch(() => {});
+      321 |       await waitForInvoiceLock();
+    > 322 |       expect(await snapshot()).toEqual(before);
+          |                                ^
+      323 |     } finally {
+      324 |       release.release();
+      325 |       await Promise.allSettled([ahead, behind]);
+
+      at serialize (src/finance/services/manual-settlement.integration.spec.ts:322:32)
+      at src/finance/services/manual-settlement.integration.spec.ts:340:31
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        15.609 s, estimated 16 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=17
+
+control-no-invoice-lock-typecheck
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=12
+
+control-no-invoice-lock
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t serializes\ 60\ then\ 50
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t serializes 60 then 50
+
+FAIL src/finance/services/manual-settlement.integration.spec.ts (21.622 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ serializes 60 then 50 against an opening payment of 0 (6512 ms)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 60 then 50 against an opening payment of 0
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "invoice lock was observed"
+    Received: "invoice lock was not observed"
+
+      280 |       await delay(15);
+      281 |     } while (Date.now() < until);
+    > 282 |     expect('invoice lock was not observed').toBe('invoice lock was observed');
+          |                                             ^
+      283 |   }
+      284 |
+      285 |   async function serialize<T, U>(
+
+      at waitForInvoiceLock (src/finance/services/manual-settlement.integration.spec.ts:282:45)
+      at serialize (src/finance/services/manual-settlement.integration.spec.ts:321:7)
+      at src/finance/services/manual-settlement.integration.spec.ts:340:31
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        22.055 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=23
+
+control-partial-rejection-typecheck
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=20
+
+control-partial-rejection
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t accepts\ second\ and\ third
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t accepts second and third
+
+FAIL src/finance/services/manual-settlement.integration.spec.ts (15.61 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ accepts second and third fresh partials, then settles exactly with existing timestamps (510 ms)
+
+  ● WP-04B manual payments on PostgreSQL › accepts second and third fresh partials, then settles exactly with existing timestamps
+
+    BadRequestException: Invalid invoice transition from 'partially_paid' to 'partially_paid'
+
+      282 |       invoice.status === INVOICE_STATUS.PARTIALLY_PAID && nextStatus === INVOICE_STATUS.PARTIALLY_PAID;
+      283 |     if (continuedPartial || !allowed.includes(nextStatus)) {
+    > 284 |       throw new BadRequestException(
+          |             ^
+      285 |         `Invalid invoice transition from '${invoice.status}' to '${nextStatus}'`,
+      286 |       );
+      287 |     }
+
+      at PaymentsService.applySuccessfulPaymentToInvoice (src/finance/services/payments.service.ts:284:13)
+      at src/finance/services/payments.service.ts:197:9
+      at EntityManager.transaction (../source/src/entity-manager/EntityManager.ts:157:28)
+      at PaymentsService.recordForInvoice (src/finance/services/payments.service.ts:109:14)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:207:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        16.179 s, estimated 27 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=17
+
+control-premature-paid-typecheck
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=9
+
+control-premature-paid
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t accepts\ second\ and\ third
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t accepts second and third
+
+FAIL src/finance/services/manual-settlement.integration.spec.ts (15.592 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ accepts second and third fresh partials, then settles exactly with existing timestamps (563 ms)
+
+  ● WP-04B manual payments on PostgreSQL › accepts second and third fresh partials, then settles exactly with existing timestamps
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "status": "partially_paid",
+    +   "status": "paid",
+        "subtotal": "100.00",
+        "tax_amount": "0.00",
+        "total_amount": "100.00",
+      }
+
+      153 |   async function expectState(status: string, amounts: string[], credited: string, outstanding: string) {
+      154 |     const state = await snapshot();
+    > 155 |     expect(state.invoice).toMatchObject({ status, total_amount: '100.00', subtotal: '100.00', tax_amount: '0.00' });
+          |                           ^
+      156 |     expect(state.invoice.paid_at === null).toBe(status !== 'paid');
+      157 |     expect(state.records.map(row => row.amount).sort()).toEqual([...amounts].sort());
+      158 |     const detail = await scoped(own.org, () => invoices.findOne(own.invoice));
+
+      at expectState (src/finance/services/manual-settlement.integration.spec.ts:155:27)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:206:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        16.015 s, estimated 22 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=17
+
+control-reference
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t accepts\ second\ and\ third\|rechecks\ credits\ after\|denies\ overpayment\|serializes\ 60\ then\ 50\|settles\ a\ sent\ invoice
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t accepts second and third|rechecks credits after|denies overpayment|serializes 60 then 50|settles a sent invoice
+
+PASS src/finance/services/manual-settlement.integration.spec.ts (26.553 s)
+  WP-04B manual payments on PostgreSQL
+    ✓ accepts second and third fresh partials, then settles exactly with existing timestamps (915 ms)
+    ✓ settles a sent invoice with a single payment and preserves matching replay (422 ms)
+    ✓ denies overpayment without committed effects (632 ms)
+    ✓ serializes 60 then 50 against an opening payment of 0 (6644 ms)
+    ✓ rechecks credits after the invoice lock (438 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       25 skipped, 5 passed, 30 total
+Snapshots:   0 total
+Time:        26.963 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=0 DURATION_SECONDS=29
+
+control-stale-credit-validation-typecheck
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=11
+
+control-stale-credit-validation
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t rechecks\ credits\ after
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts -t rechecks credits after
+
+FAIL src/finance/services/manual-settlement.integration.spec.ts (15.315 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ rechecks credits after the invoice lock (551 ms)
+
+  ● WP-04B manual payments on PostgreSQL › rechecks credits after the invoice lock
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"amount": "80.00", "branch_id": "<synthetic UUID>", "created_at": 2026-12-06T12:40:38.072Z, "gateway_reference": null, "gateway_response": null, "gateway_status": null, "id": "<synthetic UUID>", "idempotency_key": "<synthetic UUID>", "invoice_id": "<synthetic UUID>", "last_attempt_at": 2020-02-03T04:05:06.000Z, "last_failure_reason": null, "member_id": "<synthetic UUID>", "next_retry_at": null, "organization_id": "<synthetic UUID>", "payment_date": 2020-02-03T04:05:06.000Z, "payment_method": "cash", "retry_count": 0, "status": "succeeded", "transaction_id": null}
+
+      355 |     const { ahead, behind } = await serialize(() => credit(30), () => pay(80), 'credit');
+      356 |     await expect(ahead).resolves.toHaveProperty('id');
+    > 357 |     await expect(behind).rejects.toMatchObject({ status: 400 });
+          |           ^
+      358 |     await expectState('sent', [], '30.00', '70.00');
+      359 |     await pay(70);
+      360 |     await expectState('paid', ['70.00'], '30.00', '0.00');
+
+      at expect (../source/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:357:11)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        15.715 s, estimated 16 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=17

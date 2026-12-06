@@ -205,3 +205,7 @@ The owner accepted WP-04A and explicitly authorized bounded WP-04B execution.
 | MP-10 | Preserve all 61 migrations and the existing manual endpoint, permission, DTO, response and event contract. |
 
 F-11 and F-22 remain OPEN at this policy checkpoint. ML-08 remains unresolved. OD-02, OD-03, OD-06 detailed retry provenance, the nine original provenance gaps and all 63 grant dispositions carry forward. Pilot and production remain **NO-GO**.
+
+### WP-04B verification outcome on 6 December 2026
+
+MP-01 through MP-10 passed or carry forward within their approved manual payment scope. F-11 manual successive-payment and exercised manual concurrency facets are remediated. Gateway settlement remains OPEN and F-11 overall remains PARTIAL. F-22, ML-08 and OD-06 detailed retry semantics remain separate. Pilot and production remain **NO-GO**. [Exact scope and verification](../wp04b-manual-payment-integrity-20261206/README.md)

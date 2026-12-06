@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-04B manual payment and invoice state integrity on 6 December 2026
+
+F-11 successive manual payments and the exercised manual invoice concurrency facets are remediated in the verified local candidate under MP-01 through MP-10. A new authorized payment may keep an invoice partially paid after the protected credit-adjusted calculation. The existing invoice lock, Model A, payment and outbox atomicity, paid timestamp, void protection and matching replay carry forward. The compiled gate passed 143 checks with zero failures or skips. All 141 preceding checks and 61 published migrations are preserved. [Implementation and verification](evidence/wp04b-manual-payment-integrity-20261206/README.md)
+
+F-11 overall remains PARTIAL with gateway settlement OPEN. F-22 stays OPEN and ML-08 remains unresolved. The scoped financial transaction and API checks passed. Campaign integration and transactional integrity remain PARTIAL. Database integrity and deployment/rollback readiness remain BLOCKED at release scope. Pilot and production remain **NO-GO**. Recommend separately authorized WP-04C1 for local payment identity and request binding after exact migration assessment. Currency compatibility remains a prerequisite for expanded gateway acceptance.
+
 ## WP-02E CRM conversion concurrency and domain idempotency on 6 December 2026
 
 F-08 is remediated within the verified local conversion scope under CC-01 through CC-15. Conversion locks the authorized lead before reading its inputs and preserves the published organization/lead index and WP-02B transaction. Repeated conversion returns the approved conflict. Existing independently authorized reads support lost-response reconciliation. CRM PATCH preserves converted-state ownership, and a measured concurrent first-use race led to a bounded local-ID allocator correction. The compiled API gate passed 141 checks with zero failures or skips. All 137 preceding checks and all 61 migration identities and hashes carry forward. [WP-02E verification](evidence/wp02e-crm-conversion-20261206/README.md)

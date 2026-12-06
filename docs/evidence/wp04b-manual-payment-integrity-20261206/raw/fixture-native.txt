@@ -1,0 +1,1 @@
+Copied and byte-compared the existing bcrypt binding into the isolated package installation. Native require passed.

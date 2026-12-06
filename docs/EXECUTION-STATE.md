@@ -1,5 +1,11 @@
 # Execution state
 
+## WP-04B local verification checkpoint on 6 December 2026
+
+Verified source commit `18b182674e0e7be3723d911eb7e818d5f7cedbe1` has tree `126dce9a03e6201c3705474c0840f905c223b5ac`. The accepted baseline reproduced rejection of a distinct second partial and complete local rollback. The candidate passed 30 dedicated PostgreSQL cases, seven behavioral fault controls and the required regression suites. The compiled HTTP gate passed **143 checks, zero failures, zero skips**. It retains all 141 prior definitions and order. All 61 published migrations and dependency resolutions carry forward. [Evidence and source identity](evidence/wp04b-manual-payment-integrity-20261206/README.md)
+
+The manual F-11 facets pass locally. F-11 overall remains PARTIAL. Gateway settlement, F-22, ML-08, F-21d, F-32, F-38 and F-46 retain their open dispositions. Preserve OD-02, OD-03, OD-06 detailed retry provenance, all nine unresolved original provenance entries and 63 grant decisions. Campaign transaction and API checks remain PARTIAL, and release database and deployment readiness remain BLOCKED. The earlier WP-02A timeout evidence remains unresolved. Recommend separately authorized WP-04C1, retaining currency compatibility as a prerequisite for expanded gateway acceptance. Pilot and production remain **NO-GO**.
+
 ## WP-02E local verification checkpoint on 6 December 2026
 
 F-08 is remediated in the verified local conversion candidate at source commit `afb1384f02a2f1a44d502729e02b5a4647b2fe1b`, tree `9ea8fae055a53f53a17a0b0eb7b8c0882707e6f6`. Four genuine baseline behaviors reproduced. The candidate passed 29 dedicated PostgreSQL conversion cases, the 36-case WP-02B transaction regression and the required surrounding suites. Nine behavioral controls detected their intended defects. The compiled HTTP gate passed **141 checks with zero failures and zero skips**. The 137 original checks carry forward in their original order, and all 61 published migrations match. [Evidence and source identity](evidence/wp02e-crm-conversion-20261206/README.md)

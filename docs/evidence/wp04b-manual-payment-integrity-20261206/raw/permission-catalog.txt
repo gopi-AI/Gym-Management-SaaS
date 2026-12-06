@@ -1,0 +1,36 @@
+COMMAND env DB_DATABASE=p003b2_wp04b EXPECTED_PG_SYSTEM_IDENTIFIER=7716114922062614562 node scripts/catalog-wp04b-fixture.cjs verify ../catalog-reference.json --fresh
+EXIT=0 DURATION_SECONDS=0
+{
+  "permissionRows": 77,
+  "migrationLedgerRows": 61,
+  "grantKeys": 57,
+  "roleDefinitions": [
+    [
+      "owner",
+      "Owner role",
+      true
+    ]
+  ],
+  "authorization": {
+    "grants": {
+      "count": 57,
+      "sha256": "979bf2961fa67ba879a5038a0a55a420c2db92d1d396531ab4a17937092a4470"
+    },
+    "roles": {
+      "count": 1,
+      "sha256": "6ea6c3238433a7e7ece8ac61c86f7ac61fdc8e9053232032464ee18003c5d79d"
+    },
+    "userRoles": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "memberships": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "users": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  }
+}
