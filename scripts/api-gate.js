@@ -2968,7 +2968,7 @@ check({
   id: 'membership-04',
   group: 'membership',
   title: 'seed a cancelled membership and an open-ended membership',
-  requires: ['orgA', 'memberA', 'planA', 'branchA'],
+  requires: ['tokenA', 'orgA', 'memberA', 'planA', 'branchA'],
   provides: ['membershipCancelled', 'membershipOpenEnded'],
   run: async (ctx) => {
     const cancelled = await ctx.queryScratch(
@@ -2978,12 +2978,16 @@ check({
        RETURNING id`,
       [ctx.orgA, ctx.memberA, ctx.planA, ctx.branchA],
     );
+    const fixture = await createEnrollmentMember(ctx, 'OpenEnded');
+    if (fixture.status !== 201 || !fixture.body?.id) {
+      return verdict(false, `open-ended fixture member creation=${fixture.status}`);
+    }
     const openEnded = await ctx.queryScratch(
       `INSERT INTO "MEMBERSHIPS_MEMBERSHIPS"
          (organization_id, member_id, plan_id, branch_id, status, start_date, end_date)
        VALUES ($1, $2, $3, $4, 'active', CURRENT_DATE, NULL)
        RETURNING id`,
-      [ctx.orgA, ctx.memberA, ctx.planA, ctx.branchA],
+      [ctx.orgA, fixture.body.id, ctx.planA, ctx.branchA],
     );
     const ok = cancelled.length === 1 && openEnded.length === 1;
     return verdict(
@@ -3905,6 +3909,149 @@ check({
       events[0].envelope.eventVersion === 'v1' && events[0].envelope.payload.membershipId === ctx.membershipA &&
       events[0].envelope.payload.cancellationDate === after.membership.cancelled_at?.toISOString();
     return verdict(ok, `foreign/invalidated/cancel/repeat/pause=${foreign.status}/${invalidated.status}/${cancel.status}/${repeat.status}/${pause.status}; history=${history.length}; events=${events.length}`);
+  },
+});
+
+function createEnrollmentMember(ctx, label, org = ctx.orgA, token = ctx.tokenA, branch = ctx.branchA) {
+  return call(ctx, {
+    method: 'POST', path: '/v1/members', org, token,
+    body: { branch_id: branch, first_name: 'Enrollment', last_name: label },
+  });
+}
+
+function enroll(ctx, memberId, fields = {}) {
+  return call(ctx, {
+    method: 'POST', path: '/v1/memberships', org: ctx.orgA, token: ctx.tokenA,
+    body: { member_id: memberId, plan_id: ctx.planA, branch_id: ctx.branchA, ...fields },
+  });
+}
+
+function actionOnEnrollment(ctx, id, action) {
+  return call(ctx, { method: 'POST', path: `/v1/memberships/${id}/${action}`, org: ctx.orgA, token: ctx.tokenA, body: {} });
+}
+
+async function saleEffects(ctx, memberId) {
+  const [snapshot] = await ctx.queryScratch(
+    `SELECT
+       (SELECT count(*)::int FROM "MEMBERSHIPS_MEMBERSHIPS" WHERE organization_id = $1 AND member_id = $2) AS memberships,
+       (SELECT count(*)::int FROM "MEMBERSHIPS_MEMBERSHIP_HISTORY" WHERE organization_id = $1 AND member_id = $2 AND transition = 'create') AS history,
+       (SELECT count(*)::int FROM "FINANCE_INVOICES" WHERE organization_id = $1 AND member_id = $2) AS invoices,
+       (SELECT count(*)::int FROM "FINANCE_INVOICE_ITEMS" i JOIN "FINANCE_INVOICES" f ON f.id = i.invoice_id
+          WHERE f.organization_id = $1 AND f.member_id = $2) AS items,
+       (SELECT last_invoice_number FROM "FINANCE_INVOICE_NUMBER_COUNTERS" WHERE organization_id = $1) AS counter,
+       (SELECT count(*)::int FROM shared.outbox
+          WHERE "eventType" IN ('MembershipStarted', 'InvoiceCreated') AND payload::jsonb->>'organizationId' = $1::text
+            AND payload::jsonb#>>'{payload,memberId}' = $2::text) AS events`,
+    [ctx.orgA, memberId],
+  );
+  return snapshot;
+}
+
+check({
+  id: 'membership-enroll-01',
+  group: 'membership',
+  title: 'first paid sale commits one set of effects and duplicate sale preserves it',
+  requires: ['tokenA', 'orgA', 'planA', 'branchA'],
+  provides: ['slotMember'],
+  run: async (ctx) => {
+    const member = await createEnrollmentMember(ctx, 'Paid');
+    if (member.status !== 201 || !member.body?.id) return verdict(false, `fixture member=${member.status}`);
+    const id = member.body.id;
+    const before = await saleEffects(ctx, id);
+    const first = await enroll(ctx, id);
+    const committed = await saleEffects(ctx, id);
+    const duplicate = await enroll(ctx, id);
+    const after = await saleEffects(ctx, id);
+    const ok = first.status === 201 && first.body?.status === 'active' &&
+      duplicate.status === 409 && hasFragment(duplicate, 'Member already has an active membership') &&
+      committed.memberships === 1 && committed.history === 1 && committed.invoices === 1 &&
+      committed.items === 1 && committed.counter === (before.counter ?? 0) + 1 && committed.events === 2 &&
+      JSON.stringify(committed) === JSON.stringify(after);
+    return verdict(ok, `first/duplicate=${first.status}/${duplicate.status}; committed=${JSON.stringify(committed)}`, ok ? { slotMember: id } : undefined);
+  },
+});
+
+check({
+  id: 'membership-enroll-02',
+  group: 'membership',
+  title: 'branches and plans share one active slot and foreign members are refused',
+  requires: ['tokenA', 'tokenB', 'orgA', 'orgB', 'branchA', 'branchA2', 'branchB', 'planA', 'slotMember'],
+  run: async (ctx) => {
+    const plan = await call(ctx, {
+      method: 'POST', path: '/v1/membership-plans', token: ctx.tokenA, org: ctx.orgA,
+      body: { name: 'Alternate slot plan', price: '0.00', currency: 'USD', billing_period: 'monthly', duration_days: 30 },
+    });
+    const member = await createEnrollmentMember(ctx, 'ForeignSlot', ctx.orgB, ctx.tokenB, ctx.branchB);
+    if (plan.status !== 201 || !plan.body?.id || member.status !== 201 || !member.body?.id) {
+      return verdict(false, `plan/member fixtures=${plan.status}/${member.status}`);
+    }
+    const before = await saleEffects(ctx, ctx.slotMember);
+    const otherPlan = await enroll(ctx, ctx.slotMember, { plan_id: plan.body.id });
+    const otherBranch = await enroll(ctx, ctx.slotMember, { branch_id: ctx.branchA2 });
+    const foreignBranch = await enroll(ctx, ctx.slotMember, { branch_id: ctx.branchB });
+    const foreignMember = await enroll(ctx, member.body.id);
+    const after = await saleEffects(ctx, ctx.slotMember);
+    const foreignEffects = await saleEffects(ctx, member.body.id);
+    const ok = otherPlan.status === 409 && otherBranch.status === 409 &&
+      foreignBranch.status === 400 && foreignMember.status === 400 &&
+      JSON.stringify(before) === JSON.stringify(after) && foreignEffects.memberships === 0 && foreignEffects.events === 0;
+    return verdict(ok, `plan/branch/foreign branch/foreign member=${otherPlan.status}/${otherBranch.status}/${foreignBranch.status}/${foreignMember.status}`);
+  },
+});
+
+check({
+  id: 'membership-enroll-03',
+  group: 'membership',
+  title: 'occupied slots block resume and unfreeze with their state, dates and effects preserved',
+  requires: ['tokenA', 'orgA', 'branchA', 'planA'],
+  run: async (ctx) => {
+    const member = await createEnrollmentMember(ctx, 'PausedFrozen');
+    if (member.status !== 201 || !member.body?.id) return verdict(false, `fixture member=${member.status}`);
+    const first = await enroll(ctx, member.body.id);
+    if (first.status !== 201) return verdict(false, `first fixture sale=${first.status}`);
+    const paused = await actionOnEnrollment(ctx, first.body.id, 'pause');
+    const second = await enroll(ctx, member.body.id);
+    if (second.status !== 201) return verdict(false, `second fixture sale=${second.status}`);
+    const frozen = await actionOnEnrollment(ctx, second.body.id, 'freeze');
+    const occupying = await enroll(ctx, member.body.id);
+    if (occupying.status !== 201) return verdict(false, `occupying sale=${occupying.status}`);
+    const snapshot = async () => [
+      await ctx.queryScratch('SELECT * FROM "MEMBERSHIPS_MEMBERSHIPS" WHERE id IN ($1, $2) ORDER BY id', [first.body.id, second.body.id]),
+      await membershipLifecycleEffects(ctx, first.body.id),
+      await membershipLifecycleEffects(ctx, second.body.id),
+      await saleEffects(ctx, member.body.id),
+    ];
+    const before = await snapshot();
+    const resume = await actionOnEnrollment(ctx, first.body.id, 'resume');
+    const unfreeze = await actionOnEnrollment(ctx, second.body.id, 'unfreeze');
+    const after = await snapshot();
+    return verdict(paused.status === 200 && frozen.status === 200 && resume.status === 409 && unfreeze.status === 409 &&
+      JSON.stringify(before) === JSON.stringify(after), `pause/freeze/resume/unfreeze=${paused.status}/${frozen.status}/${resume.status}/${unfreeze.status}`);
+  },
+});
+
+check({
+  id: 'membership-enroll-04',
+  group: 'membership',
+  title: 'terminal release permits a future sale which reserves the active slot immediately',
+  requires: ['tokenA', 'orgA', 'branchA', 'planA'],
+  run: async (ctx) => {
+    const member = await createEnrollmentMember(ctx, 'TerminalReuse');
+    if (member.status !== 201 || !member.body?.id) return verdict(false, `fixture member=${member.status}`);
+    const first = await enroll(ctx, member.body.id);
+    if (first.status !== 201) return verdict(false, `fixture sale=${first.status}`);
+    const cancelled = await actionOnEnrollment(ctx, first.body.id, 'cancel');
+    const future = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    const newSale = await enroll(ctx, member.body.id, { start_date: future });
+    const denied = await enroll(ctx, member.body.id);
+    const rows = await ctx.queryScratch(
+      'SELECT status, start_date FROM "MEMBERSHIPS_MEMBERSHIPS" WHERE organization_id = $1 AND member_id = $2 ORDER BY status',
+      [ctx.orgA, member.body.id],
+    );
+    return verdict(cancelled.status === 200 && newSale.status === 201 && newSale.body?.status === 'active' &&
+      newSale.body?.start_date === future && denied.status === 409 && rows.length === 2 &&
+      rows[0].status === 'active' && rows[1].status === 'cancelled',
+    `cancel/future/duplicate=${cancelled.status}/${newSale.status}/${denied.status}; rows=${rows.length}`);
   },
 });
 

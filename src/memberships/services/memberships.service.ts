@@ -6,8 +6,9 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { Repository, DataSource, LessThanOrEqual, MoreThan, IsNull, Or, FindOptionsOrder } from 'typeorm';
-import { Membership } from '../entities/membership.entity';
+import { Repository, DataSource, EntityManager, LessThanOrEqual, MoreThan, IsNull, Or, FindOptionsOrder } from 'typeorm';
+import { ACTIVE_MEMBERSHIP_INDEX, Membership } from '../entities/membership.entity';
+import { Member } from '../../members/entities/member.entity';
 import { MembershipHistory } from '../entities/membership-history.entity';
 import { MembershipPlan } from '../entities/membership-plan.entity';
 import { MembershipDiscount } from '../entities/membership-discount.entity';
@@ -54,6 +55,17 @@ const MEMBERSHIP_STATUS = {
 } as const;
 
 type MembershipStatus = (typeof MEMBERSHIP_STATUS)[keyof typeof MEMBERSHIP_STATUS];
+
+const ACTIVE_MEMBERSHIP_CONFLICT = 'Member already has an active membership';
+
+function rethrowActiveSlotConflict(error: unknown): never {
+  const failure = error as { constraint?: string; driverError?: { constraint?: string } };
+  const constraint = failure?.driverError?.constraint ?? failure?.constraint;
+  if (isUniqueViolation(error) && constraint === ACTIVE_MEMBERSHIP_INDEX) {
+    throw new ConflictException(ACTIVE_MEMBERSHIP_CONFLICT);
+  }
+  throw error;
+}
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   [MEMBERSHIP_STATUS.ACTIVE]: [MEMBERSHIP_STATUS.PAUSED, MEMBERSHIP_STATUS.FROZEN, MEMBERSHIP_STATUS.CANCELLED, MEMBERSHIP_STATUS.EXPIRED],
@@ -282,16 +294,28 @@ export class MembershipsService {
     return resource;
   }
 
-  private async ensureMemberBelongsToOrg(memberId: string, organizationId: string): Promise<void> {
-    const result = await this.dataSource
-      .createQueryBuilder()
-      .select('1')
-      .from('MEMBERS_MEMBERS', 'm')
-      .where('m.id = :id AND m.organization_id = :orgId AND m.is_active = :active', {
-        id: memberId, orgId: organizationId, active: true,
-      })
-      .getRawOne();
-    if (!result) throw new BadRequestException('Member not found or does not belong to the authorized organization');
+  private async lockSlotOwner(
+    manager: EntityManager, organizationId: string, memberId: string, activeOnly: boolean,
+  ): Promise<void> {
+    const member = await manager.getRepository(Member).findOne({
+      select: { id: true },
+      where: { id: memberId, organization_id: organizationId, ...(activeOnly ? { is_active: true } : {}) },
+      // Serialize slot acquirers while allowing the foreign-key key-share
+      // checks of existing membership-first writers.
+      lock: { mode: 'for_no_key_update' },
+    });
+    if (member) return;
+    if (activeOnly) throw new BadRequestException('Member not found or does not belong to the authorized organization');
+    throw new NotFoundException('Membership not found');
+  }
+
+  private async assertActiveSlotAvailable(
+    repository: Repository<Membership>, organizationId: string, memberId: string,
+  ): Promise<void> {
+    const occupied = await repository.existsBy({
+      organization_id: organizationId, member_id: memberId, status: MEMBERSHIP_STATUS.ACTIVE,
+    });
+    if (occupied) throw new ConflictException(ACTIVE_MEMBERSHIP_CONFLICT);
   }
 
   async findAll(query: QueryMembershipDto): Promise<{ data: Membership[]; total: number; page: number; limit: number }> {
@@ -712,21 +736,20 @@ export class MembershipsService {
   async create(dto: CreateMembershipDto): Promise<Membership> {
     const organizationId = await this.resolveAuthorizedOrg();
     const userId = await this.tenantContextService.getCurrentUserId();
-    await this.ensureMemberBelongsToOrg(dto.member_id, organizationId);
-    const plan = await this.ensureResourceBelongsToOrg(this.planRepository, dto.plan_id, organizationId, 'Membership plan', true);
-    if (dto.branch_id) {
-      const ok = await this.tenantContextService.validateBranchAccess(organizationId, dto.branch_id);
-      if (!ok) throw new BadRequestException('Branch does not belong to the authorized organization');
-    }
-    const existingActive = await this.membershipRepository.findOne({
-      where: { member_id: dto.member_id, organization_id: organizationId, status: MEMBERSHIP_STATUS.ACTIVE } as any,
-    });
-    if (existingActive) throw new ConflictException('Member already has an active membership');
-    const startDate = dto.start_date || new Date().toISOString().split('T')[0];
-    const endDate = dto.end_date || this.calculateEndDate(startDate, plan.duration_days);
     return this.dataSource.transaction(async (manager) => {
+      await this.lockSlotOwner(manager, organizationId, dto.member_id, true);
+      const plan = await this.ensureResourceBelongsToOrg(
+        manager.getRepository(MembershipPlan), dto.plan_id, organizationId, 'Membership plan', true,
+      );
+      if (dto.branch_id) {
+        const ok = await this.tenantContextService.validateBranchAccess(organizationId, dto.branch_id, manager);
+        if (!ok) throw new BadRequestException('Branch does not belong to the authorized organization');
+      }
       const membershipRepo = manager.getRepository(Membership);
       const historyRepo = manager.getRepository(MembershipHistory);
+      await this.assertActiveSlotAvailable(membershipRepo, organizationId, dto.member_id);
+      const startDate = dto.start_date || new Date().toISOString().split('T')[0];
+      const endDate = dto.end_date || this.calculateEndDate(startDate, plan.duration_days);
       const membership = membershipRepo.create({
         member_id: dto.member_id, plan_id: dto.plan_id,
         branch_id: dto.branch_id || undefined, organization_id: organizationId,
@@ -763,7 +786,7 @@ export class MembershipsService {
         // means loosening `addDiscount`'s precondition), and deleting this
         // read would prejudge that. Do not read its presence as evidence that
         // sale-time discounts work.
-        const discount = await this.discountRepository.findOne({
+        const discount = await manager.getRepository(MembershipDiscount).findOne({
           where: {
             membership_id: saved.id,
             organization_id: organizationId,
@@ -800,7 +823,7 @@ export class MembershipsService {
         manager,                                                 // transaction-scoped: event commits/rolls back with the membership
       );
       return saved;
-    });
+    }).catch(rethrowActiveSlotConflict);
   }
 
   async update(id: string, dto: UpdateMembershipDto): Promise<Membership> {
@@ -917,14 +940,28 @@ export class MembershipsService {
       const membershipRepo = manager.getRepository(Membership);
       const historyRepo = manager.getRepository(MembershipHistory);
       const scope = { id, organization_id: organizationId };
-      // Match the lock order used by expiry and extension. A waiting request
-      // must validate the status and dates committed by the previous writer.
-      const membership = await membershipRepo.findOne({ where: scope, lock: { mode: 'pessimistic_write' } });
+      const acquiringSlot = targetStatus === MEMBERSHIP_STATUS.ACTIVE;
+      let memberId: string | undefined;
+      if (acquiringSlot) {
+        // Use the scoped lookup only to identify the parent. Revalidate the
+        // target after taking the parent lock, then the membership lock.
+        const target = await membershipRepo.findOneBy(scope);
+        if (!target) throw new NotFoundException('Membership not found');
+        memberId = target.member_id;
+        await this.lockSlotOwner(manager, organizationId, memberId, false);
+      }
+      const membership = await membershipRepo.findOne({
+        where: { ...scope, ...(memberId === undefined ? {} : { member_id: memberId }) },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!membership) throw new NotFoundException('Membership not found');
       const currentStatus = membership.status;
       if (!VALID_TRANSITIONS[currentStatus]?.includes(targetStatus) ||
           (requiredSource !== undefined && currentStatus !== requiredSource)) {
         throw new BadRequestException(`Invalid transition from '${currentStatus}' to '${targetStatus}'`);
+      }
+      if (acquiringSlot) {
+        await this.assertActiveSlotAvailable(membershipRepo, organizationId, membership.member_id);
       }
       const transitionName = TRANSITION_NAMES[`${currentStatus}->${targetStatus}`] || targetStatus;
       const updates: Partial<Membership> = { status: targetStatus };
@@ -970,7 +1007,7 @@ export class MembershipsService {
         );
       }
       return membershipRepo.findOneByOrFail(scope);
-    });
+    }).catch(rethrowActiveSlotConflict);
   }
 
   async pause(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.PAUSED as MembershipStatus, dto); }

@@ -109,7 +109,7 @@ describe('migration loader contract', () => {
 
   it('loads the published migration history without source changes', () => {
     const manifest = readFileSync(join(__dirname, 'published-migrations.sha256'), 'utf8');
-    expect(manifest.trim().split('\n').length).toBeGreaterThanOrEqual(58);
+    expect(manifest.trim().split('\n').length).toBeGreaterThanOrEqual(61);
     validatePublished(records, manifest);
   });
 

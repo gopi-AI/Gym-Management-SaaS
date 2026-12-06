@@ -7,7 +7,8 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { MembershipsService, NON_TERMINAL_STATUSES, MEMBERSHIP_DISCOUNT_TIE_BREAK_ORDER } from './memberships.service';
-import { Membership } from '../entities/membership.entity';
+import { ACTIVE_MEMBERSHIP_INDEX, Membership } from '../entities/membership.entity';
+import { Member } from '../../members/entities/member.entity';
 import { MembershipHistory } from '../entities/membership-history.entity';
 import { MembershipPlan } from '../entities/membership-plan.entity';
 import { MembershipDiscount } from '../entities/membership-discount.entity';
@@ -63,6 +64,7 @@ function plusCalendarDays(dateOnly: string, days: number): string {
 
 describe('MembershipsService', () => {
   let service: MembershipsService;
+  let mockMemberRepo: Record<string, jest.Mock>;
   let mockMembershipRepo: Record<string, jest.Mock>;
   let mockPlanRepo: Record<string, jest.Mock>;
   let mockHistoryRepo: Record<string, jest.Mock>;
@@ -93,7 +95,10 @@ describe('MembershipsService', () => {
       getMany: jest.fn().mockResolvedValue([]),
     };
 
+    mockMemberRepo = { findOne: jest.fn().mockResolvedValue({ id: 'member-1' }) };
     mockMembershipRepo = {
+      existsBy: jest.fn().mockResolvedValue(false),
+      findOneBy: jest.fn().mockResolvedValue({ member_id: 'member-1' }),
       findAndCount: jest.fn(),
       findOne: jest.fn(),
       findOneByOrFail: jest.fn((where) => mockMembershipRepo.findOne({ where })),
@@ -150,6 +155,7 @@ describe('MembershipsService', () => {
       transaction: jest.fn().mockImplementation(async (cb: Function) => {
         const manager = {
           getRepository: jest.fn().mockImplementation((repo: any) => {
+            if (repo === Member) return mockMemberRepo;
             if (repo === Membership) return mockMembershipRepo;
             if (repo === MembershipHistory) return mockHistoryRepo;
             if (repo === MembershipPlan) return mockPlanRepo;
@@ -709,9 +715,20 @@ describe('MembershipsService', () => {
     });
 
     it('should throw ConflictException if member already has an active membership', async () => {
-      mockMembershipRepo.findOne.mockResolvedValue({ id: 'existing' });
+      mockMembershipRepo.existsBy.mockResolvedValue(true);
       await expect(service.create(createDto)).rejects.toThrow(ConflictException);
       expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [ACTIVE_MEMBERSHIP_INDEX, true],
+      ['UQ_finance_invoice_number_counters_org', false],
+    ])('translates only the active-slot unique violation after rollback (%s)', async (constraint, conflict) => {
+      const failure = { driverError: { code: '23505', constraint } };
+      mockDataSource.transaction.mockRejectedValueOnce(failure);
+      const operation = expect(service.create(createDto));
+      if (conflict) await operation.rejects.toThrow('Member already has an active membership');
+      else await operation.rejects.toBe(failure);
     });
 
     it('generates the sale invoice inside the membership transaction', async () => {
@@ -807,12 +824,7 @@ describe('MembershipsService', () => {
 
     it('should throw BadRequestException if member does not belong to org and emit no event', async () => {
       mockMembershipRepo.findOne.mockResolvedValue(null);
-      mockDataSource.createQueryBuilder = jest.fn(() => ({
-        select: jest.fn().mockReturnThis(),
-        from: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        getRawOne: jest.fn().mockResolvedValue(null),
-      }));
+      mockMemberRepo.findOne.mockResolvedValue(null);
       await expect(service.create(createDto)).rejects.toThrow(BadRequestException);
       expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
     });

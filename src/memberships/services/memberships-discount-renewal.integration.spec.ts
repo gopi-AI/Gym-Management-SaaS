@@ -127,6 +127,12 @@ describeIntegration('MembershipsService renewal applies an active discount (real
     threeRowMembership: randomUUID(),
     tieIdMembership: randomUUID(),
   };
+  // These independently exercised memberships each need their own active slot.
+  const fixtureMembers = {
+    threeRowMembership: randomUUID(),
+    tieIdMembership: randomUUID(),
+  };
+
 
   beforeAll(async () => {
     dataSource = new DataSource({
@@ -159,6 +165,11 @@ describeIntegration('MembershipsService renewal applies an active discount (real
       global_uuid: randomUUID(), local_id: 1,
       first_name: 'Discount', last_name: 'Renewal', tax_exempt: false,
     });
+    await dataSource.getRepository(Member).save(Object.values(fixtureMembers).map((id, index) => ({
+      id, organization_id: ids.organization, branch_id: ids.branch,
+      global_uuid: randomUUID(), local_id: index + 2, first_name: 'Slot', last_name: 'Fixture',
+    })));
+
     await dataSource.getRepository(MembershipPlan).save({
       id: ids.plan, organization_id: ids.organization, name: 'Monthly Standard',
       price: PLAN_PRICE, currency: 'USD', billing_period: 'monthly', duration_days: 30,
@@ -181,9 +192,10 @@ describeIntegration('MembershipsService renewal applies an active discount (real
     // --- D2 follow-up: overlapping in-force rows, seen through the real service.
     // Both memberships are deliberately NOT due for this suite's scan (`TODAY` is
     // '2026-02-01'), so the assertions of the scan test above cannot see them.
-    for (const membershipId of [ids.threeRowMembership, ids.tieIdMembership]) {
+    for (const key of ['threeRowMembership', 'tieIdMembership'] as const) {
+      const membershipId = ids[key];
       await dataSource.getRepository(Membership).save({
-        id: membershipId, organization_id: ids.organization, member_id: ids.member,
+        id: membershipId, organization_id: ids.organization, member_id: fixtureMembers[key],
         plan_id: ids.plan, branch_id: ids.branch, status: 'active',
         start_date: '2026-01-01', end_date: TIE_BREAK_RENEWAL_DATE,
         renewal_date: TIE_BREAK_RENEWAL_DATE,
