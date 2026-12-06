@@ -186,3 +186,22 @@ F-08 remains PARTIAL at this policy checkpoint. Prior approvals, OD-02, OD-03, a
 ### WP-02E verification outcome on 6 December 2026
 
 CC-01 through CC-14 passed or were retained within their applicable local scope. CC-11 applied after the cold-counter defect reproduced. CC-15 governs later coordinated rollout and recovery. F-08 is remediated for lifetime conversion uniqueness, concurrent conversion, approved repeat conflict and converted-state ownership. Lost-response reconciliation uses existing separately authorized reads. Exact response replay, historical record correction, event contract F-21d and operational execution retain their separate dispositions. Prior approvals, OD-02, OD-03, the nine original provenance gaps and the 63 grant decisions carry forward. Pilot and production remain **NO-GO**. [Verification and scope](../wp02e-crm-conversion-20261206/README.md)
+
+## WP-04B manual payment owner decisions on 6 December 2026
+
+The owner accepted WP-04A and explicitly authorized bounded WP-04B execution.
+
+| Decision | Approved disposition |
+| --- | --- |
+| MP-01 | Accept successive distinct valid manual payments. Distinguish a new payment, existing replay, and a status-only no-op. |
+| MP-02 | Preserve new manual payment eligibility on sent and partially paid invoices. Reject draft, paid and void. Preserve the existing replay path. |
+| MP-03 | Permit a genuine manual settlement to retain partially paid when the credit-adjusted balance is positive. Preserve the global state table and gateway behavior. |
+| MP-04 | Settle to paid at zero receivable with existing payment dates and paid-at semantics. Credit issuance alone leaves status unchanged. |
+| MP-05 | Preserve positive amounts, supported precision, the outstanding ceiling and the collected-money void guard. |
+| MP-06 | Preserve Model A balances, separate refunds, existing totals, tax, currency and rounding. |
+| MP-07 | Retain scoped invoice-row locking and compute eligibility and settlement from authoritative totals under that lock. |
+| MP-08 | Commit payment, invoice effects and PaymentSucceeded.v1 atomically on the same manager. |
+| MP-09 | Preserve existing matching replay. Scope and payload binding, concurrency and provider identity remain separately gated under F-22. |
+| MP-10 | Preserve all 61 migrations and the existing manual endpoint, permission, DTO, response and event contract. |
+
+F-11 and F-22 remain OPEN at this policy checkpoint. ML-08 remains unresolved. OD-02, OD-03, OD-06 detailed retry provenance, the nine original provenance gaps and all 63 grant dispositions carry forward. Pilot and production remain **NO-GO**.
