@@ -158,3 +158,27 @@ F-07 remains OPEN at this policy checkpoint. F-06 remains remediated within WP-0
 ### WP-02D verification outcome on 6 December 2026
 
 Model A and MC-01 through MC-11 passed within their applicable local implementation and scratch verification scope. MC-12 governs later operational approval. F-07 is remediated in the verified local candidate and F-06 remediation carries forward. The 61-migration history and the 137-check HTTP gate are recorded in the checkpoint. Production data compatibility, writer coordination and rollout remain separately gated. [WP-02D verification](../wp02d-membership-creation-20261206/README.md)
+
+## WP-02E CRM conversion owner decisions on 6 December 2026
+
+The owner accepted the read-only assessment and authorized bounded implementation and verification under **EXECUTE — WP-02E: CRM Conversion Concurrency, Domain Idempotency and State Integrity**.
+
+| Decision | Approved disposition |
+| --- | --- |
+| CC-01 | One lifetime conversion per organization and lead. Member updates or deactivation leave the conversion in place. |
+| CC-02 | Retain the published `UQ_crm_conversions_org_lead` index and its scope. |
+| CC-03 | Preserve the existing route, permission, 201 response, eligible source states, branch rules, member creation, null membership reference and events. Trial membership remains deferred. |
+| CC-04 | Serialize on the scoped lead before dependent writes. A waiter rechecks committed state and may proceed after rollback. |
+| CC-05 | Keep 409 and “Lead has already been converted” for repeats. Translate only a 23505 from the published conversion index after rollback. Keep unrelated errors distinguishable. |
+| CC-06 | Use existing separately authorized reads for lost-response reconciliation. Exact HTTP replay and request-key infrastructure remain separately scoped. |
+| CC-07 | Conversion uses the locked lead snapshot and serializes with PATCH. Later lead edits leave the member data intact. |
+| CC-08 | Dedicated conversion owns entry into converted. PATCH cannot manufacture conversions, reopen converted leads or change status on linked inconsistent records. Preserve permitted non-status edits and explicit unchanged status. |
+| CC-09 | Preserve active-contact refusal and member creation. Existing-member association, customer deduplication and merges remain separate. |
+| CC-10 | Preserve inconsistent historical records and refuse reconversion with a generic conflict. Historical inspection and repair remain separately gated. |
+| CC-11 | Correct member local-ID initialization only if the distinct-lead first-use race is reproduced. Preserve existing scope, numbering and transaction participation. |
+| CC-12 | Keep the counter, member, conversion link, lead and both outbox rows in the WP-02B transaction. Delivery remains at least once. |
+| CC-13 | Preserve shipped MEMBER_CREATED.v1 and MemberConverted.v1 contracts. F-21d remains open. |
+| CC-14 | Preserve all 61 migrations. WP-02E has no migration. |
+| CC-15 | Coordinate conversion and PATCH writers and drain older conversions before changing lock order. Keep the index and restore business and outbox records consistently. Operational execution remains separate. |
+
+F-08 remains PARTIAL at this policy checkpoint. Prior approvals, OD-02, OD-03, all nine original provenance gaps and all 63 role-grant decisions carry forward. Pilot and production remain **NO-GO**.
