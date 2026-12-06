@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-02D membership creation and active-slot integrity on 6 December 2026
+
+F-07 is remediated within the verified local Model A candidate under MC-01 through MC-12. Create, resume and unfreeze serialize on the scoped member row, and one forward PostgreSQL partial unique index enforces the active slot across plans and branches. The local gate passed 137 checks and retained all 133 preceding checks. All 60 published migrations are preserved in the 61-entry history. [Implementation and verification](evidence/wp02d-membership-creation-20261206/README.md)
+
+The membership writer facet of R03 and the bounded sale atomicity facet of R23 pass locally. The broader transactional and API integration release gates remain PARTIAL. Database integrity and deployment/rollback readiness remain BLOCKED at release scope. Production duplicate inventory, F-22 finance follow-up, in-flight renewal reconciliation and existing owner decisions remain separately gated. Pilot and production remain **NO-GO**. Recommend WP-02E for remaining F-08 CRM conversion concurrency and request idempotency, subject to separate assessment and authorization.
+
 ## WP-02C membership lifecycle concurrency on 6 December 2026
 
 F-06 is remediated in the verified local candidate. Under ML-01 through ML-10, each lifecycle action validates the current organization-scoped membership under a row lock and commits the change, history and required outbox event together. Resume requires a paused membership and unfreeze requires a frozen membership. Distinct route permissions and existing effective-date rules carry forward. The original OD-04 approval provenance remains unresolved. [Implementation and verification](evidence/wp02c-membership-lifecycle-20261205/README.md)

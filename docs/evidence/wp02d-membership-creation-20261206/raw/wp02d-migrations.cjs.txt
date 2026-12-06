@@ -1,0 +1,84 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { DataSource } = require('typeorm');
+const { AppDataSource } = require('./src/data-source.ts');
+const names = ['wp02d_compatible', 'wp02d_duplicate', 'wp02d_ddl_failure'];
+const index = 'UQ_memberships_org_member_active';
+
+async function snapshot(connection) {
+  const [ledger, rows, footprint] = await Promise.all([
+    connection.query('SELECT id, timestamp, name FROM typeorm_migrations ORDER BY id'),
+    connection.query('SELECT * FROM "MEMBERSHIPS_MEMBERSHIPS" ORDER BY id'),
+    connection.query('SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = \'public\' AND tablename = \'MEMBERSHIPS_MEMBERSHIPS\' ORDER BY indexname'),
+  ]);
+  return { ledger, rows, footprint };
+}
+
+async function seed(connection, duplicate) {
+  const [org] = await connection.query(
+    'INSERT INTO "TENANCY_ORGANIZATIONS" (name, timezone, locale, currency) VALUES (\'Migration fixture\',\'UTC\',\'en-US\',\'USD\') RETURNING id',
+  );
+  const [branch] = await connection.query(
+    'INSERT INTO "TENANCY_BRANCHES" (organization_id, name, address, phone) VALUES ($1,\'Fixture\',\'Fixture street\',\'5550100\') RETURNING id',
+    [org.id],
+  );
+  const [member] = await connection.query(
+    'INSERT INTO "MEMBERS_MEMBERS" (organization_id, branch_id, local_id, global_uuid, first_name, last_name) VALUES ($1,$2,1,$3,\'Fixture\',\'Member\') RETURNING id',
+    [org.id, branch.id, randomUUID()],
+  );
+  const statuses = ['active', 'paused', 'frozen', 'cancelled', 'expired', ...(duplicate ? ['active'] : [])];
+  for (const status of statuses) {
+    await connection.query(
+      'INSERT INTO "MEMBERSHIPS_MEMBERSHIPS" (organization_id, member_id, branch_id, status) VALUES ($1,$2,$3,$4)',
+      [org.id, member.id, branch.id, status],
+    );
+  }
+}
+
+async function verify(database) {
+  const writer = await new DataSource({ ...AppDataSource.options, database, logging: false }).initialize();
+  const observer = await new DataSource({ ...AppDataSource.options, database, logging: false }).initialize();
+  try {
+    const duplicate = database === 'wp02d_duplicate';
+    const ddlFailure = database === 'wp02d_ddl_failure';
+    await seed(writer, duplicate);
+    if (ddlFailure) {
+      await writer.query(`CREATE FUNCTION wp02d_fail_index() RETURNS event_trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          IF EXISTS (SELECT 1 FROM pg_event_trigger_ddl_commands() WHERE object_identity = 'public."UQ_memberships_org_member_active"')
+          THEN RAISE EXCEPTION 'WP-02D controlled DDL failure after index build';
+          END IF;
+        END;
+      $$;
+      CREATE EVENT TRIGGER wp02d_fail_index ON ddl_command_end WHEN TAG IN ('CREATE INDEX')
+      EXECUTE FUNCTION wp02d_fail_index();`);
+    }
+    const before = await snapshot(observer);
+    assert.equal(before.ledger.length, 60);
+    if (duplicate || ddlFailure) {
+      await assert.rejects(writer.runMigrations(), duplicate ? /Duplicate active memberships/ : /controlled DDL failure/);
+      assert.deepEqual(await snapshot(observer), before);
+      console.log(`${database}: expected failure, ${before.rows.length} memberships, index footprint and 60 ledger rows preserved`);
+    } else {
+      assert.deepEqual((await writer.runMigrations()).map(m => m.name), ['EnforceActiveMembershipSlot1796515200000']);
+      const after = await snapshot(observer);
+      assert.deepEqual(after.ledger.slice(0, 60), before.ledger);
+      assert.equal(after.ledger.length, 61);
+      assert.deepEqual(after.rows, before.rows);
+      const created = after.footprint.find(item => item.indexname === index);
+      assert.match(created.indexdef, /CREATE UNIQUE INDEX.*organization_id, member_id.*WHERE.*status.*active/);
+      assert.deepEqual(await writer.runMigrations(), []);
+      await assert.rejects(writer.undoLastMigration(), /active membership slot index must be preserved/);
+      assert.deepEqual(await snapshot(observer), after);
+      console.log(`${database}: 60 to 61, ${after.rows.length} rows preserved, repeat no-op, destructive revert refused`);
+    }
+  } finally {
+    await observer.destroy();
+    await writer.destroy();
+  }
+}
+
+(async () => {
+  for (const database of names) await verify(database);
+})().catch(error => { console.error(error); process.exitCode = 1; });

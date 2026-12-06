@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+source ./testenv
+cd variant
+service=src/memberships/services/memberships.service.ts
+spec=src/memberships/services/memberships-active-slot.integration.spec.ts
+pgid=$(cat ../pg.id)
+db=gym_test_wp02d_controls
+restore_db() {
+  docker exec "$pgid" dropdb -U wp02d_fixture --if-exists --force "$db"
+  docker exec "$pgid" createdb -U wp02d_fixture -T wp02d_template61 "$db"
+}
+# Each control uses a reset of the dedicated scratch database. Resetting it
+# removes the deliberate conflicting fixtures before the next verification.
+run() {
+  local label=$1 pattern=$2 expected=$3 assertion=$4
+  ../runlog "$label-typecheck" npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+  set +e
+  ../runlog "$label" env DB_DATABASE="$db" RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath "$spec" -t "$pattern"
+  local status=$?
+  set -e
+  rg '^(  ●|    ✓|Tests:|EXIT=)' "../results/$label.log"
+  [[ "$status" = "$expected" ]]
+  rg -Fq "$assertion" "../results/$label.log"
+}
+write_variant() {
+  python3 - "$service" "$1" <<'PY'
+import sys
+from pathlib import Path
+path, variant=Path(sys.argv[1]),sys.argv[2]
+text=Path('../candidate-service.ts').read_text()
+if variant=='outside-transaction':
+    start=text.index('  async create(dto')
+    end=text.index('  async update(id',start)
+    prefix, part, suffix=text[:start],text[start:end],text[end:]
+    item='      await this.assertActiveSlotAvailable(membershipRepo, organizationId, dto.member_id);\n'
+    assert part.count(item)==1
+    part=part.replace(item,'').replace('    return this.dataSource.transaction', '''    await this.assertActiveSlotAvailable(this.membershipRepository, organizationId, dto.member_id);
+    return this.dataSource.transaction''',1)
+    text=prefix+part+suffix
+else:
+    before, after={
+        'no-parent-lock': ("      lock: { mode: 'for_no_key_update' },\n", ''),
+        'no-reactivation-check': ('      if (acquiringSlot) {\n        await this.assertActiveSlotAvailable(membershipRepo, organizationId, membership.member_id);\n      }\n', ''),
+        'broad-conflict': ('isUniqueViolation(error) && constraint === ACTIVE_MEMBERSHIP_INDEX', 'isUniqueViolation(error)'),
+        'ambient-event': ('        manager,                                                 // transaction-scoped: event commits/rolls back with the membership', '        undefined,'),
+    }[variant]
+    assert text.count(before)==1,variant
+    text=text.replace(before,after)
+path.write_text(text)
+PY
+}
+trap 'cp ../candidate-service.ts "$service"' EXIT
+restore_db
+write_variant no-parent-lock
+run no-parent-lock 'serializes conflicting identical|the named index rejects direct' 1 'Expected 1 PostgreSQL waiters'
+restore_db
+write_variant outside-transaction
+run outside-transaction 'checks authorized scope|the named index rejects direct' 1 'Expected constructor: BadRequestException'
+restore_db
+write_variant no-reactivation-check
+run reactivation-index-backstop 'loses to enrollment' 0 '2 passed'
+restore_db
+docker exec "$pgid" psql -v ON_ERROR_STOP=1 -U wp02d_fixture -d "$db" -c 'DROP INDEX public."UQ_memberships_org_member_active"'
+run reactivation-combined 'loses to enrollment|first and sequential duplicate' 1 'Received promise resolved instead of rejected'
+restore_db
+cp ../candidate-service.ts "$service"
+docker exec "$pgid" psql -v ON_ERROR_STOP=1 -U wp02d_fixture -d "$db" -c 'DROP INDEX public."UQ_memberships_org_member_active"; CREATE UNIQUE INDEX "UQ_memberships_org_member_active" ON public."MEMBERSHIPS_MEMBERSHIPS" (organization_id,member_id,branch_id,plan_id) WHERE status = '\''active'\'''
+run wrong-index-scope 'the named index rejects direct|first and sequential duplicate' 1 'Received promise resolved instead of rejected'
+restore_db
+write_variant broad-conflict
+run broad-conflict 'preserves an unrelated PostgreSQL unique error|maps the named PostgreSQL conflict' 1 'UQ_finance_invoices_org_number'
+restore_db
+write_variant ambient-event
+run ambient-event 'eligible waiter can succeed after|first and sequential duplicate' 1 'MembershipStarted'

@@ -1,0 +1,8 @@
+COMMAND env DB_DATABASE=wp02d_compatible node -r ts-node/register/transpile-only wp02d-migrations.cjs
+EXIT=0 DURATION_SECONDS=5
+wp02d_compatible: 60 to 61, 5 rows preserved, repeat no-op, destructive revert refused
+wp02d_duplicate: expected failure, 6 memberships, index footprint and 60 ledger rows preserved
+wp02d_ddl_failure: expected failure, 5 memberships, index footprint and 60 ledger rows preserved
+61-entry source and compiled ledger and schema matched
+
+Fresh repeat reported zero pending migrations.

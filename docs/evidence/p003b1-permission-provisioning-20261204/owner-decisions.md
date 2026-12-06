@@ -154,3 +154,7 @@ The owner accepted the WP-02D assessment, approved Model A and MC-01 through MC-
 | MC-12 | Coordinate eventual writers with the deployment-owned migration runner. Keep the index during application rollback and pause incompatible writers. Operational execution remains separately authorized. |
 
 F-07 remains OPEN at this policy checkpoint. F-06 remains remediated within WP-02C. ML-10 governed WP-02C and the single WP-02D migration has separate authorization. D1–D13, AD-01–AD-10 and LD-01–LD-12 remain binding. Original OD provenance gaps, OD-02, OD-03 and all 63 grant dispositions remain open. Pilot and production remain **NO-GO**.
+
+### WP-02D verification outcome on 6 December 2026
+
+Model A and MC-01 through MC-11 passed within their applicable local implementation and scratch verification scope. MC-12 governs later operational approval. F-07 is remediated in the verified local candidate and F-06 remediation carries forward. The 61-migration history and the 137-check HTTP gate are recorded in the checkpoint. Production data compatibility, writer coordination and rollout remain separately gated. [WP-02D verification](../wp02d-membership-creation-20261206/README.md)
