@@ -475,7 +475,8 @@ export class MembershipsService {
       const memberships = manager.getRepository(Membership);
       const membership = await memberships.findOne({
         where: { id: candidate.id, organization_id: candidate.organization_id },
-        lock: { mode: 'pessimistic_write' },
+        // Serialize lifecycle writers while allowing linked invoice foreign-key checks.
+        lock: { mode: 'for_no_key_update' },
       });
       if (!membership || membership.status !== MEMBERSHIP_STATUS.ACTIVE ||
           !membership.end_date || !membership.renewal_date || membership.renewal_date > today) {

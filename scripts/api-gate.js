@@ -4340,6 +4340,114 @@ check({
   },
 });
 
+async function numberedInvoiceFixture(ctx, label) {
+  const organization = await call(ctx, {
+    method: 'POST', path: '/v1/organizations', token: ctx.tokenA,
+    body: { name: `Numbering fixture ${label} ${ctx.runId}`, timezone: 'UTC', locale: 'en-US', currency: 'USD' },
+  });
+  const org = organization.body?.id;
+  if (organization.status !== 201 || !org) throw new Error(`numbering fixture org=${organization.status}`);
+  const grant = await ctx.grantOwnerMembership(ctx.userBEmail, org);
+  if (!grant.ok) throw new Error('numbering fixture authorization failed');
+  const token = ctx.tokenB;
+  const branch = await call(ctx, {
+    method: 'POST', path: '/v1/branches', token, org,
+    body: { organization_id: org, name: 'Numbering fixture', address: '1 Gate Street', phone: '+1-555-0100' },
+  });
+  if (branch.status !== 201 || !branch.body?.id) throw new Error(`numbering fixture branch=${branch.status}`);
+  const member = await call(ctx, {
+    method: 'POST', path: '/v1/members', token, org,
+    body: { first_name: 'Numbering', last_name: 'Fixture', branch_id: branch.body.id },
+  });
+  if (member.status !== 201 || !member.body?.id) throw new Error(`numbering fixture member=${member.status}`);
+  return { org, token, member: member.body.id };
+}
+
+function createNumberedInvoice(ctx, { org, token, member }, extra = {}) {
+  return call(ctx, {
+    method: 'POST', path: '/v1/invoices', token, org,
+    body: { member_id: member, line_items: [{ description: 'Numbered fixture', quantity: 1, unit_price: 10 }], ...extra },
+  });
+}
+
+async function numberedInvoiceEffects(ctx, org) {
+  const [state] = await ctx.queryScratch(
+    "SELECT (SELECT last_invoice_number FROM \"FINANCE_INVOICE_NUMBER_COUNTERS\" WHERE organization_id = $1) AS counter, " +
+    "(SELECT COALESCE(jsonb_agg(to_jsonb(i) ORDER BY i.invoice_number), '[]') FROM \"FINANCE_INVOICES\" i WHERE organization_id = $1) AS invoices, " +
+    "(SELECT COALESCE(jsonb_agg(payload::jsonb ORDER BY id), '[]') FROM shared.outbox " +
+    "WHERE \"eventType\" = 'InvoiceCreated' AND payload::jsonb->>'organizationId' = $1::text) AS events",
+    [org],
+  );
+  return state;
+}
+
+function numberedInvoiceEventsMatch(state, org) {
+  return state.invoices.length === state.events.length && state.invoices.every((invoice) =>
+    state.events.filter((event) => event.eventVersion === 'v1' && event.organizationId === org &&
+      event.correlationId === invoice.id && event.payload?.invoiceId === invoice.id &&
+      event.payload.invoiceNumber === invoice.invoice_number && event.payload.memberId === invoice.member_id).length === 1);
+}
+
+check({
+  id: 'fin-number-01',
+  group: 'finance',
+  title: 'fresh organizations allocate invoice numbers independently and publish one event per invoice',
+  requires: ['tokenA', 'tokenB', 'bootstrapped'],
+  run: async (ctx) => {
+    const first = await numberedInvoiceFixture(ctx, 'first');
+    const other = await numberedInvoiceFixture(ctx, 'other');
+    const a = await createNumberedInvoice(ctx, first);
+    const b = await createNumberedInvoice(ctx, first);
+    const c = await createNumberedInvoice(ctx, other);
+    const firstState = await numberedInvoiceEffects(ctx, first.org);
+    const otherState = await numberedInvoiceEffects(ctx, other.org);
+    const aNumbers = firstState.invoices.map(invoice => invoice.invoice_number);
+    const bNumbers = otherState.invoices.map(invoice => invoice.invoice_number);
+    const ok = [a, b, c].every(response => response.status === 201) &&
+      a.body.invoice.invoice_number === 'INV-000001' && b.body.invoice.invoice_number === 'INV-000002' &&
+      c.body.invoice.invoice_number === 'INV-000001' && aNumbers.join(',') === 'INV-000001,INV-000002' &&
+      bNumbers.join(',') === 'INV-000001' && firstState.counter === 2 && otherState.counter === 1 &&
+      numberedInvoiceEventsMatch(firstState, first.org) && numberedInvoiceEventsMatch(otherState, other.org);
+    return verdict(ok, `create=${a.status}/${b.status}/${c.status}; numbers=${aNumbers.join(',')}/${bNumbers.join(',')}; events=${firstState.events.length}/${otherState.events.length}`);
+  },
+});
+
+check({
+  id: 'fin-number-02',
+  group: 'finance',
+  title: 'linked draft retains its number on void and denied links leave numbering and outbox unchanged',
+  requires: ['tokenA', 'tokenB', 'orgA', 'orgB', 'membershipA', 'slotMember'],
+  run: async (ctx) => {
+    const [membership] = await ctx.queryScratch(
+      'SELECT member_id FROM "MEMBERSHIPS_MEMBERSHIPS" WHERE id = $1 AND organization_id = $2',
+      [ctx.membershipA, ctx.orgA],
+    );
+    if (!membership) return verdict(false, 'linked membership fixture missing');
+    const scope = { org: ctx.orgA, token: ctx.tokenA, member: membership.member_id };
+    const draft = await createNumberedInvoice(ctx, scope, { issue: false, membership_id: ctx.membershipA });
+    const invoice = draft.body?.invoice;
+    if (draft.status !== 201 || !invoice?.id) return verdict(false, 'linked draft=' + draft.status);
+    const voided = await call(ctx, { method: 'POST', path: `/v1/invoices/${invoice.id}/void`, token: ctx.tokenA, org: ctx.orgA });
+    const aBefore = await numberedInvoiceEffects(ctx, ctx.orgA);
+    const bBefore = await numberedInvoiceEffects(ctx, ctx.orgB);
+    const mismatched = await createNumberedInvoice(ctx, { ...scope, member: ctx.slotMember }, { membership_id: ctx.membershipA });
+    const foreign = await numberedInvoiceFixture(ctx, 'foreign');
+    const foreignBefore = await numberedInvoiceEffects(ctx, foreign.org);
+    const denied = await createNumberedInvoice(ctx, foreign, { membership_id: ctx.membershipA });
+    const unchanged = JSON.stringify(aBefore) === JSON.stringify(await numberedInvoiceEffects(ctx, ctx.orgA)) &&
+      JSON.stringify(bBefore) === JSON.stringify(await numberedInvoiceEffects(ctx, ctx.orgB)) &&
+      JSON.stringify(foreignBefore) === JSON.stringify(await numberedInvoiceEffects(ctx, foreign.org));
+    const durable = aBefore.invoices.find(row => row.id === invoice.id);
+    const event = aBefore.events.filter(row => row.payload?.invoiceId === invoice.id);
+    return verdict(invoice.status === 'draft' && /^INV-\d{6,}$/.test(invoice.invoice_number) &&
+      voided.status >= 200 && voided.status < 300 && durable?.status === 'void' &&
+      durable.invoice_number === invoice.invoice_number && durable.membership_id === ctx.membershipA &&
+      event.length === 1 && event[0].payload.invoiceNumber === invoice.invoice_number &&
+      mismatched.status === 400 && denied.status === 400 && unchanged,
+    `draft/void=${draft.status}/${voided.status}; number=${invoice.invoice_number}; denied=${mismatched.status}/${denied.status}; unchanged=${unchanged}`);
+  },
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Selection
 // ─────────────────────────────────────────────────────────────────────────────
