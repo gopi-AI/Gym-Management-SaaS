@@ -159,3 +159,25 @@ export function assertPersistable(value: Money, field: string): void {
     throw new MoneyIntegrityError(`${field} exceeds the numeric(15,2) storage bound`);
   }
 }
+
+/**
+ * Refuse a CLIENT-attributable computed amount that cannot be persisted.
+ *
+ * Same storage bound as {@link assertPersistable}, but the failure is reported as
+ * client input (`MoneyInputError`, which the Finance invoice path maps to HTTP
+ * 400) because the amount exceeds `numeric(15,2)` solely because of the operands
+ * the caller supplied in this request.
+ *
+ * This is NOT a general reclassification: `assertPersistable` stays the backstop
+ * for every other computed amount — invalid stored financial data, internal
+ * invariant violations and unexpected calculation failures remain
+ * `MoneyIntegrityError` (HTTP 500). See R-04 (WP-04C2-P1-C2).
+ */
+export function assertClientPersistable(value: Money, field: string): void {
+  if (!value.isFinite()) {
+    throw new MoneyInputError(`${field} must be a finite decimal amount`);
+  }
+  if (value.abs().greaterThan(MAX_PERSISTED)) {
+    throw new MoneyInputError(`${field} exceeds the maximum supported amount`);
+  }
+}

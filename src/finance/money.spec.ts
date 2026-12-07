@@ -1,5 +1,6 @@
 import {
-  MONEY_SCALE, MoneyInputError, MoneyIntegrityError, assertPersistable, canonical,
+  MONEY_SCALE, MoneyInputError, MoneyIntegrityError, assertClientPersistable, assertPersistable,
+  canonical,
   multiply, outstandingBalance, parseMoney, parseMoneyInput, round2, subtract, sumMoneyValues,
 } from './money';
 import { CreditNotesService } from './services/credit-notes.service';
@@ -119,6 +120,25 @@ describe('WP-04C2-P1 exact money arithmetic', () => {
     expect(() => parseMoneyInput('9999999999999.99')).not.toThrow();
     expect(() => assertPersistable(parseMoney('10000000000000.00'), 'header')).toThrow(MoneyIntegrityError);
     expect(() => assertPersistable(parseMoney('9999999999999.99'), 'header')).not.toThrow();
+  });
+
+  it('R-04 (C2): client-attributable and server-side overflow keep separate classes', () => {
+    // A submitted operand and a CLIENT-derived computed amount -> MoneyInputError (400).
+    expect(() => parseMoneyInput('10000000000000.00')).toThrow(MoneyInputError);
+    expect(() => assertClientPersistable(parseMoney('10000000000000.00'), 'line'))
+      .toThrow(MoneyInputError);
+    expect(() => assertClientPersistable(
+      multiply(parseMoney('9999999999999.99'), parseMoney('9999999999999.99')), 'line'))
+      .toThrow(MoneyInputError);
+    // The exact bound remains acceptable in BOTH classes: no new restriction.
+    expect(() => assertClientPersistable(parseMoney('9999999999999.99'), 'line')).not.toThrow();
+    expect(() => assertPersistable(parseMoney('9999999999999.99'), 'line')).not.toThrow();
+    // A SERVER-side computed amount keeps the integrity class (500).
+    expect(() => assertPersistable(parseMoney('10000000000000.00'), 'header'))
+      .toThrow(MoneyIntegrityError);
+    // The classes stay distinct: a client refusal is never an integrity failure.
+    expect(() => assertClientPersistable(parseMoney('10000000000000.00'), 'line'))
+      .not.toThrow(MoneyIntegrityError);
   });
 
   it('emits canonical 2 dp strings and never exponential notation', () => {

@@ -14,6 +14,7 @@ import { TaxRatesService } from './tax-rates.service';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
 import { FINANCE_EVENT_TYPES, INVOICE_STATUS, TAX_EXEMPT_NAME } from '../finance.constants';
+import { MoneyIntegrityError } from '../money';
 
 /**
  * Behavioral verification of invoice creation and voiding.
@@ -294,6 +295,67 @@ describe('InvoicesService', () => {
 
       await expect(service.create(dto)).rejects.toBeInstanceOf(BadRequestException);
       expect(mockDataSource.transaction).not.toHaveBeenCalled();
+    });
+
+    /**
+     * R-04 (WP-04C2-P1-C2): a CALCULATED amount that cannot be persisted because
+     * of what the caller submitted is a client error, and nothing is written.
+     */
+    it('refuses a client-attributable calculated overflow as a client error', async () => {
+      const maximum = 9999999999999.99;
+      await expect(service.create({
+        member_id: memberId,
+        line_items: [{ description: 'Overflow', quantity: maximum, unit_price: maximum }],
+      })).rejects.toThrow(BadRequestException);
+
+      expect(mockDataSource.transaction).not.toHaveBeenCalled();
+      expect(mockInvoiceNumberService.nextInvoiceNumber).not.toHaveBeenCalled();
+      expect(mockInvoiceRepo.save).not.toHaveBeenCalled();
+      expect(mockItemRepo.save).not.toHaveBeenCalled();
+      expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
+    });
+
+    it('still accepts the maximum representable amount and persists it exactly', async () => {
+      await service.create({
+        member_id: memberId,
+        line_items: [{ description: 'Maximum', quantity: 1, unit_price: 9999999999999.99 }],
+      });
+
+      expect(mockInvoiceRepo.create.mock.calls[0][0]).toMatchObject({
+        subtotal: '9999999999999.99',
+        tax_amount: '0.00',
+        total_amount: '9999999999999.99',
+      });
+      const items = mockItemRepo.save.mock.calls[0][0] as Array<Record<string, unknown>>;
+      expect(items[0]).toMatchObject({ line_total: '9999999999999.99' });
+    });
+
+    /**
+     * The classification must stay NARROW: a header total pushed over the bound by
+     * the organization's own tax configuration is not the client's doing with
+     * respect to the submitted operands, so it keeps the server-integrity class
+     * (HTTP 500) instead of being converted into a 400.
+     */
+    it('keeps a configuration-induced header overflow as a server integrity failure', async () => {
+      mockTaxRatesService.resolveActiveRates.mockResolvedValue(
+        new Map([['GST', gstRate()]]),
+      );
+
+      const failure = service.create({
+        member_id: memberId,
+        line_items: [{
+          description: 'Maximum plus tax',
+          quantity: 1,
+          unit_price: 9999999999999.99,
+          tax_code: 'GST',
+        }],
+      });
+
+      await expect(failure).rejects.toBeInstanceOf(MoneyIntegrityError);
+      await expect(failure).rejects.not.toBeInstanceOf(BadRequestException);
+      expect(mockInvoiceNumberService.nextInvoiceNumber).not.toHaveBeenCalled();
+      expect(mockInvoiceRepo.save).not.toHaveBeenCalled();
+      expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
     });
   });
 

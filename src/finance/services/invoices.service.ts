@@ -469,20 +469,35 @@ export class InvoicesService {
    */
   async create(dto: CreateInvoiceDto): Promise<InvoiceWithDetail> {
     const organizationId = await this.resolveAuthorizedOrg();
-    // R-04 (WP-04C2-P1-C1): a client-supplied amount that cannot be persisted is a
-    // CLIENT error, not an internal integrity failure. Checked before any write and
-    // before the transaction opens, so a refused request cannot allocate a number or
-    // emit an event. Computed amounts that exceed the bound remain an integrity
-    // failure (see `assertPersistable` in `persistInvoice`).
-    for (const line of dto.line_items) {
-      for (const [field, value] of [['quantity', line.quantity], ['unit_price', line.unit_price]] as const) {
-        try {
-          money.parseMoneyInput(value, field);
-        } catch (error) {
-          if (error instanceof money.MoneyInputError) throw new BadRequestException(error.message);
-          throw error;
-        }
+    // R-04 (WP-04C2-P1-C1/C2): a monetary amount that cannot be persisted is a
+    // CLIENT error when the only reason it is too large is what the caller put in
+    // this request. Checked before any write and before the transaction opens, so
+    // a refused request cannot allocate a number or emit an event.
+    //
+    // Two client-attributable cases are refused here:
+    //   1. a submitted operand beyond the bound (`quantity` / `unit_price`);
+    //   2. a line whose OWN persisted amount — `round2(quantity x unit_price)`,
+    //      exactly the value `persistInvoice` stores as `line_total` — is beyond
+    //      it. The running sum of those same rounded line amounts is the invoice's
+    //      `subtotal` for an exclusive/no-tax invoice and is never greater than
+    //      the header total, so a request refused here could never have been
+    //      persisted.
+    //
+    // Every OTHER computed amount keeps its server-integrity classification in
+    // `persistInvoice` (`assertPersistable`): stored-data defects, internal
+    // invariants and amounts made unrepresentable by configuration (for example a
+    // header total pushed over the bound by an org tax rate) remain HTTP 500.
+    try {
+      let grossLineTotal = money.zero();
+      for (const line of dto.line_items) {
+        const quantity = money.parseMoneyInput(line.quantity, 'quantity');
+        const unitPrice = money.parseMoneyInput(line.unit_price, 'unit_price');
+        grossLineTotal = grossLineTotal.plus(money.round2(money.multiply(quantity, unitPrice)));
+        money.assertClientPersistable(grossLineTotal, 'invoice subtotal');
       }
+    } catch (error) {
+      if (error instanceof money.MoneyInputError) throw new BadRequestException(error.message);
+      throw error;
     }
     await this.ensureMemberBelongsToOrg(dto.member_id, organizationId);
     if (dto.membership_id) {
