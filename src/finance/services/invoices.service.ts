@@ -654,6 +654,50 @@ export class InvoicesService {
   }
 
   /**
+   * WP-04C2-P2 — the authoritative currency for a NEW invoice.
+   *
+   * Read on the caller's transaction with the same cross-domain pattern as
+   * {@link isMemberTaxExempt}: a scoped column read, no new module dependency.
+   *
+   * - A membership-linked invoice takes the **membership's own** currency snapshot
+   *   (`currency_at_signup`, tenant-scoped). That snapshot is the transaction that
+   *   priced the sale, and it is what makes the invoice currency independent of the
+   *   organization's current setting. A legacy membership that carries no snapshot
+   *   leaves the invoice currency **unknown (NULL)** rather than inventing a
+   *   denomination from a setting that may have changed since (CUR-04, CUR-10).
+   * - A standalone (desk) invoice takes the organization's billing currency, the
+   *   only currency truth that exists for it (CUR-01). It is read once here and
+   *   stored on the row, so later changes to the setting cannot re-denominate it.
+   *
+   * No validation, rejection or FX is performed: this package is representation.
+   */
+  private async resolveTransactionCurrency(
+    organizationId: string,
+    membershipId: string | null,
+    manager: EntityManager,
+  ): Promise<string | null> {
+    if (membershipId) {
+      const membership: { currency: string | null } | undefined = await manager
+        .createQueryBuilder()
+        .select('m.currency_at_signup', 'currency')
+        .from('MEMBERSHIPS_MEMBERSHIPS', 'm')
+        .where('m.id = :id AND m.organization_id = :orgId', {
+          id: membershipId,
+          orgId: organizationId,
+        })
+        .getRawOne();
+      return membership?.currency ?? null;
+    }
+    const organization: { currency: string | null } | undefined = await manager
+      .createQueryBuilder()
+      .select('o.currency', 'currency')
+      .from('TENANCY_ORGANIZATIONS', 'o')
+      .where('o.id = :orgId', { orgId: organizationId })
+      .getRawOne();
+    return organization?.currency ?? null;
+  }
+
+  /**
    * P3-04 — resolve tax for every line and roll the invoice totals up.
    *
    * Replaces the Phase 1 `computeTotals` stub that always returned `0.00` tax.
@@ -823,7 +867,17 @@ export class InvoicesService {
     const invoiceRepository = manager.getRepository(Invoice);
     const invoiceItemRepository = manager.getRepository(InvoiceItem);
 
-    const invoice = await invoiceRepository.save(
+    // WP-04C2-P2 — the transaction currency is resolved from the authoritative
+    // context and written ONCE, in this transaction, on the row that owns it.
+    // Every linked record (items, tax lines, discounts, payments, credit notes,
+    // refunds, dunning) reaches this value through its NOT NULL parent key.
+    const currency = await this.resolveTransactionCurrency(
+      input.organizationId,
+      input.membershipId ?? null,
+      manager,
+    );
+
+    const savedInvoice = await invoiceRepository.save(
       invoiceRepository.create({
         organization_id: input.organizationId,
         branch_id: input.branchId ?? null,
@@ -835,10 +889,19 @@ export class InvoicesService {
         subtotal,
         tax_amount: taxAmount,
         total_amount: totalAmount,
+        currency,
         status: input.status,
         paid_at: null,
       }),
     );
+
+    // WP-04C2-P2 — hand back the DEFAULT projection. `currency` is `select: false`
+    // in the entity and this copy drops the value that was just written, so the
+    // entity returned to callers — and therefore the HTTP response and the ledger
+    // reads — keeps exactly the pre-P2 shape. Returning a spread copy of a loaded
+    // invoice is the pattern `voidInvoice` already uses.
+    const invoice = { ...savedInvoice } as Invoice;
+    delete invoice.currency;
 
     // `line_total` stays quantity x unit_price (the line amount as entered), which
     // is what Phase 1 wrote and what `InvoiceCreated.v1.lineItems[].lineTotal`

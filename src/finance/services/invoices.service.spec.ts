@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
+import { getMetadataArgsStorage } from 'typeorm';
 import { BadRequestException } from '@nestjs/common';
 import { InvoicesService } from './invoices.service';
 import { InvoiceNumberService } from './invoice-number.service';
@@ -82,6 +83,36 @@ describe('InvoicesService', () => {
     where: jest.fn().mockReturnThis(),
     getRawOne: jest.fn().mockResolvedValue({ tax_exempt: taxExempt }),
   });
+
+  /** Currency the transaction's cross-domain reads resolve (WP-04C2-P2). */
+  let membershipCurrency: string | null | undefined;
+  let organizationCurrency: string | null;
+
+  /**
+   * The single builder the transaction manager hands out. One instance per test,
+   * routing `getRawOne` on the table the read selected from — the same shape the
+   * real `EntityManager` produces for the exemption read (P3-04) and the two
+   * currency reads (WP-04C2-P2).
+   */
+  const transactionColumnQuery = () => {
+    let table = '';
+    const builder: Record<string, jest.Mock> = {};
+    builder.select = jest.fn().mockReturnValue(builder);
+    builder.from = jest.fn().mockImplementation((name: string) => {
+      table = name;
+      return builder;
+    });
+    builder.where = jest.fn().mockReturnValue(builder);
+    builder.getRawOne = jest.fn().mockImplementation(async () => {
+      if (table === 'MEMBERS_MEMBERS') return { tax_exempt: memberTaxExempt };
+      if (table === 'MEMBERSHIPS_MEMBERSHIPS') {
+        return membershipCurrency === undefined ? undefined : { currency: membershipCurrency };
+      }
+      if (table === 'TENANCY_ORGANIZATIONS') return { currency: organizationCurrency };
+      return undefined;
+    });
+    return builder;
+  };
   /** An active, in-force, exclusive rate — the shape `resolveActiveRates` yields. */
   const gstRate = (overrides: Partial<TaxRate> = {}): TaxRate =>
     ({
@@ -161,9 +192,12 @@ describe('InvoicesService', () => {
     memberTaxExempt = false;
     // Captured so a test can prove the exemption read used the TRANSACTION's
     // query builder rather than the ambient DataSource.
+    membershipCurrency = undefined;
+    organizationCurrency = 'USD';
+    const sharedBuilder = transactionColumnQuery();
     transactionQueryBuilder = jest.fn(() => {
-      lastMemberQuery = memberQuery(memberTaxExempt);
-      return lastMemberQuery;
+      lastMemberQuery = sharedBuilder as unknown as ReturnType<typeof memberQuery>;
+      return sharedBuilder;
     });
 
     // Default: no tax rates configured, member not exempt. Both are per-test
@@ -356,6 +390,65 @@ describe('InvoicesService', () => {
       expect(mockInvoiceNumberService.nextInvoiceNumber).not.toHaveBeenCalled();
       expect(mockInvoiceRepo.save).not.toHaveBeenCalled();
       expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
+    });
+  });
+
+  /**
+   * WP-04C2-P2 — durable currency identity on the invoice, the only independent
+   * financial root in Finance. The value is resolved from the authoritative
+   * transaction context, written once, and handed back only through the default
+   * projection.
+   */
+  describe('create — WP-04C2-P2 currency representation', () => {
+    const dto = {
+      member_id: memberId,
+      line_items: [{ description: 'Monthly membership', quantity: 1, unit_price: 50 }],
+    };
+
+    it('records the organization billing currency on a standalone invoice', async () => {
+      organizationCurrency = 'EUR';
+
+      await service.create(dto);
+
+      expect(mockInvoiceRepo.create.mock.calls[0][0]).toMatchObject({ currency: 'EUR' });
+      expect(lastMemberQuery.from).toHaveBeenCalledWith('TENANCY_ORGANIZATIONS', 'o');
+    });
+
+    it('takes the membership currency snapshot for a membership-linked invoice', async () => {
+      organizationCurrency = 'EUR';
+      membershipCurrency = 'INR';
+
+      await service.create({ ...dto, membership_id: 'membership-1' });
+
+      // The membership snapshot wins: a later change to the organization setting
+      // must not re-denominate a sale that was priced in another currency.
+      expect(mockInvoiceRepo.create.mock.calls[0][0]).toMatchObject({ currency: 'INR' });
+      expect(lastMemberQuery.from).toHaveBeenCalledWith('MEMBERSHIPS_MEMBERSHIPS', 'm');
+      expect(lastMemberQuery.where).toHaveBeenCalledWith(
+        'm.id = :id AND m.organization_id = :orgId',
+        { id: 'membership-1', orgId },
+      );
+    });
+
+    it('leaves the currency explicitly unknown when the linked membership has no snapshot', async () => {
+      organizationCurrency = 'EUR';
+      membershipCurrency = undefined; // legacy membership: no currency was recorded
+
+      await service.create({ ...dto, membership_id: 'membership-legacy' });
+
+      // Never invented from the current organization setting (CUR-04, CUR-10).
+      expect(mockInvoiceRepo.create.mock.calls[0][0]).toMatchObject({ currency: null });
+    });
+
+    it('does not hand the internal currency column back to callers', async () => {
+      organizationCurrency = 'USD';
+
+      const detail = await service.create(dto);
+
+      // The value is persisted (asserted above) but never handed back: callers see
+      // exactly the pre-P2 shape, so no response or event payload can gain a field.
+      expect(detail.invoice).not.toHaveProperty('currency');
+      expect(mockInvoiceRepo.save.mock.calls[0][0]).toMatchObject({ currency: 'USD' });
     });
   });
 
@@ -561,7 +654,9 @@ describe('InvoicesService', () => {
       await service.create(taxedDto);
 
       // The exemption read went through the transaction manager's builder...
-      expect(transactionQueryBuilder).toHaveBeenCalledTimes(1);
+      // WP-04C2-P2 adds a second transaction-manager read (the invoice currency),
+      // so the invariant is "read through the transaction builder", not "one read".
+      expect(transactionQueryBuilder).toHaveBeenCalled();
       expect(lastMemberQuery.where).toHaveBeenCalledWith(
         'm.id = :id AND m.organization_id = :orgId',
         { id: memberId, orgId },
@@ -620,6 +715,21 @@ describe('InvoicesService', () => {
         { id: 'invoice-1', organization_id: orgId },
         { status: INVOICE_STATUS.VOID },
       );
+    });
+
+    it('never writes the currency on an ordinary status update (immutability)', async () => {
+      mockInvoiceRepo.findOne.mockResolvedValue({
+        id: 'invoice-1',
+        organization_id: orgId,
+        total_amount: '65.00',
+        status: INVOICE_STATUS.SENT,
+      });
+
+      await service.voidInvoice('invoice-1');
+
+      const [criteria, patch] = mockInvoiceRepo.update.mock.calls[0];
+      expect(criteria).toEqual({ id: 'invoice-1', organization_id: orgId });
+      expect(patch).not.toHaveProperty('currency');
     });
 
     it('refuses to void an invoice that already has money against it', async () => {
@@ -785,5 +895,29 @@ describe('InvoicesService', () => {
 
       expect(mockCreditNoteRepo.createQueryBuilder).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+/**
+ * WP-04C2-P2 — the physical column contract, asserted structurally.
+ *
+ * The behaviour is covered above and in the PostgreSQL suite; this pins the two
+ * column options that make the representation immutable and internal, so a future
+ * edit cannot quietly drop the guard.
+ */
+describe('Invoice currency column contract (WP-04C2-P2)', () => {
+  const column = () => getMetadataArgsStorage().columns.find(
+    (entry) => entry.target === Invoice && entry.propertyName === 'currency',
+  );
+
+  it('is a nullable ISO-4217 code with no default', () => {
+    const options = column()?.options as Record<string, unknown> | undefined;
+    expect(options).toMatchObject({ type: 'varchar', length: 3, nullable: true });
+    expect(options?.default).toBeUndefined();
+  });
+
+  it('is write-once and outside the default projection', () => {
+    const options = column()?.options as Record<string, unknown> | undefined;
+    expect(options).toMatchObject({ update: false, select: false });
   });
 });
