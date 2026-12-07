@@ -1,0 +1,45 @@
+PASS src/finance/services/invoice-numbering.integration.spec.ts (49.125 s)
+  WP-04D invoice numbering on PostgreSQL
+    ✓ cold manual allocations arbitrate the absent counter (1816 ms)
+    ✓ keeps a linked manual invoice compatible with renewal holding the membership (660 ms)
+    ✓ preserves draft and void numbers, independent starts and width beyond six digits (970 ms)
+    ✓ refuses missing counters with historical invoices and leaves records intact (576 ms)
+    ✓ retains the invoice index backstop for an initialized but lagging counter (456 ms)
+    ✓ runs cold paid sale versus manual (1080 ms)
+    ✓ runs cold paid sale versus sale (842 ms)
+    ✓ runs cold paid sale versus renewal (879 ms)
+    ✓ reuses a same-cycle renewal while independent renewals allocate distinct numbers (778 ms)
+    ✓ preserves free sales without allocating an invoice (277 ms)
+    ✓ rejects a foreign member, branch or mismatched membership before numbering (549 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS INSERT deferred=false (823 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS UPDATE deferred=false (658 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false (600 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_ITEMS INSERT deferred=false (770 ms)
+    ✓ rolls back manual allocation on FINANCE_TAX_LINES INSERT deferred=false (811 ms)
+    ✓ rolls back manual allocation on outbox INSERT deferred=false (584 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=true (681 ms)
+    ✓ rolls back renewal on FINANCE_INVOICE_DISCOUNTS (754 ms)
+    ✓ rolls back renewal on FINANCE_PAYMENTS (1373 ms)
+    ✓ rolls back a paid sale after invoice and event writes (583 ms)
+    ✓ allows a linked manual invoice to wait behind renewal in the opposite order (436 ms)
+    ✓ serializes competing first preparations for the same renewal cycle (637 ms)
+    ✓ serializes renewal preparation against cancel and preserves its outcome (1096 ms)
+    ✓ serializes renewal preparation against pause and preserves its outcome (527 ms)
+    ✓ serializes renewal preparation against freeze and preserves its outcome (564 ms)
+    ✓ serializes renewal preparation against expiry and preserves its outcome (967 ms)
+    ✓ serializes renewal preparation against extend and preserves its outcome (496 ms)
+    ✓ serializes renewal preparation against update and preserves its outcome (465 ms)
+    ✓ rechecks eligibility when cancel commits before renewal (462 ms)
+    ✓ rechecks eligibility when pause commits before renewal (346 ms)
+    ✓ rechecks eligibility when freeze commits before renewal (406 ms)
+    ✓ rechecks eligibility when expiry commits before renewal (423 ms)
+    ✓ lets a waiting allocation proceed after rollback (warm=false) (336 ms)
+    ✓ lets a waiting allocation proceed after rollback (warm=true) (456 ms)
+    ✓ retains a committed number when response assembly fails (408 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        50.263 s
+Ran all test suites within paths "src/finance/services/invoice-numbering.integration.spec.ts".
+EXIT=0

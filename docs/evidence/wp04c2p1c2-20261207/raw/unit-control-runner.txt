@@ -1,0 +1,9 @@
+sha256_before     ab2627d05e264050d381c3290d31eae9d2532fe6e5ee2682bed8974e7b549c9c
+sha256_mutant     f15534f08df5feb87fc86342bb6832d758e9c1b4affc1239ab59d3aad746ddea
+sha256_restored   ab2627d05e264050d381c3290d31eae9d2532fe6e5ee2682bed8974e7b549c9c
+restored_matches  True
+typecheck          EXIT=0
+mutant_assertion   EXIT=1
+restored_assertion EXIT=0
+killed_by_assertion True
+EXIT=0

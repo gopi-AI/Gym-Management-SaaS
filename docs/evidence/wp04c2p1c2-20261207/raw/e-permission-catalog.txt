@@ -1,0 +1,12 @@
+CMD NODE_PATH=<worktree>/node_modules DB_HOST=127.0.0.1 DB_PORT=55432 ... DB_DATABASE=p003b2_c2p1v2 node catalog-check.cjs
+system_identifier=7716580548377931815
+{
+  "inventoryKeys": 63,
+  "approvedAdditions": 20,
+  "persistedPermissions": 77,
+  "activePermissions": 77,
+  "rolePermissionGrants": 57,
+  "migrations": 61,
+  "result": "PASS"
+}
+EXIT=0

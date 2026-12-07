@@ -1,0 +1,43 @@
+  console.log
+    [evidence] un-ordered read (the pre-fix guard's query shape) -> EXPIRED (stale) (eddc437e-449e-4f91-a51f-de4cf983cccb)
+
+      at Object.<anonymous> (src/memberships/services/membership-discount-ambiguity.integration.spec.ts:335:13)
+
+PASS src/memberships/services/membership-discount-ambiguity.integration.spec.ts (19.154 s)
+  MembershipDiscount duplicate guard (real Postgres)
+    ✓ rejects a second discount while an active one exists, even with a stale row present (171 ms)
+    ✓ maps a future-dated open-ended collision to a 409, not an unhandled driver error (26 ms)
+    ✓ still accepts a replacement discount once the only row has expired (58 ms)
+    ✓ still rejects a second open-ended discount row (the partial unique index) (77 ms)
+    ✓ orders overlapping in-force rows deterministically (starts_at, created_at, id) (14 ms)
+
+PASS src/memberships/services/memberships-discount-renewal.integration.spec.ts
+  MembershipsService renewal applies an active discount (real Postgres)
+    ✓ bills the renewal at the discounted total and writes the discount snapshot (326 ms)
+    ✓ renews at the tie-break winner when one membership has three overlapping in-force rows (153 ms)
+    ✓ renews at the lower id when two in-force rows tie on starts_at AND created_at (173 ms)
+
+[32m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3000ms[39m
+[32m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mExpired 1 membership(s) out of 1 due candidate(s)[39m
+[32m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+[32m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker disabled (set WORKERS_ENABLED=true to enable)[39m
+[95m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [95m  DEBUG[39m [38;5;3m[MembershipExpiryWorker] [39m[95mMEMBERSHIP_EXPIRY worker tick ignored: worker is disabled[39m
+[32m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+[31m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [31m  ERROR[39m [38;5;3m[MembershipExpiryWorker] [39m[31mMEMBERSHIP_EXPIRY worker tick failed: database is on fire[39m
+[32m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mExpired 2 membership(s) out of 2 due candidate(s)[39m
+[32m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+[33m[Nest] 338816  - [39m12/07/2026, 8:59:22 PM [33m   WARN[39m [38;5;3m[MembershipExpiryWorker] [39m[33mMEMBERSHIP_EXPIRY worker tick skipped: previous tick still running[39m
+PASS src/shared/workers/membership-expiry.worker.spec.ts
+  MembershipExpiryWorker
+    ✓ runs the expiry batch synchronously through tick() and reports the result (6 ms)
+    ✓ uses the default hourly cadence when no interval is configured (2 ms)
+    ✓ does no work at all when the worker is disabled (2 ms)
+    ✓ never throws out of tick() and keeps working after a failed batch (3 ms)
+    ✓ never overlaps two ticks (2 ms)
+
+Test Suites: 3 passed, 3 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        26.306 s, estimated 42 s
+Ran all test suites within paths "src/memberships/services/memberships-discount-renewal.integration.spec.ts", "src/memberships/services/membership-discount-ambiguity.integration.spec.ts", "src/shared/workers/membership-expiry.worker.spec.ts".
+EXIT=0
