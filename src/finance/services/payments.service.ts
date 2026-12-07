@@ -31,7 +31,7 @@ import {
   PAYMENT_RETRY_DEFAULTS,
   VALID_INVOICE_TRANSITIONS,
   paymentRetryDelayMs,
-  toMoney,
+  toMoneyInput,
 } from '../finance.constants';
 
 /**
@@ -102,7 +102,7 @@ export class PaymentsService {
    */
   async recordForInvoice(invoiceId: string, dto: CreatePaymentDto): Promise<Payment> {
     const organizationId = await this.resolveAuthorizedOrg();
-    const amount = toMoney(dto.amount);
+    const amount = toMoneyInput(dto.amount);
     const idempotencyKey = dto.idempotency_key?.trim() || `manual:${invoiceId}:${randomUUID()}`;
 
     try {

@@ -4448,6 +4448,83 @@ check({
   },
 });
 
+check({
+  id: 'fin-precision-01',
+  group: 'finance',
+  title: 'exact line arithmetic: two identical exact products persist the same rounded cent',
+  requires: ['tokenA', 'orgA', 'memberA', 'branchA'],
+  run: async (ctx) => {
+    // 1.15 x 3.50 and 2.50 x 1.61 are the SAME exact decimal product (4.025).
+    // Before WP-04C2-P1 they persisted as 4.02 and 4.03.
+    const created = await call(ctx, {
+      method: 'POST',
+      path: '/v1/invoices',
+      token: ctx.tokenA,
+      org: ctx.orgA,
+      body: {
+        member_id: ctx.memberA,
+        branch_id: ctx.branchA,
+        line_items: [
+          { description: 'Precision A', quantity: 1.15, unit_price: 3.5 },
+          { description: 'Precision B', quantity: 2.5, unit_price: 1.61 },
+        ],
+      },
+    });
+    const id = created.body && created.body.invoice && created.body.invoice.id;
+    if (created.status !== 201 || !id) return verdict(false, `POST /v1/invoices -> ${created.status} (${fragment(created)})`);
+    const detail = await call(ctx, { method: 'GET', path: `/v1/invoices/${id}`, token: ctx.tokenA, org: ctx.orgA });
+    const items = (detail.body && detail.body.items) || [];
+    const byDescription = Object.fromEntries(items.map((item) => [item.description, item.line_total]));
+    const invoice = (detail.body && detail.body.invoice) || {};
+    const lines = [byDescription['Precision A'], byDescription['Precision B']];
+    const ok = detail.status === 200 && lines[0] === '4.03' && lines[1] === '4.03' &&
+      invoice.subtotal === '8.06' && invoice.tax_amount === '0.00' && invoice.total_amount === '8.06';
+    return verdict(ok, `detail=${detail.status}; lines=${lines.join('/')}; subtotal=${invoice.subtotal}; tax=${invoice.tax_amount}; total=${invoice.total_amount}`);
+  },
+});
+
+check({
+  id: 'fin-precision-02',
+  group: 'finance',
+  title: 'per-line exclusive tax is summed into the header, never recomputed from the aggregate',
+  requires: ['tokenA', 'orgA', 'memberA', 'branchA'],
+  run: async (ctx) => {
+    // Three 0.05 lines at 10%: per-line tax is round(0.005) = 0.01 each, so the
+    // header must read 0.03. Recomputing from the 0.15 subtotal would give 0.02.
+    const code = `PREC${String(ctx.runId).replace(/[^A-Za-z0-9]/g, '')}`.slice(0, 40).toUpperCase();
+    const rate = await call(ctx, {
+      method: 'POST',
+      path: '/v1/tax-rates',
+      token: ctx.tokenA,
+      org: ctx.orgA,
+      body: { name: `Precision ${code}`, code, rate: '10.00' },
+    });
+    if (rate.status !== 201) return verdict(false, `POST /v1/tax-rates -> ${rate.status} (${fragment(rate)})`);
+    const created = await call(ctx, {
+      method: 'POST',
+      path: '/v1/invoices',
+      token: ctx.tokenA,
+      org: ctx.orgA,
+      body: {
+        member_id: ctx.memberA,
+        branch_id: ctx.branchA,
+        line_items: [
+          { description: 'Tax P1', quantity: 1, unit_price: 0.05, tax_code: code },
+          { description: 'Tax P2', quantity: 1, unit_price: 0.05, tax_code: code },
+          { description: 'Tax P3', quantity: 1, unit_price: 0.05, tax_code: code },
+        ],
+      },
+    });
+    const invoice = created.body && created.body.invoice;
+    if (created.status !== 201 || !invoice) return verdict(false, `POST /v1/invoices -> ${created.status} (${fragment(created)})`);
+    const taxLines = (created.body && created.body.tax_lines) || [];
+    const amounts = taxLines.map((line) => line.tax_amount).sort().join(',');
+    const ok = invoice.subtotal === '0.15' && invoice.tax_amount === '0.03' && invoice.total_amount === '0.18' &&
+      amounts === '0.01,0.01,0.01';
+    return verdict(ok, `subtotal=${invoice.subtotal}; tax=${invoice.tax_amount}; total=${invoice.total_amount}; lines=${amounts}`);
+  },
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Selection
 // ─────────────────────────────────────────────────────────────────────────────

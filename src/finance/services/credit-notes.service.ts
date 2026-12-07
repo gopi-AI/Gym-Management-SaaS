@@ -18,6 +18,7 @@ import {
   FINANCE_EVENT_VERSION,
   INVOICE_STATUS,
   toMoney,
+  toMoneyInput,
 } from '../finance.constants';
 
 /**
@@ -157,7 +158,7 @@ export class CreditNotesService {
    */
   async create(invoiceId: string, dto: CreateCreditNoteDto): Promise<CreditNote> {
     const organizationId = await this.resolveAuthorizedOrg();
-    const amount = toMoney(dto.amount);
+    const amount = toMoneyInput(dto.amount);
 
     return this.dataSource.transaction(async (manager) => {
       const invoice = await this.invoicesService.loadInvoiceForUpdate(

@@ -20,6 +20,7 @@ import {
   PAYMENT_STATUS,
   REFUND_STATUS,
   toMoney,
+  toMoneyInput,
 } from '../finance.constants';
 
 /**
@@ -139,7 +140,7 @@ export class RefundsService {
    */
   async create(paymentId: string, dto: CreateRefundDto): Promise<Refund> {
     const organizationId = await this.resolveAuthorizedOrg();
-    const amount = toMoney(dto.amount);
+    const amount = toMoneyInput(dto.amount);
     const idempotencyKey = dto.idempotency_key?.trim() || `refund:${paymentId}:${randomUUID()}`;
 
     return this.dataSource.transaction(async (manager) => {

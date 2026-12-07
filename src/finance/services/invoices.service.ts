@@ -19,6 +19,7 @@ import { TenantContextService } from '../../shared/tenant/tenant-context.service
 import { OutboxService } from '../../shared/outbox/outbox.service';
 import { endOfRange } from '../../shared/utils/date-range';
 import { InvoiceNumberService } from './invoice-number.service';
+import * as money from '../money';
 import { TaxRatesService } from './tax-rates.service';
 import {
   CREDIT_NOTE_STATUS,
@@ -533,13 +534,21 @@ export class InvoicesService {
   async createForMembershipSale(
     input: MembershipSaleInvoiceInput,
   ): Promise<{ invoice: Invoice; items: InvoiceItem[]; taxLines: TaxLine[] }> {
-    const price = Number(input.amount);
-    const discountAmount = input.discount
-      ? input.discount.discount_type === 'percentage'
-        ? Math.min(price, price * Number(input.discount.amount) / 100)
-        : Math.min(price, Number(input.discount.amount))
-      : 0;
-    const netAmount = toMoney(price - discountAmount);
+    // WP-04C2-P1 (C-15): the applied discount is rounded ONCE and the net is
+    // DERIVED from that rounded discount, so `applied + net === price` exactly.
+    // Rounding the discount and the net independently is what let a 0.03 line at
+    // 50% record an applied discount of 0.02 against a net of 0.02 — one cent
+    // more than the pre-discount price.
+    const price = money.parseMoney(input.amount, 'membership price');
+    let applied = money.parseMoney(0);
+    if (input.discount) {
+      const raw = input.discount.discount_type === 'percentage'
+        ? price.times(money.parseMoney(input.discount.amount, 'discount')).dividedBy(money.hundred())
+        : money.parseMoney(input.discount.amount, 'discount');
+      // Clamped to the price before rounding, preserving fixed-discount clamping.
+      applied = money.round2(money.minimum(price, raw));
+    }
+    const netAmount = money.canonical(money.subtract(price, applied));
     return this.persistInvoice(input.manager, {
       organizationId: input.organizationId,
       memberId: input.memberId,
@@ -556,7 +565,7 @@ export class InvoicesService {
       // A counter sale is due on receipt, not on 14-day terms.
       dueDate: input.dueDate ?? new Date(),
       causationId: input.membershipId,
-      discount: input.discount ? { ...input.discount, applied_amount: toMoney(discountAmount) } : undefined,
+      discount: input.discount ? { ...input.discount, applied_amount: money.canonical(applied) } : undefined,
     });
   }
 
@@ -640,7 +649,11 @@ export class InvoicesService {
     at: Date,
     manager: EntityManager,
     taxRatesService: TaxRatesService,
-  ): Promise<{ lines: TaxedLineAmounts[]; taxLines: Array<{ lineIndex: number; taxLine: Partial<TaxLine> }> }> {
+  ): Promise<{
+    lines: TaxedLineAmounts[];
+    taxLines: Array<{ lineIndex: number; taxLine: Partial<TaxLine> }>;
+    lineTotals: string[];
+  }> {
     const requestedCodes = lineItems.map((line) => line.tax_code ?? '');
     const rates = await taxRatesService.resolveActiveRates(
       organizationId,
@@ -657,13 +670,24 @@ export class InvoicesService {
     }
 
     const lines: TaxedLineAmounts[] = [];
+    /** Finalized 2dp line amount per line index — the single source for tax and persistence. */
+    const lineTotals: string[] = [];
     // Paired with the index of the line item it belongs to: a tax row cannot be
     // written until its invoice item has an id, so the association is resolved
     // after the items are saved rather than guessed from array positions.
     const taxLines: Array<{ lineIndex: number; taxLine: Partial<TaxLine> }> = [];
 
     for (const [lineIndex, line] of lineItems.entries()) {
-      const lineTotal = Number(line.quantity) * Number(line.unit_price);
+      // WP-04C2-P1 (C-06): the finalized line amount is computed EXACTLY and
+      // rounded ONCE, then used for BOTH the tax calculation and persistence, so
+      // the two can never disagree.
+      const lineTotal = money.canonical(
+        money.multiply(
+          money.parseMoney(line.quantity, 'quantity'),
+          money.parseMoney(line.unit_price, 'unit_price'),
+        ),
+      );
+      lineTotals.push(lineTotal);
       const code = (line.tax_code ?? '').toUpperCase();
       const rate = code ? rates.get(code) : undefined;
 
@@ -694,7 +718,7 @@ export class InvoicesService {
       });
     }
 
-    return { lines, taxLines };
+    return { lines, taxLines, lineTotals };
   }
 
 
@@ -743,7 +767,7 @@ export class InvoicesService {
       manager,
     );
 
-    const { lines, taxLines } = await InvoicesService.computeTaxedLines(
+    const { lines, taxLines, lineTotals } = await InvoicesService.computeTaxedLines(
       input.organizationId,
       input.lineItems,
       memberTaxExempt,
@@ -752,6 +776,11 @@ export class InvoicesService {
       this.taxRatesService,
     );
     const { subtotal, taxAmount, totalAmount } = computeInvoiceTotals(lines);
+    // WP-04C2-P1 (CUR-12): a computed amount that cannot be stored is an
+    // integrity failure, not a silent truncation by PostgreSQL.
+    money.assertPersistable(money.parseMoney(subtotal), 'invoice subtotal');
+    money.assertPersistable(money.parseMoney(taxAmount), 'invoice tax_amount');
+    money.assertPersistable(money.parseMoney(totalAmount), 'invoice total_amount');
 
     // Allocated on the caller's connection, under a row lock on the counter
     // (see InvoiceNumberService), so concurrent sales cannot share a number.
@@ -788,14 +817,14 @@ export class InvoicesService {
     // sum(line_total) === subtotal, and an inclusive-rate one does not, which is
     // exactly the definition of inclusive tax.
     const items = await invoiceItemRepository.save(
-      input.lineItems.map((line) =>
+      input.lineItems.map((line, lineIndex) =>
         invoiceItemRepository.create({
           invoice_id: invoice.id,
           organization_id: input.organizationId,
           description: line.description,
           quantity: toMoney(line.quantity),
           unit_price: toMoney(line.unit_price),
-          line_total: toMoney(Number(line.quantity) * Number(line.unit_price)),
+          line_total: lineTotals[lineIndex],
           tax_code: line.tax_code ?? null,
         }),
       ),
