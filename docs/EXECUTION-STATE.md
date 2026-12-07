@@ -1,5 +1,11 @@
 # Execution state
 
+## WP-04D local verification checkpoint on 6 December 2026
+
+Verified source commit `50587394892af4623d78a8b4b9beebb80473d16e` has tree `00ffa5c733643e8524f41d5ad516f6d6201eea57`. The genuine WP-04B baseline reproduced PostgreSQL 23505 on cold counter insertion and 40P01 in the linked manual invoice and renewal counter wait cycle. The WP-04D candidate passed 36 dedicated PostgreSQL cases, detected five behavioral controls, and passed the compiled **145-check** HTTP gate with zero failures and zero skips. All 143 prior definitions retain the same bytes and order. All 61 published migration hashes and five protected-worktree fingerprints match. [Commands and results](evidence/wp04d-invoice-numbering-20261206/README.md)
+
+F-22 first-use allocation and measured lock compatibility are remediated in this local candidate. Missing-counter refusal is verified. F-22 overall stays OPEN, F-11 stays PARTIAL, and ML-08 remains unresolved. WP-04C1A stays deferred. F-21d, F-32, F-38 and F-46 remain OPEN. Preserve OD-02, OD-03, OD-06 retry provenance, all nine unresolved original decisions and all 63 grant dispositions. Pilot and production remain **NO-GO**.
+
 ## WP-04B local verification checkpoint on 6 December 2026
 
 Verified source commit `18b182674e0e7be3723d911eb7e818d5f7cedbe1` has tree `126dce9a03e6201c3705474c0840f905c223b5ac`. The accepted baseline reproduced rejection of a distinct second partial and complete local rollback. The candidate passed 30 dedicated PostgreSQL cases, seven behavioral fault controls and the required regression suites. The compiled HTTP gate passed **143 checks, zero failures, zero skips**. It retains all 141 prior definitions and order. All 61 published migrations and dependency resolutions carry forward. [Evidence and source identity](evidence/wp04b-manual-payment-integrity-20261206/README.md)

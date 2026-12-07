@@ -253,3 +253,7 @@ The owner accepted the read-only WP-04D assessment and authorized bounded implem
 | IN-10 | Coordinate eventual writer rollout and preserve counter, invoice, membership and outbox consistency during recovery. Production operations and historical repair require separate authorization. |
 
 F-22 remains OPEN at this checkpoint. F-11 remains PARTIAL and ML-08 remains unresolved. Prior owner approvals, unresolved provenance, and all outstanding grant dispositions carry forward.
+
+### WP-04D bounded verification disposition on 6 December 2026
+
+IN-01 through IN-09 are verified within the local candidate. IN-10 remains the binding coordination and recovery policy for later operational authorization. F-22 remains OPEN beyond the remediated cold invoice allocation and exercised lock compatibility facets. WP-04C1A remains deferred and its recorded policy decisions carry forward. F-11 remains PARTIAL, ML-08 remains unresolved, and pilot and production remain **NO-GO**. [WP-04D evidence](../wp04d-invoice-numbering-20261206/README.md)

@@ -1,0 +1,7 @@
+COMMAND npm run typecheck
+
+> typecheck
+> tsc --noEmit -p tsconfig.spec.json
+
+
+EXIT=0 DURATION_SECONDS=17

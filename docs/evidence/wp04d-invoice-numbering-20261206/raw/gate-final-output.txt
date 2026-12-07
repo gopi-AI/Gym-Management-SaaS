@@ -1,0 +1,15 @@
+COMMAND npm run api:gate -- --env-path=../fixture.env --scratch-name=gym_gate_wp04d_retry --redis-db=15 --built --boot-timeout-ms=120000 --log=../results/app-final.log --json
+
+> api:gate
+> node scripts/api-gate.js --env-path=../fixture.env --scratch-name=gym_gate_wp04d_retry --redis-db=15 --built --boot-timeout-ms=120000 --log=../results/app-final.log --json
+
+[dev-db] host target     : 127.0.0.1:32774/wp04d_template (user wp04d_fixture)
+[dev-db] container target: gym-postgres:5432 (published on host port 32774)
+[dev-db] exec: <home>/.config/nvm/versions/node/v24.20.0/bin/node <scratch>/source/scripts/api-gate.js --env-path=../fixture.env --scratch-name=gym_gate_wp04d_retry --redis-db=15 --built --boot-timeout-ms=120000 --log=../results/app-final.log --json
+[WP-04D local bind] 127.0.0.1:41211
+(node:306925) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[WP-04D local bind] 127.0.0.1:35063
+
+
+EXIT=0 DURATION_SECONDS=83

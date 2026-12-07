@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-04D invoice numbering and financial lock compatibility on 6 December 2026
+
+IN-01 through IN-09 are verified within the local WP-04D scope. IN-10 governs later rollout and recovery. Organization-scoped allocation serializes cold and initialized counters in the invoice transaction. Genuine historical missing counters are refused without record changes. Renewal preparation holds a membership lock compatible with linked invoice foreign-key reads while retaining the demonstrated lifecycle serialization. The invoice-counter first-use and reproduced manual-linked-invoice versus renewal-preparation facets of F-22 are remediated in the verified candidate. The 61 published migrations and dependency resolutions carry forward. The compiled HTTP gate passed 145 checks with zero failures and zero skips. [WP-04D evidence](evidence/wp04d-invoice-numbering-20261206/README.md)
+
+F-22 overall remains OPEN. F-11 remains PARTIAL, ML-08 remains unresolved, and WP-04C1A remains deferred. Campaign transactional integrity and API integration remain PARTIAL. Database integrity and deployment readiness remain BLOCKED at release scope. Recommend WP-04C2 currency and monetary precision assessment under separate authority. Pilot and production remain **NO-GO**.
+
 ## WP-04B manual payment and invoice state integrity on 6 December 2026
 
 F-11 successive manual payments and the exercised manual invoice concurrency facets are remediated in the verified local candidate under MP-01 through MP-10. A new authorized payment may keep an invoice partially paid after the protected credit-adjusted calculation. The existing invoice lock, Model A, payment and outbox atomicity, paid timestamp, void protection and matching replay carry forward. The compiled gate passed 143 checks with zero failures or skips. All 141 preceding checks and 61 published migrations are preserved. [Implementation and verification](evidence/wp04b-manual-payment-integrity-20261206/README.md)

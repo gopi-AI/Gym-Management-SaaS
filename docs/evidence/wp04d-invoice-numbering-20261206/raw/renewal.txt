@@ -1,0 +1,33 @@
+COMMAND env DB_DATABASE=gym_test_wp02d_slots RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=18000 --runTestsByPath src/memberships/services/memberships-discount-renewal.integration.spec.ts src/memberships/services/membership-discount-ambiguity.integration.spec.ts src/shared/workers/membership-expiry.worker.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --testTimeout=18000 --runTestsByPath src/memberships/services/memberships-discount-renewal.integration.spec.ts src/memberships/services/membership-discount-ambiguity.integration.spec.ts src/shared/workers/membership-expiry.worker.spec.ts
+
+PASS src/memberships/services/membership-discount-ambiguity.integration.spec.ts (16.15 s)
+  ● Console
+
+    console.log
+      [evidence] un-ordered read (the pre-fix guard's query shape) -> EXPIRED (stale) (<synthetic-id>)
+
+      at Object.<anonymous> (src/memberships/services/membership-discount-ambiguity.integration.spec.ts:335:13)
+
+PASS src/memberships/services/memberships-discount-renewal.integration.spec.ts
+[Nest] 298685  - 12/06/2026, 9:30:53 PM   ERROR [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker tick failed: database is on fire
+PASS src/shared/workers/membership-expiry.worker.spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        23.295 s
+Ran all test suites within paths "src/memberships/services/memberships-discount-renewal.integration.spec.ts", "src/memberships/services/membership-discount-ambiguity.integration.spec.ts", "src/shared/workers/membership-expiry.worker.spec.ts".
+[Nest] 298685  - 12/06/2026, 9:30:53 PM     LOG [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker enabled: every 3000ms
+[Nest] 298685  - 12/06/2026, 9:30:53 PM     LOG [MembershipExpiryWorker] Expired 1 membership(s) out of 1 due candidate(s)
+[Nest] 298685  - 12/06/2026, 9:30:53 PM     LOG [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker enabled: every 3600000ms
+[Nest] 298685  - 12/06/2026, 9:30:53 PM     LOG [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker disabled (set WORKERS_ENABLED=true to enable)
+[Nest] 298685  - 12/06/2026, 9:30:53 PM   DEBUG [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker tick ignored: worker is disabled
+[Nest] 298685  - 12/06/2026, 9:30:53 PM     LOG [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker enabled: every 3600000ms
+[Nest] 298685  - 12/06/2026, 9:30:53 PM     LOG [MembershipExpiryWorker] Expired 2 membership(s) out of 2 due candidate(s)
+[Nest] 298685  - 12/06/2026, 9:30:53 PM     LOG [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker enabled: every 3600000ms
+[Nest] 298685  - 12/06/2026, 9:30:53 PM    WARN [MembershipExpiryWorker] MEMBERSHIP_EXPIRY worker tick skipped: previous tick still running
+
+EXIT=0 DURATION_SECONDS=24

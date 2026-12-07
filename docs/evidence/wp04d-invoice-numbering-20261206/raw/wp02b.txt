@@ -1,0 +1,56 @@
+COMMAND env DB_DATABASE=gym_test_wp02b_atomic RUN_DB_INTEGRATION=1 WP02B_ONE_CONNECTION=1 npm test -- --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+
+PASS src/crm/services/transactional-publication.integration.spec.ts (26.556 s)
+  WP-02B transactional publication on PostgreSQL
+    ✓ conversion rolls back after local-ID counter update fails (683 ms)
+    ✓ conversion rolls back after member insertion fails (296 ms)
+    ✓ conversion rolls back after conversion record insertion fails (328 ms)
+    ✓ conversion rolls back after dependent member event insertion fails (315 ms)
+    ✓ conversion rolls back its first local-ID counter insertion (540 ms)
+    ✓ preserves the qualification transition rule on ordinary updates and repeated qualification (383 ms)
+    lead creation
+      ✓ commits the expected business row and exact event identity once (326 ms)
+      ✓ rolls back after business persistence failure (425 ms)
+      ✓ rolls back after outbox persistence failure (319 ms)
+      ✓ rolls back after the event was inserted but before commit (279 ms)
+      ✓ keeps business and worker visibility together across commit (420 ms)
+      ✓ denies foreign resources and unauthorized tenant requests with zero effects (150 ms)
+    lead qualification
+      ✓ commits the expected business row and exact event identity once (231 ms)
+      ✓ rolls back after business persistence failure (333 ms)
+      ✓ rolls back after outbox persistence failure (263 ms)
+      ✓ rolls back after the event was inserted but before commit (257 ms)
+      ✓ keeps business and worker visibility together across commit (454 ms)
+      ✓ denies foreign resources and unauthorized tenant requests with zero effects (156 ms)
+    activity creation
+      ✓ commits the expected business row and exact event identity once (198 ms)
+      ✓ rolls back after business persistence failure (285 ms)
+      ✓ rolls back after outbox persistence failure (270 ms)
+      ✓ rolls back after the event was inserted but before commit (265 ms)
+      ✓ keeps business and worker visibility together across commit (405 ms)
+      ✓ denies foreign resources and unauthorized tenant requests with zero effects (147 ms)
+    lead conversion
+      ✓ commits the expected business row and exact event identity once (232 ms)
+      ✓ rolls back after business persistence failure (410 ms)
+      ✓ rolls back after outbox persistence failure (269 ms)
+      ✓ rolls back after the event was inserted but before commit (261 ms)
+      ✓ keeps business and worker visibility together across commit (783 ms)
+      ✓ denies foreign resources and unauthorized tenant requests with zero effects (156 ms)
+    inventory item creation
+      ✓ commits the expected business row and exact event identity once (210 ms)
+      ✓ rolls back after business persistence failure (292 ms)
+      ✓ rolls back after outbox persistence failure (228 ms)
+      ✓ rolls back after the event was inserted but before commit (298 ms)
+      ✓ keeps business and worker visibility together across commit (412 ms)
+      ✓ denies foreign resources and unauthorized tenant requests with zero effects (176 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        26.955 s
+Ran all test suites within paths "src/crm/services/transactional-publication.integration.spec.ts".
+
+EXIT=0 DURATION_SECONDS=28

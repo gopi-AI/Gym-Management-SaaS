@@ -1,0 +1,50 @@
+const net = require('node:net');
+const { Client } = require('./source/node_modules/pg');
+const localHosts = new Set(['127.0.0.1', 'localhost', '::1']);
+const names = new Set([
+  'postgres', 'wp04d_anchor', 'wp04d_template', 'gym_gate_wp04d', 'gym_gate_wp04d_retry',
+  'gym_test_wp04d_baseline', 'gym_test_wp04d_counter', 'gym_test_wp04d_controls',
+  'gym_test_wp04b_manual', 'gym_test_wp04b_controls', 'gym_test_wp02d_slots', 'gym_test_wp02c_regress', 'gym_test_wp02b_atomic',
+  'gym_test_wp02e_convert', 'gym_test_wp02a_loyalty', 'gym_test_outbox_wp04d', 'p003b2_wp04d',
+]);
+const listen = net.Server.prototype.listen;
+net.Server.prototype.listen = function (...args) {
+  if (typeof args[0] === 'object' && args[0] !== null && 'port' in args[0]) {
+    args[0] = { ...args[0], port: Number(args[0].port), host: args[0].host ?? '127.0.0.1' };
+    if (!localHosts.has(args[0].host)) throw Error('WP-04D refused nonlocal listener');
+  } else if (typeof args[0] === 'number' || /^\d+$/.test(String(args[0]))) {
+    args[0] = Number(args[0]);
+    if (typeof args[1] !== 'string') args.splice(1, 0, '127.0.0.1');
+    if (!localHosts.has(args[1])) throw Error('WP-04D refused nonlocal listener');
+  }
+  this.once('listening', () => {
+    const address = this.address();
+    if (address && typeof address === 'object') process.stderr.write('[WP-04D local bind] ' + address.address + ':' + address.port + '\n');
+  });
+  return listen.apply(this, args);
+};
+const connectSocket = net.Socket.prototype.connect;
+net.Socket.prototype.connect = function (...args) {
+  const target = Array.isArray(args[0]) ? args[0][0] : args[0];
+  const host = typeof target === 'object' ? target.host : typeof args[1] === 'string' ? args[1] : undefined;
+  if (host && !localHosts.has(host)) throw Error('WP-04D refused nonlocal connection');
+  return connectSocket.apply(this, args);
+};
+const connectPg = Client.prototype.connect;
+Client.prototype.connect = function (callback) {
+  const client = this;
+  const ready = (async () => {
+    if (client.host !== '127.0.0.1' || client.port !== Number(process.env.DB_PORT) ||
+        client.user !== 'wp04d_fixture' || !names.has(client.database)) {
+      throw Error('WP-04D refused unexpected PostgreSQL connection target');
+    }
+    await connectPg.call(client);
+    const probe = await client.query('SELECT system_identifier::text AS cluster, current_database() AS db FROM pg_control_system()');
+    if (probe.rows[0].cluster !== process.env.PG_CLUSTER || probe.rows[0].db !== client.database) {
+      await client.end();
+      throw Error('WP-04D refused unexpected PostgreSQL identity');
+    }
+  })();
+  if (callback) ready.then(() => callback(null), callback);
+  else return ready;
+};

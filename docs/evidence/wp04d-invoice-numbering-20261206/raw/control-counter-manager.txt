@@ -1,0 +1,78 @@
+COMMAND env DB_DATABASE=gym_test_wp04d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts -t rolls\ back\ manual\ allocation\ on\ FINANCE_INVOICES\ INSERT\ deferred=false
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts -t rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false
+
+FAIL src/finance/services/invoice-numbering.integration.spec.ts (16.188 s)
+  WP-04D invoice numbering on PostgreSQL
+    ✕ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false (995 ms)
+    ○ skipped cold manual allocations arbitrate the absent counter
+    ○ skipped keeps a linked manual invoice compatible with renewal holding the membership
+    ○ skipped preserves draft and void numbers, independent starts and width beyond six digits
+    ○ skipped refuses missing counters with historical invoices and leaves records intact
+    ○ skipped retains the invoice index backstop for an initialized but lagging counter
+    ○ skipped runs cold paid sale versus manual
+    ○ skipped runs cold paid sale versus sale
+    ○ skipped runs cold paid sale versus renewal
+    ○ skipped reuses a same-cycle renewal while independent renewals allocate distinct numbers
+    ○ skipped preserves free sales without allocating an invoice
+    ○ skipped rejects a foreign member, branch or mismatched membership before numbering
+    ○ skipped rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS INSERT deferred=false
+    ○ skipped rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS UPDATE deferred=false
+    ○ skipped rolls back manual allocation on FINANCE_INVOICE_ITEMS INSERT deferred=false
+    ○ skipped rolls back manual allocation on FINANCE_TAX_LINES INSERT deferred=false
+    ○ skipped rolls back manual allocation on outbox INSERT deferred=false
+    ○ skipped rolls back manual allocation on FINANCE_INVOICES INSERT deferred=true
+    ○ skipped rolls back renewal on FINANCE_INVOICE_DISCOUNTS
+    ○ skipped rolls back renewal on FINANCE_PAYMENTS
+    ○ skipped rolls back a paid sale after invoice and event writes
+    ○ skipped allows a linked manual invoice to wait behind renewal in the opposite order
+    ○ skipped serializes competing first preparations for the same renewal cycle
+    ○ skipped serializes renewal preparation against cancel and preserves its outcome
+    ○ skipped serializes renewal preparation against pause and preserves its outcome
+    ○ skipped serializes renewal preparation against freeze and preserves its outcome
+    ○ skipped serializes renewal preparation against expiry and preserves its outcome
+    ○ skipped serializes renewal preparation against extend and preserves its outcome
+    ○ skipped serializes renewal preparation against update and preserves its outcome
+    ○ skipped rechecks eligibility when cancel commits before renewal
+    ○ skipped rechecks eligibility when pause commits before renewal
+    ○ skipped rechecks eligibility when freeze commits before renewal
+    ○ skipped rechecks eligibility when expiry commits before renewal
+    ○ skipped lets a waiting allocation proceed after rollback (warm=false)
+    ○ skipped lets a waiting allocation proceed after rollback (warm=true)
+    ○ skipped retains a committed number when response assembly fails
+
+  ● WP-04D invoice numbering on PostgreSQL › rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Object {
+    -   "counter": null,
+    +   "counter": 1,
+        "discounts": 0,
+        "events": Array [],
+        "history": 0,
+        "invoices": Array [],
+        "items": 0,
+
+      403 |     const attempt = await withFault(table, op, () => settle(create(scope, { tax: 'VAT' })), '', deferred);
+      404 |     expect(attempt.error?.message).toContain('WP-04D synthetic write refused');
+    > 405 |     expect(await snapshot(scope.org)).toEqual(before);
+          |                                       ^
+      406 |     const result = await create(scope, { tax: 'VAT' });
+      407 |     expect(result.tax_lines).toHaveLength(1);
+      408 |     expect((await verifyInvoices(scope, ['INV-000001'])).taxes).toBe(1);
+
+      at src/finance/services/invoice-numbering.integration.spec.ts:405:39
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 35 skipped, 36 total
+Snapshots:   0 total
+Time:        16.585 s, estimated 19 s
+Ran all test suites within paths "src/finance/services/invoice-numbering.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=18

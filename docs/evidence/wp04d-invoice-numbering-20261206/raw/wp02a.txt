@@ -1,0 +1,117 @@
+COMMAND env DB_DATABASE=gym_test_wp02a_loyalty RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=20000 src/loyalty
+
+> test
+> jest --passWithNoTests --runInBand --testTimeout=20000 src/loyalty
+
+[Nest] 302031  - 12/06/2026, 9:33:16 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 302031  - 12/06/2026, 9:33:16 PM     LOG [LoyaltyModule] Registered handler for AttendanceEventRecorded.v1 (LoyaltyAccrualService.handleCheckIn)
+[Nest] 302031  - 12/06/2026, 9:33:17 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:21 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:21 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:21 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:26 PM   ERROR [OutboxPoller] Failed to process outbox event <synthetic-id> (AttendanceEventRecorded)
+Error: Ambiguous active loyalty check-in rules
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:198:37
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at EntityManager.transaction (<scratch>/source/src/entity-manager/EntityManager.ts:157:28)
+    at <scratch>/source/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (<scratch>/source/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (<scratch>/source/src/shared/outbox/outbox.poller.ts:70:9)
+    at Object.<anonymous> (<scratch>/source/src/loyalty/services/loyalty-accrual.integration.spec.ts:318:12)
+[Nest] 302031  - 12/06/2026, 9:33:26 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:27 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:34 PM   ERROR [OutboxPoller] Failed to process outbox event <synthetic-id> (AttendanceEventRecorded)
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (<scratch>/source/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at DataSource.query (<scratch>/source/src/data-source/DataSource.ts:541:20)
+    at LoyaltyAccrualService.completeAttendance (<scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:238:5)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:223:7
+    at EntityManager.transaction (<scratch>/source/src/entity-manager/EntityManager.ts:157:28)
+    at <scratch>/source/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (<scratch>/source/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (<scratch>/source/src/shared/outbox/outbox.poller.ts:70:9)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[Nest] 302031  - 12/06/2026, 9:33:34 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:34 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:35 PM   ERROR [OutboxPoller] Failed to process outbox event <synthetic-id> (AttendanceEventRecorded)
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (<scratch>/source/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (<scratch>/source/src/query-builder/InsertQueryBuilder.ts:164:33)
+    at SubjectExecutor.executeInsertOperations (<scratch>/source/src/persistence/SubjectExecutor.ts:435:42)
+    at SubjectExecutor.execute (<scratch>/source/src/persistence/SubjectExecutor.ts:137:9)
+    at EntityPersistExecutor.execute (<scratch>/source/src/persistence/EntityPersistExecutor.ts:182:21)
+    at LoyaltyAccrualService.persistAward (<scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:377:19)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:218:27
+    at EntityManager.transaction (<scratch>/source/src/entity-manager/EntityManager.ts:157:28)
+    at <scratch>/source/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (<scratch>/source/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (<scratch>/source/src/shared/outbox/outbox.poller.ts:70:9)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[Nest] 302031  - 12/06/2026, 9:33:35 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:35 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:36 PM   ERROR [OutboxPoller] Failed to process outbox event <synthetic-id> (AttendanceEventRecorded)
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (<scratch>/source/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (<scratch>/source/src/query-builder/InsertQueryBuilder.ts:164:33)
+    at SubjectExecutor.executeInsertOperations (<scratch>/source/src/persistence/SubjectExecutor.ts:435:42)
+    at SubjectExecutor.execute (<scratch>/source/src/persistence/SubjectExecutor.ts:137:9)
+    at EntityPersistExecutor.execute (<scratch>/source/src/persistence/EntityPersistExecutor.ts:182:21)
+    at LoyaltyAccrualService.persistAward (<scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:381:5)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:218:27
+    at EntityManager.transaction (<scratch>/source/src/entity-manager/EntityManager.ts:157:28)
+    at <scratch>/source/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (<scratch>/source/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (<scratch>/source/src/shared/outbox/outbox.poller.ts:70:9)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[Nest] 302031  - 12/06/2026, 9:33:36 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:36 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:37 PM   ERROR [OutboxPoller] Failed to process outbox event <synthetic-id> (AttendanceEventRecorded)
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (<scratch>/source/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at UpdateQueryBuilder.execute (<scratch>/source/src/query-builder/UpdateQueryBuilder.ts:145:33)
+    at LoyaltyAccrualService.persistAward (<scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:379:5)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:218:27
+    at EntityManager.transaction (<scratch>/source/src/entity-manager/EntityManager.ts:157:28)
+    at <scratch>/source/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (<scratch>/source/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (<scratch>/source/src/shared/outbox/outbox.poller.ts:70:9)
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[Nest] 302031  - 12/06/2026, 9:33:37 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:37 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:38 PM   ERROR [OutboxPoller] Failed to process outbox event <synthetic-id> (AttendanceEventRecorded)
+Error: Ambiguous active loyalty check-in rules
+    at <scratch>/source/src/loyalty/services/loyalty-accrual.service.ts:198:37
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at EntityManager.transaction (<scratch>/source/src/entity-manager/EntityManager.ts:157:28)
+    at <scratch>/source/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (<scratch>/source/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (<scratch>/source/src/shared/outbox/outbox.poller.ts:70:9)
+    at Object.<anonymous> (<scratch>/source/src/loyalty/services/loyalty-accrual.integration.spec.ts:442:12)
+[Nest] 302031  - 12/06/2026, 9:33:38 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:39 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 302031  - 12/06/2026, 9:33:39 PM     LOG [LoyaltyModule] Registered handler for AttendanceEventRecorded.v1 (LoyaltyAccrualService.handleCheckIn)
+[Nest] 302031  - 12/06/2026, 9:33:39 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (<synthetic-id>)
+[Nest] 302031  - 12/06/2026, 9:33:39 PM   DEBUG [OutboxPoller] No handler for LoyaltyPointsAwarded.v1 (<synthetic-id>) — marking processed
+[Nest] 302031  - 12/06/2026, 9:33:47 PM   ERROR [LoyaltyExpiryService] Failed to expire transaction <synthetic-id>: Loyalty account requires historical balance reconciliation
+[Nest] 302031  - 12/06/2026, 9:33:51 PM   ERROR [LoyaltyExpiryService] Failed to expire transaction <synthetic-id>: WP02A injected expiry event failure
+PASS src/loyalty/services/loyalty-accrual.integration.spec.ts (54.611 s)
+PASS src/loyalty/services/loyalty-adjust.service.spec.ts
+PASS src/loyalty/services/loyalty-adjust.integration.spec.ts
+PASS src/loyalty/loyalty.module.spec.ts
+PASS src/loyalty/services/loyalty-read.service.spec.ts
+PASS src/loyalty/services/loyalty-accrual.service.spec.ts
+PASS src/loyalty/dto/adjust-loyalty-points.dto.spec.ts
+PASS src/loyalty/controllers/points.controller.spec.ts
+PASS src/loyalty/controllers/loyalty-tab.controller.spec.ts
+
+Test Suites: 9 passed, 9 total
+Tests:       90 passed, 90 total
+Snapshots:   0 total
+Time:        70.564 s
+Ran all test suites matching /src\/loyalty/i.
+
+EXIT=0 DURATION_SECONDS=72

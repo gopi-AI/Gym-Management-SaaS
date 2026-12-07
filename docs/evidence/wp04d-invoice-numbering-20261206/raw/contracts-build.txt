@@ -1,0 +1,7 @@
+COMMAND npm run build -w @gym-management/contracts
+
+> @gym-management/contracts@0.1.0 build
+> tsc
+
+
+EXIT=0 DURATION_SECONDS=5

@@ -1,0 +1,19 @@
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/identity/services/session-security.spec.ts src/shared/tenant/tenant-context.service.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/identity/services/session-security.spec.ts src/shared/tenant/tenant-context.service.spec.ts
+
+PASS src/identity/services/identity-authorization.integration.spec.ts (22.398 s)
+PASS src/shared/auth/permissions.guard.integration.spec.ts (6.68 s)
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+[Nest] 303147  - 12/06/2026, 9:34:44 PM   ERROR [AuthService] Blacklist lookup failed (failing closed)
+PASS src/identity/services/session-security.spec.ts
+PASS src/shared/tenant/tenant-context.service.spec.ts
+
+Test Suites: 5 passed, 5 total
+Tests:       64 passed, 64 total
+Snapshots:   0 total
+Time:        37.073 s
+Ran all test suites within paths "src/shared/auth/permissions.guard.integration.spec.ts", "src/identity/services/identity-authorization.integration.spec.ts", "src/members/services/member-resource-ownership.integration.spec.ts", "src/identity/services/session-security.spec.ts", "src/shared/tenant/tenant-context.service.spec.ts".
+
+EXIT=0 DURATION_SECONDS=38
