@@ -287,7 +287,9 @@ describe('MembershipsService', () => {
       });
       expect(mockMembershipRepo.findOne).toHaveBeenNthCalledWith(2, {
         where: { id: dueMembership.id, organization_id: orgId },
-        lock: { mode: 'pessimistic_write' },
+        // WP-04D IN-07: renewal preparation now takes FOR NO KEY UPDATE so it stays
+        // compatible with the linked-invoice foreign-key check.
+        lock: { mode: 'for_no_key_update' },
       });
       expect(mockInvoicesService.createForMembershipSale).toHaveBeenCalledWith(expect.objectContaining({
         organizationId: orgId,
