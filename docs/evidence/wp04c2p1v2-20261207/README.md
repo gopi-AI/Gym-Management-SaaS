@@ -380,3 +380,125 @@ So the C1 boundary classifies the **client-attributable** overflow as a client e
 operands is still a server-side integrity failure (500). Existing clamping and
 calculation policies remain compatible (probe-03). Because that second facet is not
 a client error and C1 does not resolve it, **R-04 remains PARTIAL**.
+
+## G. Cleanup and final preservation (MEASURED)
+
+`raw/g-residual-inspection.txt`, `raw/g-cleanup-containers.txt`,
+`raw/g-cleanup-tmp.txt`, `raw/preservation-*.json`
+
+### Residual resources and ownership
+
+- The previous attempt's `/tmp/c1` tree was still present. Its contents were read
+  first (the preservation artifacts inside it are what section A reports) and only
+  then removed: `/tmp/c1` (logs + `preserve/`) plus this run's own `/tmp` helpers.
+  Ownership was verified (`cyberbeast`, timestamps inside this package's window)
+  before deletion.
+- `/tmp/wp04c2_base.sha256`, `wp04c2_mig_list.txt`, `wp04c2_now.sha256` are dated
+  14:55 — **before this package's authorization** — so they were **not** removed;
+  their 61 hashes are also preserved in `raw/migration-hashes.txt`.
+- Owned containers `gym-c2p1v2-pg` / `gym-c2p1v2-redis` removed. No
+  `gym-c2p1v2*` container remains. The scratch install tree (1.2 GB) was removed;
+  the campaign worktree's own `node_modules` survived (proved in
+  `raw/g-cleanup-tmp.txt`, `decimal.js` still resolvable at 10.6.0).
+- **Pre-existing services untouched:** `gym-postgres` and `gym-redis` keep their
+  container IDs, are still `Running=true`, and keep the **same `StartedAt`** as
+  recorded before the campaign began (`g-cleanup-containers.txt`). No database,
+  key or volume belonging to them was written.
+
+### Fingerprint comparison (explicit)
+
+| Capture | When | Digest |
+| --- | --- | --- |
+| Established baseline (owner) | before this package | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
+| C1 before-state (historical) | 2026-12-07 17:29 | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
+| C1 after-state (historical) | 2026-12-07 17:39 | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
+| Fresh prospective before-state | this package | `460725ca…b7095` (byte-identical to the C1 after-state) |
+| After cleanup | this package | `460725ca…b7095` (byte-identical to the before-state) |
+| Post-commit | recorded in `raw/preservation-post-commit.json` | see that artifact |
+
+All digests are the same value; the post-commit capture is read back from disk
+rather than assumed. This proves the five protected worktrees were not disturbed by
+this package. It does **not** upgrade the original WP-04D historical chain of
+custody, which remains **UNVERIFIED**.
+
+### Evidence commits produced by this package
+
+| Commit | Scope |
+| --- | --- |
+| `f49d4e9b` (tree `a41717b6`) | checkpoint, preservation, environment readiness, arithmetic |
+| `38e96b14` (tree `36c9729c`) | sequential PostgreSQL + C-15 worker path |
+| `35a13888` (tree `3501d84d`) | behavioral controls, builds, regression inventory, compiled gate |
+| this commit | cleanup, fingerprints, deliverables, closure recommendation |
+
+Every commit was staged by explicit path, verified with `git show --stat`, and
+`git write-tree` equalled `HEAD^{tree}` at each step. The campaign worktree was
+clean after each commit. **Nothing was pushed.**
+
+## Deliverables (A-T)
+
+| # | Deliverable | Where |
+| --- | --- | --- |
+| A | Executive disposition | this table + the closure recommendation below |
+| B | Checkpoint identities and preservation reconciliation | §A, `raw/checkpoint.txt`, `raw/preservation.txt`, §G |
+| C | Residual C1 resource cleanup | §G, `raw/g-*.txt` |
+| D | Verification environment readiness | §A, `raw/scratch-resources.txt`, `raw/migration-replay.txt` |
+| E | Arithmetic precision proof and oracle results | §B, `raw/arithmetic-oracle-rerun.txt` |
+| F | Sequential PostgreSQL suite results | §C, `raw/pg-summary.txt` |
+| G | Model A, dunning and financial ceiling verification | §C (P-06…P-09, fin-*), §B oracle grid |
+| H | Payment replay and PI-04 compatibility evidence | §C (30-case WP-04B suite incl. same-key replay, conflicting replay, cross-invoice keys, concurrency); PI-04 compatibility is claimed **only** for the exercised behaviour |
+| I | R-04 classification and rollback | §F, `raw/r04-baseline-gate.txt` |
+| J | C-15 service and worker-path results | §C C-15 subsection, `raw/c15-worker-final.txt` |
+| K | Behavioral-control and restoration evidence | §D, `raw/controls*.json` |
+| L | Dependency and production-only runtime acceptance | §E, `raw/dependency-decimal.txt`, `raw/e-npm-*.txt` |
+| M | Complete mandatory regression inventory | §C + §E |
+| N | Lint, typecheck and build results | §E |
+| O | Measured compiled HTTP gate results | §F: 147/147 |
+| P | Migration, contract and permission preservation | §A (61 hashes, 147 definitions unchanged, no contract/permission/config delta) + §E catalog |
+| Q | Full evidence commit and tree identities | §G |
+| R | Cleanup and verified fingerprints | §G |
+| S | Remaining blockers and limitations | below |
+| T | Closure recommendation | below |
+
+## Remaining blockers and limitations
+
+1. **F-V1 (blocking, new finding):** the full backend suite fails one pre-existing
+   assertion in `scripts/api-gate.spec.ts` (hyphenated check IDs). Not a C1
+   regression; needs an authorized test change (smallest change named in §E).
+   **Zero failures in the mandatory inventory is therefore not provable today.**
+2. **R-04 PARTIAL:** the client-attributable overflow is now a correct 400 with no
+   side effects, but valid operands whose *product* is unrepresentable still return
+   HTTP 500. Classifying that as a client error is a policy decision the owner has
+   not made.
+3. **F-46 OPEN:** the accepted lockfile carries 22 pre-existing advisories
+   (1 critical, in `cross-spawn`). `decimal.js 10.6.0` itself is clean. Remediation
+   is out of scope here.
+4. **C-15 has no public-HTTP evidence**, by the owner-approved withdrawal of
+   `fin-precision-03`. Service and worker evidence only.
+5. **GAP-A/GAP-B and the float-sensitive ceilings are representation-exactness
+   corrections** without an observable valid-domain change (measured); their
+   control is the structural/parsed-boundary invariant in §D.
+6. **Historical WP-04D chain of custody remains UNVERIFIED** — matching
+   fingerprints taken now cannot prove uninterrupted preservation.
+7. No push, merge, deployment or provider access was performed; nothing outside
+   this worktree was changed.
+
+## Standing dispositions (unchanged)
+
+F-22 OPEN · F-11 PARTIAL · ML-08 unresolved · WP-04C1A deferred · F-21d/F-32/F-38/F-46 OPEN ·
+R-07 unresolved (WP-04F1) · R-04 PARTIAL · inventory and PT-wide monetary remediation
+pending · currency representation and enforcement pending · gateway expansion BLOCKED ·
+historical WP-04D chain of custody UNVERIFIED · pilot **NO-GO** · production **NO-GO** ·
+WP-04 overall **OPEN**.
+
+## T. Closure recommendation
+
+**Do not close WP-04C2-P1.** The corrective implementation (GAP-A…GAP-E and the narrow
+R-04 boundary) is now verified against the C1 candidate on every gate this package
+was authorized to run: 552 sequential PostgreSQL cases plus 2 C-15 worker cases, 18
+independent-oracle arithmetic cases, six killed behavioral controls, the 147-check
+compiled HTTP gate at 147/0/0, and clean typecheck, lint, contracts build, backend
+build and 254-case Finance unit suite. What remains is **one unauthorized test
+change** (`api-gate.spec.ts` ID pattern), the **R-04 policy decision**, and the
+standing items above. Recommend authorizing that single test correction so a
+zero-failure inventory can be demonstrated, then re-running the full suite and the
+gate once to close WP-04C2-P1 without reopening implementation.
