@@ -1,0 +1,26 @@
+COMMAND git show --stat --oneline bb0f7b0c ; git diff --stat b6a05ca3 HEAD
+
+bb0f7b0c fix(finance): complete exact monetary arithmetic and narrow R-04 boundary
+ docs/evidence/wp04c2p1-c1-20261207/README.md | 26 +++++++++++
+ src/finance/money.spec.ts                    | 65 +++++++++++++++++++++++++++-
+ src/finance/money.ts                         | 25 +++++++++++
+ src/finance/services/credit-notes.service.ts | 40 +++++++++--------
+ src/finance/services/dunning.service.ts      | 19 +++++---
+ src/finance/services/invoices.service.ts     | 20 ++++++++-
+ src/finance/services/payments.service.ts     |  7 +--
+ src/finance/services/refunds.service.ts      | 11 +++--
+ 8 files changed, 180 insertions(+), 33 deletions(-)
+
+--- range b6a05ca3..HEAD ---
+ docs/evidence/wp04c2p1-c1-20261207/README.md | 26 +++++++++++
+ src/finance/money.spec.ts                    | 65 +++++++++++++++++++++++++++-
+ src/finance/money.ts                         | 25 +++++++++++
+ src/finance/services/credit-notes.service.ts | 40 +++++++++--------
+ src/finance/services/dunning.service.ts      | 19 +++++---
+ src/finance/services/invoices.service.ts     | 20 ++++++++-
+ src/finance/services/payments.service.ts     |  7 +--
+ src/finance/services/refunds.service.ts      | 11 +++--
+ 8 files changed, 180 insertions(+), 33 deletions(-)
+
+--- guard: manifest / lockfile / JSON / migration / contract / permission / config in the range? ---
+NONE
