@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
+import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PtPackagesService } from './pt-packages.service';
 import { PTPackage } from '../entities/pt-package.entity';
@@ -47,12 +47,24 @@ describe('PtPackagesService', () => {
       findOne: jest.fn().mockResolvedValue({ id: orgId, currency: 'EUR' }),
     };
 
+    // WP-04C2-P3: `create` now runs on a transaction and takes the organization
+    // currency lock. The manager resolves the same `mockPackageRepo`; no `query`
+    // means the coordination lock is a no-op here (enforcement on real PostgreSQL).
+    const mockDataSource = {
+      transaction: jest.fn(async (cb: Function) =>
+        cb({
+          getRepository: (entity: unknown) => (entity === PTPackage ? mockPackageRepo : {}),
+        }),
+      ),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PtPackagesService,
         { provide: TenantContextService, useValue: mockTenantContext },
         { provide: OrganizationsService, useValue: mockOrganizationsService },
         { provide: getRepositoryToken(PTPackage), useValue: mockPackageRepo },
+        { provide: getDataSourceToken(), useValue: mockDataSource },
       ],
     }).compile();
 

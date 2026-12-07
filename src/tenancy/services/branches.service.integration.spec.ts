@@ -48,7 +48,7 @@ describeIntegration('BranchesService.create — organization authorization (real
       ds.getRepository(IdentityUserOrganization),
     );
     tenantContext = new TenantContextService(identityService, branchRepository);
-    const organizationsService = new OrganizationsService(orgRepository, tenantContext);
+    const organizationsService = new OrganizationsService(orgRepository, tenantContext, ds);
     service = new BranchesService(branchRepository, organizationsService, tenantContext);
 
     await orgRepository.save([

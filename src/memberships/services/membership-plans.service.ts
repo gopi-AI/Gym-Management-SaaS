@@ -2,14 +2,19 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, IsNull } from 'typeorm';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { DataSource, Repository, IsNull } from 'typeorm';
 import { MembershipPlan } from '../entities/membership-plan.entity';
 import { CreateMembershipPlanDto } from '../dto/create-membership-plan.dto';
 import { UpdateMembershipPlanDto } from '../dto/update-membership-plan.dto';
 import { QueryMembershipPlanDto } from '../dto/query-membership-plan.dto';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
+import {
+  lockOrganizationBillingCurrencyForWrite,
+  ORGANIZATION_CURRENCY_MISMATCH_MESSAGE,
+} from '../../shared/currency/organization-currency';
 
 @Injectable()
 export class MembershipPlansService {
@@ -17,6 +22,8 @@ export class MembershipPlansService {
     @InjectRepository(MembershipPlan)
     private readonly planRepository: Repository<MembershipPlan>,
     private readonly tenantContextService: TenantContextService,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   /**
@@ -75,13 +82,22 @@ export class MembershipPlansService {
 
   async create(dto: CreateMembershipPlanDto): Promise<MembershipPlan> {
     const organizationId = await this.resolveAuthorizedOrg();
-    const plan = this.planRepository.create({
-      ...dto,
-      organization_id: organizationId,
-      is_active: true,
-    } as any);
-    const saved = await this.planRepository.save(plan);
-    return Array.isArray(saved) ? saved[0] : saved;
+    // WP-04C2-P3 (D-3): a NEW plan must be priced in the authoritative billing
+    // currency. Resolved under the organization lock so it cannot be a stale read.
+    return this.dataSource.transaction(async (manager) => {
+      const billingCurrency = await lockOrganizationBillingCurrencyForWrite(manager, organizationId);
+      if (billingCurrency != null && dto.currency != null && dto.currency !== billingCurrency) {
+        throw new BadRequestException(ORGANIZATION_CURRENCY_MISMATCH_MESSAGE);
+      }
+      const repository = manager.getRepository(MembershipPlan);
+      const plan = repository.create({
+        ...dto,
+        organization_id: organizationId,
+        is_active: true,
+      } as any);
+      const saved = await repository.save(plan);
+      return Array.isArray(saved) ? saved[0] : saved;
+    });
   }
 
   async update(id: string, dto: UpdateMembershipPlanDto): Promise<MembershipPlan> {
@@ -91,6 +107,13 @@ export class MembershipPlansService {
     });
     if (!plan) {
       throw new NotFoundException('Membership plan not found');
+    }
+
+    // WP-04C2-P3 (D-3): an existing plan's currency must not be relabelled — that
+    // would relabel its stored price without a redenomination. Other edits
+    // (including on a legacy-incompatible plan) are untouched and remain allowed.
+    if (dto.currency !== undefined && dto.currency !== plan.currency) {
+      throw new BadRequestException(ORGANIZATION_CURRENCY_MISMATCH_MESSAGE);
     }
 
     await this.planRepository.update(

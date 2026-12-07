@@ -17,6 +17,7 @@ import { CreateInvoiceDto, InvoiceLineItemDto } from '../dto/create-invoice.dto'
 import { QueryInvoiceDto } from '../dto/query-invoice.dto';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
+import { lockOrganizationBillingCurrencyForWrite } from '../../shared/currency/organization-currency';
 import { endOfRange } from '../../shared/utils/date-range';
 import { InvoiceNumberService } from './invoice-number.service';
 import * as money from '../money';
@@ -835,6 +836,13 @@ export class InvoicesService {
       discount?: { id: string; discount_type: string; amount: string; applied_amount: string };
     },
   ): Promise<{ invoice: Invoice; items: InvoiceItem[]; taxLines: TaxLine[] }> {
+    // WP-04C2-P3 — take the shared organization lock FIRST, for the duration of
+    // this transaction. A concurrent currency change (FOR UPDATE) therefore
+    // serialises against this invoice write, which is what makes the freeze
+    // atomic with the first financial transaction. Acquired before the invoice
+    // number counter (below) and before any linked-record write, preserving the
+    // established organization -> counter lock order.
+    await lockOrganizationBillingCurrencyForWrite(manager, input.organizationId);
     const invoiceDate = new Date();
     const memberTaxExempt = await this.isMemberTaxExempt(
       input.memberId,

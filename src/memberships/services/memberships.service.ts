@@ -29,6 +29,10 @@ import { Invoice } from '../../finance/entities/invoice.entity';
 import { InvoiceItem } from '../../finance/entities/invoice-item.entity';
 import { PAYMENT_STATUS } from '../../finance/finance.constants';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
+import {
+  assertKnownCurrencyCompatible,
+  lockOrganizationBillingCurrencyForWrite,
+} from '../../shared/currency/organization-currency';
 
 /**
  * Deterministic tie-break for the three "in force" discount reads
@@ -472,6 +476,9 @@ export class MembershipsService {
     today: string,
   ): Promise<{ membership: Membership; payment: Payment }> {
     const created = await this.dataSource.transaction(async (manager) => {
+      // WP-04C2-P3 — coordinate with the organization currency (freeze atomicity);
+      // acquired before the membership row lock so organization is outermost.
+      const orgCurrency = await lockOrganizationBillingCurrencyForWrite(manager, candidate.organization_id);
       const memberships = manager.getRepository(Membership);
       const membership = await memberships.findOne({
         where: { id: candidate.id, organization_id: candidate.organization_id },
@@ -515,6 +522,11 @@ export class MembershipsService {
         });
       }
       if (!invoice) {
+        // WP-04C2-P3 (D-3): refuse a NEW renewal invoice whose known snapshot
+        // currency is incompatible with the authoritative billing currency, before
+        // any financial write. A replayed cycle (invoice already exists) settles
+        // exactly as before — this never blocks settling a historical invoice.
+        assertKnownCurrencyCompatible(membership.currency_at_signup, orgCurrency);
         // D5 fix — the renewal invoice must reflect an active discount.
         //
         // This is the only place a discount can reach an invoice at all: the
@@ -738,6 +750,9 @@ export class MembershipsService {
     const organizationId = await this.resolveAuthorizedOrg();
     const userId = await this.tenantContextService.getCurrentUserId();
     return this.dataSource.transaction(async (manager) => {
+      // WP-04C2-P3 — coordinate with the organization currency (freeze atomicity);
+      // acquired before the member-slot lock so organization is outermost.
+      const orgCurrency = await lockOrganizationBillingCurrencyForWrite(manager, organizationId);
       await this.lockSlotOwner(manager, organizationId, dto.member_id, true);
       const plan = await this.ensureResourceBelongsToOrg(
         manager.getRepository(MembershipPlan), dto.plan_id, organizationId, 'Membership plan', true,
@@ -745,6 +760,12 @@ export class MembershipsService {
       if (dto.branch_id) {
         const ok = await this.tenantContextService.validateBranchAccess(organizationId, dto.branch_id, manager);
         if (!ok) throw new BadRequestException('Branch does not belong to the authorized organization');
+      }
+      // WP-04C2-P3 (D-3): refuse a new membership SALE whose known plan currency is
+      // incompatible with the authoritative billing currency, before any write. A
+      // zero-price plan produces no financial activity and is not refused.
+      if (Number(plan.price) > 0) {
+        assertKnownCurrencyCompatible(plan.currency, orgCurrency);
       }
       const membershipRepo = manager.getRepository(Membership);
       const historyRepo = manager.getRepository(MembershipHistory);
