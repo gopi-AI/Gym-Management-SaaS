@@ -257,3 +257,95 @@ F-22 remains OPEN at this checkpoint. F-11 remains PARTIAL and ML-08 remains unr
 ### WP-04D bounded verification disposition on 6 December 2026
 
 IN-01 through IN-09 are verified within the local candidate. IN-10 remains the binding coordination and recovery policy for later operational authorization. F-22 remains OPEN beyond the remediated cold invoice allocation and exercised lock compatibility facets. WP-04C1A remains deferred and its recorded policy decisions carry forward. F-11 remains PARTIAL, ML-08 remains unresolved, and pilot and production remain **NO-GO**. [WP-04D evidence](../wp04d-invoice-numbering-20261206/README.md)
+
+## WP-04C2-D currency and monetary precision decisions on 7 December 2026
+
+The owner accepted the read-only WP-04C2 currency and monetary precision assessment and its WP-04C2-R1 independent review corrections as the engineering baseline, subject to the corrections recorded here. This checkpoint records policy and decisions only. No application implementation, test execution, build, migration, dependency installation, database access, provider call, historical financial repair or deployment is authorized by it. F-22 remains OPEN, F-11 remains PARTIAL, ML-08 remains unresolved, WP-04C1A remains deferred, F-21d, F-32, F-38 and F-46 remain OPEN, and pilot and production remain **NO-GO**.
+
+### Assessment acceptance corrections
+
+| Correction | Recorded disposition |
+| --- | --- |
+| A · C-13 and Model A | C-13 is retained as documented behaviour and a regression obligation, not a newly authorized accounting redesign. Model A and MP-06 are preserved: refunds remain separate cash movements and do not reopen invoices or change receivable balances. |
+| B · C-07 | The rounding-helper asymmetry is recorded as established, with no demonstrated reachable material financial impact attributable specifically to that asymmetry. Helper behaviour is not conflated with aggregate floating-point risk; current financial materiality is not asserted as zero. |
+| C · R-08 | R-08 is restored to the risk matrix. C-01 through C-14, R-01 through R-10 and U-01 through U-06 are retained without silent deletion or renumbering. |
+| D · CUR-09 | CUR-09 is corrected: inventory contains monetary values. Inventory-wide precision, currency and FX remediation is deferred to a separately authorized package. |
+| E · C-14 | Provider outcomes already carry `transactionId` and `gatewayReference`. C-14 is restated around the missing typed, authoritative settlement evidence and its semantics, not a missing reference string. An existing webhook dead-letter row is not assumed able to represent every immediate-charge or retry reconciliation discrepancy. |
+| F · CTL-8 | CTL-8 is replaced. Defect regressions, preservation regressions, mutation controls and restored-candidate verification are separate classes, and a preservation regression is not required to fail on the baseline. The invalid exclusive-tax assertion is withdrawn and a separate tax-aggregation mutation is specified in its place. |
+| G · Database constraints | Historical compatibility assessment, writer conformity and the approved error surface must precede activation. `NOT VALID` constraints affect subsequent writes. Direct SQL constraint assertions are separated from HTTP response assertions. No blanket positivity rules are adopted. |
+| H · Gateway dependencies | The circular dependency is removed: F-11 closure is not a prerequisite for the work necessary to close F-11. Provider-contract dependencies between the gateway packages are identified explicitly, and no package is represented as independently deployable without evidence. |
+| I · Evidence classification | No claim of actual money loss, provider charge, production exposure or runtime financial impact is recorded. Confirmed unsafe source behaviour is distinguished from unverified historical incidents. |
+
+### Historical preservation evidence exception
+
+The WP-04D five-worktree fingerprint artifact identified by SHA-256 `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` could not be recovered during the authorized search. Its verification status is recorded as **UNVERIFIED**, with progression permitted by explicit owner exception.
+
+The exception does not certify historical five-worktree preservation, does not convert UNVERIFIED into PASS, does not authorize changes to protected worktrees, does not authorize substitution of newly generated fingerprints for historical evidence, does not waive future preservation requirements, and does not invalidate the reported WP-04D runtime results. Comparisons against the older WP-02B commit and tree records are corroboration only and are not a preservation verification. A prospective preservation baseline and durable evidence-retention method remain required and are proposed for separate authorization.
+
+### Ratified currency and monetary decisions
+
+CUR-01 through CUR-16 are ratified as recorded below. The status column distinguishes unconditional approval from staged, compatibility-bound, deferred and direction-only dispositions.
+
+| Decision | Status | Approved disposition |
+| --- | --- | --- |
+| CUR-01 | APPROVED | One operational billing currency per organization, with immutable transaction-level representation. No FX, cross-currency settlement or currency revaluation in the initial release. |
+| CUR-02 | APPROVED · physical design separate | Financial transaction roots retain immutable currency. Invoice items, tax lines and discounts inherit the invoice currency through an explicit parent relationship, unless a separately approved physical design requires duplicated and enforced values. Payments, refunds and credit notes must remain currency-consistent with their associated financial records. The physical schema design requires separate approval. |
+| CUR-03 | APPROVED | The organization billing currency cannot change after relevant financial history exists. The freeze must be atomic with creation of the first applicable financial transaction. All relevant financial writers, including relevant PT and inventory paths, must be inventoried before the freeze boundary is finalized. No automatic future unfreeze; no currency redenomination workflow is authorized. |
+| CUR-04 | APPROVED | Derive currency from the immutable transaction, not from a mutable organization setting or a literal. Use provider-specific and operation-specific currency capabilities, exact amount conversion, granularity, supported limits and refusal conditions. Currency selection and minor-unit conversion must be corrected together. No interim gateway expansion or USD-only workaround is authorized. |
+| CUR-05 | APPROVED | Binary floating-point arithmetic may not produce financial amounts or monetary aggregates. Exact representations and explicitly declared rounding boundaries are preserved. Converting money to JavaScript number-based integer cents does not establish aggregate safety. |
+| CUR-06 | APPROVED | Every monetary reporting value carries an unambiguous currency context. Incompatible currencies are never silently aggregated. Unknown historical currency is identified explicitly, with exclusions and incomplete totals visible to consumers. Historical rows are never silently dropped. |
+| CUR-07 | APPROVED · staged | Use domain-specific monetary constraints. Valid zero-value invoices and zero-price lines are preserved. Historical compatibility assessment, writer conformity and error-surface verification must precede constraint activation. Any additive migration or constraint activation requires separate implementation authorization. |
+| CUR-08 | APPROVED | Branches inherit the organization billing currency. Independent branch billing currency is unsupported in the initial release. Existing settings and overrides are handled through a compatible, explicit policy rather than silently implying independent billing support. |
+| CUR-09 | DEFERRED | Inventory contains monetary amounts. Inventory-wide precision, FX and purchasing-currency remediation belongs to a separately authorized package. Any interface feeding Finance calculations must satisfy the Finance boundary contract. Inventory services are not silently modified during the finance arithmetic package. |
+| CUR-10 | APPROVED | Unknown historical currency remains unknown. No silent backfill from current organization settings. Any future provenance-based backfill, reconciliation or compensation requires separate data access and execution authorization. Historical financial amounts must not be automatically recomputed. |
+| CUR-11 | APPROVED · target product policy | Initial target currencies are INR, USD, EUR, GBP, CAD, AUD and AED. JPY financial acceptance is deferred until zero-decimal precision and end-to-end compatibility are separately verified. JPY is not removed from existing public contracts and existing plans, memberships and renewals are not invalidated under this authorization. Compatibility must be assessed before any future enforcement change. Application currency support does not imply payment-provider support. |
+| CUR-12 | APPROVED · initial finance policy | Calculation rules and the required acceptance corpus are recorded under CUR-12 below. |
+| CUR-13 | APPROVED · compatibility-bound | Canonical decimal strings are the target monetary representation. Existing compatible numeric inputs remain supported within verified bounds until a separately approved contract transition. Post-JSON-parsing validation cannot recover the original numeric literal. Accepted lexical forms, scale, magnitude, normalization, non-finite refusal and domain-specific error responses must be defined. This policy must be reconciled with deferred WP-04C1A PI-04 before canonical amount, idempotency or accepted-input behaviour changes. No public API or event-contract modification is authorized now. |
+| CUR-14 | APPROVED · storage undecided | Validate authoritative provider settlement evidence before applying a financial outcome. Cover immediate outcomes, retries, webhooks, provider identity, account and mode, amounts, currencies, captured amounts, duplicate delivery, out-of-order delivery and conflicting terminal outcomes. Mismatches must not settle invoices, emit false payment-success events or trigger unsafe duplicate charges. Persist a durable, operator-visible reconciliation record. Committed financial records are never automatically rewritten. Re-drive or compensating adjustment must be authorized, auditable and idempotent. The physical reconciliation storage design remains undecided. |
+| CUR-15 | APPROVED · direction only | Prefer a maintained arbitrary-precision decimal library, subject to a written comparison against a scaled-BigInt implementation covering exactness, division semantics, rounding, intermediate precision, aggregate bounds, serialization, performance, dependency security, maintenance, licensing and compatibility. Select a proposed implementation vehicle and justify it against the same acceptance corpus. No dependency installation, dependency manifest modification or lockfile change is authorized. |
+| CUR-16 | APPROVED | No independently deployed incompatible monetary writers. Coordinated writer cutover, complete writer inventory, maintenance and drain boundaries, reader compatibility and verified recovery procedures are required. Gateway drain must account for pending, ambiguous, retried and late provider outcomes. An existing idempotency key is not blindly retried with a different request body. A database restore or source rollback may not discard committed financial activity. Recovery must reconcile database state, external money movement and emitted events. No production rollout, restore or recovery operation is authorized. |
+
+#### CUR-12 calculation rules
+
+Final monetary values use two-decimal precision for the initial target currencies. Quantities retain their separately defined supported scale. Intermediate arithmetic uses exact representations with sufficient precision and explicitly defined division behaviour. The rounding mode is half away from zero. Line amount is rounded once from exact quantity × unit price. Discounts are calculated before tax; the applied discount is rounded once and net is derived from that rounded discount. Exclusive tax is rounded per line and added to net. Inclusive tax is rounded per line and net is derived from gross. Invoice headers are exact sums of finalized line and tax components. Negative revenue remains supported. Aggregates use exact accumulation. Overflow and invalid input fail explicitly. Historical monetary amounts are never automatically rewritten.
+
+Required acceptance corpus:
+
+| # | Case | Expected result |
+| --- | --- | --- |
+| 1 | 1.15 × 3.50 | 4.03 |
+| 2 | 2.50 × 1.61 | 4.03 |
+| 3 | 0.03 at 50% discount | applied discount 0.02, net 0.01 |
+| 4 | three 0.05 lines with 10% exclusive tax | tax 0.03, gross 0.18 |
+| 5 | inclusive 0.05 at 18% | tax 0.01, net 0.04, gross 0.05 |
+| 6 | negative half-cent ties | symmetric half away from zero |
+| 7 | ten maximum-value `numeric(15,2)` amounts | accumulate exactly with no cent loss |
+
+For credit notes, a deterministic cumulative allocation and residual handling that preserves all net, tax and gross ceilings across successive partial credits and complete-credit scenarios is required. The precise credit allocation algorithm remains subject to WP-04E-P review. No jurisdiction-specific tax compliance is claimed without separate assessment.
+
+### Conditional, staged and deferred elements
+
+| Element | State |
+| --- | --- |
+| CUR-02 physical representation of items, tax lines and discounts | Requires separate approval |
+| CUR-03 freeze boundary and writer inventory, including PT and inventory paths | Required before implementation |
+| CUR-07 constraint activation and approved error surface | Staged; separate implementation authorization |
+| CUR-09 inventory precision, currency and FX remediation | Deferred to a separately authorized package |
+| CUR-11 JPY enforcement change | Deferred until end-to-end zero-decimal compatibility is verified; compatibility assessed first |
+| CUR-12 credit-note cumulative allocation algorithm | Subject to WP-04E-P review |
+| CUR-13 canonical-input transition and PI-04 reconciliation | Not authorized |
+| CUR-14 physical reconciliation storage and re-drive authority | Undecided |
+| CUR-15 implementation vehicle and any dependency installation | Not authorized |
+
+### Remaining physical design questions
+
+1. Whether invoice items, tax lines and discounts inherit currency by parent relationship only, or duplicate and enforce it.
+2. The CUR-07 constraint set, the writer inventory that must conform before activation, and the approved error surface.
+3. The CUR-14 reconciliation record's physical storage and its operator resolution workflow.
+4. The CUR-12 credit-note cumulative allocation algorithm and residual handling.
+5. The CUR-15 arithmetic implementation vehicle.
+6. The CUR-13 accepted lexical forms and magnitude bounds, and their reconciliation with deferred PI-04.
+7. The CUR-03 freeze boundary, which cannot be finalized until every relevant financial writer including PT and inventory is inventoried.
+8. The CUR-11 JPY end-to-end verification design.
+
+F-22 remains OPEN. F-11 remains PARTIAL and ML-08 remains unresolved. WP-04C1A remains deferred and its recorded policy decisions carry forward. F-21d, F-32, F-38 and F-46 remain OPEN, the earlier loyalty timeout remains an integrated verification concern, and pilot and production remain **NO-GO**. No finding is closed by this checkpoint. A read-only WP-04E-P bounded arithmetic plan is the recommended next step; implementation and verification require separate explicit authorization.

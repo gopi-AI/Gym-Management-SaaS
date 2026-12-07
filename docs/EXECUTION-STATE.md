@@ -1,5 +1,11 @@
 # Execution state
 
+## WP-04C2-D policy closure on 7 December 2026
+
+Policy recorded against evidence commit `e69f55bb7a4ee664dbd1043c20f3ca7348d870c2`, tree `6c4c0e3e97281df9ed920b9c5f4cca44473c3d56`. Before the documentation-only commit, all 61 published migration hashes matched their recorded baseline, all 145 HTTP gate definitions were present, the accepted WP-04D source `50587394892af4623d78a8b4b9beebb80473d16e` was present and the dependency manifests and lockfiles were unchanged. CUR-01 through CUR-16 are ratified with CUR-07 staged, CUR-09 deferred, CUR-11 a target product policy, CUR-13 compatibility-bound, CUR-14 storage undecided and CUR-15 direction only. No test, build, migration, database or provider operation was executed at this checkpoint and no reported result is promoted to freshly verified. [Owner decisions](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c2-d-currency-and-monetary-precision-decisions-on-7-december-2026)
+
+The WP-04D five-worktree fingerprint artifact (SHA-256 `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095`) remains **UNVERIFIED**. Progression is permitted by an explicit owner exception that does not certify historical preservation, does not convert UNVERIFIED into PASS and does not authorize substituting new fingerprints; the WP-02B commit and tree comparisons are corroboration only. F-22 remains OPEN, F-11 remains PARTIAL, ML-08 remains unresolved, WP-04C1A remains deferred, F-21d, F-32, F-38 and F-46 remain OPEN, the earlier loyalty timeout remains an integrated verification concern, and pilot and production remain **NO-GO**.
+
 ## WP-04D local verification checkpoint on 6 December 2026
 
 Verified source commit `50587394892af4623d78a8b4b9beebb80473d16e` has tree `00ffa5c733643e8524f41d5ad516f6d6201eea57`. The genuine WP-04B baseline reproduced PostgreSQL 23505 on cold counter insertion and 40P01 in the linked manual invoice and renewal counter wait cycle. The WP-04D candidate passed 36 dedicated PostgreSQL cases, detected five behavioral controls, and passed the compiled **145-check** HTTP gate with zero failures and zero skips. All 143 prior definitions retain the same bytes and order. All 61 published migration hashes and five protected-worktree fingerprints match. [Commands and results](evidence/wp04d-invoice-numbering-20261206/README.md)
