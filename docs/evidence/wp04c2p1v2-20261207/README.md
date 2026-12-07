@@ -415,7 +415,10 @@ a client error and C1 does not resolve it, **R-04 remains PARTIAL**.
 | C1 after-state (historical) | 2026-12-07 17:39 | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
 | Fresh prospective before-state | this package | `460725ca…b7095` (byte-identical to the C1 after-state) |
 | After cleanup | this package | `460725ca…b7095` (byte-identical to the before-state) |
-| Post-commit (after `2528149b`) | this package, read back from disk | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
+| Post-commit (after `2528149b`, and again after `20eeadb5`) | this package, read back from disk each time | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
+
+The digest is invariant across the documentation commits because the fingerprint covers only the
+five protected worktrees, none of which is the campaign worktree.
 
 All digests are the same value; the post-commit capture is read back from disk
 rather than assumed. This proves the five protected worktrees were not disturbed by
