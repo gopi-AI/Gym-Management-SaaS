@@ -1,0 +1,30 @@
+FAIL src/finance/c2p1v2-controls.spec.ts (21.693 s)
+  WP-04C2-P1-V2 behavioral controls
+    ✕ CTL-1: a half-cent tie rounds half away from zero (15 ms)
+    ○ skipped CTL-2: the widest supported product is exact, not truncated
+    ○ skipped CTL-3: inclusive tax is the gross share r/(100+r)
+    ○ skipped CTL-4: the credit-note ratio is exact at a rounding boundary
+    ○ skipped CTL-5: the Model A balance keeps a legitimate parsed value exact
+
+  ● WP-04C2-P1-V2 behavioral controls › CTL-1: a half-cent tie rounds half away from zero
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0.01"
+    Received: "0.00"
+
+      12 | describe('WP-04C2-P1-V2 behavioral controls', () => {
+      13 |   it('CTL-1: a half-cent tie rounds half away from zero', () => {
+    > 14 |     expect(canonical(parseMoney('0.005'))).toBe('0.01');
+         |                                            ^
+      15 |     expect(canonical(parseMoney('1.005'))).toBe('1.01');
+      16 |     expect(canonical(parseMoney('-0.005'))).toBe('-0.01');
+      17 |   });
+
+      at Object.<anonymous> (src/finance/c2p1v2-controls.spec.ts:14:44)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 skipped, 5 total
+Snapshots:   0 total
+Time:        22.47 s
+Ran all test suites within paths "src/finance/c2p1v2-controls.spec.ts".

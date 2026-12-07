@@ -1,0 +1,13 @@
+PASS src/finance/c2p1v2-controls.spec.ts (15.82 s)
+  WP-04C2-P1-V2 behavioral controls
+    ✓ CTL-1: a half-cent tie rounds half away from zero (6 ms)
+    ○ skipped CTL-2: the widest supported product is exact, not truncated
+    ○ skipped CTL-3: inclusive tax is the gross share r/(100+r)
+    ○ skipped CTL-4: the credit-note ratio is exact at a rounding boundary
+    ○ skipped CTL-5: the Model A balance keeps a legitimate parsed value exact
+
+Test Suites: 1 passed, 1 total
+Tests:       4 skipped, 1 passed, 5 total
+Snapshots:   0 total
+Time:        16.286 s, estimated 22 s
+Ran all test suites within paths "src/finance/c2p1v2-controls.spec.ts".

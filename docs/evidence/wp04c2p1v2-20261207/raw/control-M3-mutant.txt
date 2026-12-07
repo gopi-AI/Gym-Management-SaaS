@@ -1,0 +1,37 @@
+FAIL src/finance/c2p1v2-controls.spec.ts (15.287 s)
+  WP-04C2-P1-V2 behavioral controls
+    ✕ CTL-3: inclusive tax is the gross share r/(100+r) (14 ms)
+    ○ skipped CTL-1: a half-cent tie rounds half away from zero
+    ○ skipped CTL-2: the widest supported product is exact, not truncated
+    ○ skipped CTL-4: the credit-note ratio is exact at a rounding boundary
+    ○ skipped CTL-5: the Model A balance keeps a legitimate parsed value exact
+
+  ● WP-04C2-P1-V2 behavioral controls › CTL-3: inclusive tax is the gross share r/(100+r)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "net": "100.00",
+    -   "tax": "18.00",
+    +   "net": "96.76",
+    +   "tax": "21.24",
+      }
+
+      32 |     const line = computeLineTax({ lineTotal: '118.00', ratePercent: '18.00', isInclusive: true });
+      33 |     expect({ tax: line.taxAmount, net: line.netAmount })
+    > 34 |       .toEqual({ tax: '18.00', net: '100.00' });
+         |        ^
+      35 |   });
+      36 |
+      37 |   it('CTL-4: the credit-note ratio is exact at a rounding boundary', () => {
+
+      at Object.<anonymous> (src/finance/c2p1v2-controls.spec.ts:34:8)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 skipped, 5 total
+Snapshots:   0 total
+Time:        16.039 s, estimated 17 s
+Ran all test suites within paths "src/finance/c2p1v2-controls.spec.ts".

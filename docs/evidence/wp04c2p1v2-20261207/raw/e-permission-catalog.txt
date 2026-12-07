@@ -1,0 +1,10 @@
+{
+  "inventoryKeys": 63,
+  "approvedAdditions": 20,
+  "persistedPermissions": 77,
+  "activePermissions": 77,
+  "rolePermissionGrants": 57,
+  "migrations": 61,
+  "result": "PASS"
+}
+EXIT=0

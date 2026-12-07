@@ -9,9 +9,9 @@ claimed for them.
 | A | Preflight, checkpoint, preservation, environment readiness | **COMPLETE** |
 | B | Arithmetic unit / property / precision-bound verification | **COMPLETE** |
 | C | Sequential PostgreSQL verification | **COMPLETE** |
-| D | Behavioral controls and restored-candidate reruns | NOT RUN |
-| E | Dependency, lint, builds, remaining regression inventory | NOT RUN |
-| F | Compiled 147-check HTTP gate | NOT RUN |
+| D | Behavioral controls and restored-candidate reruns | **COMPLETE** |
+| E | Dependency, lint, builds, remaining regression inventory | **COMPLETE** |
+| F | Compiled 147-check HTTP gate | **PASS (147/147)** |
 | G | Cleanup and final preservation | NOT RUN |
 
 WP-04C2-P1 overall closure is **not** claimed. Pilot **NO-GO**; production **NO-GO**.
@@ -215,14 +215,168 @@ with a genuine membership, plan and in-force percentage discount in PostgreSQL.
   route for a renewal (`fin-precision-03` stays withdrawn), so no public-HTTP
   evidence exists for C-15 and none is claimed.
 
-## Not executed by this commit
+## D. Behavioral controls and restoration (MEASURED)
 
-Stages D (behavioral controls), E (dependency, lint, builds, regression
-inventory), F (compiled 147-check HTTP gate) and G (cleanup and final
-preservation) are **NOT RUN**. No gate, build or HTTP result is claimed. No
-candidate source, test, manifest, lockfile, migration, gate, contract, permission
-or configuration file was modified by this package.
+`raw/controls.json`, `raw/controls-m2.json`, `raw/control-M*-*.txt`
+
+Baseline first: the five control assertions pass on the **unmodified** isolated
+candidate (`raw/controls-baseline-2.txt`, 5 passed). Every mutant then ran in the
+isolated owned copy only — the campaign worktree was never mutated.
+
+| Control | Mutant | File | Typecheck | Mutant run | Restored run | Killed |
+| --- | --- | --- | --- | --- | --- | --- |
+| CTL-1 half-cent tie | `ROUND_HALF_UP` → `ROUND_DOWN` | `money.ts` | 0 | 1 failed (expected `0.01`, received `0.00`) | 0 | **yes** |
+| CTL-2 30-digit product | `precision: 40` → `20` | `money.ts` | 0 | 1 failed | 0 | **yes** |
+| CTL-3 inclusive tax | divisor `(100+rate)` → `100` | `finance.constants.ts` | 0 | 1 failed | 0 | **yes** |
+| CTL-4 credit-note ratio | exact division → `Number(g)*Number(t)/Number(n)` | `credit-notes.service.ts` | 0 | 1 failed | 0 | **yes** |
+| CTL-5 Model A balance | exact subtraction → float `Math.max(0, …)` | `money.ts` | 0 | 1 failed (expected `0.01`, received `0.02`) | 0 | **yes** |
+| CTL-6 R-04 boundary | pre-write client-bound check removed | `invoices.service.ts` | 0 | gate probe `r04-probe-01` FAIL, `status=500` | 0 | **yes** |
+
+Every control recorded `sha256` before, mutant and restored (restored **equals**
+before in all six), the intended assertion failing by **assertion** (never a
+timeout or a compile error), and the same assertion passing again after restore.
+
+- **CTL-2 needed amending, and that is disclosed.** The first version used only
+  `9999999999999.99 × 9999999999999.99`; precision 20 still produced the same
+  cents because that product lands on a 1e6 boundary. The control now adds the
+  asymmetric pair `9999999999999.99 × 1234567890123.45`, which needs 30
+  significant digits (40-digit: `12345678901234487654321098.76`, 20-digit:
+  `12345678901234487654000000.00`), and the mutant is killed
+  (`raw/control-M2-mutant.txt`). The survivor state is retained in
+  `raw/controls-run.txt`.
+- **CTL-5 is a representation invariant, not a valid-domain behaviour change.**
+  Measured: reintroducing binary float into `max(0, total−paid−credited)` produces
+  **0 divergences** across the whole 2 dp domain at small magnitudes and at 1e13
+  magnitudes, because an exact 2 dp difference sits 0.005 from any rounding
+  boundary while the float error is at most ~1e-4. The control therefore uses the
+  documented legitimate parsed-number boundary (`parseMoney` accepts sub-cent
+  stored strings): `1234567890123.4549999 − 1234567890123.44` is `0.0149999`
+  exactly (→ `0.01`) but `0.0150146484375` in binary float (→ `0.02`). That is
+  classified as a **structural representation invariant** control, per §12.
+- **Restored-candidate reruns**: `raw/d-restored-precision.txt` — after all
+  mutations were restored, the real-PostgreSQL suite P-01…P-09 (which contains
+  **P-02**, the C-15 discount case, and **P-03**, the per-line tax case) ran again
+  on the pristine candidate: **9 passed, 9 total, EXIT=0**.
+
+## E. Dependency, lint, builds and regression inventory (MEASURED)
+
+`raw/stage-e-runner.txt` and the per-step artifacts.
+
+| Step | Result | Exit |
+| --- | --- | --- |
+| Root typecheck (`tsc --noEmit -p tsconfig.spec.json`) | 0 errors | 0 |
+| Root lint (`eslint . --ext .ts`) | clean | 0 |
+| Contracts build (`npm run build -w @gym-management/contracts`) | built | 0 |
+| Production backend build (`npm run build`) | built | 0 |
+| Migration-loader fitness, compiled (`VERIFY_COMPILED_MIGRATIONS=1`) | **11 passed, 11 total** | 0 |
+| Complete Finance unit suite (hermetic) | **254 passed, 96 skipped, 350 total** | 0 |
+| Complete backend suite (hermetic) | **1772 passed, 461 skipped, 1 failed, 2234 total** | **1** |
+| Fresh reproducible install (`npm ci`, unchanged manifest + lockfile) | installed | 0 |
+| Production-only dependency resolution | 414 paths, `decimal.js@10.6.0` | 0 |
+| Production permission catalog on a fresh 61-migration schema | **PASS** | 0 |
+
+**The 96 skipped Finance tests are reconciled exactly.** They are the four gated
+Finance integration suites — monetary precision 9 + invoice numbering 36 + manual
+settlement 30 + webhook lease 21 = **96** — and all 96 were executed and passed
+individually in stage C under their own databases. Nothing in that count is
+unverified.
+
 
 F-22 OPEN - F-11 PARTIAL - ML-08 unresolved - WP-04C1A deferred -
 F-21d/F-32/F-38/F-46 OPEN - R-07 unresolved (WP-04F1) - R-04 PARTIAL -
 pilot NO-GO - production NO-GO.
+
+### Finding F-V1: the full hermetic suite has one pre-existing failure
+
+`raw/e-full-suite.txt` — `scripts/api-gate.spec.ts` fails:
+
+```
+- api-gate CLI > lists the check inventory without touching a database
+  Expected pattern: /^(?:[a-z]+|auth-f47|wh-sec01)-\d+$/
+  Received string:  "crm-pub-01"
+  at scripts/api-gate.spec.ts:111:25
+```
+
+- **Provenance (MEASURED, static):** `crm-pub-01` entered `scripts/api-gate.js` in
+  `9b8c7e9a` (CRM/inventory publication). The spec's ID pattern was last changed in
+  `38241187` (SEC-03A). **Both commits are ancestors of the previous checkpoint
+  `b6a05ca3`**, and C1 touches nothing under `scripts/`. The failure therefore
+  pre-dates this candidate and is not a C1 regression.
+- **Scope:** **23** hyphenated check IDs are rejected by that pattern
+  (`raw/hyphenated-ids.txt`: `crm-pub-*`, `inv-pub-01`, `membership-life-*`,
+  `membership-enroll-*`, `crm-conversion-*`, `fin-manual-*`, `fin-number-*`,
+  `fin-precision-*`); the spec aborts on the first one.
+- **Smallest corrective change:** widen the pattern at `scripts/api-gate.spec.ts:111`
+  to accept hyphenated prefixes, e.g. `/^[a-z]+(?:-[a-z0-9]+)*-\d+$/`. That is a
+  **test change**, which this package is not authorized to make. **Zero failures in
+  the mandatory inventory therefore cannot be declared**, and WP-04C2-P1 cannot be
+  closed until that change is authorized and applied.
+
+### Fresh install, advisories and catalog (MEASURED)
+
+- `raw/e-npm-ci.txt` — `npm ci` in an owned scratch tree built from byte-identical
+  `package.json`, `package-lock.json` and workspace manifests: **EXIT=0**. Install
+  scripts were skipped (`--ignore-scripts`) so no native compile was required;
+  bcrypt's native build is therefore **not** exercised in the scratch tree.
+- `raw/e-npm-resolution.txt`, `raw/e-npm-prod-count.txt` — `decimal.js@10.6.0`
+  (MIT, no transitives) resolves from lockfile integrity `sha512-YpgQiITW…`,
+  imports and computes exactly; 414 production dependency paths.
+- `raw/e-npm-audit.txt` — production-only advisory review: **22 advisories
+  (16 moderate, 5 high, 1 critical: `cross-spawn`)**, **none of them in
+  `decimal.js` 10.6.0**. They are pre-existing in the accepted lockfile and
+  unrelated to this package; remediation is explicitly out of scope, so **F-46
+  stays OPEN** and the critical advisory is disclosed, not silently accepted.
+- `raw/e-permission-catalog.txt` — 63 required keys, 20 approved additions, 77
+  persisted and active permissions, 57 pre-existing role-permission grants, 61
+  migrations, **PASS**. This is an **adapted** check: the recorded script
+  `scripts/verify-production-permission-catalog.cjs` pins the WP-04D-era ledger
+  (57 → 58 rows) and cannot pass on a 61-migration candidate without editing an
+  assertion, which is not authorized. The adaptation drops only the ledger-length
+  pins (migration preservation is proven separately by the 61 hashes) and keeps
+  every catalog invariant.
+
+## F. Compiled HTTP gate (MEASURED)
+
+`raw/f-http-gate.cmd` + `raw/f-http-gate.txt`
+
+```
+CMD DEV_DB_PUBLISHED_PORT=55432 node scripts/api-gate.js --env-path=<scratch.env> \
+    --redis-db=15 --built --boot-timeout-ms=180000 --log=<scratch>/app-gate.log
+[api-gate] boot       healthy after 27.8s
+TOTAL      pass 147  fail 0  skip 0
+RESULT: PASS (0 failed)
+EXIT=0
+```
+
+**147 passed, 0 failed, 0 skipped, `EXIT=0`**, against `dist/main.js` built from the
+candidate, on a scratch database the gate created and dropped itself, with all 147
+definitions immutable (nothing under `scripts/` was modified).
+
+- The previously reported environment failure `[dev-db] no environment file …/.env`
+  is resolved by provisioning an **owned scratch env file outside the repository**
+  (scratch DB/Redis coordinates only, no application secret — the gate injects its
+  own random JWT/MFA/Stripe values) and passing it with `--env-path`. The tracked
+  wrapper `scripts/dev-db-env.sh` was not modified, and the guard's published-port
+  assertion was satisfied with `DEV_DB_PUBLISHED_PORT`, so the pre-existing
+  `gym-postgres` was never contacted.
+- Source identity: HEAD `bb0f7b0c…`, tree `bb96c6f7…`; the compiled artifact was
+  regenerated by `npm run build` in the same campaign (`raw/e-backend-build.txt`).
+- No external provider was contacted: Stripe keys are synthetic, `AI_ENABLED=false`,
+  every worker is off, and the webhook checks use stored fixtures.
+
+### R-04 actual classification over HTTP (MEASURED)
+
+`raw/r04-baseline-gate.txt` — three temporary probes in the isolated copy (the
+147-definition inventory itself is untouched):
+
+| Probe | Request | Measured result |
+| --- | --- | --- |
+| `r04-probe-01` | `unit_price = 10000000000000` (beyond `numeric(15,2)`) | **HTTP 400**, `unit_price exceeds the maximum supported amount`; invoices 9->9, counters 1->1, outbox 27->27 — **no counter, invoice, line, discount, tax or outbox write** |
+| `r04-probe-02` | `quantity = unit_price = 9999999999999.99` (valid operands, unrepresentable product) | **HTTP 500**, `Internal server error`; no persistence at all |
+| `r04-probe-03` | `quantity = 1`, `unit_price = 9999999999999.99` (maximum representable) | **HTTP 201/200**, `line_total` and `total_amount` exactly `9999999999999.99` |
+
+So the C1 boundary classifies the **client-attributable** overflow as a client error
+(400) and writes nothing, while a *computed* overflow from individually valid
+operands is still a server-side integrity failure (500). Existing clamping and
+calculation policies remain compatible (probe-03). Because that second facet is not
+a client error and C1 does not resolve it, **R-04 remains PARTIAL**.

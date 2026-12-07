@@ -1,0 +1,4 @@
+4604ddf451d218955935deb7a7dd243b0e0261b00748d7027ec881e8cc68925b  src/finance/money.ts
+28a113f6f3a06a6538063910cf3de62d0ee45561c8678271eed30b2b87c64572  src/finance/finance.constants.ts
+5d28249bdd97ba0a2950862b327c3e9cb76d580d96fcdc34cc349a361ebab3fb  src/finance/services/credit-notes.service.ts
+6e7750949f4a03cd10bc3ba7987beda5e9e62348dcc085f62ba81935051027d5  src/finance/services/invoices.service.ts

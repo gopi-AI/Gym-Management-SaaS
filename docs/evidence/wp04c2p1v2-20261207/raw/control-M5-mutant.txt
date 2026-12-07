@@ -1,0 +1,30 @@
+FAIL src/finance/c2p1v2-controls.spec.ts (14.437 s)
+  WP-04C2-P1-V2 behavioral controls
+    ✕ CTL-5: the Model A balance keeps a legitimate parsed value exact (10 ms)
+    ○ skipped CTL-1: a half-cent tie rounds half away from zero
+    ○ skipped CTL-2: the widest supported product is exact, not truncated
+    ○ skipped CTL-3: inclusive tax is the gross share r/(100+r)
+    ○ skipped CTL-4: the credit-note ratio is exact at a rounding boundary
+
+  ● WP-04C2-P1-V2 behavioral controls › CTL-5: the Model A balance keeps a legitimate parsed value exact
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0.01"
+    Received: "0.02"
+
+      48 |     // floating point shifts across the half-cent boundary (0.0150146 -> 0.02).
+      49 |     const balance = outstandingBalance('1234567890123.4549999', '1234567890123.44', '0.00');
+    > 50 |     expect(balance).toBe('0.01');
+         |                     ^
+      51 |   });
+      52 | });
+      53 |
+
+      at Object.<anonymous> (src/finance/c2p1v2-controls.spec.ts:50:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 skipped, 5 total
+Snapshots:   0 total
+Time:        14.905 s, estimated 15 s
+Ran all test suites within paths "src/finance/c2p1v2-controls.spec.ts".
