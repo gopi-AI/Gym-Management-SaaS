@@ -1,0 +1,74 @@
+FAIL src/finance/services/invoices.service.spec.ts (17.53 s)
+  InvoicesService
+    create
+      ○ skipped computes the totals server-side and issues the invoice as sent
+      ○ skipped holds the invoice as a draft when the caller asks for it
+      ○ skipped emits InvoiceCreated.v1 on the same transaction as the invoice and its lines
+      ○ skipped rejects a member outside the authorized organization before opening a transaction
+      ○ skipped refuses a client-attributable calculated overflow as a client error
+      ○ skipped still accepts the maximum representable amount and persists it exactly
+      ○ skipped keeps a configuration-induced header overflow as a server integrity failure
+    create — WP-04C2-P2 currency representation
+      ○ skipped records the organization billing currency on a standalone invoice
+      ○ skipped takes the membership currency snapshot for a membership-linked invoice
+      ○ skipped leaves the currency explicitly unknown when the linked membership has no snapshot
+      ○ skipped does not hand the internal currency column back to callers
+    create — P3-04 tax
+      ○ skipped computes tax on the discounted amount, not the original membership price
+      ○ skipped leaves invoice generation unchanged when there is no active discount
+      ○ skipped stays untaxed when no line carries a tax_code (Phase 1 backwards compatibility)
+      ○ skipped adds tax on top and records one tax line per taxed line
+      ○ skipped keeps Invoice.tax_amount equal to the sum of its tax lines
+      ○ skipped leaves line_total as quantity x unit_price so the event payload is unchanged
+      ○ skipped rolls the invoice back when a tax_code does not resolve
+      ○ skipped names the offending codes when rejecting an invoice
+      ○ skipped records a zero-rated audit row for an exempt member and charges no tax
+      ○ skipped reads the exemption on the invoice transaction, not from a stale read
+      ○ skipped backs the tax out of the total when the rate is inclusive
+      ○ skipped resolves the rate as of the invoice instant, on the invoice transaction
+    voidInvoice
+      ○ skipped voids an issued invoice that has nothing collected against it
+      ○ skipped never writes the currency on an ordinary status update (immutability)
+      ○ skipped refuses to void an invoice that already has money against it
+      ○ skipped refuses to void a paid invoice
+      ○ skipped is idempotent-hostile on purpose: voiding twice is an error, not a silent no-op
+      ○ skipped names the real endpoints when refusing to void a paid invoice (§2 debt repayment)
+    outstanding balance — P3-02 credit notes (Model A)
+      ○ skipped reduces the reported balance by the credit notes on the invoice
+      ○ skipped reports zero outstanding for a fully credited invoice without changing its status
+      ○ skipped never reports a negative balance if credits and payments exceed the total
+      ○ skipped leaves an invoice with NO credit notes exactly as Phase 1 reported it
+      ○ skipped reads the credits for the whole page in ONE query, not per invoice
+  Invoice currency column contract (WP-04C2-P2)
+    ✕ is write-once and outside the default projection (11 ms)
+    ○ skipped is a nullable ISO-4217 code with no default
+
+  ● Invoice currency column contract (WP-04C2-P2) › is write-once and outside the default projection
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+        "select": false,
+    -   "update": false,
+      }
+
+      927 |   it('is write-once and outside the default projection', () => {
+      928 |     const options = column()?.options as Record<string, unknown> | undefined;
+    > 929 |     expect(options).toMatchObject({ update: false, select: false });
+          |                     ^
+      930 |   });
+      931 | });
+      932 |
+
+      at Object.<anonymous> (src/finance/services/invoices.service.spec.ts:929:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 35 skipped, 36 total
+Snapshots:   0 total
+Time:        17.971 s
+Ran all test suites within paths "src/finance/services/invoices.service.spec.ts".
+
+EXIT=1

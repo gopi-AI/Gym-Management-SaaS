@@ -1,0 +1,58 @@
+[
+  {
+    "id": "P2-1",
+    "defect": "new financial root no longer receives its authoritative currency",
+    "assertion": "records the organization billing currency on a standalone invoice",
+    "file": "src/finance/services/invoices.service.ts",
+    "sha256_before": "f2ff6789f00cca668e5ac5efdd047a43c8378457407b1a418143a14e3382357a",
+    "sha256_mutant": "ce83ae4be32cf03ac33ac6f0c2b237ad637a1dfbf731b1e84279a161460524b3",
+    "sha256_restored": "f2ff6789f00cca668e5ac5efdd047a43c8378457407b1a418143a14e3382357a",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  },
+  {
+    "id": "P2-2",
+    "defect": "authoritative parent currency replaced by the current organization setting",
+    "assertion": "takes the membership currency snapshot for a membership-linked invoice",
+    "file": "src/finance/services/invoices.service.ts",
+    "sha256_before": "f2ff6789f00cca668e5ac5efdd047a43c8378457407b1a418143a14e3382357a",
+    "sha256_mutant": "5fbbdf33430d1e811112c2dd1ddc41c8bc065ac670c131b7613d6ccf2e3bc6bf",
+    "sha256_restored": "f2ff6789f00cca668e5ac5efdd047a43c8378457407b1a418143a14e3382357a",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  },
+  {
+    "id": "P2-3",
+    "defect": "the write-once guard is removed from the currency column",
+    "assertion": "is write-once and outside the default projection",
+    "file": "src/finance/entities/invoice.entity.ts",
+    "sha256_before": "78665ae91156c88d1933523854d8663af9188d8e1737efca9287f3750c840f99",
+    "sha256_mutant": "f3e73b6af90095a633197f5d976437e93b734d75dbfbd782afbfa3553d6076b9",
+    "sha256_restored": "78665ae91156c88d1933523854d8663af9188d8e1737efca9287f3750c840f99",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  },
+  {
+    "id": "P2-4",
+    "defect": "a historical unknown currency is silently given the current setting",
+    "assertion": "leaves the currency explicitly unknown when the linked membership has no snapshot",
+    "file": "src/finance/services/invoices.service.ts",
+    "sha256_before": "f2ff6789f00cca668e5ac5efdd047a43c8378457407b1a418143a14e3382357a",
+    "sha256_mutant": "92f51d49343084d6ff3d091d8cdd1232e3b6184de9991dececba3a1213947167",
+    "sha256_restored": "f2ff6789f00cca668e5ac5efdd047a43c8378457407b1a418143a14e3382357a",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  }
+]

@@ -1,0 +1,10 @@
+PASS src/memberships/services/memberships.service.spec.ts (48.332 s)
+PASS src/finance/services/invoices.service.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       108 passed, 108 total
+Snapshots:   0 total
+Time:        54.607 s
+Ran all test suites within paths "src/finance/services/invoices.service.spec.ts", "src/memberships/services/memberships.service.spec.ts".
+EXIT=0
+EXIT=0

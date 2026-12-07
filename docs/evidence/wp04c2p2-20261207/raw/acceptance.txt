@@ -1,0 +1,26 @@
+PURPOSE WP-04C2-P2 acceptance on real PostgreSQL (fresh 62-migration schema)
+NOTICE:  database "gym_test_p2_currency" does not exist, skipping
+CMD migration:run against gym_test_p2_currency
+MIGRATE_EXIT=0 applied=62
+CMD env RUN_DB_INTEGRATION=1 ... DB_DATABASE=gym_test_p2_currency npx jest --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/currency-representation.integration.spec.ts
+PASS src/finance/services/currency-representation.integration.spec.ts (33.409 s)
+  WP-04C2-P2 immutable currency representation on PostgreSQL
+    ✓ persists the organization billing currency on a new financial root (482 ms)
+    ✓ does not re-denominate a historical invoice when the organization currency changes (483 ms)
+    ✓ resolves linked records through the invoice, never through the setting (706 ms)
+    ✓ leaves historical rows explicitly unknown and never invents a denomination (381 ms)
+    ✓ keeps a membership-linked invoice unknown when the membership has no snapshot (398 ms)
+    ✓ takes a currency snapshot from a membership that has one (404 ms)
+    ✓ cannot have its currency changed by an ordinary update path (393 ms)
+    ✓ writes the currency atomically and rolls it back with the invoice (206 ms)
+    ✓ keeps currency inside the tenant and rejects a foreign membership link (666 ms)
+    ✓ leaves reporting currency unchanged (still joined from the organization) (366 ms)
+    ✓ preserves P1 exact arithmetic alongside the currency snapshot (468 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Snapshots:   0 total
+Time:        34.619 s
+Ran all test suites within paths "src/finance/services/currency-representation.integration.spec.ts".
+JEST_EXIT=0
+### ACCEPTANCE DONE
