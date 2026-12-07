@@ -462,7 +462,7 @@ Starting checkpoint: HEAD `c7ae43da52f150ba4591bd2fa7c2b83434508ddc`, tree
 | Expected baseline (owner) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
 | Prospective before-state (this package) | `460725ca…b7095` |
 | After cleanup | `460725ca…b7095` (byte-identical to the before-state) |
-| Post-final-commit | recorded after the closing commit and read back from disk |
+| Post-final-commit (after `464cc4cc`) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` (read back from disk) |
 
 These are new captures, not retrospective evidence; the WP-04D historical chain of
 custody remains **UNVERIFIED**.
