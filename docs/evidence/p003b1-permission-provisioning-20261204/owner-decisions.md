@@ -368,3 +368,9 @@ Baseline verification was completed against the accepted source (policy commit `
 
 F-22 remains OPEN. F-11 remains PARTIAL. ML-08 unresolved. WP-04C1A deferred. F-21d, F-32, F-38 and F-46 remain OPEN. R-07 unresolved. Inventory and PT-wide monetary remediation deferred. The earlier loyalty timeout remains an integrated verification concern. Gateway expansion BLOCKED. Pilot and production remain **NO-GO**.
 
+
+## WP-04C2-P1 implementation and verification on 7 December 2026
+
+CUR-15 is realized: `decimal.js` 10.6.0 is a direct production dependency with an exact pin. Finance money arithmetic is exact decimal with an isolated 40-digit context, rounding half away from zero at declared boundaries. C-06, C-15, R-01, R-04 and R-05 are remediated in the verified local candidate; the per-line tax discipline, Model A balances, refund ceilings, credit-note per-note allocation and payment replay canonicalisation are preserved and re-verified on real PostgreSQL. R-07 remains unresolved and the credit-note allocation redesign remains deferred to WP-04F1. The compiled HTTP gate did not execute, so no gate result is claimed. Currency representation, currency enforcement, provider conversion, historical backfill and database constraint activation remain separately authorized and unstarted.
+
+F-22 remains OPEN. F-11 remains PARTIAL. ML-08 unresolved. WP-04C1A deferred. F-21d, F-32, F-38 and F-46 remain OPEN. Pilot and production remain **NO-GO**.

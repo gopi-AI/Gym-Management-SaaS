@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-04C2-P1 exact monetary arithmetic on 7 December 2026
+
+Exact decimal arithmetic replaces binary floating point in the Finance money path. C-06 is remediated and measured through real persistence (`1.15 x 3.50` and `2.50 x 1.61` now both persist `4.03`), C-15 is remediated (a `0.03` line at 50%% records discount `0.02` and net `0.01`), R-01 aggregates exactly (`99999999999999.90`), and invalid or out-of-range amounts are refused instead of becoming `0.00` or `1e+24`. V-01 was corrected as a test-only prerequisite (`0b5de90c`) and `decimal.js@10.6.0` was promoted with an exact pin (`5f81a1a4`). Verification: finance unit suite 250 passed / 0 failed, monetary precision on PostgreSQL 9/9, invoice numbering 36/36 on both baseline and candidate, five behavioural controls detected their intended defects with source hashes restored. The **compiled HTTP gate was not run** -- it exited after the environment wrapper emitted no result -- so its 147-definition inventory is recorded but no gate result is claimed. [Evidence](evidence/wp04c2p1-monetary-arithmetic-20261207/README.md)
+
+F-22 remains OPEN, F-11 PARTIAL, ML-08 unresolved, WP-04C1A deferred, F-21d/F-32/F-38/F-46 OPEN, R-07 unresolved. Currency representation and enforcement, provider conversion, historical backfill and database constraints remain separately authorized and unstarted. Pilot and production remain **NO-GO**.
+
 ## WP-04C2-P1 baseline verification and precision preflight on 7 December 2026
 
 Baseline verification ran against the accepted source at policy commit `3c7a07a2…`, tree `ef5c7f56…`, before any candidate work. The prospective five-worktree fingerprint captured with the repository's own committed recorder, and the final capture after cleanup, are byte-identical with SHA-256 `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` — the same digest WP-04D recorded for the artifact that could not be recovered. That reproduces the content of the historical claim without recovering the artifact and without upgrading the historical disposition. Monetary sub-packages are renamed **WP-04C2-P1** through **WP-04C2-P5**; roadmap identifiers WP-04C3, WP-04E and WP-04F1 through WP-04F3 are not repurposed, and historical documents are left as written. [Alias of record](evidence/wp04c2p1-baseline-20261207/raw/package-renaming.md)

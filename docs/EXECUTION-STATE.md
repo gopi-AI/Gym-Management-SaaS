@@ -1,5 +1,9 @@
 # Execution state
 
+## WP-04C2-P1 implementation checkpoint on 7 December 2026
+
+Source commit `89dd448690c6b45a6ca4a807aebf9de77a45b5c2`, tree `564a4ada376eb10511f95f0ebb3a8858aa418251`, on top of V-01 `0b5de90c` and dependency `5f81a1a4`. Finance monetary arithmetic is exact: finance unit suite 250 passed with zero failures, monetary precision on real PostgreSQL 9/9, invoice numbering 36/36 on both baseline and candidate, and five behavioural controls each detected their intended defect with every source hash restored. The compiled HTTP gate did **not** execute in this environment, so the 147-definition inventory is recorded and the gate result is NOT RUN. Migrations remain 61 with all hashes preserved. Pilot and production remain **NO-GO**.
+
 ## WP-04C2-P1 baseline verification checkpoint on 7 December 2026
 
 Verified against policy commit `3c7a07a2136ccb06d39f3c133a8041f4e449fecd`, tree `ef5c7f563ea066bbfd69ae6f726624f4c01feef7`, with a clean worktree, the accepted WP-04D source present, all 61 published migration hashes matching and all 145 gate definitions present. The prospective protected-worktree fingerprint and the post-cleanup fingerprint are byte-identical at `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095`, the digest WP-04D recorded for the unrecovered artifact; the historical exception and its **UNVERIFIED** status are unchanged and no new fingerprint is substituted for historical evidence. Baseline work ran in an isolated archive of the accepted source; the campaign worktree was never written to. Characterization produced 16 recorded cases, and the existing finance and memberships suites produced 31 passed / 1 failed / 8 skipped suites with 430 passed / 1 failed / 183 skipped tests. The single failure is pre-existing and non-monetary: `memberships.service.spec.ts:288` asserts the pre-WP-04D lock mode (V-01). [WP-04C2-P1 evidence](evidence/wp04c2p1-baseline-20261207/README.md)
