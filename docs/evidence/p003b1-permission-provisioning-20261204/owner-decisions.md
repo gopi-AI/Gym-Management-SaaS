@@ -399,3 +399,54 @@ The owner ratified D-1 through D-5, resolving the CUR-03 freeze boundary that th
 
 **Verification status:** recorded separately in `docs/evidence/wp04c2p3-20261207/` (owner ratification checkpoint, implementation checkpoint, verification evidence, final preservation).
 
+## WP-04C2-P3-V2 owner dispositions — 8 December 2026
+
+The owner accepted the WP-04C2-P3-V1 verification report within its demonstrated
+evidence boundaries. WP-04C2-P3 remains **implemented but not closed**. The two
+observations recorded in `docs/evidence/wp04c2p3v1-20261208/README.md` §G and §C
+are now dispositioned by the owner. Recording these dispositions changes no
+source code, migration, dependency, contract, permission or HTTP gate; it is a
+decision-register entry only, and it deliberately does **not** rewrite Git
+history or reconstruct retrospective evidence.
+
+**G-1 (plan currency immutability) — RESOLVED, APPROVED as the standing policy.**
+The owner explicitly approves the conservative policy that an existing plan's
+currency is immutable through ordinary update paths (`MembershipPlansService.update`
+refuses any `currency` change that differs from the stored value). The package
+therefore remains stricter than the minimum "do not silently relabel" reading of
+D-3, and that stricter behaviour is now the *approved* policy rather than an
+exceeded restriction. The following are preserved:
+
+- compatible pricing updates on an existing plan remain permitted;
+- unrelated non-monetary edits remain permitted, including on a
+  legacy-incompatible plan;
+- existing incompatible legacy plans are preserved **without** conversion,
+  deletion or automatic rewriting;
+- correction of an *unused* incompatible plan may use the existing supported
+  replacement-plan workflows, or a separately authorized correction mechanism.
+
+No new correction workflow is introduced in P3-V2, and none is authorized by this
+entry. The disposition is subject to runtime compatibility verification of the
+above behaviours against the unchanged P3 candidate.
+
+**C (governance chronology) — ACCEPTED as a bounded, recorded exception for P3.**
+Owner authorization preceded implementation, but the formal decision-register
+checkpoint did not: `8589e5bd` (implementation) predates the `b958e188`
+ratification-and-evidence commit that first recorded D-1..D-5 in this register.
+That process-order deviation is accepted for WP-04C2-P3 only, as a bounded
+exception. Git history is **not** rewritten and no retrospective evidence is
+fabricated. **Standing rule for future packages:** the approved policy/design
+checkpoint must be committed **before** permanent source implementation.
+
+**Standing dispositions unchanged by this entry.** P1 and P2 bounded closure;
+F-22 OPEN; F-11 PARTIAL; ML-08 unresolved; WP-04C1A deferred; F-21d, F-32, F-38
+and F-46 OPEN; R-04 PARTIAL (assigned to P5); R-07 unresolved (assigned to
+WP-04F1); PT- and inventory-wide remediation deferred; provider conversion pending
+P4; historical compatibility and database backstops pending P5; external
+settlement reconciliation pending WP-04C3; WP-04D historical chain of custody
+UNVERIFIED; gateway expansion BLOCKED; WP-04 overall OPEN; **pilot NO-GO;
+production NO-GO**.
+
+**Verification status:** the outstanding mandatory verification inventory for
+P3-V2 is recorded in `docs/evidence/wp04c2p3v2-20261208/`.
+

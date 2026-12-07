@@ -1,0 +1,12 @@
+--- /tmp/wp04c2p3v2/raw/c-C5-pristine.ts	2026-12-07 23:49:41.562675139 +0530
++++ src/shared/currency/organization-currency.ts	2026-12-08 01:36:27.415257178 +0530
+@@ -118,7 +118,8 @@
+     APPLICABLE_HISTORY_EXISTS_SQL,
+     [organizationId],
+   );
+-  return rows.length > 0 && rows[0].exists === true;
++  void rows; // C5 mutant: authoritative historical-currency resolution replaced
++  return false;
+ }
+ 
+ /**

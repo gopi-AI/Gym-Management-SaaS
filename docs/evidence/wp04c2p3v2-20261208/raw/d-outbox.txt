@@ -1,0 +1,68 @@
+FAIL src/shared/outbox/outbox-lease.integration.spec.ts (9.217 s)
+  Outbox leases on PostgreSQL
+    ✕ skips a held row lock and splits pending rows across concurrent claimants (2 ms)
+    ✕ rejects expired, foreign, and older same-worker grants before mutating state (1 ms)
+    ✕ increments once per lease and atomically dead-letters the last failure
+    ✕ rolls back transactional envelope writes and permits one inbox acknowledgement
+
+  ● Outbox leases on PostgreSQL › skips a held row lock and splits pending rows across concurrent claimants
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rejects expired, foreign, and older same-worker grants before mutating state
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › increments once per lease and atomically dead-letters the last failure
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rolls back transactional envelope writes and permits one inbox acknowledgement
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 total
+Snapshots:   0 total
+Time:        9.782 s, estimated 10 s
+Ran all test suites within paths "src/shared/outbox/outbox-lease.integration.spec.ts".

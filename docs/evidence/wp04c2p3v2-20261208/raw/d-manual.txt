@@ -1,0 +1,38 @@
+PASS src/finance/services/manual-settlement.integration.spec.ts (34.957 s)
+  WP-04B manual payments on PostgreSQL
+    ✓ accepts second and third fresh partials, then settles exactly with existing timestamps (1451 ms)
+    ✓ settles a sent invoice with a single payment and preserves matching replay (931 ms)
+    ✓ uses issued credits and preserves refund separation (1753 ms)
+    ✓ rejects invalid amount 0 through the production DTO contract (1108 ms)
+    ✓ rejects invalid amount -1 through the production DTO contract (701 ms)
+    ✓ rejects invalid amount 1.001 through the production DTO contract (839 ms)
+    ✓ denies draft without committed effects (2887 ms)
+    ✓ denies paid without committed effects (1004 ms)
+    ✓ denies void without committed effects (782 ms)
+    ✓ denies fully credited without committed effects (760 ms)
+    ✓ denies overpayment without committed effects (689 ms)
+    ✓ denies collected-money void without committed effects (899 ms)
+    ✓ denies foreign invoice and missing organization membership with distinct operation keys (1362 ms)
+    ✓ serializes 20 then 30 against an opening payment of 0 (572 ms)
+    ✓ serializes 40 then 60 against an opening payment of 0 (431 ms)
+    ✓ serializes 60 then 50 against an opening payment of 0 (494 ms)
+    ✓ serializes 50 then 60 against an opening payment of 0 (874 ms)
+    ✓ serializes 100 then 20 against an opening payment of 0 (481 ms)
+    ✓ serializes 20 then 100 against an opening payment of 0 (358 ms)
+    ✓ serializes 20 then 15 against an opening payment of 10 (670 ms)
+    ✓ allows a waiting full settlement after a competing payment rolls back (413 ms)
+    ✓ rechecks credits after the invoice lock (642 ms)
+    ✓ keeps Model A credit issuance valid after final manual settlement (539 ms)
+    ✓ refuses void waiting behind a collected partial (404 ms)
+    ✓ refuses a waiting payment after void commits (380 ms)
+    ✓ rolls back payment insert and accepts a valid subsequent retry (1203 ms)
+    ✓ rolls back invoice update and accepts a valid subsequent retry (508 ms)
+    ✓ rolls back outbox insert and accepts a valid subsequent retry (565 ms)
+    ✓ rolls back deferred commit and accepts a valid subsequent retry (618 ms)
+    ✓ preserves the gateway validator for an unchanged partial outcome using a stored fixture (364 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        35.391 s, estimated 55 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".

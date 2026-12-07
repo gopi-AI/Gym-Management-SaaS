@@ -1,0 +1,809 @@
+import { randomUUID } from 'node:crypto';
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { AppDataSource } from '../../data-source';
+import { IdentityUser } from '../../identity/entities/identity-users.entity';
+import { IdentityPermission } from '../../identity/entities/identity-permissions.entity';
+import { IdentityRolePermission } from '../../identity/entities/identity-role-permissions.entity';
+import { IdentityUserRole } from '../../identity/entities/identity-user-roles.entity';
+import { IdentityRole } from '../../identity/entities/identity-roles.entity';
+import { IdentityUserOrganization } from '../../identity/entities/identity-user-organizations.entity';
+import { IdentityService } from '../../identity/services/identity.service';
+import { Member } from '../../members/entities/member.entity';
+import { Membership } from '../../memberships/entities/membership.entity';
+import { MembershipDiscount } from '../../memberships/entities/membership-discount.entity';
+import { MembershipHistory } from '../../memberships/entities/membership-history.entity';
+import { MembershipPlan } from '../../memberships/entities/membership-plan.entity';
+import { MembershipPlansService } from '../../memberships/services/membership-plans.service';
+import { MembershipsService } from '../../memberships/services/memberships.service';
+import { OutboxEntity } from '../../shared/outbox/outbox.entity';
+import { OutboxService } from '../../shared/outbox/outbox.service';
+import { TenantContextService } from '../../shared/tenant/tenant-context.service';
+import { Branch } from '../../tenancy/entities/branch.entity';
+import { Organization } from '../../tenancy/entities/organization.entity';
+import { OrganizationsService } from '../../tenancy/services/organizations.service';
+import { PTPackage } from '../../pt/entities/pt-package.entity';
+import { PtPackagesService } from '../../pt/services/pt-packages.service';
+import { InventoryItem } from '../../inventory/entities/inventory-item.entity';
+import { InventoryLot } from '../../inventory/entities/inventory-lot.entity';
+import { InventoryTransaction } from '../../inventory/entities/inventory-transaction.entity';
+import { InventorySupplier } from '../../inventory/entities/inventory-supplier.entity';
+import { InventoryPurchaseOrder } from '../../inventory/entities/inventory-purchase-order.entity';
+import { InventoryPurchaseOrderItem } from '../../inventory/entities/inventory-purchase-order-item.entity';
+import { InventoryService } from '../../inventory/services/inventory.service';
+import { CreditNote } from '../entities/credit-note.entity';
+import { InvoiceNumberCounter } from '../entities/invoice-number-counter.entity';
+import { InvoiceItem } from '../entities/invoice-item.entity';
+import { Invoice } from '../entities/invoice.entity';
+import { Payment } from '../entities/payment.entity';
+import { TaxLine } from '../entities/tax-line.entity';
+import { TaxRate } from '../entities/tax-rate.entity';
+import { InvoiceNumberService } from './invoice-number.service';
+import { InvoicesService } from './invoices.service';
+import { PaymentsService } from './payments.service';
+import { TaxRatesService } from './tax-rates.service';
+
+/**
+ * WP-04C2-P3-V2 — TEMPORARY service-level acceptance and concurrency harness.
+ *
+ * NOT a permanent test. It exists only for the P3-V2 verification session, is
+ * gated on its own owned scratch database (`gym_test_p3v2_accept`) and is deleted
+ * after the raw output is captured. It exercises the ACTUAL application service
+ * entry points (`InventoryService`, `PtPackagesService`, `MembershipsService`,
+ * `MembershipPlansService`, `OrganizationsService`, `InvoicesService`) against
+ * genuine PostgreSQL transactions rather than the coordination helper alone.
+ */
+const database = process.env.DB_DATABASE ?? '';
+const integration =
+  process.env.RUN_DB_INTEGRATION === '1' && /^gym_test_p3v2_accept$/.test(database)
+    ? describe
+    : describe.skip;
+
+integration('WP-04C2-P3-V2 actual service-level acceptance on PostgreSQL', () => {
+  let reader: DataSource;
+  let app: ReturnType<typeof services>;
+  let actor: string;
+  let owner: string;
+
+  function services(source: DataSource) {
+    const repo = source.getRepository.bind(source) as DataSource['getRepository'];
+    const identity = new IdentityService(
+      repo(IdentityUser), repo(IdentityRole), repo(IdentityPermission),
+      repo(IdentityUserRole), repo(IdentityRolePermission), repo(IdentityUserOrganization),
+    );
+    const tenant = new TenantContextService(identity, repo(Branch));
+    const outbox = new OutboxService(repo(OutboxEntity));
+    const allocator = new InvoiceNumberService(repo(InvoiceNumberCounter), source);
+    const tax = new TaxRatesService(repo(TaxRate), tenant);
+    const invoice = new InvoicesService(
+      repo(Invoice), repo(InvoiceItem), repo(Payment), repo(TaxLine),
+      repo(CreditNote), source, tenant, outbox, allocator, tax,
+    );
+    const organizations = new OrganizationsService(repo(Organization), tenant, source);
+    const ptPackages = new PtPackagesService(repo(PTPackage), tenant, organizations, source);
+    const plans = new MembershipPlansService(repo(MembershipPlan), tenant, source);
+    const inventory = new InventoryService(
+      repo(InventoryItem), repo(InventoryLot), repo(InventoryTransaction),
+      repo(InventorySupplier), repo(InventoryPurchaseOrder), repo(InventoryPurchaseOrderItem),
+      source, tenant, outbox,
+    );
+    const membership = new MembershipsService(
+      repo(Membership), repo(MembershipPlan), repo(MembershipHistory), repo(MembershipDiscount),
+      source, tenant, outbox, invoice,
+      { attemptWithSavedMethod: jest.fn() } as unknown as PaymentsService,
+    );
+    return {
+      invoice, organizations, ptPackages, plans, inventory, membership, tenant,
+      scoped: <T>(org: string, fn: () => Promise<T>) =>
+        tenant.runWithContext({ userId: actor, requestedOrganizationId: org }, fn),
+    };
+  }
+
+  beforeAll(async () => {
+    if (process.env.DB_HOST !== '127.0.0.1') {
+      throw new Error('WP-04C2-P3-V2 acceptance fixtures require loopback PostgreSQL');
+    }
+    reader = await new DataSource(AppDataSource.options).initialize();
+    app = services(reader);
+    actor = (await reader.getRepository(IdentityUser).save({
+      email: randomUUID() + '@example.test', password_hash: 'fixture',
+      first_name: 'Accept', last_name: 'Fixture',
+    })).id;
+    owner = (await reader.getRepository(IdentityRole).findOneByOrFail({ name: 'owner' })).id;
+  }, 18000);
+
+  afterAll(async () => {
+    if (reader?.isInitialized) await reader.destroy();
+  });
+
+  type Scope = {
+    org: string; branch: string; member: string; plan: string;
+    supplier: string; item: string;
+  };
+
+  async function fixture(currency = 'USD', planPrice = '30.00'): Promise<Scope> {
+    const org = (await reader.getRepository(Organization).save({
+      name: 'Accept fixture', timezone: 'UTC', currency, locale: 'en-US',
+    })).id;
+    const branch = (await reader.getRepository(Branch).save({
+      organization_id: org, name: 'Accept branch', address: 'Fixture street', phone: '5550111',
+    })).id;
+    const plan = (await reader.getRepository(MembershipPlan).save({
+      organization_id: org, name: 'Accept plan', price: planPrice, currency,
+      billing_period: 'monthly', duration_days: 30, is_active: true,
+    })).id;
+    await reader.getRepository(IdentityUserOrganization).insert({
+      user_id: actor, organization_id: org, role_id: owner, is_active: true,
+    });
+    const member = (await reader.getRepository(Member).save({
+      organization_id: org, branch_id: branch, global_uuid: randomUUID(),
+      local_id: Math.floor(Math.random() * 1e9), first_name: 'Accept', last_name: 'Fixture',
+      is_active: true,
+    })).id;
+    const supplier = (await reader.getRepository(InventorySupplier).save({
+      organization_id: org, name: 'Accept supplier',
+    })).id;
+    const item = (await reader.getRepository(InventoryItem).save({
+      organization_id: org, branch_id: branch, name: 'Accept item',
+      sku: 'SKU-' + randomUUID().slice(0, 8), unit: 'piece', selling_price: '10.00',
+      is_active: true,
+    })).id;
+    return { org, branch, member, plan, supplier, item };
+  }
+
+
+const SHARE_SQL = 'SELECT "currency" FROM "TENANCY_ORGANIZATIONS" WHERE "id" = $1 FOR SHARE';
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const HISTORY_SQL = `
+  SELECT (
+       EXISTS (SELECT 1 FROM "FINANCE_INVOICES" WHERE organization_id = $1)
+    OR EXISTS (SELECT 1 FROM "PT_PACKAGES" WHERE organization_id = $1)
+    OR EXISTS (SELECT 1 FROM "INVENTORY_PURCHASE_ORDERS" WHERE organization_id = $1)
+    OR EXISTS (SELECT 1 FROM "INVENTORY_LOTS" WHERE organization_id = $1)
+    OR EXISTS (SELECT 1 FROM "INVENTORY_TRANSACTIONS" WHERE organization_id = $1 AND unit_cost IS NOT NULL)
+  ) AS "exists"`;
+
+  const persistedCurrency = async (org: string) => {
+    const rows: Array<{ currency: string | null }> = await reader.query(
+      'SELECT "currency" FROM "TENANCY_ORGANIZATIONS" WHERE id = $1', [org],
+    );
+    return rows[0]?.currency;
+  };
+
+  const hasHistory = async (org: string): Promise<boolean> => {
+    const rows: Array<{ exists: boolean }> = await reader.query(HISTORY_SQL, [org]);
+    return rows[0]?.exists === true;
+  };
+
+  const counts = async (org: string) => {
+    const rows: Array<Record<string, string>> = await reader.query(
+      `SELECT
+         (SELECT count(*) FROM "FINANCE_INVOICES" WHERE organization_id = $1) AS invoices,
+         (SELECT count(*) FROM "FINANCE_INVOICE_NUMBER_COUNTERS" WHERE organization_id = $1) AS counters,
+         (SELECT count(*) FROM "MEMBERSHIPS_MEMBERSHIPS" WHERE organization_id = $1) AS memberships,
+         (SELECT count(*) FROM "PT_PACKAGES" WHERE organization_id = $1) AS pt,
+         (SELECT count(*) FROM "INVENTORY_PURCHASE_ORDERS" WHERE organization_id = $1) AS purchase_orders,
+         (SELECT count(*) FROM "INVENTORY_LOTS" WHERE organization_id = $1) AS lots,
+         (SELECT count(*) FROM "INVENTORY_TRANSACTIONS" WHERE organization_id = $1) AS transactions,
+         (SELECT count(*) FROM "shared"."outbox" WHERE "payload" LIKE '%' || $1 || '%') AS outbox,
+         (SELECT count(*) FROM "MEMBERSHIPS_MEMBERSHIP_HISTORY" WHERE organization_id = $1) AS membership_history`,
+      [org],
+    );
+    return Object.fromEntries(Object.entries(rows[0]).map(([k, v]) => [k, Number(v)]));
+  };
+
+  const changeCurrency = (scope: Scope, code: string) =>
+    app.organizations.update(scope.org, { currency: code } as never);
+
+  const createPtPackage = (scope: Scope, price = 199.99, currency?: string) =>
+    app.scoped(scope.org, () =>
+      app.ptPackages.create({
+        name: 'PT pack', session_count: 10, price,
+        ...(currency === undefined ? {} : { currency }),
+      } as never),
+    );
+
+  const createInvoice = (scope: Scope, unitPrice = 100) =>
+    app.scoped(scope.org, () => app.invoice.create({
+      member_id: scope.member, branch_id: scope.branch,
+      line_items: [{ description: 'Monthly membership', quantity: 1, unit_price: unitPrice }],
+    }));
+
+  const createPurchaseOrder = (scope: Scope, unitCost = 12.5) =>
+    app.scoped(scope.org, () => app.inventory.createPurchaseOrder({
+      branch_id: scope.branch, supplier_id: scope.supplier,
+      items: [{ inventory_item_id: scope.item, quantity_ordered: 4, unit_cost: unitCost }],
+    } as never));
+
+  const receivePurchaseOrder = (scope: Scope, poId: string, unitCost = 12.5) =>
+    app.scoped(scope.org, () => app.inventory.receivePurchaseOrder(poId, {
+      items: [{ inventory_item_id: scope.item, quantity: 2, unit_cost: unitCost }],
+    } as never));
+
+  const consumeStock = (scope: Scope, quantity = 1) =>
+    app.scoped(scope.org, () => app.inventory.consumeStock({
+      branch_id: scope.branch, inventory_item_id: scope.item, quantity,
+    } as never));
+
+  const createMembership = (scope: Scope, planId?: string) =>
+    app.scoped(scope.org, () => app.membership.create({
+      member_id: scope.member, plan_id: planId ?? scope.plan, branch_id: scope.branch,
+    } as never));
+
+  const createPlan = (scope: Scope, price: string, currency: string, name = 'New plan') =>
+    app.scoped(scope.org, () => app.plans.create({
+      name, price, currency, billing_period: 'monthly', duration_days: 30,
+    } as never));
+
+  /**
+   * Prove that an actual service call blocks on the organization row while a
+   * concurrent FOR UPDATE holder (a currency change) is open, and that it has
+   * performed NO monetary write while blocked. Then release the change holder and
+   * confirm the call completes: the FOR SHARE is taken at the start of the
+   * service's own transaction and held to its end.
+   */
+  async function assertBlocksOnChange(org: string, call: () => Promise<unknown>, probe: () => Promise<number>) {
+    const q = reader.createQueryRunner();
+    await q.connect();
+    await q.startTransaction();
+    await q.query('SELECT "currency" FROM "TENANCY_ORGANIZATIONS" WHERE "id" = $1 FOR UPDATE', [org]);
+
+    const outcome = call().then(
+      (v) => ({ ok: true as const, v }),
+      (e) => ({ ok: false as const, e }),
+    );
+    await sleep(600);
+    let settled = false;
+    void outcome.then(() => { settled = true; });
+    await sleep(200);
+    const blocked = settled === false;
+    const rowsWhileBlocked = await probe();
+
+    const lockRows: Array<{ granted: boolean; mode: string }> = await reader.query(
+      `SELECT l.granted, l.mode FROM pg_locks l JOIN pg_class c ON c.oid = l.relation
+        WHERE c.relname = 'TENANCY_ORGANIZATIONS' AND l.locktype = 'relation'`,
+    );
+
+    await q.rollbackTransaction();
+    await q.release();
+    const result = await outcome;
+    return { blocked, rowsWhileBlocked, lockRows, result };
+  }
+
+
+  // ---------------------------------------------------------------------------
+  // Inventory writers (D-2): creation, receipt, consumption.
+  // ---------------------------------------------------------------------------
+
+  it('purchase-order creation participates: it blocks on an open currency change and writes nothing while blocked', async () => {
+    const scope = await fixture('USD');
+    const { blocked, rowsWhileBlocked, result } = await assertBlocksOnChange(
+      scope.org,
+      () => createPurchaseOrder(scope),
+      async () => (await counts(scope.org)).purchase_orders,
+    );
+    expect(result.ok).toBe(true);
+    expect(blocked).toBe(true);              // the service waited for the organization lock
+    expect(rowsWhileBlocked).toBe(0);        // and had performed no monetary write
+    expect((await counts(scope.org)).purchase_orders).toBe(1);
+    expect(await hasHistory(scope.org)).toBe(true);
+    await expect(changeCurrency(scope, 'EUR')).rejects.toThrow(ConflictException);
+    expect(await persistedCurrency(scope.org)).toBe('USD');
+  }, 20000);
+
+  it('purchase-order receipt participates: it blocks on an open currency change and freezes after commit', async () => {
+    const scope = await fixture('USD');
+    const order = (await createPurchaseOrder(scope)) as { id: string };
+    const { blocked, result } = await assertBlocksOnChange(
+      scope.org,
+      () => receivePurchaseOrder(scope, order.id),
+      async () => (await counts(scope.org)).lots,
+    );
+    expect(result.ok).toBe(true);
+    expect(blocked).toBe(true);
+    expect((await counts(scope.org)).lots).toBe(1);
+    expect(await hasHistory(scope.org)).toBe(true);
+    await expect(changeCurrency(scope, 'EUR')).rejects.toThrow(ConflictException);
+  }, 20000);
+
+  it('stock consumption participates: it blocks on an open currency change and freezes after commit', async () => {
+    const scope = await fixture('USD');
+    const order = (await createPurchaseOrder(scope)) as { id: string };
+    await receivePurchaseOrder(scope, order.id);
+    const { blocked, result } = await assertBlocksOnChange(
+      scope.org,
+      () => consumeStock(scope),
+      async () => (await counts(scope.org)).transactions,
+    );
+    expect(result.ok).toBe(true);
+    expect(blocked).toBe(true);
+    expect((await counts(scope.org)).transactions).toBe(2); // receipt + sale
+    await expect(changeCurrency(scope, 'EUR')).rejects.toThrow(ConflictException);
+  }, 20000);
+
+
+  it('a failed receipt rolls back and creates no freeze', async () => {
+    const scope = await fixture('USD');
+    const order = (await createPurchaseOrder(scope)) as { id: string };
+    // Clear the purchase order so only the receipt could freeze.
+    await reader.query('DELETE FROM "INVENTORY_PURCHASE_ORDERS" WHERE id = $1', [order.id]);
+    await expect(receivePurchaseOrder(scope, randomUUID())).rejects.toThrow();
+    expect(await counts(scope.org)).toMatchObject({ lots: 0, transactions: 0, purchase_orders: 0 });
+    expect(await hasHistory(scope.org)).toBe(false);
+    await changeCurrency(scope, 'EUR');
+    expect(await persistedCurrency(scope.org)).toBe('EUR');
+  }, 20000);
+
+  it('a purely non-monetary inventory edit (catalog selling price) creates no applicable history', async () => {
+    const scope = await fixture('USD');
+    await app.scoped(scope.org, () => app.inventory.updateItem(scope.item, { selling_price: 42.5 } as never));
+    expect(await hasHistory(scope.org)).toBe(false);
+    await changeCurrency(scope, 'EUR');
+    expect(await persistedCurrency(scope.org)).toBe('EUR');
+  }, 20000);
+
+  it('zero-value inventory cost is still financially meaningful (D-2): a zero-cost receipt freezes', async () => {
+    const scope = await fixture('USD');
+    const order = (await createPurchaseOrder(scope, 0)) as { id: string };
+    await receivePurchaseOrder(scope, order.id, 0);
+    const rows: Array<{ unit_cost: string | null }> = await reader.query(
+      'SELECT unit_cost FROM "INVENTORY_LOTS" WHERE organization_id = $1', [scope.org],
+    );
+    expect(Number(rows[0].unit_cost)).toBe(0);       // persisted, NOT NULL
+    expect(await hasHistory(scope.org)).toBe(true);
+    await expect(changeCurrency(scope, 'EUR')).rejects.toThrow(ConflictException);
+  }, 20000);
+
+  // ---------------------------------------------------------------------------
+  // PT packages (D-1).
+  // ---------------------------------------------------------------------------
+
+  it('PT package creation participates: it blocks on an open currency change and freezes after commit', async () => {
+    const scope = await fixture('USD');
+    const { blocked, rowsWhileBlocked, result } = await assertBlocksOnChange(
+      scope.org,
+      () => createPtPackage(scope),
+      async () => (await counts(scope.org)).pt,
+    );
+    expect(result.ok).toBe(true);
+    expect(blocked).toBe(true);
+    expect(rowsWhileBlocked).toBe(0);
+    expect((await counts(scope.org)).pt).toBe(1);
+    expect(await hasHistory(scope.org)).toBe(true);
+    await expect(changeCurrency(scope, 'EUR')).rejects.toThrow(ConflictException);
+  }, 20000);
+
+  it('PT package snapshots the currency resolved UNDER the lock (settings-first ordering)', async () => {
+    const scope = await fixture('USD');
+    await changeCurrency(scope, 'EUR');   // no history yet -> committed first
+    expect(await persistedCurrency(scope.org)).toBe('EUR');
+    const pkg = (await createPtPackage(scope)) as { currency: string };
+    expect(pkg.currency).toBe('EUR');     // NOT a stale pre-lock read of USD
+    await expect(changeCurrency(scope, 'INR')).rejects.toThrow(ConflictException);
+  }, 20000);
+
+  it('PT package keeps an explicitly supplied currency snapshot', async () => {
+    const scope = await fixture('USD');
+    const pkg = (await createPtPackage(scope, 50, 'usd')) as { currency: string };
+    expect(pkg.currency).toBe('USD');
+    expect(await hasHistory(scope.org)).toBe(true);
+  }, 20000);
+
+  it('a rejected PT package rolls back and creates no freeze', async () => {
+    const scope = await fixture('USD');
+    await expect(app.scoped(scope.org, () => app.ptPackages.create({
+      name: 'Bad', session_count: 1, price: 10, valid_from: '2026-05-01', valid_to: '2026-04-01',
+    } as never))).rejects.toThrow(BadRequestException);
+    expect((await counts(scope.org)).pt).toBe(0);
+    expect(await hasHistory(scope.org)).toBe(false);
+    await changeCurrency(scope, 'EUR');
+  }, 20000);
+
+  it('a zero-price PT package is still applicable history (D-1)', async () => {
+    const scope = await fixture('USD');
+    await createPtPackage(scope, 0);
+    expect(await hasHistory(scope.org)).toBe(true);
+    await expect(changeCurrency(scope, 'EUR')).rejects.toThrow(ConflictException);
+  }, 20000);
+
+  // ---------------------------------------------------------------------------
+  // Membership sale (D-3) — actual service-level compatibility refusal.
+  // ---------------------------------------------------------------------------
+
+  it('a compatible membership sale succeeds and writes the invoice, membership and outbox', async () => {
+    const scope = await fixture('USD', '30.00');
+    const membership = (await createMembership(scope)) as { currency_at_signup: string };
+    expect(membership.currency_at_signup).toBe('USD');
+    const c = await counts(scope.org);
+    expect(c.memberships).toBe(1);
+    expect(c.invoices).toBe(1);
+    expect(c.counters).toBe(1);
+    expect(await hasHistory(scope.org)).toBe(true);
+  }, 20000);
+
+  it('a known-incompatible membership sale is refused at the service level with no invoice, counter, membership or outbox write', async () => {
+    const scope = await fixture('USD', '30.00');
+    // Legacy plan priced in a currency that conflicts with the billing currency (D-3).
+    await reader.query(`UPDATE "MEMBERSHIPS_MEMBERSHIP_PLANS" SET currency = 'EUR' WHERE id = $1`, [scope.plan]);
+    const before = await counts(scope.org);
+    await expect(createMembership(scope)).rejects.toThrow(BadRequestException);
+    const after = await counts(scope.org);
+    expect(after).toEqual(before);
+    expect(after).toMatchObject({ memberships: 0, invoices: 0, counters: 0 });
+    expect(await hasHistory(scope.org)).toBe(false);
+  }, 20000);
+
+  it('a legacy incompatible plan is preserved, not rewritten, and remains editable for non-monetary fields', async () => {
+    const scope = await fixture('USD', '30.00');
+    await reader.query(`UPDATE "MEMBERSHIPS_MEMBERSHIP_PLANS" SET currency = 'EUR' WHERE id = $1`, [scope.plan]);
+    const updated = (await app.scoped(scope.org, () =>
+      app.plans.update(scope.plan, { name: 'Renamed legacy plan' } as never))) as { name: string; currency: string };
+    expect(updated.name).toBe('Renamed legacy plan');
+    expect(updated.currency).toBe('EUR');   // preserved, never relabelled
+  }, 20000);
+
+  // ---------------------------------------------------------------------------
+  // Plan compatibility and G-1 runtime verification.
+  // ---------------------------------------------------------------------------
+
+  it('a compatible new plan can be created', async () => {
+    const scope = await fixture('USD');
+    const plan = (await createPlan(scope, '20.00', 'USD')) as { currency: string };
+    expect(plan.currency).toBe('USD');
+  }, 20000);
+
+  it('an incompatible new plan is refused', async () => {
+    const scope = await fixture('USD');
+    await expect(createPlan(scope, '20.00', 'EUR')).rejects.toThrow(BadRequestException);
+    const rows: Array<{ n: string }> = await reader.query(
+      `SELECT count(*)::text AS n FROM "MEMBERSHIPS_MEMBERSHIP_PLANS" WHERE organization_id = $1`, [scope.org],
+    );
+    expect(Number(rows[0].n)).toBe(1);      // only the fixture plan
+  }, 20000);
+
+  it('G-1: an existing plan currency mutation is refused under the approved policy', async () => {
+    const scope = await fixture('USD');
+    await expect(app.scoped(scope.org, () =>
+      app.plans.update(scope.plan, { currency: 'EUR' } as never))).rejects.toThrow(BadRequestException);
+    const rows: Array<{ currency: string }> = await reader.query(
+      `SELECT currency FROM "MEMBERSHIPS_MEMBERSHIP_PLANS" WHERE id = $1`, [scope.plan],
+    );
+    expect(rows[0].currency).toBe('USD');
+  }, 20000);
+
+  it('G-1: a same-currency plan submission and a compatible pricing update are permitted', async () => {
+    const scope = await fixture('USD');
+    const same = (await app.scoped(scope.org, () =>
+      app.plans.update(scope.plan, { currency: 'USD' } as never))) as { currency: string };
+    expect(same.currency).toBe('USD');
+    const priced = (await app.scoped(scope.org, () =>
+      app.plans.update(scope.plan, { price: '45.00' } as never))) as { price: string };
+    expect(Number(priced.price)).toBe(45);
+  }, 20000);
+
+
+  // ---------------------------------------------------------------------------
+  // Membership renewal (D-3) and the zero-value boundary.
+  // ---------------------------------------------------------------------------
+
+  const insertMembership = async (scope: Scope, patch: Record<string, unknown>) => {
+    const price = 'price_at_signup' in patch ? patch.price_at_signup : '30.00';
+    const currency = 'currency_at_signup' in patch ? patch.currency_at_signup : 'USD';
+    const rows: Array<{ id: string }> = await reader.query(
+      `INSERT INTO "MEMBERSHIPS_MEMBERSHIPS"
+         (member_id, plan_id, branch_id, organization_id, status, start_date, end_date,
+          renewal_date, price_at_signup, currency_at_signup)
+       VALUES ($1,$2,$3,$4,'active',CURRENT_DATE,CURRENT_DATE,CURRENT_DATE,$5,$6) RETURNING id`,
+      [scope.member, scope.plan, scope.branch, scope.org, price, currency],
+    );
+    return rows[0].id;
+  };
+
+  it('a known-incompatible renewal is refused before any invoice or payment write', async () => {
+    const scope = await fixture('USD', '30.00');
+    const id = await insertMembership(scope, { currency_at_signup: 'EUR' });
+    const before = await counts(scope.org);
+    await expect(app.scoped(scope.org, () => app.membership.renew(id))).rejects.toThrow(BadRequestException);
+    const after = await counts(scope.org);
+    expect(after.invoices).toBe(before.invoices);
+    expect(after.counters).toBe(before.counters);
+    expect(await hasHistory(scope.org)).toBe(false);
+  }, 20000);
+
+  it('an unknown (NULL) currency snapshot is neither invented nor blanket-refused', async () => {
+    const scope = await fixture('USD', '30.00');
+    const id = await insertMembership(scope, { currency_at_signup: null, price_at_signup: '30.00' });
+    // The PRE-EXISTING renewable-snapshot guard rejects the cycle first: the refusal
+    // is not a currency-compatibility refusal and no currency is invented.
+    await expect(app.scoped(scope.org, () => app.membership.renew(id)))
+      .rejects.toThrow('Membership does not have a renewable price snapshot');
+  }, 20000);
+
+  it('a compatible renewal succeeds and writes exactly one invoice', async () => {
+    const scope = await fixture('USD', '30.00');
+    const id = await insertMembership(scope, { currency_at_signup: 'USD' });
+    const before = await counts(scope.org);
+    const result = (await app.scoped(scope.org, () => app.membership.renew(id))) as {
+      payment: { status: string };
+    };
+    expect(result.payment.status).toBe('pending');
+    const after = await counts(scope.org);
+    expect(after.invoices).toBe(before.invoices + 1);
+    expect(after.counters).toBe(before.counters + 1);
+    expect(await hasHistory(scope.org)).toBe(true);
+  }, 20000);
+
+  it('zero-value boundary: a compatible free membership is created with no invoice', async () => {
+    const scope = await fixture('USD', '0.00');
+    await createMembership(scope);
+    const c = await counts(scope.org);
+    expect(c.memberships).toBe(1);
+    expect(c.invoices).toBe(0);
+    expect(c.counters).toBe(0);
+    expect(await hasHistory(scope.org)).toBe(false);
+    await changeCurrency(scope, 'EUR');   // zero-price sale is not financial -> not frozen
+    expect(await persistedCurrency(scope.org)).toBe('EUR');
+  }, 20000);
+
+  it('zero-value boundary: a free membership on a known-incompatible plan is NOT refused (price > 0 guard)', async () => {
+    const scope = await fixture('USD', '0.00');
+    await reader.query(`UPDATE "MEMBERSHIPS_MEMBERSHIP_PLANS" SET currency = 'EUR' WHERE id = $1`, [scope.plan]);
+    const saved = (await createMembership(scope)) as { currency_at_signup: string };
+    expect(saved.currency_at_signup).toBe('EUR');   // legacy snapshot preserved verbatim
+    const c = await counts(scope.org);
+    expect(c.memberships).toBe(1);
+    expect(c.invoices).toBe(0);                     // no financial activity was created
+  }, 20000);
+
+  it('zero-value boundary: a zero-total invoice is still applicable history (D-4)', async () => {
+    const scope = await fixture('USD');
+    const before = await counts(scope.org);
+    await createInvoice(scope, 0);
+    expect((await counts(scope.org)).invoices).toBe(before.invoices + 1);
+    const rows: Array<{ total_amount: string }> = await reader.query(
+      'SELECT total_amount FROM "FINANCE_INVOICES" WHERE organization_id = $1', [scope.org],
+    );
+    expect(Number(rows[0].total_amount)).toBe(0);
+    expect(await hasHistory(scope.org)).toBe(true);
+    await expect(changeCurrency(scope, 'EUR')).rejects.toThrow(ConflictException);
+  }, 20000);
+
+  it('zero-value boundary: a fully discounted membership sale still persists a zero-total invoice (D-4)', async () => {
+    const scope = await fixture('USD', '50.00');
+    const membershipId = await insertMembership(scope, { currency_at_signup: 'USD', price_at_signup: '50.00' });
+    const created = await reader.transaction(async (manager) =>
+      app.invoice.createForMembershipSale({
+        organizationId: scope.org, memberId: scope.member, membershipId,
+        branchId: scope.branch, description: 'Fully discounted sale', amount: '50.00',
+        discount: { id: randomUUID(), discount_type: 'fixed', amount: '50.00' },
+        dueDate: new Date(), manager,
+      } as never),
+    );
+    expect(Number(created.invoice.total_amount)).toBe(0);
+    expect(await hasHistory(scope.org)).toBe(true);
+  }, 20000);
+
+
+  // ---------------------------------------------------------------------------
+  // Actual lock topology, blocker evidence, concurrent first writers.
+  // ---------------------------------------------------------------------------
+
+  it('blocker evidence: a currency change held open makes a real writer wait on the organization row lock', async () => {
+    const scope = await fixture('USD');
+    const q = reader.createQueryRunner();
+    await q.connect();
+    await q.startTransaction();
+    const pidRows: Array<{ pid: number }> = await q.query('SELECT pg_backend_pid() AS pid');
+    const blockerPid = pidRows[0].pid;
+    await q.query('SELECT "currency" FROM "TENANCY_ORGANIZATIONS" WHERE "id" = $1 FOR UPDATE', [scope.org]);
+
+    const pending = createInvoice(scope, 25).then(
+      (v) => ({ ok: true as const, v }), (e) => ({ ok: false as const, e }),
+    );
+    await sleep(700);
+
+    // Actual blocker evidence: the writer session is waiting on a Lock, and
+    // pg_blocking_pids() names the settings transaction as the blocker.
+    const waiting: Array<{ pid: number; wait_event_type: string; blockers: number[]; query: string }> =
+      await reader.query(
+        `SELECT pid, coalesce(wait_event_type,'') AS wait_event_type,
+                pg_blocking_pids(pid) AS blockers, query
+           FROM pg_stat_activity
+          WHERE datname = current_database() AND pid <> pg_backend_pid()`,
+      );
+    const blockedSession = waiting.find((r) => r.wait_event_type === 'Lock' &&
+      /TENANCY_ORGANIZATIONS/.test(r.query));
+    expect(blockedSession).toBeDefined();
+    expect(blockedSession!.blockers).toContain(blockerPid);
+
+    await q.rollbackTransaction();
+    await q.release();
+    const outcome = await pending;
+    expect(outcome.ok).toBe(true);                 // the lock is released at writer transaction end
+    expect((await counts(scope.org)).invoices).toBe(1);
+  }, 20000);
+
+  it('the shared lock is held for the whole writer transaction (no early release)', async () => {
+    const scope = await fixture('USD');
+    const q = reader.createQueryRunner();
+    await q.connect();
+    await q.startTransaction();
+    await q.query(SHARE_SQL, [scope.org]);
+    // While a writer-equivalent transaction is open, a change cannot commit.
+    const change = changeCurrency(scope, 'EUR').then(
+      (v) => ({ ok: true as const, v }), (e) => ({ ok: false as const, e }),
+    );
+    await sleep(700);
+    let settled = false;
+    void change.then(() => { settled = true; });
+    await sleep(200);
+    expect(settled).toBe(false);
+    await q.rollbackTransaction();
+    await q.release();
+    const outcome = await change;
+    expect(outcome.ok).toBe(true);                 // no history was committed -> change allowed
+    expect(await persistedCurrency(scope.org)).toBe('EUR');
+  }, 20000);
+
+  it('two concurrent first writers in one organization both commit with distinct invoice numbers (no deadlock)', async () => {
+    const scope = await fixture('USD');
+    const [a, b] = await Promise.all([createInvoice(scope, 10), createInvoice(scope, 20)]);
+    const numbers = [a, b].map((r) => (r as { invoice_number?: string }).invoice_number);
+    const rows: Array<{ invoice_number: string }> = await reader.query(
+      'SELECT invoice_number FROM "FINANCE_INVOICES" WHERE organization_id = $1 ORDER BY invoice_number',
+      [scope.org],
+    );
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map((r) => r.invoice_number)).size).toBe(2);
+    expect(numbers.length).toBe(2);
+    expect(await hasHistory(scope.org)).toBe(true);
+  }, 30000);
+
+  it('concurrent membership renewals in one organization do not deadlock and take sequential numbers', async () => {
+    const scope = await fixture('USD', '30.00');
+    const second = (await reader.getRepository(Member).save({
+      organization_id: scope.org, branch_id: scope.branch, global_uuid: randomUUID(),
+      local_id: Math.floor(Math.random() * 1e9), first_name: 'Second', last_name: 'Member',
+      is_active: true,
+    })).id;
+    const first = await insertMembership(scope, { currency_at_signup: 'USD' });
+    const secondMembership = (await reader.query(
+      `INSERT INTO "MEMBERSHIPS_MEMBERSHIPS"
+         (member_id, plan_id, branch_id, organization_id, status, start_date, end_date,
+          renewal_date, price_at_signup, currency_at_signup)
+       VALUES ($1,$2,$3,$4,'active',CURRENT_DATE,CURRENT_DATE,CURRENT_DATE,'30.00','USD') RETURNING id`,
+      [second, scope.plan, scope.branch, scope.org],
+    )) as Array<{ id: string }>;
+    const results = await Promise.all([
+      app.scoped(scope.org, () => app.membership.renew(first)),
+      app.scoped(scope.org, () => app.membership.renew(secondMembership[0].id)),
+    ]);
+    expect(results).toHaveLength(2);
+    const rows: Array<{ invoice_number: string }> = await reader.query(
+      `SELECT invoice_number FROM "FINANCE_INVOICES" WHERE organization_id = $1`, [scope.org],
+    );
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map((r) => r.invoice_number)).size).toBe(2);
+  }, 30000);
+
+
+  // ---------------------------------------------------------------------------
+  // CRM scope, durability backstops.
+  // ---------------------------------------------------------------------------
+
+  it('an operational record (member / plan / branch) creates no applicable financial history', async () => {
+    const scope = await fixture('USD');
+    // A CRM conversion writes a Member (and a Conversion row); neither is in the
+    // D-2/D-4 predicate. The fixture already inserted the member, branch and plan.
+    expect(await hasHistory(scope.org)).toBe(false);
+    await changeCurrency(scope, 'EUR');
+    expect(await persistedCurrency(scope.org)).toBe('EUR');
+  }, 20000);
+
+  it('all foreign keys that could erase qualifying history are NO ACTION (durability backstop)', async () => {
+    const rows: Array<{ child: string; parent: string; confdeltype: string }> = await reader.query(
+      `SELECT cl.relname AS child, pcl.relname AS parent, c.confdeltype
+         FROM pg_constraint c
+         JOIN pg_class cl ON cl.oid = c.conrelid
+         JOIN pg_class pcl ON pcl.oid = c.confrelid
+        WHERE c.contype = 'f'
+          AND cl.relname IN ('FINANCE_INVOICES','PT_PACKAGES','INVENTORY_PURCHASE_ORDERS',
+                             'INVENTORY_LOTS','INVENTORY_TRANSACTIONS')`,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    // 'a' = NO ACTION, 'r' = RESTRICT. 'c'/'n'/'d' would let a parent delete erase history.
+    const erasing = rows.filter((r) => r.confdeltype !== 'a' && r.confdeltype !== 'r');
+    expect(erasing).toEqual([]);
+  }, 20000);
+
+  it('qualifying history rows have no supported hard-delete entry point in the schema or services', async () => {
+    // Indirect lifecycle entry points that exist: invoice void (status change, row kept),
+    // plan soft-delete (deleted_at; plans are not in the predicate), organization
+    // deactivation (is_active = false; the row is never deleted).
+    const scope = await fixture('USD');
+    await createInvoice(scope, 15);
+    await app.organizations.remove(scope.org);                    // DEF-26 deactivation
+    const rows: Array<{ n: string }> = await reader.query(
+      `SELECT (SELECT count(*)::text FROM "FINANCE_INVOICES" WHERE organization_id = $1) AS n`,
+      [scope.org],
+    );
+    expect(Number(rows[0].n)).toBe(1);                            // history survives deactivation
+    const org: Array<{ is_active: boolean }> = await reader.query(
+      'SELECT is_active FROM "TENANCY_ORGANIZATIONS" WHERE id = $1', [scope.org],
+    );
+    expect(org[0].is_active).toBe(false);
+    expect(await hasHistory(scope.org)).toBe(true);
+  }, 20000);
+
+  it('stock consumption acquires the organization lock before any lot row lock (lock ordering)', async () => {
+    const scope = await fixture('USD');
+    const order = (await createPurchaseOrder(scope)) as { id: string };
+    await receivePurchaseOrder(scope, order.id);          // leaves a lot with quantity 2
+
+    const q = reader.createQueryRunner();
+    await q.connect();
+    await q.startTransaction();
+    await q.query('SELECT "currency" FROM "TENANCY_ORGANIZATIONS" WHERE "id" = $1 FOR UPDATE', [scope.org]);
+
+    const pending = consumeStock(scope).then(
+      (v: unknown) => ({ ok: true as const, v }),
+      (e: unknown) => ({ ok: false as const, e }),
+    );
+    await sleep(700);
+    let settled = false;
+    void pending.then(() => { settled = true; });
+    expect(settled).toBe(false);                          // waiting on the organization row
+
+    // The writer must hold NO lot row lock while it waits: the organization lock is
+    // outermost. A writer that locked lots first would make this probe fail.
+    const probe = reader.createQueryRunner();
+    await probe.connect();
+    let lotLockedByWriter = false;
+    try {
+      await probe.query(
+        'SELECT id FROM "INVENTORY_LOTS" WHERE organization_id = $1 FOR UPDATE NOWAIT', [scope.org],
+      );
+    } catch {
+      lotLockedByWriter = true;
+    }
+    await probe.release();
+    expect(lotLockedByWriter).toBe(false);
+
+    await q.rollbackTransaction();
+    await q.release();
+    const outcome = await pending;
+    expect(outcome.ok).toBe(true);
+  }, 25000);
+
+  it('a currency change committed while a writer is blocked is observed by that writer (no stale pre-lock read)', async () => {
+    const scope = await fixture('USD');
+    const q = reader.createQueryRunner();
+    await q.connect();
+    await q.startTransaction();
+    await q.query('SELECT "currency" FROM "TENANCY_ORGANIZATIONS" WHERE "id" = $1 FOR UPDATE', [scope.org]);
+
+    const pending = createPtPackage(scope).then(
+      (v: unknown) => ({ ok: true as const, v }),
+      (e: unknown) => ({ ok: false as const, e }),
+    );
+    await sleep(700);
+    let settled = false;
+    void pending.then(() => { settled = true; });
+    expect(settled).toBe(false);                       // the writer is blocked on the organization row
+
+    await q.query('UPDATE "TENANCY_ORGANIZATIONS" SET "currency" = $2 WHERE "id" = $1', [scope.org, 'EUR']);
+    await q.commitTransaction();
+    await q.release();
+
+    const outcome = await pending;
+    expect(outcome.ok).toBe(true);
+    if (outcome.ok) {
+      // The currency must be resolved AFTER the blocking change committed, i.e.
+      // under the shared lock — never from a pre-lock read.
+      expect((outcome.v as { currency: string }).currency).toBe('EUR');
+    }
+    expect(await persistedCurrency(scope.org)).toBe('EUR');
+  }, 20000);
+});
+

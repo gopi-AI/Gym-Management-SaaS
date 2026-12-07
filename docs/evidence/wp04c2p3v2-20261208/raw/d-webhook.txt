@@ -1,0 +1,59 @@
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_060fb1d9-1df4-4450-938e-bf87334a9ee7 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 94fcdcdc-1e53-4c11-a7a9-6690e0dee127)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_5cd54840-b438-4209-b06a-084e55c254ec (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a0798ce5-f308-42bb-9bff-3802640fa1b2)[39m
+[31m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_5cd54840-b438-4209-b06a-084e55c254ec failed: gateway outcome failed[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_5cd54840-b438-4209-b06a-084e55c254ec (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a0798ce5-f308-42bb-9bff-3802640fa1b2)[39m
+[31m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_5cd54840-b438-4209-b06a-084e55c254ec failed: gateway outcome failed[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_7ad01d8d-1d8e-4363-99db-7b5bd22ec16c (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a776e410-b88d-494d-9deb-f255daec011b)[39m
+[31m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_7ad01d8d-1d8e-4363-99db-7b5bd22ec16c failed: gateway outcome failed[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_5cd54840-b438-4209-b06a-084e55c254ec (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a0798ce5-f308-42bb-9bff-3802640fa1b2)[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:40 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_93130d82-f6ad-4691-8137-ea95401d3c79 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:41 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_93130d82-f6ad-4691-8137-ea95401d3c79 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:41 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_93130d82-f6ad-4691-8137-ea95401d3c79 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:41 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_93130d82-f6ad-4691-8137-ea95401d3c79 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:41 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_93130d82-f6ad-4691-8137-ea95401d3c79 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:42 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_9aa3e73a-1228-492d-9e06-c66777e114a1 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment d90f12fa-1d57-4ac1-a4ef-8736f98a0eac)[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:42 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_9808f88a-e96d-4d2b-9864-5d999649dc7e (charge.refunded) is not a handled event type — recorded with no state change[39m
+[31m[Nest] 550950  - [39m12/08/2026, 1:24:43 AM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_925a5c1e-4773-4c7e-82ee-5d233e1d3b53 (payment_intent.succeeded) PARKED: organization mismatch: event metadata c8d641df-12fc-4329-a0c9-fdcb8f38f41c, payment row 51d03d21-ccb5-47d9-8064-48480d9c78f1 (event 925a5c1e-4773-4c7e-82ee-5d233e1d3b53, payment 026da501-bf1b-470f-ab0c-cc8c6e2189cb)[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:43 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_f71a033d-ff8e-4d77-acbb-79b36b3abdf7 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:44 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_6ff7f65b-20f8-40c7-8deb-6e0b4bd374a3 (customer.created) is not a handled event type — recorded with no state change[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:44 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_8eb26c53-b0fe-47ea-80a4-b1abfd3c2cf1 (charge.succeeded) is not a handled event type — recorded with no state change[39m
+[32m[Nest] 550950  - [39m12/08/2026, 1:24:44 AM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_d3377ea3-c59d-4dc4-819f-b4cc8d0f52ac (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_829f3431-0102-4769-a338-17ebfb20e0df (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment d2b985f7-dc9a-405d-a620-11d2d53d7910)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_36797bfa-bb71-459a-8bcf-d4d886073245 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 8e904a1e-df78-4d3b-9246-81007d6b42ae)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_80e3d2e0-e7fe-40d6-a851-25cdb369b755 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 54e07cef-9248-4e6f-85c5-e0b6d2aec5b5)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_c6fab906-e724-44fd-ade9-8d9593945623 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment e1566368-0ff1-4786-bdfd-3ef70b51397f)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_052cf047-d4a4-4037-bb69-741c56e48a56 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 07df2274-1fb3-4330-a068-44b4af2b4c0b)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_4242d8fb-fad9-443d-ab77-74adce678311 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 47da3301-007e-47a5-82c8-f501d83f46b9)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_df97a582-c957-47f1-82f4-7e76dd36b79b (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 5ae54bdd-05fd-4d4b-aca1-cf4d9492de5c)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:45 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_b5037106-ea64-4f50-b0fa-bd3df970ee5f (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 8917bd04-6590-4624-9bad-84a10f862b56)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:47 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_43c991c1-23c4-4850-89ec-0459ca813991 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 39a1234d-488f-44f9-992b-dfadb291e87d)[39m
+[33m[Nest] 550950  - [39m12/08/2026, 1:24:49 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_37206db7-06d9-4962-a671-cb1468ac5dad (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 53a429d7-ccac-46b1-aac7-80dcde58c001)[39m
+PASS src/finance/services/webhook-event-lease.integration.spec.ts (24.766 s)
+  WebhookEventProcessor lease and retry ceiling (real Postgres)
+    ✓ recovers a row whose claimant died: an expired lease is reclaimed and the event is processed (596 ms)
+    ✓ leaves a row alone while its lease is live (95 ms)
+    ✓ increments attempts, releases the lease and leaves the row retryable (166 ms)
+    ✓ parks the row as dead_lettered once the attempt ceiling is reached (342 ms)
+    ✓ reclaims a repeatedly-abandoned row until it parks at the ceiling (868 ms)
+    ✓ records why a row was parked when its claimant died without reporting anything (123 ms)
+    ✓ keeps the last real error when parking a row that failed before it was abandoned (232 ms)
+    ✓ never re-claims a parked row (75 ms)
+    ✓ attributes a payment event to the organization of the payment it names (DEF-04) (506 ms)
+    ✓ records a charge.refunded event with no state change (DEF-14) (456 ms)
+    ✓ parks an event whose metadata organization disagrees with the payment row (DEF-13) (507 ms)
+    ✓ leaves organization_id null for an event naming no payment or refund (DEF-04) (148 ms)
+    ✓ records an unhandled event type with no state change (DEF-06) (489 ms)
+    ✓ does not treat charge.succeeded as a successful payment (DEF-06) (475 ms)
+    ✓ treats a non-UUID reference as unreferenced: processed, no retry (DEF-06) (137 ms)
+    ✓ does not double-apply a payment that is already succeeded (478 ms)
+    ✓ processes every row exactly once under two concurrent processBatch calls (535 ms)
+    ✓ applies a payment exactly once when two claimants run processOne concurrently (DEF-12) (1821 ms)
+    ✓ does not reclaim a row an active claimant still holds, even with the lease lapsed (DEF-12) (1644 ms)
+    ✓ leaves an already-processed event alone on the next poll (DEF-12) (734 ms)
+    ✓ leaves a payment untouched when the same gateway outcome is applied a second time (DEF-12) (781 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        25.338 s, estimated 75 s
+Ran all test suites within paths "src/finance/services/webhook-event-lease.integration.spec.ts".

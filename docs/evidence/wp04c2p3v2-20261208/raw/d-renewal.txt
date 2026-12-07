@@ -1,0 +1,24 @@
+  console.log
+    [evidence] un-ordered read (the pre-fix guard's query shape) -> EXPIRED (stale) (012513a1-f1a0-4dd6-acc0-8ff4ac584e48)
+
+      at Object.<anonymous> (src/memberships/services/membership-discount-ambiguity.integration.spec.ts:335:13)
+
+PASS src/memberships/services/membership-discount-ambiguity.integration.spec.ts (20.635 s)
+  MembershipDiscount duplicate guard (real Postgres)
+    ✓ rejects a second discount while an active one exists, even with a stale row present (251 ms)
+    ✓ maps a future-dated open-ended collision to a 409, not an unhandled driver error (23 ms)
+    ✓ still accepts a replacement discount once the only row has expired (80 ms)
+    ✓ still rejects a second open-ended discount row (the partial unique index) (83 ms)
+    ✓ orders overlapping in-force rows deterministically (starts_at, created_at, id) (30 ms)
+
+PASS src/memberships/services/memberships-discount-renewal.integration.spec.ts
+  MembershipsService renewal applies an active discount (real Postgres)
+    ✓ bills the renewal at the discounted total and writes the discount snapshot (389 ms)
+    ✓ renews at the tie-break winner when one membership has three overlapping in-force rows (184 ms)
+    ✓ renews at the lower id when two in-force rows tie on starts_at AND created_at (165 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        25.053 s, estimated 35 s
+Ran all test suites within paths "src/memberships/services/memberships-discount-renewal.integration.spec.ts", "src/memberships/services/membership-discount-ambiguity.integration.spec.ts".
