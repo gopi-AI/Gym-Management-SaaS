@@ -1,8 +1,9 @@
-# WP-04C2-P1-V2 — sequential verification and evidence closure (in progress)
+# WP-04C2-P1-V2 — sequential verification and evidence closure
 
-**This document is a progressive record.** A stage appears here only after its own
-raw artifact was captured. Stages not listed as PASS are NOT RUN and no result is
-claimed for them.
+**This document is a progressive record.** Each stage was committed only after its
+own raw artifact was captured. Every stage A-G is now complete; the package is
+**not** closed, because one pre-existing failure in the mandatory inventory remains
+(`scripts/api-gate.spec.ts`, finding F-V1) and R-04 stays PARTIAL.
 
 | Stage | Scope | State |
 | --- | --- | --- |
@@ -12,7 +13,7 @@ claimed for them.
 | D | Behavioral controls and restored-candidate reruns | **COMPLETE** |
 | E | Dependency, lint, builds, remaining regression inventory | **COMPLETE** |
 | F | Compiled 147-check HTTP gate | **PASS (147/147)** |
-| G | Cleanup and final preservation | NOT RUN |
+| G | Cleanup and final preservation | **COMPLETE** |
 
 WP-04C2-P1 overall closure is **not** claimed. Pilot **NO-GO**; production **NO-GO**.
 
