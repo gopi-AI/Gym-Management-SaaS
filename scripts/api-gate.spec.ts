@@ -21,6 +21,20 @@ const SCRIPT = path.join(__dirname, 'api-gate.js');
 const SOURCE = fs.readFileSync(SCRIPT, 'utf8');
 const PUBLISHED_PORT = '5433';
 
+/**
+ * The identifier grammar the gate's check table actually uses.
+ *
+ * A lower-case prefix of one or more hyphen-separated words — `seed`, `fin`,
+ * `loyalty`, `auth-f47`, `wh-sec01`, `crm-pub`, `membership-enroll`,
+ * `fin-precision` — followed by the numeric sequence. The previous pattern
+ * enumerated only three prefixes and therefore rejected every check added after
+ * it (23 IDs: `crm-pub-*`, `inv-pub-01`, `membership-life-*`,
+ * `membership-enroll-*`, `crm-conversion-*`, `fin-manual-*`, `fin-number-*`,
+ * `fin-precision-*`). It stays strict: no uppercase, no underscore, no missing,
+ * doubled or trailing separator, and a numeric suffix is still required.
+ */
+const CHECK_ID = /^[a-z]+(?:-[a-z0-9]+)*-\d+$/;
+
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
@@ -108,7 +122,7 @@ describe('api-gate CLI', () => {
       // id, group, title, requires, provides — the trailing field may be empty.
       const fields = line.split('\t');
       expect(fields.length).toBeGreaterThanOrEqual(5);
-      expect(fields[0]).toMatch(/^(?:[a-z]+|auth-f47|wh-sec01)-\d+$/);
+      expect(fields[0]).toMatch(CHECK_ID);
       expect(fields[1].length).toBeGreaterThan(0);
     }
 
@@ -124,6 +138,27 @@ describe('api-gate CLI', () => {
     expect(groupCount('crm')).toBeGreaterThanOrEqual(12);
     expect(groupCount('pt')).toBeGreaterThanOrEqual(3);
     expect(groupCount('webhook')).toBeGreaterThanOrEqual(5);
+  });
+
+  it('accepts the full established identifier grammar and nothing looser', () => {
+    // Representative VALID identifiers, one per prefix shape in the 147-definition
+    // table: single word, word+number word, and multi-word prefixes.
+    for (const id of [
+      'seed-01', 'fin-01', 'loyalty-11', 'membership-14',
+      'auth-f47-04', 'wh-sec01-01', 'crm-pub-01', 'inv-pub-01',
+      'membership-enroll-04', 'membership-life-04', 'crm-conversion-04',
+      'fin-manual-02', 'fin-number-02', 'fin-precision-02',
+    ]) {
+      expect({ id, matches: CHECK_ID.test(id) }).toEqual({ id, matches: true });
+    }
+    // Representative INVALID identifiers: the validation must not be loosened into
+    // "anything with a dash and a digit".
+    for (const id of [
+      'AUTH-01', 'auth_01', 'auth-01x', 'auth--01', 'auth-', '-01', 'auth01',
+      '1auth-01', 'auth 01', 'auth-01-', '', 'crm-pub-',
+    ]) {
+      expect({ id, matches: CHECK_ID.test(id) }).toEqual({ id, matches: false });
+    }
   });
 
   it('refuses an unknown flag with the usage exit code', () => {
