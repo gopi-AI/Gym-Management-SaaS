@@ -27,3 +27,8 @@ Protected-worktree fingerprints (five worktrees, established recorder)
 
 Follow-up preservation commit (records the two artefact hashes above) is identified by
 `git log --oneline -1` after it is created; its own OID cannot appear inside itself.
+
+Third documentation commit (recorded here because an OID cannot contain itself)
+  Adds raw/preservation-method.py.txt (the exact recorder used for all three
+  fingerprints in this package), so the fingerprints are reproducible.
+  Identify it with: git log --oneline -1
