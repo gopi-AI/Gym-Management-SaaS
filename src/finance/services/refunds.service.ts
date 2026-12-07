@@ -22,6 +22,7 @@ import {
   toMoney,
   toMoneyInput,
 } from '../finance.constants';
+import { canonical, greaterThan, lessThanOrEqual, parseMoney, subtract, zero } from '../money';
 
 /**
  * Structural mirror of `RefundIssuedPayload` in
@@ -163,14 +164,18 @@ export class RefundsService {
         organizationId,
         paymentId,
       );
-      const refundable = toMoney(Number(payment.amount) - Number(alreadyRefunded));
+      // WP-04C2-P1-C1 (GAP-D): exact subtraction, not a rounded float difference.
+      const refundable = canonical(subtract(
+        parseMoney(payment.amount, 'payment amount'),
+        parseMoney(alreadyRefunded, 'refunded total'),
+      ));
 
       // Checked against the payment's un-refunded balance, so partial refunds are
       // allowed repeatedly (§15 Q5) with no separate cap: the payment is the cap.
-      if (Number(refundable) <= 0) {
+      if (lessThanOrEqual(parseMoney(refundable, 'refundable'), zero())) {
         throw new BadRequestException('Payment has already been fully refunded');
       }
-      if (Number(amount) > Number(refundable)) {
+      if (greaterThan(parseMoney(amount, 'refund amount'), parseMoney(refundable, 'refundable'))) {
         throw new BadRequestException(
           `Refund amount ${amount} exceeds the un-refunded balance ${refundable}`,
         );

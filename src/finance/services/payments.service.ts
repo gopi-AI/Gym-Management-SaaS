@@ -33,6 +33,7 @@ import {
   paymentRetryDelayMs,
   toMoneyInput,
 } from '../finance.constants';
+import * as money from '../money';
 
 /**
  * Structural mirrors of the finance event payloads in
@@ -157,10 +158,10 @@ export class PaymentsService {
           alreadyCredited,
         );
 
-        if (Number(outstanding) <= 0) {
+        if (money.lessThanOrEqual(money.parseMoney(outstanding, 'outstanding'), money.zero())) {
           throw new BadRequestException('Invoice has no outstanding balance');
         }
-        if (Number(amount) > Number(outstanding)) {
+        if (money.greaterThan(money.parseMoney(amount, 'payment amount'), money.parseMoney(outstanding, 'outstanding'))) {
           // Over-payments are still rejected, not absorbed (P3-02 did not change
           // this): an over-payment is not a payment, and accepting one would
           // silently create a credit balance nothing in the schema represents —
@@ -273,7 +274,7 @@ export class PaymentsService {
       amountPaid,
       amountCredited,
     );
-    const fullyPaid = Number(remaining) <= 0;
+    const fullyPaid = money.lessThanOrEqual(money.parseMoney(remaining, 'remaining'), money.zero());
     const nextStatus = fullyPaid ? INVOICE_STATUS.PAID : INVOICE_STATUS.PARTIALLY_PAID;
 
     const allowed = VALID_INVOICE_TRANSITIONS[invoice.status] ?? [];

@@ -308,7 +308,8 @@ export class InvoicesService {
    * tests `<= 0` rather than comparing an amount sum to the total.
    */
   public static outstanding(total: string, paid: string, credited: string): string {
-    return toMoney(Math.max(0, Number(total) - Number(paid) - Number(credited)));
+    // Delegates to the single authoritative exact implementation (WP-04C2-P1-C1).
+    return money.outstandingBalance(total, paid, credited);
   }
 
   /** Paginated invoice list (tenant-scoped, newest first). */
@@ -468,6 +469,21 @@ export class InvoicesService {
    */
   async create(dto: CreateInvoiceDto): Promise<InvoiceWithDetail> {
     const organizationId = await this.resolveAuthorizedOrg();
+    // R-04 (WP-04C2-P1-C1): a client-supplied amount that cannot be persisted is a
+    // CLIENT error, not an internal integrity failure. Checked before any write and
+    // before the transaction opens, so a refused request cannot allocate a number or
+    // emit an event. Computed amounts that exceed the bound remain an integrity
+    // failure (see `assertPersistable` in `persistInvoice`).
+    for (const line of dto.line_items) {
+      for (const [field, value] of [['quantity', line.quantity], ['unit_price', line.unit_price]] as const) {
+        try {
+          money.parseMoneyInput(value, field);
+        } catch (error) {
+          if (error instanceof money.MoneyInputError) throw new BadRequestException(error.message);
+          throw error;
+        }
+      }
+    }
     await this.ensureMemberBelongsToOrg(dto.member_id, organizationId);
     if (dto.membership_id) {
       await this.ensureMembershipBelongsToOrg(dto.membership_id, dto.member_id, organizationId);
@@ -608,7 +624,7 @@ export class InvoicesService {
 
       const totals = await this.paymentTotalsByInvoice(organizationId, [invoice.id], manager);
       const amountPaid = totals.get(invoice.id) ?? '0.00';
-      if (Number(amountPaid) > 0) {
+      if (money.greaterThan(money.parseMoney(amountPaid, 'amount paid'), money.zero())) {
         throw new BadRequestException(
           `Invoice already has ${amountPaid} collected against it; refund the payment or issue a credit note before voiding it`,
         );

@@ -124,8 +124,33 @@ export function sumMoneyValues(values: Array<number | string | Money>, field = '
 export const multiply = (a: Money, b: Money): Money => a.times(b);
 export const subtract = (a: Money, b: Money): Money => a.minus(b);
 export const lessThanOrEqual = (a: Money, b: Money): boolean => a.lessThanOrEqualTo(b);
+export const lessThan = (a: Money, b: Money): boolean => a.lessThan(b);
+export const greaterThan = (a: Money, b: Money): boolean => a.greaterThan(b);
 export const minimum = (a: Money, b: Money): Money => D.min(a, b);
 export const hundred = (): Money => new D(HUNDRED);
+export const zero = (): Money => new D(0);
+
+/**
+ * THE authoritative Model A balance: `max(0, total − paid − credited)`.
+ *
+ * WP-04C2-P1-C1 (GAP-A/GAP-B): this used to exist twice — once in
+ * `InvoicesService.outstanding()` and once, duplicated, in `DunningService` — and
+ * both computed it as `Number(total) - Number(paid) - Number(credited)`, i.e. in
+ * binary floating point, before rounding. Rounding a float subtraction is not an
+ * exact calculation, so the subtraction itself now uses exact decimals and there
+ * is exactly one implementation of the formula in the module.
+ *
+ * An absent aggregate row is passed by callers as the SQL `COALESCE(...,0)`
+ * string; a malformed stored value is NOT coerced here — `parseMoney` rejects it,
+ * because silently treating corrupt money as zero would hide a data defect.
+ */
+export function outstandingBalance(total: string, paid: string, credited: string): string {
+  const floor = new D(0);
+  const remaining = parseMoney(total, 'invoice total')
+    .minus(parseMoney(paid, 'paid total'))
+    .minus(parseMoney(credited, 'credited total'));
+  return canonical(lessThanOrEqual(remaining, floor) ? floor : remaining);
+}
 
 /** Refuse a computed amount that cannot be persisted. */
 export function assertPersistable(value: Money, field: string): void {

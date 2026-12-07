@@ -20,6 +20,7 @@ import {
   toMoney,
   toMoneyInput,
 } from '../finance.constants';
+import { canonical, greaterThan, lessThanOrEqual, parseMoney, subtract, zero } from '../money';
 
 /**
  * Structural mirror of `CreditNoteIssuedPayload` in
@@ -122,23 +123,25 @@ export class CreditNotesService {
     invoiceTaxAmount: string,
     invoiceTotalAmount: string,
   ): { net: string; tax: string } {
-    const gross = toMoney(amount);
-    const total = Number(invoiceTotalAmount);
-    const tax = Number(invoiceTaxAmount);
+    // WP-04C2-P1-C1 (GAP-C): identical POLICY to the previous implementation — the
+    // credit's tax share is the invoice's own applied ratio, rounded once, with the
+    // net derived from it — but the multiplication and division are now exact. The
+    // ratio used to be computed as `Number(gross) * Number(tax) / Number(total)` in
+    // binary floating point before rounding.
+    const gross = parseMoney(toMoney(amount), 'credit amount');
+    const total = parseMoney(invoiceTotalAmount, 'invoice total');
+    const tax = parseMoney(invoiceTaxAmount, 'invoice tax');
 
-    // No tax was applied — every Phase 1 invoice, and any invoice whose lines
-    // carried no `tax_code`. The credit is entirely net, so a credit note against
-    // an untaxed invoice behaves exactly as it did before tax existed.
-    if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(tax) || tax <= 0) {
-      return { net: gross, tax: toMoney(0) };
+    // No tax was applied (every untaxed / Phase 1 invoice): the credit is all net.
+    if (!greaterThan(total, zero()) || !greaterThan(tax, zero())) {
+      return { net: canonical(gross), tax: toMoney(0) };
     }
 
-    const taxPart = toMoney((Number(gross) * tax) / total);
-    // A ratio can round the tax part above the credit itself on a very small
-    // credit against a heavily-taxed invoice. Clamping keeps `net >= 0` and keeps
-    // gross = net + tax true, rather than emitting a negative net amount.
-    const clampedTax = Number(taxPart) > Number(gross) ? gross : taxPart;
-    return { net: toMoney(Number(gross) - Number(clampedTax)), tax: clampedTax };
+    const taxPart = canonical(gross.times(tax).dividedBy(total));
+    // A ratio can round the tax part above the credit itself on a very small credit
+    // against a heavily-taxed invoice; clamping keeps gross = net + tax true.
+    const clampedTax = greaterThan(parseMoney(taxPart, 'credit tax'), gross) ? canonical(gross) : taxPart;
+    return { net: canonical(subtract(gross, parseMoney(clampedTax, 'credit tax'))), tax: clampedTax };
   }
 
   /**
@@ -176,12 +179,15 @@ export class CreditNotesService {
         organizationId,
         invoiceId,
       );
-      const creditable = toMoney(Number(invoice.total_amount) - Number(alreadyCredited));
+      const creditable = canonical(subtract(
+        parseMoney(invoice.total_amount, 'invoice total'),
+        parseMoney(alreadyCredited, 'credited total'),
+      ));
 
-      if (Number(creditable) <= 0) {
+      if (lessThanOrEqual(parseMoney(creditable, 'creditable'), zero())) {
         throw new BadRequestException('Invoice has already been fully credited');
       }
-      if (Number(amount) > Number(creditable)) {
+      if (greaterThan(parseMoney(amount, 'credit amount'), parseMoney(creditable, 'creditable'))) {
         throw new BadRequestException(
           `Credit amount ${amount} exceeds the un-credited balance ${creditable}`,
         );

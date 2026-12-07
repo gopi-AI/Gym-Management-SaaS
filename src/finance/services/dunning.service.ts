@@ -5,8 +5,8 @@ import { CreditNote } from '../entities/credit-note.entity';
 import { DunningAttempt } from '../entities/dunning-attempt.entity';
 import { Invoice } from '../entities/invoice.entity';
 import { Payment } from '../entities/payment.entity';
-import { PAYMENT_RETRY_DEFAULTS, PAYMENT_STATUS, toMoney } from '../finance.constants';
-import { FINANCE_EVENT_TYPES, FINANCE_EVENT_VERSION } from '../finance.constants';
+import { FINANCE_EVENT_TYPES, FINANCE_EVENT_VERSION, PAYMENT_RETRY_DEFAULTS, PAYMENT_STATUS } from '../finance.constants';
+import * as money from '../money';
 import { OutboxService } from '../../shared/outbox/outbox.service';
 
 export interface DunningRunResult {
@@ -69,11 +69,16 @@ export class DunningService {
       .andWhere('creditNote.invoice_id = :invoiceId', { invoiceId })
       .andWhere('creditNote.status = :status', { status: 'issued' })
       .getRawOne<{ amount: string }>();
-    const outstanding = toMoney(Math.max(
-      0,
-      Number(invoice.total_amount) - Number(paidRows?.amount ?? 0) - Number(creditRows?.amount ?? 0),
-    ));
-    if (Number(outstanding) <= 0) return { overdue: false, escalated: false };
+    // WP-04C2-P1-C1 (GAP-B): the balance is the SAME authoritative computation the
+    // invoice list, detail and payment ceilings use — not a duplicated float copy.
+    const outstanding = money.outstandingBalance(
+      invoice.total_amount,
+      paidRows?.amount ?? '0.00',
+      creditRows?.amount ?? '0.00',
+    );
+    if (money.lessThanOrEqual(money.parseMoney(outstanding, 'outstanding'), money.zero())) {
+      return { overdue: false, escalated: false };
+    }
 
     const attemptRepo = manager.getRepository(DunningAttempt);
     const existingOverdue = await attemptRepo.findOne({
