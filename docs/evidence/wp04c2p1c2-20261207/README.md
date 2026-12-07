@@ -388,7 +388,7 @@ Authorized permanent change set — 6 paths, nothing else:
 | Expected baseline (owner) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
 | Prospective before-state (this package) | `460725ca…b7095` |
 | After cleanup | `460725ca…b7095` (byte-identical to the before-state) |
-| Post-final-commit | recorded after the closing commit and read back from disk |
+| Post-final-commit (after `05876c26`) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` (read back from disk) |
 
 These are new captures, not retrospective historical evidence; the WP-04D
 historical chain of custody remains **UNVERIFIED**.
