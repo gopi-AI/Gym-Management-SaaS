@@ -1,0 +1,17 @@
+PASS src/finance/services/currency-freeze.integration.spec.ts (19.788 s)
+  WP-04C2-P3 organization currency freeze on PostgreSQL
+    ✓ allows an organization currency change before any applicable history (414 ms)
+    ✓ allows a same-currency submission even after history exists (437 ms)
+    ✓ refuses a currency change after an invoice exists and leaves state untouched (484 ms)
+    ✓ refuses a currency change after a PT package exists (D-1) (288 ms)
+    ✓ treats an unknown-currency (NULL) invoice as applicable history (332 ms)
+    ✓ does not freeze another organization (cross-tenant independence) (654 ms)
+    ✓ first-writer race: an invoice share-lock that commits first makes the change refuse (989 ms)
+    ✓ settings-writer race: a committed change is observed by the next writer (341 ms)
+    ✓ a first-writer that rolls back creates no freeze (305 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        20.281 s
+Ran all test suites within paths "src/finance/services/currency-freeze.integration.spec.ts".

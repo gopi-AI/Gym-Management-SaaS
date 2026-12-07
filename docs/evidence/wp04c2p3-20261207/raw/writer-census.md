@@ -45,7 +45,15 @@ organization. Measured from the accepted source at HEAD `a2fbb9ed`
 
 1. **S1 is the billing currency** invoices and PT packages snapshot; its sole writer is `OrganizationsService.update`.
 2. **S2 is a second, independent, writable org-scoped currency** — not read by invoices; it feeds branch/AI reporting. Freezing S1 alone leaves S2 mutable (CUR-01 "one operational currency" only half-covered).
-3. **Membership-linked invoice currency = `plan.currency` (S5)**, which may differ from S1; **standalone invoice currency = S1**.
+3. **Membership-linked invoice currency is the membership snapshot.** The invoice
+   resolver (`InvoicesService.resolveTransactionCurrency`) reads
+   `MEMBERSHIPS_MEMBERSHIPS.currency_at_signup` — the immutable snapshot written at
+   membership creation as `plan.currency` — for **both** the sale and the renewal.
+   It never reads the current `plan.currency`; `price_at_signup` and
+   `currency_at_signup` are both snapshotted from the plan at creation. **Standalone
+   invoice currency = S1.** (Correction to the earlier phrasing "membership-linked
+   invoice currency = plan.currency": that names the upstream source of the
+   snapshot, not the resolver. No P2 representation defect.)
 4. **PT packages snapshot S1** and are currency-bearing monetary roots, but create **no** Finance invoice.
 5. **Inventory money is undennominated** (no currency).
 6. **Only membership sales create Finance invoices** among non-Finance domains; payments/refunds/credit-notes/dunning carry no currency and inherit S6.
