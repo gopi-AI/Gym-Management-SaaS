@@ -1,0 +1,31 @@
+[32m[Nest] 210022  - [39m12/07/2026, 6:15:16 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+FAIL src/memberships/c2p1v2-c15-worker.spec.ts (19.622 s)
+  C-15 worker-path discounted renewal on PostgreSQL
+    ✕ renews through the real worker entry point, persisting exact discount state (609 ms)
+    ✓ is idempotent per renewal cycle through both entry points (549 ms)
+
+  ● C-15 worker-path discounted renewal on PostgreSQL › renews through the real worker entry point, persisting exact discount state
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0.01"
+    Received: undefined
+
+      212 |     expect(events[0].eventType).toBe('InvoiceCreated');
+      213 |     const payload = JSON.parse(events[0].payload) as { data?: { total_amount?: string } };
+    > 214 |     expect(payload.data?.total_amount).toBe(money(netCents));
+          |                                        ^
+      215 |
+      216 |     // A pending payment must not extend the membership.
+      217 |     const unchanged = await reader.getRepository(Membership).findOneByOrFail({ id: fixture.membership.id });
+
+      at Object.<anonymous> (src/memberships/c2p1v2-c15-worker.spec.ts:214:40)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        20.128 s
+Ran all test suites within paths "src/memberships/c2p1v2-c15-worker.spec.ts".
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

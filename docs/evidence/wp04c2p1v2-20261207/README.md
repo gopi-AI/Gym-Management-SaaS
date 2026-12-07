@@ -8,7 +8,7 @@ claimed for them.
 | --- | --- | --- |
 | A | Preflight, checkpoint, preservation, environment readiness | **COMPLETE** |
 | B | Arithmetic unit / property / precision-bound verification | **COMPLETE** |
-| C | Sequential PostgreSQL verification | NOT RUN |
+| C | Sequential PostgreSQL verification | **COMPLETE** |
 | D | Behavioral controls and restored-candidate reruns | NOT RUN |
 | E | Dependency, lint, builds, remaining regression inventory | NOT RUN |
 | F | Compiled 147-check HTTP gate | NOT RUN |
@@ -134,13 +134,94 @@ bounds client input at `9999999999999.99` (`MoneyInputError`) and refuses an
 unrepresentable **computed** amount with `MoneyIntegrityError`. The oracle
 confirms both boundaries exactly.
 
+## C. Sequential PostgreSQL verification (MEASURED)
+
+Every suite ran **one at a time** (`--runInBand`, a single jest process on the host
+at a time) against its **own database cloned from the 61-migration template**, with
+the documented `--testTimeout=18000` hook budget (except the loyalty suite's
+documented `--testTimeout=20000`). No suite ran beside a typecheck or a build.
+`raw/pg-summary.txt` is parsed from the logs, not written by hand.
+
+| Suite | Command record | Result | Exit |
+| --- | --- | --- | --- |
+| Monetary precision P-01…P-09 | `raw/pg-precision.cmd` | **9 passed, 9 total** | 0 |
+| Invoice numbering (WP-04D) | `raw/pg-numbering.cmd` | **36 passed, 36 total** | 0 |
+| WP-04B manual settlement | `raw/pg-manual.cmd` | **30 passed, 30 total** | 0 |
+| Finance webhook-event lease | `raw/pg-webhook.cmd` | **21 passed, 21 total** | 0 |
+| Renewal, discount selection, expiry worker | `raw/pg-renewal.cmd` | **13 passed, 13 total** | 0 |
+| WP-02D active slot / creation concurrency | `raw/pg-active-slot.cmd` | **44 passed, 44 total** | 0 |
+| WP-02C membership lifecycle | `raw/pg-lifecycle.cmd` | **37 passed, 37 total** | 0 |
+| Membership extend / transfer | `raw/pg-extend.cmd` | **7 passed, 7 total** | 0 |
+| WP-02E CRM conversion + member service | `raw/pg-crm.cmd` | **60 passed, 60 total** | 0 |
+| WP-02B transactional publication | `raw/pg-transactional.cmd` | **36 passed, 36 total** | 0 |
+| WP-02A loyalty integrity | `raw/pg-loyalty.cmd` | **90 passed, 90 total** | 0 |
+| Outbox and inbox | `raw/pg-outbox.cmd` | **32 passed, 32 total** | 0 |
+| Authorization, ownership, tenant context | `raw/pg-authz.cmd` | **64 passed, 64 total** | 0 |
+| Tenant isolation (tenancy, inventory, members, identity) | `raw/pg-tenancy.cmd` | **73 passed, 73 total** | 0 |
+
+**552 passed, 0 failed, 0 skipped** across the fourteen suites, plus 2 in the C-15
+worker spec below.
+
+### The 5000 ms hook timeout did not recur, and why (MEASURED)
+
+The previous attempt's abort was reproduced in diagnosis as a *harness* effect,
+not an application effect: `DataSource.initialize()` builds metadata by importing
+all 61 migrations and every entity, which takes well over 5 s while three jest
+workers and a full `tsc` compete for 4 cores / 2 GB free RAM (the raw
+`ReferenceError: … import … after the Jest environment has been torn down` tail in
+`/tmp/c1/pg-precision.log` is metadata building continuing after teardown). With
+sequential execution and `--testTimeout=18000`, the same suites complete in
+15–52 s each and no hook times out. No test file, timeout value or application
+setting was changed. The rejected-name diagnostic runs are retained unchanged:
+`raw/pg-*-harness-dbname-rejected.txt`.
+
+**Harness configuration error (disclosed, retained).** Five suites were first run
+under database names the specs reject by design — `transactional-publication`
+requires exactly `gym_test_wp02b_atomic`, `loyalty-accrual` exactly
+`gym_test_wp02a_loyalty`, `outbox-lease` a `gym_test_outbox_*` name, and
+`identity-authorization`/`members.service` a
+`/^gym_(…)*(scratch|gate|test|verify|ci)(_…)*$/` name. Those runs fail in
+`beforeAll` with the spec's own guard message and are **not** application failures;
+each was re-run under a conforming name and passed. Both states are kept.
+
+**Loyalty timeout diagnosis (§14).** The previously reported loyalty timeout did
+not reproduce: 90/90 passed in 51.9 s sequentially with the documented 20 s case
+limit. The cause was the execution strategy (concurrency + the 5 s default hook
+budget), not loyalty behaviour.
+
+### C-15 worker path (MEASURED)
+
+`raw/c15-worker-final.txt` (+ `.cmd`) — a temporary spec in the isolated copy
+drives the **real workflow entry point**: `MembershipExpiryWorker` →
+`runOnce()` → `renewDueMemberships()` → `renewOne()` → `createForMembershipSale()`,
+with a genuine membership, plan and in-force percentage discount in PostgreSQL.
+
+- **2 passed, 2 total, `EXIT=0`.**
+- Persisted and asserted: one invoice with `subtotal = tax`-free net
+  `0.01` from a `0.03` price at `50%`, one line item at `0.01`, one
+  `FINANCE_INVOICE_DISCOUNTS` snapshot (`percentage`, `50.00`, applied `0.02`,
+  linked to the discount row), one **pending** payment of `0.01` keyed
+  `membership-renewal:<membership>:<renewal_date>`, exactly one `InvoiceCreated`
+  outbox envelope whose nested `totalAmount` is `0.01` and `invoiceId` the new
+  invoice, and a membership whose `end_date` is unchanged because the payment is
+  still pending.
+- Idempotency: a second cycle through both entry points creates no second invoice,
+  payment or outbox row.
+- The earlier C-15 attempts (`raw/c15-worker.txt`, `-rerun.txt`, `-rerun2.txt`)
+  are retained: they failed on this harness's own payload field names, and one
+  hung because the diagnostic left the worker's interval alive — fixed with a
+  `try/finally` teardown. No candidate file was involved.
+- Scope limit: this is **service-and-worker** evidence. There is still no HTTP
+  route for a renewal (`fin-precision-03` stays withdrawn), so no public-HTTP
+  evidence exists for C-15 and none is claimed.
+
 ## Not executed by this commit
 
-Stages C (sequential PostgreSQL), D (behavioral controls), E (dependency, lint,
-builds, regression inventory), F (compiled 147-check HTTP gate) and G (cleanup and
-final preservation) are **NOT RUN**. No gate, suite, build or HTTP result is
-claimed. No candidate source, test, manifest, lockfile, migration, gate,
-contract, permission or configuration file was modified by this package.
+Stages D (behavioral controls), E (dependency, lint, builds, regression
+inventory), F (compiled 147-check HTTP gate) and G (cleanup and final
+preservation) are **NOT RUN**. No gate, build or HTTP result is claimed. No
+candidate source, test, manifest, lockfile, migration, gate, contract, permission
+or configuration file was modified by this package.
 
 F-22 OPEN - F-11 PARTIAL - ML-08 unresolved - WP-04C1A deferred -
 F-21d/F-32/F-38/F-46 OPEN - R-07 unresolved (WP-04F1) - R-04 PARTIAL -

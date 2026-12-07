@@ -1,0 +1,43 @@
+PURPOSE machine-readable reconciliation of every PostgreSQL suite in stage C (parsed from each log, not summarised by hand)
+
+SUITE                              PASSED   FAILED   SKIPPED  EXIT
+pg-precision                       Tests:       9 passed, 9 total EXIT=0
+pg-numbering                       Tests:       36 passed, 36 total EXIT=0
+pg-manual                          Tests:       30 passed, 30 total EXIT=0
+pg-webhook                         Tests:       21 passed, 21 total EXIT=0
+pg-renewal                         Tests:       13 passed, 13 total EXIT=0
+pg-active-slot                     Tests:       44 passed, 44 total EXIT=0
+pg-lifecycle                       Tests:       37 passed, 37 total EXIT=0
+pg-extend                          Tests:       7 passed, 7 total EXIT=0
+pg-crm                             Tests:       60 passed, 60 total EXIT=0
+pg-transactional                   Tests:       36 passed, 36 total EXIT=0
+pg-loyalty                         Tests:       90 passed, 90 total EXIT=0
+pg-outbox                          Tests:       32 passed, 32 total EXIT=0
+pg-authz                           Tests:       64 passed, 64 total EXIT=0
+pg-tenancy                         Tests:       73 passed, 73 total EXIT=0
+
+--- rejected-name diagnostic runs (harness configuration, not application failures) ---
+pg-transactional (wrong DB name)   Tests:       36 failed, 36 total EXIT=1
+pg-loyalty (wrong DB name)         Tests:       37 failed, 53 passed, 90 total EXIT=1
+pg-outbox (wrong DB name)          Tests:       4 failed, 28 passed, 32 total EXIT=1
+pg-authz (wrong DB name)           Tests:       42 failed, 22 passed, 64 total EXIT=1
+pg-tenancy (wrong DB name)         Tests:       38 failed, 35 passed, 73 total EXIT=1
+
+--- C-15 worker path ---
+c15-worker-final                   Tests:       2 passed, 2 total EXIT=0
+
+--- totals over the stage-C suites that passed ---
+Tests:       9 passed, 9 total
+Tests:       36 passed, 36 total
+Tests:       30 passed, 30 total
+Tests:       21 passed, 21 total
+Tests:       13 passed, 13 total
+Tests:       44 passed, 44 total
+Tests:       37 passed, 37 total
+Tests:       7 passed, 7 total
+Tests:       60 passed, 60 total
+Tests:       36 passed, 36 total
+Tests:       90 passed, 90 total
+Tests:       32 passed, 32 total
+Tests:       64 passed, 64 total
+Tests:       73 passed, 73 total
