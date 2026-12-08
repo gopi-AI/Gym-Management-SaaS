@@ -1114,7 +1114,7 @@ unchanged semantics):
 | --- | --- | --- |
 | before-state (`raw/preservation-before.json`) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` | **YES — exact, re-measured live before any change** |
 | after-cleanup (`raw/preservation-after-cleanup.json`) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` | **YES — byte-identical to before** |
-| post-final-commit (`raw/preservation-post-commit.json`) | recorded in the follow-up preservation commit | see the follow-up commit |
+| post-final-commit (`raw/preservation-post-commit.json`) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` | **YES — byte-identical to before** (re-read from disk after commit `44f58702`) |
 
 Protected worktrees were inspected at fingerprint level only (through the
 recorder); **no protected worktree was modified**, and no uncommitted source or
@@ -1217,8 +1217,8 @@ preserved.
 | --- | --- | --- | --- |
 | **1. P3 bounded closure + P4 policy/design** | `5c73f587` | see `git rev-parse 5c73f587^{tree}` | decision-register entry, this package's design checkpoint, baseline capture, starting-checkpoint record |
 | **2. Bounded implementation and tests** | `ece78369` | `e1d43c69601468d588bb7f3e80f27c161617056f` | the eight allowlisted source/test paths only |
-| **3. Verification evidence** | recorded by the follow-up commit (a commit cannot contain its own OID) | — | `docs/evidence/wp04c2p4-20261208/**` |
-| **4. Final preservation evidence** | recorded by the follow-up commit | — | `raw/preservation-post-commit.json` |
+| **3. Verification evidence** | `44f58702` | `3acec15dd6ce015de84ef7e413ba6082606422c2` | `docs/evidence/wp04c2p4-20261208/**` |
+| **4. Final preservation evidence** | recorded in the follow-up preservation commit (a commit cannot contain its own OID) | — | `raw/preservation-post-commit.json` |
 
 Pre-implementation HEAD was `b5a09bec512dc35b32e0b6bffa2e5536d6add5e2`
 (tree `17f211afff40707ff918a3506705a81cb7872e01`), the exact expected checkpoint.
