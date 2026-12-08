@@ -107,7 +107,7 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
     if (reader?.isInitialized) await reader.destroy();
   });
 
-  type Scope = { org: string; branch: string; member: string };
+  type Scope = { org: string; branch: string; member: string; currency: string };
 
   async function fixture(currency = 'USD'): Promise<Scope> {
     const org = (await reader.getRepository(Organization).save({
@@ -129,18 +129,40 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
       stripe_customer_id: `cus_${randomUUID()}`, stripe_payment_method_id: `pm_${randomUUID()}`,
       is_default: true,
     });
-    return { org, branch, member };
+    return { org, branch, member, currency };
   }
 
-  const createInvoice = (scope: Scope, unitPrice: number) => app.scoped(scope.org, () => app.invoice.create({
-    member_id: scope.member, branch_id: scope.branch,
-    line_items: [{ description: 'Monthly membership', quantity: 1, unit_price: unitPrice }],
-  }));
+  /**
+   * Materialise the invoice UNDER TEST already carrying its own denomination.
+   *
+   * WP-04C2-P5 changed this helper, and the reason matters. It used to create the
+   * invoice through `InvoicesService` and then `UPDATE "FINANCE_INVOICES" SET
+   * currency = …` to force a historical snapshot that disagrees with the setting.
+   * That mutation is now exactly what the approved invoice-currency immutability
+   * trigger refuses (an established currency may not change), so the fixture
+   * writes the row in its final shape instead — the same mechanism
+   * `currency-freeze.integration.spec.ts` already uses.
+   *
+   * Every assertion in this file is unchanged: they are about the provider
+   * request (or its absence), which the payment path derives from this column.
+   * The service-side creation path is covered by `currency-representation` and
+   * `invoices.service.spec.ts`.
+   */
+  const insertInvoice = async (scope: Scope, totalAmount: number, currency: string | null) => {
+    const repo = reader.getRepository(Invoice);
+    const invoice = await repo.save(repo.create({
+      organization_id: scope.org, branch_id: scope.branch, member_id: scope.member,
+      invoice_number: 'INV-' + randomUUID(), invoice_date: new Date(), due_date: new Date(),
+      subtotal: totalAmount.toFixed(2), tax_amount: '0.00',
+      total_amount: totalAmount.toFixed(2), currency, status: 'sent',
+    }));
+    return { invoice };
+  };
 
-  /** Reproduce an authoritative historical snapshot that disagrees with the setting. */
-  const setInvoiceCurrency = (invoiceId: string, currency: string | null) =>
-    reader.query('UPDATE "FINANCE_INVOICES" SET currency = $2 WHERE id = $1', [invoiceId, currency]);
+  const createInvoice = (scope: Scope, unitPrice: number, currency: string | null = scope.currency) =>
+    insertInvoice(scope, unitPrice, currency);
 
+  /** The supported, pre-history way to change the setting: no history exists yet. */
   const setOrganizationCurrency = (org: string, currency: string) =>
     reader.query('UPDATE "TENANCY_ORGANIZATIONS" SET currency = $2 WHERE id = $1', [org, currency]);
 
@@ -173,11 +195,9 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
 
   it('charges in the invoice currency and exact minor units, not the organization currency', async () => {
     const scope = await fixture('USD');
-    const detail = await createInvoice(scope, 12.34);
-    calls.length = 0;
     // The invoice was recorded in EUR (a historical sale snapshot). The
     // organization's current setting says USD; the transaction wins (CUR-04).
-    await setInvoiceCurrency(detail.invoice.id, 'EUR');
+    const detail = await createInvoice(scope, 12.34, 'EUR');
     const payment = await pendingPayment(scope, detail.invoice.id, '12.34');
 
     const applied = await app.payments.attemptWithSavedMethod(payment, new Date(), 1);
@@ -192,10 +212,9 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
 
   it('reads the authoritative currency at charge time, not once at creation', async () => {
     const scope = await fixture('USD');
-    const detail = await createInvoice(scope, 10);
+    const detail = await createInvoice(scope, 10, 'INR');
     const payment = await pendingPayment(scope, detail.invoice.id, '10.00');
 
-    await setInvoiceCurrency(detail.invoice.id, 'INR');
     calls.length = 0;
     await app.payments.attemptWithSavedMethod(payment, new Date(), 1);
 
@@ -204,8 +223,8 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
 
   it('refuses an unknown historical currency: no request, no settlement, no success event', async () => {
     const scope = await fixture('USD');
-    const detail = await createInvoice(scope, 40);
-    await setInvoiceCurrency(detail.invoice.id, null);
+    // A pre-P2 row: the currency was never recorded, so it stays unknown.
+    const detail = await createInvoice(scope, 40, null);
     const payment = await pendingPayment(scope, detail.invoice.id, '40.00');
 
     calls.length = 0;
@@ -226,8 +245,7 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
 
   it('refuses a deferred zero-decimal currency instead of sending x100', async () => {
     const scope = await fixture('USD');
-    const detail = await createInvoice(scope, 1200);
-    await setInvoiceCurrency(detail.invoice.id, 'JPY');
+    const detail = await createInvoice(scope, 1200, 'JPY');
     const payment = await pendingPayment(scope, detail.invoice.id, '1200.00');
 
     calls.length = 0;
@@ -313,12 +331,14 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('keeps a forced organization-currency change irrelevant to an existing transaction', async () => {
+  it('keeps the transaction currency authoritative when the setting disagrees', async () => {
     const scope = await fixture('USD');
-    const detail = await createInvoice(scope, 5);
-    const payment = await pendingPayment(scope, detail.invoice.id, '5.00');
-    // Even if the setting is forced elsewhere out of band, only the invoice counts.
+    // The setting moves to EUR while there is still no applicable history...
     await setOrganizationCurrency(scope.org, 'EUR');
+    // ... and the sale itself was struck in USD, so the provider must charge USD
+    // even though the organization now says EUR (CUR-04: the transaction wins).
+    const detail = await createInvoice(scope, 5, 'USD');
+    const payment = await pendingPayment(scope, detail.invoice.id, '5.00');
     calls.length = 0;
 
     await app.payments.attemptWithSavedMethod(payment, new Date(), 1);

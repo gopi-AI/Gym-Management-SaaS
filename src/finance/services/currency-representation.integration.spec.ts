@@ -147,6 +147,28 @@ integration('WP-04C2-P2 immutable currency representation on PostgreSQL', () => 
     line_items: [{ description: 'Monthly membership', quantity: 1, unit_price: unitPrice }],
   }));
 
+  /**
+   * Materialise a historical financial root directly, already carrying the
+   * denomination the sale was struck in.
+   *
+   * WP-04C2-P5: this is how a "historical snapshot that disagrees with the
+   * setting" is now reproduced. It used to be produced by creating the invoice and
+   * then `UPDATE "FINANCE_INVOICES" SET currency`, which the approved
+   * invoice-currency immutability trigger refuses — correctly, because changing an
+   * established currency is the defect the backstop exists to prevent.
+   */
+  const insertInvoice = async (scope: Scope, amount: number, currency: string | null): Promise<string> => {
+    const id = randomUUID();
+    await reader.query(
+      `INSERT INTO "FINANCE_INVOICES"
+         (id, organization_id, branch_id, member_id, invoice_number, invoice_date, due_date,
+          subtotal, tax_amount, total_amount, currency, status, paid_at)
+       VALUES ($1, $2, $3, $4, $5, now(), now(), $6, '0.00', $6, $7, 'sent', NULL)`,
+      [id, scope.org, scope.branch, scope.member, 'INV-' + id.slice(0, 8), amount.toFixed(2), currency],
+    );
+    return id;
+  };
+
   /** Currency reached through a NOT NULL parent join (child → invoice). */
   const joinedCurrency = async (sql: string, params: unknown[]) => {
     const rows: Array<{ currency: string | null }> = await reader.query(sql, params);
@@ -167,24 +189,29 @@ integration('WP-04C2-P2 immutable currency representation on PostgreSQL', () => 
 
   it('does not re-denominate a historical invoice when the organization currency changes', async () => {
     const scope = await fixture('USD');
-    const before = await createInvoice(scope, 50);
 
+    // The setting may only change BEFORE applicable history exists (CUR-03 and
+    // the P3 freeze) — that is the window asserted here...
     await setOrganizationCurrency(scope.org, 'EUR');
-
-    // History keeps the currency it was recorded in ...
-    expect(await persistedCurrency(before.invoice.id, scope.org)).toBe('USD');
-    // ... and only NEW roots take the new setting (the setting is read once, at
-    // creation, and frozen into the row).
     const after = await createInvoice(scope, 50);
+    expect(await persistedCurrency(after.invoice.id, scope.org)).toBe('EUR');
+
+    // ... and an invoice recorded in its own currency keeps it. From this point on
+    // the organization is frozen, so history can never be re-labelled at all.
+    const before = await insertInvoice(scope, 50, 'USD');
+    expect(await persistedCurrency(before, scope.org)).toBe('USD');
+    await expect(setOrganizationCurrency(scope.org, 'INR')).rejects.toThrow(
+      /cannot change after financial history/i,
+    );
+    expect(await persistedCurrency(before, scope.org)).toBe('USD');
     expect(await persistedCurrency(after.invoice.id, scope.org)).toBe('EUR');
   });
 
   it('resolves linked records through the invoice, never through the setting', async () => {
-    const scope = await fixture('INR');
-    const detail = await createInvoice(scope, 200);
-    const invoiceId = detail.invoice.id;
-
-    await setOrganizationCurrency(scope.org, 'USD'); // history must not follow this
+    const scope = await fixture('USD');
+    // The sale was struck in INR while the organization's setting says USD: every
+    // linked record must inherit INR through the parent key.
+    const invoiceId = await insertInvoice(scope, 200, 'INR');
 
     const payment = await app.scoped(scope.org, () => app.payments.recordForInvoice(invoiceId, {
       amount: 100,
@@ -336,22 +363,30 @@ integration('WP-04C2-P2 immutable currency representation on PostgreSQL', () => 
     }))).rejects.toBeInstanceOf(BadRequestException);
   });
 
-  it('leaves reporting currency unchanged (still joined from the organization)', async () => {
-    const scope = await fixture('USD');
-    const detail = await createInvoice(scope, 25);
-    await setOrganizationCurrency(scope.org, 'EUR');
+  it('reports the transaction currency, never the organization setting (WP-04C2-P5)', async () => {
+    const scope = await fixture('EUR');
+    // A historical sale struck in USD while the organization now says EUR.
+    const invoiceId = await insertInvoice(scope, 25, 'USD');
 
     const rows: Array<{ currency: string }> = await reader.query(
       'SELECT currency FROM "V_FINANCE_MEMBER_OUTSTANDING" WHERE organization_id = $1 AND member_id = $2',
       [scope.org, scope.member],
     );
 
-    // P2 is representation-only: the ledger views are untouched and still publish
-    // the CURRENT organization currency. That is the CUR-06 reporting gap owned by
-    // WP-04C2-P5, asserted here so it cannot change silently.
+    // BEFORE P5 this row reported 'EUR' — the current setting — and the whole
+    // point of P5 is that it now reports the denomination the sale was recorded
+    // in. The assertion is inverted on purpose; it is the one P2 case the owner
+    // authorized P5 to change, and leaving the old expectation in place would pin
+    // the defect.
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows[0].currency).toBe('EUR');
-    expect(await persistedCurrency(detail.invoice.id, scope.org)).toBe('USD');
+    expect(rows[0].currency).toBe('USD');
+    expect(await persistedCurrency(invoiceId, scope.org)).toBe('USD');
+
+    // The setting itself is now frozen: the organization holds applicable history,
+    // so the change that used to re-label this history is refused at both layers.
+    await expect(setOrganizationCurrency(scope.org, 'GBP')).rejects.toThrow(
+      /cannot change after financial history/i,
+    );
   });
 
   it('preserves P1 exact arithmetic alongside the currency snapshot', async () => {
