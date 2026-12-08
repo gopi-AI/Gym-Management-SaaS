@@ -644,8 +644,12 @@ D-2, D-3) all remain open.
 | Step | Commit | Tree | Contents |
 | --- | --- | --- | --- |
 | Starting checkpoint | `671dad9999f1ccb665c098556fa59a01ddfa8b7d` | `71bb1341162e738dd5fb30e35d8d8574d2d8d411` | accepted P4 implementation + evidence + preservation |
-| **1. O-1 hygiene + this package** | recorded in §K.1 / `raw/commit-identities.txt` | — | six renames to `.ts.txt`, `docs/evidence/wp04c2p4v1-20261208/**`, two P4/P3-V2 README reference updates |
-| **2. Post-commit preservation** | recorded in `raw/preservation-post-commit.json` and the follow-up commit | — | `raw/preservation-post-commit.json`, `raw/lint-final-committed.txt`, §K identities |
+| **1. O-1 hygiene + this package** | `1607549bf3f4b7c8b16aff35bddde4b13b24e681` | `3f7759e2b8486f3ddc4dc7fa33dbf90f3c1bbde6` (parent `671dad99`) | six R100 renames to `.ts.txt`, `docs/evidence/wp04c2p4v1-20261208/**`, two P4/P3-V2 README reference updates — 36 paths, +1684/−3 |
+| **2. Post-commit preservation** | the follow-up commit (a commit cannot contain its own OID; identify it as the child of `1607549b` with the message *"docs(finance): record the WP-04C2-P4-V1 post-commit preservation fingerprint"*) | — | `raw/preservation-post-commit.json`, `raw/lint-final-committed.txt`, `raw/commit-identities.txt`, §K identities |
+
+`raw/commit-identities.txt` is the machine-readable form. Source identity is
+unchanged throughout: `src` subtree `1dd331a8fe592fcfaeffb38965caa0331e1b0799`
+at `671dad99`, at commit 1 and at every later commit of this package.
 
 Exact documentation-only changed-path inventory of this package (no source, test,
 migration, dependency, contract, permission or gate path):
