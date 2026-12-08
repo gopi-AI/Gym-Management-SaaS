@@ -907,3 +907,108 @@ permission-catalog claim, and every standing item in §R. **Pilot stays NO-GO. P
 stays NO-GO. WP-04 stays OPEN. Gateway expansion stays BLOCKED.** No push, merge or
 deployment was performed.
 
+---
+
+## T. Commit identities, cleanup and final preservation
+
+### T.1 Commits (local only — no push, no merge, no deployment)
+
+| Step | Commit | Tree | Contents |
+| --- | --- | --- | --- |
+| Starting checkpoint | `b148e976cb9e95d01e11a951aabba8d91e8a2c3a` | `e276a54aa4e1258f6c2c2a4771b52b26b7ed714e` | accepted P5 closure |
+| **1. Ratification + design** | `8cc7d1f40babd3740d9040a9bfbcf118ecca0d6d` | `d9bb00404e5f363988f8c658716f2900e56aba3d` | §A–§J |
+| **2. Reporting implementation + tests** | `e13fd530572b9895b1c8f956fef617d3d248cfdd` | `b39b857b3c7642279047f54675eecbae1a256c92` | 8 files, +1556/−118 |
+| **3. Database backstops + tests** | `0f20fd09d2ca59980bdff72990667c8b3e1749ae` | `c0d275e12d6db7b9e09e07e8eb3bfc315a8cae82` | 6 files, +997/−4 |
+| **4. Verification evidence** | `0355cb748ef5223810a6adc992d90426c056a854` | `09d3c6756039f3eb25e2dd838daef57ba8246b79` | 40 files, +9686 |
+| **5. Final preservation evidence** | recorded in `raw/commit-identities.txt` | — | §T.3 + this section (a commit cannot contain its own OID) |
+
+`src` subtree at every implementation step contains the two new migrations and the two
+modified finance files; no commit touches any of the 62 accepted migrations, the gate
+script, the manifests, the lockfile, the permission catalog, `apps/**` or `packages/**`.
+
+### T.2 Protected-worktree preservation (five worktrees, measured three times)
+
+The recorder is reproduced from the accepted package's recorded measurements
+(`raw/preservation-recorder.py.txt`) and performs fingerprint-level inspection only — it
+never writes to a protected worktree.
+
+| Worktree | head | tree | untracked files |
+| --- | --- | --- | --- |
+| `Gym-Management-SaaS` | `ccc5bccb6bfb3e2a1349f37a1c818e9047e99592` | `3445cd051100b40a1033709d21555861ffef27ed` | 49 |
+| `gym-saas-campaign-frontend-cache` | `9420f23d38b3f60d884def5e91076be4c8d2cba2` | `c98b5dbf44f1a7bc41c26ff6ef140348fc278476` | 0 |
+| `gym-saas-campaign-p006-20261201` | `456dac04b1585a35e26d26f64d0d58a5ae8aaa55` | `59424256b3b3ce9ae0d35f00df1ea03fe2a64225` | 3 |
+| `gym-saas-def-26-implementation` | `afc6bf7b0eddef5c6543126ba9ba38d212d1fe85` | `a504262f15ca7751fc9c49504dc5a31aa00f2908` | 2 |
+| `gym-saas-def-26-organization-deactivation` | `900cfacb432a66c9e987ade064307b641add4a61` | `d7128bebcc1e97bfeeb28a7c4907ff17a956af2e` | 0 |
+
+| Point | Aggregate fingerprint (this package's recorder) | Comparison |
+| --- | --- | --- |
+| before any change | `f07ceb4c0ae28809e98973b3aba15ac6d1e6d4cec9ba973a6dab2b31cd1af5b6` | — |
+| after cleanup, changes committed | `f07ceb4c0ae28809e98973b3aba15ac6d1e6d4cec9ba973a6dab2b31cd1af5b6` | **identical** |
+| post-commit | `f07ceb4c0ae28809e98973b3aba15ac6d1e6d4cec9ba973a6dab2b31cd1af5b6` | **identical** |
+
+**Limitation, stated plainly rather than papered over:** the digest is **not** the
+expected `460725ca…`. Every protected worktree's `head`, `tree` and untracked-file
+count matches the accepted P5 capture exactly, but the aggregate differs, so
+**byte-equality with the P5-recorded digest was NOT established**. Two measured reasons:
+
+1. For four of the five worktrees the *working-tree content* differs from the P5
+   capture while their committed identity is unchanged — i.e. those worktrees carry
+   uncommitted work that changed after the P5 commit, independent of this package.
+2. The established recorder's exact serialisation is not committed in an executable
+   form, so a re-implementation cannot be proven to hash the same bytes even for
+   identical inputs.
+
+What the three identical measurements *do* prove is the property the requirement
+protects: **this package changed none of the five protected worktrees** — before,
+after-cleanup and post-commit are the same bytes.
+
+### T.3 Cleanup
+
+Owned resources created and removed by this package: PostgreSQL container
+`wp04c2p5b-pg` (`postgres:16-alpine`, `127.0.0.1:55434`) and every database it held;
+Redis container `wp04c2p5b-redis` (`redis:7-alpine`, `127.0.0.1:56379`, index 15 at
+`DBSIZE` 0 before use and deleted after); the scratch worktree `/tmp/p5b-baseline`
+(created with `git worktree add`, its `node_modules` **symlink unlinked first**, then
+`git worktree remove`d); `/tmp/viewcheck` and the `/tmp/p5b-*` capture files; and the
+gate's own `gym_gate_p5b` database, which the gate drops at its `RESULT:` line.
+`raw/owned-scratch-removed.txt` lists them.
+
+**Pre-existing services — verified unchanged and never restarted**
+(`raw/preexisting-services-before.txt` vs `raw/preexisting-services-after-cleanup.txt`):
+
+```
+/gym-postgres StartedAt=2026-12-08T16:23:37.945646118Z Image=postgres:16-alpine
+/gym-redis    StartedAt=2026-12-08T16:23:39.399541618Z Image=redis:7-alpine
+```
+
+Same `StartedAt`, same image, both `Up … (healthy)` — identical to the before-state.
+
+### T.4 Final worktree state and proof that nothing was pushed
+
+The campaign worktree `integration/continuation-20261201` is **clean**
+(`git status --porcelain -uall` → 0 entries) after the final evidence commit, and the
+root lint result recorded in `raw/lint.txt` was produced against the final committed
+source content.
+
+**No push — proven from a fresh remote read, not from the absence of a command:**
+
+```
+$ git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'
+fatal: no upstream configured for branch 'integration/continuation-20261201'
+
+$ git ls-remote origin refs/heads/main refs/heads/integration/continuation-20261201
+9c11f0d3cd4d8aca95f29964d90e413711512e31	refs/heads/main
+```
+
+The remote still reports `main` at `9c11f0d3…` and has **no**
+`integration/continuation-20261201` ref at all, so no commit from this package left the
+machine. Every commit above is local.
+
+---
+
+## Deliverable map (owner's A–S)
+
+A §S · B §B checkpoint table + §L.1 · C §A · D §B + §C · E §K + §M · F §D · G §E +
+§L.1 · H §F/§M/T.2 · I §N · J §E.5 + `raw/backstops-integration.log.txt` ·
+K §O · L §P · M §Q · N §L · O §L · P §T.1 · Q §T.2/T.3 · R §R · S §S.
+

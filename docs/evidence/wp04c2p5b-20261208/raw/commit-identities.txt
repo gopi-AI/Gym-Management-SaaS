@@ -1,0 +1,19 @@
+# WP-04C2-P5b commit identities (local only; nothing pushed)
+
+branch: integration/continuation-20261201
+no upstream configured; `git ls-remote origin` reports only refs/heads/main
+(9c11f0d3cd4d8aca95f29964d90e413711512e31) and no ref for this branch.
+
+starting checkpoint : b148e976cb9e95d01e11a951aabba8d91e8a2c3a  tree e276a54aa4e1258f6c2c2a4771b52b26b7ed714e
+1 ratification+design: 8cc7d1f40babd3740d9040a9bfbcf118ecca0d6d  tree d9bb00404e5f363988f8c658716f2900e56aba3d
+2 reporting impl+tests: e13fd530572b9895b1c8f956fef617d3d248cfdd  tree b39b857b3c7642279047f54675eecbae1a256c92
+3 backstops impl+tests: 0f20fd09d2ca59980bdff72990667c8b3e1749ae  tree c0d275e12d6db7b9e09e07e8eb3bfc315a8cae82
+4 verification evidence: 0355cb748ef5223810a6adc992d90426c056a854  tree 09d3c6756039f3eb25e2dd838daef57ba8246b79
+5 final preservation   : the commit that adds THIS file (a commit cannot contain its own OID;
+                        its identity is reported in the package response, not here)
+
+src subtree at step 4: identical to step 3 (docs-only change).
+
+Reference points from the accepted package (unchanged by this one):
+design checkpoint     42580a9c4ef7688de5dc9ac5699506029115dfb8  tree f7d0bf3c5501b65880173f5c42b250e5962718b9
+verification checkpoint 82af58ae25e16a6152587ddb1bacbd0185184bf3 tree 98f672ceebe3ea2f6b1d230f35561f09a5d70e18
