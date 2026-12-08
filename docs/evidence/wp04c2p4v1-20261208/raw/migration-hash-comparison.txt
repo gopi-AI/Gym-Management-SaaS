@@ -1,0 +1,6 @@
+# Migration identity preservation (62 accepted migrations)
+files=62
+sha256-of-accepted-artifact=869db7213cc482632028d1ed04cc2edcf595ebad0fe6ca06534d30c337e2dc31 vs P4 artifact 869db7213cc482632028d1ed04cc2edcf595ebad0fe6ca06534d30c337e2dc31
+diff (hash column only):
+IDENTICAL
+typeorm_migrations table on the accepted implementation (btw: gate boot-02 in the P4 HTTP gate reported rows=62 files=62)

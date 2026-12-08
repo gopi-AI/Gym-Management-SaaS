@@ -1,0 +1,6 @@
+# Identity of the temporary verification harnesses used by this package
+archived P3-V2 acceptance harness: docs/evidence/wp04c2p3v2-20261208/raw/p3v2-acceptance.integration.spec.ts.txt sha256=4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070
+executed copy (isolated scratch copy): sha256=4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070
+equal=yes
+P4-V1 diagnostic harness (source retained here): p4v1-refusal-lifecycle.spec.ts.txt sha256=0613250ff3753f622489140a3956e4e0d04d9bc656ae9396670915797b57bbf2
+campaign worktree source/test files changed by this package: 0 (0 = none)

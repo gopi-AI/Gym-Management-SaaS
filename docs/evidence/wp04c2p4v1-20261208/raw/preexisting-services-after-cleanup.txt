@@ -1,0 +1,2 @@
+/gym-postgres StartedAt=2026-12-08T05:45:05.612778725Z Image=postgres:16-alpine
+/gym-redis StartedAt=2026-12-08T05:45:05.190658473Z Image=redis:7-alpine

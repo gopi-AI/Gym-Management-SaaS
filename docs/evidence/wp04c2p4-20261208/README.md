@@ -544,6 +544,12 @@ provider account, no credential. Raw capture:
 
 ### J.1 MEASURED defects (reproduced in this session)
 
+Classification note (added by `wp04c2p4v1-20261208` §E.2): the table holds
+**9 reproduced defects** (M-2 … M-10) plus **one preservation case** —
+**M-1**, whose baseline body is *correct* and whose purpose is to show the
+candidate did not change it. The two source findings (F-1, F-2) are in §J.2 and
+are not measured wrong values.
+
 | # | Case | Financial context | Baseline request body captured | Defect |
 | --- | --- | --- | --- | --- |
 | M-1 | USD invoice `12.34` | invoice currency `USD` | `{"amount":1234,"currency":"usd","confirm":true,"metadata":{…}}` | correct — the only case that was ever right |
@@ -826,6 +832,10 @@ authorised in §K and nothing else:
 ```
 
 `git diff --stat` for the modified files: 5 files, 360 insertions, 51 deletions.
+That basis is the five **tracked** modifications (the three new files were still
+untracked when the line was captured); the commit itself contains **8 paths,
++1136 / −51**, as the status block above already shows. See
+`wp04c2p4v1-20261208/README.md` §E.1 for the exact-path inventory.
 
 | Path | What changed |
 | --- | --- |
@@ -1026,6 +1036,24 @@ archived TypeScript snapshot committed by the **P3-V2 evidence package**
 renamed to `.txt` (content unchanged) or excluded by an explicit, reviewed ignore
 entry — a decision outside P4's allowlist.
 
+### U.1.1 O-1 corrected by WP-04C2-P4-V1 (supersedes the EXIT 1 above)
+
+`docs/evidence/wp04c2p4v1-20261208/` corrects this gate under explicit owner
+authorization, without weakening enforcement:
+
+- the six artifacts were **renamed** with `git mv` from `…-pristine.ts` to
+  `…-pristine.ts.txt`; the extension is `.txt`, which `eslint . --ext .ts` does
+  not match, so no ignore rule, rule change, parser change or deletion was needed;
+- content is unchanged: every SHA-256 and every Git blob id is **identical** to
+  the pre-rename blob (`…/wp04c2p4v1-20261208/raw/path-mapping.txt`), and Git
+  records each as a 100 %-similarity rename;
+- the complete root lint command `npm run lint` then exits **0** with no output
+  (`wp04c2p4v1-20261208/raw/lint-after.txt`, `…/lint-final-committed.txt`).
+
+The paragraph, code block and bullet list above are retained verbatim as the
+record of the failure as measured; the paths named in them are the pre-rename
+paths. `raw/e-lint.txt` is likewise untouched. **Owner item O-1 is closed.**
+
 ### U.2 Test-identity reconciliation of the unit suite
 
 | Movement | Count | Identity |
@@ -1164,7 +1192,8 @@ remains UNVERIFIED** and is not re-mediated by this package.
   behaviour change for any deployment holding such rows, and those rows need an
   authorized provenance decision (P5) before they can be collected electronically.
 - **P4-OBS-3 — the root lint gate was already red at the verified checkpoint**
-  (§U.1). Owner item **O-1**.
+  (§U.1). Owner item **O-1**.  **Superseded:** the gate was corrected by
+  `wp04c2p4v1-20261208` (O-1 closed, root lint EXIT 0) — see §U.1.1.
 
 ### X.3 Standing dispositions preserved (unchanged)
 
@@ -1190,7 +1219,7 @@ recorded in this package, on the following measured basis:
 | Migration-loader fitness | 11 / 11 (§U) |
 | Permission catalog | PASS, 62-migration ledger intact (§U) |
 | Root typecheck, contracts build, backend build | EXIT 0 / 0 / 0 (§U) |
-| Root lint | **EXIT 1 — six pre-existing archived-artifact errors, none in P4 source**; `eslint src` EXIT 0 (§U.1, owner item O-1) |
+| Root lint | **EXIT 1** at this checkpoint — six pre-existing archived-artifact errors, none in P4 source; `eslint src` EXIT 0 (§U.1, owner item O-1). **Corrected by `wp04c2p4v1-20261208`: complete root lint now EXIT 0 (§U.1.1).** |
 | 62 accepted migrations | hash-identical before and after (§B, §U) |
 | 147 HTTP definitions | byte-identical and unique before and after (§B, §V) |
 | `decimal.js` 10.6.0, manifests, lockfile, contracts, permissions | unchanged (§B, §Q) |
@@ -1233,7 +1262,7 @@ Pre-implementation HEAD was `b5a09bec512dc35b32e0b6bffa2e5536d6add5e2`
 | Capability matrix | §D | Stripe, SDK 18.5.0, API `2025-08-27.basil`, retrieved 2026-12-08 | this document | D-1/D-2/D-3 open; exception lists not retrievable |
 | Authoritative currency source | §E, §R | invoice snapshot via payment FK | `raw/candidate-provider-requests.json` | reporting currency unchanged (P5) |
 | Exact conversion + bounds | §F, §R | exact, bounded, no rounding | `raw/candidate-provider-requests.json`, `src/finance/provider-money.spec.ts` | — |
-| Baseline defects | §J | 10 measured defects, 2 source findings | `raw/baseline-provider-requests.json` | hypothetical consequences not measured |
+| Baseline defects | §J | 9 reproduced defects + 1 preservation case (M-1) + 2 source findings | `raw/baseline-provider-requests.json` | hypothetical consequences not measured |
 | Behavioural controls | §S | 7 detected, 7 restored, 1 setup failure disclosed | `raw/C*-*`, `raw/c-runner*.txt` | isolated copy only |
 | Gated integration inventory | §T | 491 / 491 passed | `raw/d-runner.txt`, `raw/d-*` | owned PostgreSQL only |
 | Unit suite + identity reconciliation | §U.2 | 1877 passed / 491 skipped / 0 failed | `raw/f-unit-suite.txt` | — |

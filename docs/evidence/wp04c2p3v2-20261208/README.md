@@ -289,6 +289,19 @@ Every control satisfies all seven required properties: candidate assertion passe
 mutant typechecks, intended assertion fails, exact mutation and exit status retained,
 candidate source restored, restoration hashes match, same assertion passes afterwards.
 
+**Retention note (added by `wp04c2p4v1-20261208`, O-1).** The six pristine
+snapshots archived by this package — `raw/{c-C3,c-C4,c-C5,c-C6,c2-C3,c2-C4}-pristine.ts` —
+were **renamed to `…-pristine.ts.txt`** in a later documentation-only commit,
+because their executable `.ts` extension made the complete root lint command
+(`eslint . --ext .ts`) fail with six parse errors. The change is a rename only:
+each file's **SHA-256 and Git blob id are unchanged** (so the restoration-hash
+rows above, `7774a232…`, `b6897fab…`, `b851a91a…`, still resolve to the same
+bytes), each rename is recorded by Git at 100 % similarity, nothing was deleted,
+and no ESLint configuration, ignore rule or assertion was touched. The
+old-path→new-path mapping with both hashes and blob ids is retained at
+`docs/evidence/wp04c2p4v1-20261208/raw/path-mapping.txt`; the historical
+`raw/*.txt` logs keep their original text and are not rewritten.
+
 **Control-design finding (material, recorded rather than worked around).** The first
 C3/C4 attempt used the assertion *"the writer blocks on an open currency change"* and
 **both the C3 and C4 mutants passed it** (`raw/c-runner.txt`, `raw/c-C3-2-mutant.txt`,
