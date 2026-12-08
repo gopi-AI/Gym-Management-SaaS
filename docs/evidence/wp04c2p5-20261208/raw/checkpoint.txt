@@ -1,0 +1,9 @@
+# WP-04C2-P5 checkpoint (measured before any change)
+branch: integration/continuation-20261201
+head: fab08a28a70d9663342c8be849639852fc120656
+head-tree: 5c97826663e95bce88da60d1963b6e83fe23d134
+src-subtree: 1dd331a8fe592fcfaeffb38965caa0331e1b0799
+ece78369 tree=e1d43c69601468d588bb7f3e80f27c161617056f ancestor=yes
+671dad99 tree=71bb1341162e738dd5fb30e35d8d8574d2d8d411 ancestor=yes
+fab08a28 tree=5c97826663e95bce88da60d1963b6e83fe23d134 ancestor=yes
+worktree-at-start(-uall): 0

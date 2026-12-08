@@ -1,0 +1,381 @@
+{
+  "actor": "7274fd32-41d4-4578-9402-94b2e3630b82",
+  "invoiceRows": [
+    {
+      "currency": "USD",
+      "status": "sent",
+      "total_amount": "100.00"
+    },
+    {
+      "currency": "EUR",
+      "status": "sent",
+      "total_amount": "50.00"
+    },
+    {
+      "currency": null,
+      "status": "sent",
+      "total_amount": "30.00"
+    }
+  ],
+  "organizationCurrency": {
+    "currency": "USD"
+  },
+  "memberOutstandingView": [
+    {
+      "organization_id": "3c619f37-1c94-4386-8028-765759cd8945",
+      "member_id": "840e156f-f8b7-411c-8668-0c6f42a571dc",
+      "currency": "USD",
+      "total_invoiced": "180.00",
+      "total_paid": "50.00",
+      "outstanding_balance": "130.00",
+      "invoice_count": "3",
+      "oldest_due_date": "2026-12-22T13:38:27.763Z",
+      "days_overdue": 0,
+      "total_credited": "0.00"
+    }
+  ],
+  "revenueView": [
+    {
+      "organization_id": "3c619f37-1c94-4386-8028-765759cd8945",
+      "branch_id": "68a5954a-ff3f-43ea-a00e-e2eb22049c36",
+      "currency": "USD",
+      "period_start": "2026-12-07T18:30:00.000Z",
+      "payment_count": "2",
+      "revenue_amount": "50.00"
+    }
+  ],
+  "outstandingByStatusView": [
+    {
+      "organization_id": "3c619f37-1c94-4386-8028-765759cd8945",
+      "status": "sent",
+      "ageing_bucket": "current",
+      "invoice_count": "3",
+      "total_invoiced": "180.00",
+      "total_paid": "50.00",
+      "outstanding_balance": "130.00",
+      "total_credited": "0.00"
+    }
+  ],
+  "apiMemberOutstanding": {
+    "member_id": "840e156f-f8b7-411c-8668-0c6f42a571dc",
+    "organization_id": "3c619f37-1c94-4386-8028-765759cd8945",
+    "currency": "USD",
+    "outstanding_balance": "130.00",
+    "total_invoiced": "180.00",
+    "total_paid": "50.00",
+    "invoice_count": 3,
+    "oldest_due_date": "2026-12-22",
+    "days_overdue": 0,
+    "ageing_bucket": "current"
+  },
+  "apiRevenueSummary": {
+    "organization_id": "3c619f37-1c94-4386-8028-765759cd8945",
+    "from": null,
+    "to": null,
+    "period": "month",
+    "branch_id": null,
+    "total_revenue": "50.00",
+    "buckets": [
+      {
+        "period_start": "2026-12-01",
+        "branch_id": "68a5954a-ff3f-43ea-a00e-e2eb22049c36",
+        "currency": "USD",
+        "payment_count": 2,
+        "revenue_amount": "50.00"
+      }
+    ]
+  },
+  "apiOutstandingByStatus": {
+    "organization_id": "3c619f37-1c94-4386-8028-765759cd8945",
+    "total_outstanding": "130.00",
+    "buckets": [
+      {
+        "status": "sent",
+        "ageing_bucket": "current",
+        "invoice_count": 3,
+        "total_invoiced": "180.00",
+        "total_paid": "50.00",
+        "outstanding_balance": "130.00"
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "table_name": "FINANCE_CREDIT_NOTES",
+      "conname": "CHK_finance_credit_notes_amounts_balance",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((gross_amount = (net_amount + tax_amount)) AND (gross_amount > (0)::numeric)))"
+    },
+    {
+      "table_name": "FINANCE_CREDIT_NOTES",
+      "conname": "FK_finance_credit_notes_invoice",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (invoice_id) REFERENCES \"FINANCE_INVOICES\"(id)"
+    },
+    {
+      "table_name": "FINANCE_CREDIT_NOTES",
+      "conname": "FK_finance_credit_notes_organization",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (organization_id) REFERENCES \"TENANCY_ORGANIZATIONS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_CREDIT_NOTES",
+      "conname": "PK_finance_credit_notes",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "conname": "FK_finance_invoices_branch",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (branch_id) REFERENCES \"TENANCY_BRANCHES\"(id)"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "conname": "FK_finance_invoices_member",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (member_id) REFERENCES \"MEMBERS_MEMBERS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "conname": "FK_finance_invoices_membership",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (membership_id) REFERENCES \"MEMBERSHIPS_MEMBERSHIPS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "conname": "FK_finance_invoices_organization",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (organization_id) REFERENCES \"TENANCY_ORGANIZATIONS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "conname": "PK_finance_invoices",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "FINANCE_PAYMENTS",
+      "conname": "FK_finance_payments_branch",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (branch_id) REFERENCES \"TENANCY_BRANCHES\"(id)"
+    },
+    {
+      "table_name": "FINANCE_PAYMENTS",
+      "conname": "FK_finance_payments_invoice",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (invoice_id) REFERENCES \"FINANCE_INVOICES\"(id)"
+    },
+    {
+      "table_name": "FINANCE_PAYMENTS",
+      "conname": "FK_finance_payments_member",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (member_id) REFERENCES \"MEMBERS_MEMBERS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_PAYMENTS",
+      "conname": "FK_finance_payments_organization",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (organization_id) REFERENCES \"TENANCY_ORGANIZATIONS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_PAYMENTS",
+      "conname": "PK_finance_payments",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "FINANCE_REFUNDS",
+      "conname": "CHK_finance_refunds_amount_positive",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((amount > (0)::numeric))"
+    },
+    {
+      "table_name": "FINANCE_REFUNDS",
+      "conname": "FK_finance_refunds_organization",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (organization_id) REFERENCES \"TENANCY_ORGANIZATIONS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_REFUNDS",
+      "conname": "FK_finance_refunds_payment",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (payment_id) REFERENCES \"FINANCE_PAYMENTS\"(id)"
+    },
+    {
+      "table_name": "FINANCE_REFUNDS",
+      "conname": "PK_finance_refunds",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "TENANCY_BRANCH_SETTINGS",
+      "conname": "PK_branch_settings",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "TENANCY_ORGANIZATIONS",
+      "conname": "PK_b18bd4ff22abe14915f842b2336",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "TENANCY_TENANT_SETTINGS",
+      "conname": "PK_ef189a96772fbcb01ce9f524689",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (id)"
+    }
+  ],
+  "monetaryColumns": [
+    {
+      "table_name": "FINANCE_CREDIT_NOTES",
+      "column_name": "gross_amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_CREDIT_NOTES",
+      "column_name": "net_amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_CREDIT_NOTES",
+      "column_name": "tax_amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "column_name": "subtotal",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "column_name": "tax_amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICES",
+      "column_name": "total_amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICE_DISCOUNTS",
+      "column_name": "amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICE_DISCOUNTS",
+      "column_name": "applied_amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICE_ITEMS",
+      "column_name": "line_total",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICE_ITEMS",
+      "column_name": "quantity",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_INVOICE_ITEMS",
+      "column_name": "unit_price",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_PAYMENTS",
+      "column_name": "amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_REFUNDS",
+      "column_name": "amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_TAX_LINES",
+      "column_name": "tax_amount",
+      "data_type": "numeric",
+      "numeric_precision": 15,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_TAX_LINES",
+      "column_name": "tax_rate",
+      "data_type": "numeric",
+      "numeric_precision": 5,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "FINANCE_TAX_RATES",
+      "column_name": "rate",
+      "data_type": "numeric",
+      "numeric_precision": 5,
+      "numeric_scale": 2,
+      "is_nullable": "NO"
+    }
+  ]
+}
