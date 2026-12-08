@@ -483,3 +483,155 @@ inventory-wide monetary remediation deferred; **WP-04D historical chain of custo
 UNVERIFIED**; **gateway expansion BLOCKED**; **WP-04 OPEN**; **pilot NO-GO**;
 **production NO-GO**.
 
+
+---
+
+## M. Verification evidence (measured; what was run and what was not)
+
+### M.1 Environment
+
+Owned scratch PostgreSQL 16 (`wp04c2p5-pg`, `127.0.0.1:55433`), separate from
+`gym-postgres:5433` and the system cluster on `:5432`; owned scratch copy of the
+tree at `/tmp/wp04c2p5/iso` with `node_modules` symlinked. Database
+`gym_test_p5_reporting` migrated from empty: `0 loaded / 62 found / 62 new / 62
+executed`, **EXIT 0**, `typeorm_migrations = 62`
+(`raw/scratch-migrate-summary.txt`). No pre-existing service was used or touched.
+
+### M.2 Runs
+
+| Run | Result | Artifact |
+| --- | --- | --- |
+| Reporting characterization (owned PG, real services + views) | **1 passed, EXIT 0** | `raw/reporting-characterization.log.txt`, `raw/reporting-characterization.json` |
+| R-04 classification specs (`money.spec.ts` + `invoices.service.spec.ts`) | **52 passed, EXIT 0** | `raw/r04-classification-specs.txt` |
+| Root typecheck (`npm run typecheck`) | **EXIT 0** | `raw/e-typecheck.txt` |
+| Backend build (`npm run build`) | **EXIT 0**, `dist/main.js`, build-info `sha256:0322c55c38f3f4a17e6e2ac1f50b2c650e1dea1ac189d699b9f237577656bfe3`, 417 source files | `raw/e-build.txt` |
+| Root lint, complete command, on committed design content | **EXIT 0** | `raw/lint-design-checkpoint.txt`, `raw/lint-final-committed.txt` |
+| Migration / HTTP-definition / dependency preservation re-check | 62 hashes identical, 147 definitions byte-identical and unique, `decimal.js` 10.6.0, manifests unchanged | `raw/checkpoint.txt` and §B |
+
+**The build fingerprint is a preservation measurement in its own right:** it is
+byte-identical to the fingerprint recorded for the accepted P4 build (`sha256:0322c55c…`,
+417 source files), which independently confirms that P5 changed **no** source file.
+
+### M.3 Explicitly not run, and why
+
+| Not run | Grade | Reason |
+| --- | --- | --- |
+| Gated integration inventory, 147-check HTTP gate, full hermetic suite | `PRIOR RUN — not re-executed` (P4 artifacts) | the source subtree is `1dd331a8`, unchanged since `ece78369`, and P5 changes no runtime path. Re-running them would re-measure the same bytes |
+| Behavioural mutation campaign | **not applicable** | P5 introduced no implementation, so there is no new behaviour to mutate. Reporting a "7/7 detected" result here would be fabricated coverage |
+| New migration replay / upgrade test | **not applicable** | no migration was added (§F.3) |
+| Production permission-catalog harness re-run | **not re-run** | permission code, catalog data and the 62-migration ledger are untouched by P5; the P4 qualified claim stands unchanged, including its known limitation that complete canonical-verifier equivalence is not established |
+
+No result above is promoted from a prior package to a fresh PASS, and no failure is
+explained away: there were no failures to explain.
+
+### M.4 What P5 therefore establishes
+
+1. A **reproduced** reporting defect with exact measured outputs (§C.2) — not a
+   source-only finding.
+2. A complete **database-backstop inventory** with a per-invariant verdict and the
+   reason each candidate is unsafe or reserved (§F).
+3. R-04 **verified** at the client-attributable boundary with the configuration
+   class retained by design (§G).
+4. Three **exact contract proposals** and five **named owner decisions** (§E.3, §K).
+5. **Zero** historical mutation: no backfill, no relabel, no recomputation, no
+   schema change, no contract change.
+
+---
+
+## N. Commit and tree identities
+
+| Step | Commit | Tree | Contents |
+| --- | --- | --- | --- |
+| Starting checkpoint | `fab08a28a70d9663342c8be849639852fc120656` | `5c97826663e95bce88da60d1963b6e83fe23d134` | accepted P4-V1 closure |
+| **1. Policy/design checkpoint** | `42580a9c4ef7688de5dc9ac5699506029115dfb8` | `f7d0bf3c5501b65880173f5c42b250e5962718b9` | §A–§L design + characterization evidence |
+| **2. Verification evidence** | recorded in `raw/commit-identities.txt` (a commit cannot contain its own OID) | — | §M/§N, lint/typecheck/build logs, cleanup + fingerprints |
+| **3. Post-commit preservation** | the follow-up commit named in `raw/commit-identities.txt` | — | `raw/preservation-post-commit.json`, final lint on committed content |
+
+`src` subtree at every step: `1dd331a8fe592fcfaeffb38965caa0331e1b0799` — identical
+to the accepted P4 implementation.
+
+
+---
+
+## O. Compiled HTTP gate
+
+**Not re-run** (`PRIOR RUN — not re-executed`, `wp04c2p4/raw/f-http-gate.txt`: 147
+passed / 0 failed / 0 skipped, EXIT 0). P5 changes no runtime path, no route and no
+controller, so the compiled candidate is byte-identical to the one the P4 gate
+booted — independently evidenced by the build fingerprint `sha256:0322c55c…`
+matching the accepted P4 build exactly.
+
+What **was** re-measured: all **147** gate definitions are present, byte-for-byte
+and in order (`--list-checks`, sha256 `aea98abf…f7255`, diff vs the P4 artifact
+empty, 147 unique ids, 0 duplicates). The gate file itself was not modified, and no
+endpoint was added for verification purposes.
+
+---
+
+## R. Cleanup, resource ownership and final fingerprints
+
+**Owned resources — created and removed by this package:** PostgreSQL container
+`wp04c2p5-pg` (`postgres:16-alpine`, `127.0.0.1:55433`, StartedAt
+`2026-12-08T13:33:06.831350775Z`), its database `gym_test_p5_reporting`, and
+`/tmp/wp04c2p5/{iso,raw}` — all removed; port 55433 closed; no `wp04c2p5*`
+container remains.
+
+**Pre-existing services — verified unchanged**
+(`raw/preexisting-services-before-cleanup.txt` vs
+`raw/preexisting-services-after-cleanup.txt`, diff empty, and byte-identical to the
+P4 package's own artifacts):
+
+```
+/gym-postgres StartedAt=2026-12-08T05:45:05.612778725Z Image=postgres:16-alpine
+/gym-redis    StartedAt=2026-12-08T05:45:05.190658473Z Image=redis:7-alpine
+```
+
+**Protected-worktree fingerprint** (five worktrees, committed recorder, unchanged
+semantics):
+
+| Point | sha256 | Expected `460725ca…` |
+| --- | --- | --- |
+| before-state, before any change | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` | **exact** |
+| after-cleanup, changes uncommitted (`raw/preservation-after-cleanup.json`) | same | **exact** |
+| post-commit (`raw/preservation-post-commit.json`, follow-up commit) | same | **exact** |
+
+Fingerprint-level inspection only; no protected worktree was modified. WP-04D's
+historical chain of custody remains **UNVERIFIED**.
+
+---
+
+## T. Bounded P5 closure recommendation
+
+**Recommend bounded closure of WP-04C2-P5 as a design-and-verification package, with
+the two implementation facets explicitly NOT closed.** This is a *stop*, not a
+failure, and it is the outcome §8/§10 require:
+
+| Requirement | Result |
+| --- | --- |
+| Historical currency and reporting census | complete, measured (§C) |
+| Historical uncertainty classes | enumerated and classified (§C.3) |
+| Historical compatibility design | recorded (§D) with the remediation prerequisite named, not executed |
+| Reporting semantics | implemented **nowhere** — public shape cannot represent the result honestly; exact contracts returned (§E) |
+| Database backstops | designed, **none activated**; two reserved to owner approval, six rejected with reasons (§F) |
+| R-04 | **verified** at the client boundary; configuration class retained by design (§G) |
+| Policy/design checkpoint before implementation | committed first (§N) |
+| Preservation | 62 migrations, 147 definitions, `decimal.js` 10.6.0, manifests and source identity all unchanged; build fingerprint identical to P4 |
+| Cleanup and fingerprints | owned removed; pre-existing unchanged; `460725ca…` at all three points |
+
+**What is NOT closed and must not be read as closed:** the reporting defect measured
+in §C.2 (it still returns the combined, setting-labelled figure); currency
+immutability and currency lexical conformance at the database layer; and every
+standing item in §L. **P5 implementation remains open pending P5-D1…P5-D3.**
+
+**Pilot stays NO-GO. Production stays NO-GO. WP-04 stays OPEN. Gateway expansion
+stays BLOCKED.**
+
+---
+
+## Deliverable map (owner's A–T)
+
+A §A · B §A · C §B · D §C · E §D · F §E · G §F · H §H · I §C.2 + §M ("what P5
+establishes") · J §G · K §M.2 · L §M.3 (not applicable — no implementation) · M §M ·
+N §M.3 (permission catalog: not re-run; qualified claim retained)
+· O §O · P §M.2 · Q §N · R §R · S §K · T §T.
+

@@ -1,0 +1,6 @@
+# WP-04C2-P5 commit and tree identities
+starting-checkpoint fab08a28a70d9663342c8be849639852fc120656 tree 5c97826663e95bce88da60d1963b6e83fe23d134
+commit-1-design 42580a9c4ef7688de5dc9ac5699506029115dfb8 tree f7d0bf3c5501b65880173f5c42b250e5962718b9 parent fab08a28
+commit-2-verification this commit (a commit cannot contain its own OID); parent 42580a9c; message: docs(finance): record the WP-04C2-P5 verification evidence, cleanup and fingerprints
+commit-3-preservation follow-up commit recording raw/preservation-post-commit.json and the final lint run
+src-subtree 1dd331a8fe592fcfaeffb38965caa0331e1b0799 (unchanged from the accepted P4 implementation)
