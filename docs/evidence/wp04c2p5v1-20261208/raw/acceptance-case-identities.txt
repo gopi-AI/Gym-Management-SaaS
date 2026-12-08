@@ -1,0 +1,41 @@
+# Mandatory acceptance-case identity ledger (no double counting)
+
+## The 15-case approved corpus (P5 README §I): where each case is executed
+case 1  same-currency aggregation ....................... 14-case reporting spec (title: legacy scalars, one known currency)
+case 2  multiple known currencies ...................... 14-case reporting spec
+case 3  mixed known + unknown .......................... 14-case reporting spec
+case 4  all-unknown population ......................... 14-case reporting spec
+case 5  no financial records ........................... 14-case reporting spec (empty population answers 0.00 in the organization setting)
+case 6  known zero-value records ....................... 14-case reporting spec
+case 7  large exact aggregates ......................... 14-case reporting spec (ten-invoice maximum aggregate exact to the cent)
+case 8  refunds and credit notes ....................... 14-case reporting spec (nets refunds off revenue, credit notes off the balance)
+case 9  Model A semantics .............................. 14-case reporting spec (floor applied per currency)
+case 10 setting change after history ................... 14-case reporting spec (never relabels history)
+case 11 tenant isolation ............................... 14-case reporting spec (one tenant out of another tenant population)
+case 12 existing contract preservation ................. 14-case reporting spec + P2 currency-representation (11 cases, stage 15)
+case 13 R-04 direct overflow: 400, no writes .......... src/finance/services/monetary-precision.integration.spec.ts:255 (P-09, stage 2, 9 cases)
+case 14 R-04 computed multi-line overflow: 400 ......... src/finance/services/invoices.service.spec.ts:338 (hermetic, inside the 1916)
+case 15 tax-induced header overflow: 500 + rollback ... src/finance/services/invoices.service.spec.ts:373 (hermetic, inside the 1916)
+
+## The 14 reporting tests actually executed in stage 21 (titles, in file order)
+187:  it('splits the reproduced USD 100 + EUR 50 + unknown 30 population by currency', 
+241:  it('keeps the legacy scalars when the population is one known currency', 
+265:  it('reports an all-unknown population as unknown, never as the setting', 
+282:  it('answers an empty financial population with 0.00 in the organization setting', 
+310:  it('keeps a zero-value invoice inside its known currency group', 
+325:  it('keeps a ten-invoice maximum aggregate exact to the cent', 
+339:  it('nets refunds off revenue and credit notes off the balance, per currency', 
+366:  it('applies the Model A floor per currency, not to a cross-currency sum', 
+381:  it('does not multiply money through the payments and credit-note joins', 
+404:  it('never relabels history when the organization currency is changed', 
+424:  it('keeps one tenant out of another tenant reporting population', 
+444:  it('preserves branch and date filtering on the revenue path', 
+477:  it('preserves status semantics: voided credits, failed refunds, settled invoices', 
+502:  it('discloses unknown-currency revenue instead of folding it into the total', 
+
+## `buckets[].currency` — the appended currency dimension the owner accepted
+452:        GROUP BY b.organization_id, b."status", b.ageing_bucket${currencyGroupBy}
+
+## Frontend consumers of the three reporting endpoints (measured, not asserted)
+matches in apps/web/src: 0
+matches anywhere under apps/: 0

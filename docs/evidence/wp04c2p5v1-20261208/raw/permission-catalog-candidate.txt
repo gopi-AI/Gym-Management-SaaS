@@ -1,0 +1,22 @@
+{
+ "target": {
+  "database": "gym_test_p5b_permcatalog",
+  "username": "postgres",
+  "system": "7717009837282373666"
+ },
+ "ledger_length": 64,
+ "catalog_migration_index": 57,
+ "required_keys": 63,
+ "approved_additions": 20,
+ "catalog_rows": 77,
+ "active_catalog_rows": 77,
+ "roles": 1,
+ "grants": 57,
+ "verdict": "PASS for every assertion expressible against the final ledger",
+ "not_established": [
+  "catalog diff against the P003B2-era baseline.json (artefact absent; the checkpoint-pinned verifier would have to be edited to accept a 64-migration ledger, which is prohibited)",
+  "ledger-prefix equality against that baseline (same reason)",
+  "role-definition and grant-key equality against that baseline (same reason)"
+ ]
+}
+EXIT=0

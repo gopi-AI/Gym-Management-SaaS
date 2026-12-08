@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# WP-04C2-P5-V1 gated inventory runner.
+# Replicates the accepted P4 §T stage structure (20 stages, 491 tests) against the
+# P5b candidate and adds the two P5 specs. One owned cluster, one database per
+# stage cloned from a single 64-migration template, strictly sequential.
+set -uo pipefail
+ROOT=/home/cyberbeast/Projects/gym-saas-campaign-20261201
+OUT=/tmp/p5v1/stages
+mkdir -p "$OUT"
+: > "$OUT/ledger.txt"
+export PGPASSWORD=postgres
+export DB_HOST=127.0.0.1 DB_PORT=55440 DB_USERNAME=postgres DB_PASSWORD=postgres
+export RUN_DB_INTEGRATION=1
+export REDIS_HOST=127.0.0.1 REDIS_PORT=56390 REDIS_DATABASE=6
+
+psql_q() { psql -h 127.0.0.1 -p 55440 -U postgres -d postgres -tAc "$1" >/dev/null 2>&1; }
+
+run_stage() {
+  local name=$1 db=$2 pattern=$3
+  psql_q "DROP DATABASE IF EXISTS $db WITH (FORCE)"
+  psql_q "CREATE DATABASE $db TEMPLATE p5v1_template"
+  (
+    cd "$ROOT" || exit 90
+    DB_DATABASE="$db" OUTBOX_TEST_DATABASE="$db" \
+      npx jest --runInBand --testPathPattern "$pattern" > "$OUT/$name.log" 2>&1
+  )
+  local code=$?
+  local line
+  line=$(grep -aE '^Tests:' "$OUT/$name.log" | tail -1)
+  local suites
+  suites=$(grep -aE '^(PASS|FAIL) src' "$OUT/$name.log" | wc -l)
+  printf '%s\tsuites=%s\t%s\texit=%s\n' "$name" "$suites" "${line:-NO-TESTS-LINE}" "$code" >> "$OUT/ledger.txt"
+  echo "[$(date +%H:%M:%S)] $name :: ${line:-NO-TESTS-LINE} exit=$code"
+}
+
+echo "### START $(date -Iseconds)" | tee -a "$OUT/ledger.txt"
+run_stage p4-provider        gym_test_p4_provider        'provider-currency\.integration\.spec\.ts$'
+run_stage precision          gym_test_p1_precision       'monetary-precision\.integration\.spec\.ts$'
+run_stage numbering          gym_test_wp04d_counter      'invoice-numbering\.integration\.spec\.ts$'
+run_stage manual             gym_test_wp04b_manual       'manual-settlement\.integration\.spec\.ts$'
+run_stage webhook            gym_test_p1_webhook         'webhook-event-lease\.integration\.spec\.ts$'
+run_stage renewal            gym_test_wp02d_slots        '(memberships-discount-renewal|membership-discount-ambiguity)\.integration\.spec\.ts$'
+run_stage active-slot        gym_test_wp02d_slots        'memberships-active-slot\.integration\.spec\.ts$'
+run_stage lifecycle          gym_test_wp02c_regress      'memberships-lifecycle\.integration\.spec\.ts$'
+run_stage extend             gym_test_wp02c_regress      'memberships-extend-transfer\.integration\.spec\.ts$'
+run_stage crm                gym_test_wp02e_convert      'conversion-integrity\.integration\.spec\.ts$'
+run_stage transactional      gym_test_wp02b_atomic       'transactional-publication\.integration\.spec\.ts$'
+run_stage loyalty            gym_test_wp02a_loyalty      '(loyalty-accrual|loyalty-adjust)\.integration\.spec\.ts$'
+run_stage outbox             gym_test_outbox_c2p1v2      'outbox-lease\.integration\.spec\.ts$'
+run_stage authz              gym_test_authz_c2p1v2       '(permissions\.guard|identity-authorization|member-resource-ownership)\.integration\.spec\.ts$'
+run_stage p2-currency        gym_test_p2_currency        'currency-representation\.integration\.spec\.ts$'
+run_stage tenancy            gym_test_tenancy_c2p1v2     '(inventory-tenancy|branches\.service|branch-settings\.service|members\.service|measurement-logs|mfa-enable-reauth)\.integration\.spec\.ts$'
+run_stage diet               gym_test_tenancy_c2p1v2     '(diet-meal-templates|diet-tab)\.integration\.spec\.ts$'
+run_stage def-15             gym_test_authz_c2p1v2       'def-15-cache-hang\.integration\.spec\.ts$'
+run_stage throttler          gym_test_authz_c2p1v2       'redis-throttler-storage\.integration\.spec\.ts$'
+run_stage p3-freeze          gym_test_p3_currency        'currency-freeze\.integration\.spec\.ts$'
+run_stage p5-reporting       gym_test_p5_reporting       'ledger-reporting-currency\.integration\.spec\.ts$'
+run_stage p5-backstops       gym_test_p5_backstops       'currency-backstops\.integration\.spec\.ts$'
+echo "### ALLDONE $(date -Iseconds)" | tee -a "$OUT/ledger.txt"

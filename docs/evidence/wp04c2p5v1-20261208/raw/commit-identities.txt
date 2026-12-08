@@ -1,0 +1,27 @@
+# WP-04C2-P5-V1 commit identities (local only; nothing pushed)
+
+branch: integration/continuation-20261201
+upstream: none configured (`git rev-parse --abbrev-ref '@{upstream}'` -> fatal)
+remote check: `git ls-remote origin refs/heads/main refs/heads/integration/continuation-20261201`
+              -> only 9c11f0d3cd4d8aca95f29964d90e413711512e31  refs/heads/main
+              (this branch has no remote ref: no commit of P5b or P5-V1 left the machine)
+
+Starting point (P5b final): db62b3c192579a5c453f812c349bfe79d606a2e6  tree fff16ccdca9ce48fe1c9300eb4384b447942bdb1
+P5-V1 evidence commit     : the commit that adds THIS file (a commit cannot contain its own
+                            OID; its identity is reported in the package response, not here)
+
+src subtree from 0f20fd09 onward: 2c61b780a2b8ab5be0e01db042af9c25c3d14190
+  - P5-V1 changed no file outside docs/evidence/wp04c2p5v1-20261208/ (verified with
+    `git status --porcelain -uall` filtered for non-evidence paths -> 0 entries).
+
+## Preservation digests recorded by this package (accepted recorder, verbatim)
+
+preservation-accepted-recorder-now.json   460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+preservation-before-cleanup.json          460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+preservation-after-cleanup.json           460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+accepted P5 preservation-after-cleanup.json and preservation-post-commit.json
+                                         460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+=> all five identical; `cmp` byte-equality verified against both accepted artifacts.
+
+The superseded P5b re-implementation digest f07ceb4c… is NOT adopted and NOT comparable
+(see raw/preservation-discrepancy-analysis.md).
