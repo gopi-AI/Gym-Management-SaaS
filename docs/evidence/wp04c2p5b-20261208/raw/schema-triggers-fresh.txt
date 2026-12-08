@@ -1,0 +1,8 @@
+TRG_finance_invoices_currency_immutable|"FINANCE_INVOICES"
+TRG_finance_invoices_org_share|"FINANCE_INVOICES"
+TRG_inventory_lots_org_share|"INVENTORY_LOTS"
+TRG_inventory_purchase_orders_org_share|"INVENTORY_PURCHASE_ORDERS"
+TRG_inventory_transactions_org_share|"INVENTORY_TRANSACTIONS"
+TRG_pt_packages_org_share|"PT_PACKAGES"
+TRG_tenancy_organizations_currency_frozen|"TENANCY_ORGANIZATIONS"
+identity_auth_generation_on_update|"IDENTITY_USERS"

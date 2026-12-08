@@ -1,0 +1,25 @@
+=== gym_test_wp02d_baseline baseline_migrations=62 ===
+FAIL src/memberships/services/memberships-active-slot.integration.spec.ts (25.435 s)
+  ● WP-02D active slot on PostgreSQL › reproduces two baseline enrollments with paid=false
+    Expected 2 PostgreSQL waiters on INSERT INTO "MEMBERSHIPS_MEMBERSHIPS"
+    > 214 |     throw new Error(`Expected ${count} PostgreSQL waiters on ${query}`);
+  ● WP-02D active slot on PostgreSQL › reproduces two baseline enrollments with paid=true
+    Expected 2 PostgreSQL waiters on INSERT INTO "MEMBERSHIPS_MEMBERSHIPS"
+=== gym_test_wp02e_baseline baseline_migrations=62 ===
+FAIL src/crm/services/conversion-integrity.integration.spec.ts (28.721 s)
+  ● WP-02E conversion on real PostgreSQL › same lead, warm counter: both eligibility checks pass and the loser gets the raw index error
+  ● WP-02E conversion on real PostgreSQL › baseline conversion consumes stale lead details after a committed qualification edit
+  ● WP-02E conversion on real PostgreSQL › baseline PATCH can manufacture converted status and subsequently demote a real conversion
+  ● WP-02E conversion on real PostgreSQL › distinct leads, cold counter: both first inserts wait and one gets the counter index error
+    Expected length: 1
+=== gym_test_wp04b_baseline baseline_migrations=62 ===
+FAIL src/finance/services/manual-settlement.integration.spec.ts (10.094 s)
+  ● WP-04B manual payments on PostgreSQL › reproduces F-11 against the accepted baseline and preserves final settlement
+Tests:       1 failed, 1 total
+=== gym_test_wp04d_baseline baseline_migrations=62 ===
+FAIL src/finance/services/invoice-numbering.integration.spec.ts (20.99 s)
+  ● WP-04D invoice numbering on PostgreSQL › cold manual allocations arbitrate the absent counter
+    Expected length: 1
+  ● WP-04D invoice numbering on PostgreSQL › keeps a linked manual invoice compatible with renewal holding the membership
+Tests:       2 failed, 2 total
+ALLDONE

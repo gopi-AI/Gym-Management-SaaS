@@ -1,0 +1,23 @@
+PASS src/finance/services/ledger-reporting-currency.integration.spec.ts (20.407 s)
+  WP-04C2-P5 currency-aware reporting on PostgreSQL
+    ✓ splits the reproduced USD 100 + EUR 50 + unknown 30 population by currency (525 ms)
+    ✓ keeps the legacy scalars when the population is one known currency (309 ms)
+    ✓ reports an all-unknown population as unknown, never as the setting (253 ms)
+    ✓ answers an empty financial population with 0.00 in the organization setting (292 ms)
+    ✓ keeps a zero-value invoice inside its known currency group (236 ms)
+    ✓ keeps a ten-invoice maximum aggregate exact to the cent (454 ms)
+    ✓ nets refunds off revenue and credit notes off the balance, per currency (526 ms)
+    ✓ applies the Model A floor per currency, not to a cross-currency sum (187 ms)
+    ✓ does not multiply money through the payments and credit-note joins (362 ms)
+    ✓ never relabels history when the organization currency is changed (327 ms)
+    ✓ keeps one tenant out of another tenant reporting population (411 ms)
+    ✓ preserves branch and date filtering on the revenue path (387 ms)
+    ✓ preserves status semantics: voided credits, failed refunds, settled invoices (489 ms)
+    ✓ discloses unknown-currency revenue instead of folding it into the total (305 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        20.828 s, estimated 23 s
+Ran all test suites matching /src\/finance\/services\/ledger-reporting-currency.integration.spec.ts/i.
+EXIT=0

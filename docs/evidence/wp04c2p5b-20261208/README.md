@@ -597,3 +597,313 @@ revenue path; (d) the B1/B2/B3/B8 database cases required by §13.
 - No claim is made that this package closes O-2/R-1, D-1/D-2/D-3, provider
   refunds, WP-04E, WP-04F1/F2/F3, WP-05 or P0-03B3.
 
+---
+
+## K. Implementation (what actually changed)
+
+| Path | Change |
+| --- | --- |
+| `src/finance/ledger-views.constants.ts` | new `includeTransactionCurrency` option (default `false`) plus three small helpers; the three builders render `i."currency"` and group by it only when the option is set |
+| `src/migrations/1798000000000-AddCurrencyDimensionToFinanceLedgerViews.ts` | **new**; three `CREATE OR REPLACE VIEW` statements in the transaction-currency era |
+| `src/finance/ledger.service.ts` | new response contracts + currency-dimensioned aggregation (`singleKnownCurrency`, `fold*RowsByCurrency`, notes); `toDateString` hoisted to module scope |
+| `src/tenancy/dto/create-organization.dto.ts` | `@Matches(/^[A-Z]{3}$/)` on `currency` |
+| `src/tenancy/dto/update-organization.dto.ts` | `@Matches(/^[A-Z]{3}$/)` on `currency` |
+| `src/migrations/1798000000001-AddCurrencyIntegrityBackstops.ts` | **new**; two `NOT VALID` CHECKs, four functions, five triggers |
+
+Tests added: `src/migrations/__specs__/1798000000000-…spec.ts` (10),
+`src/migrations/__specs__/1798000000001-…spec.ts` (14),
+`src/tenancy/dto/organization-currency.dto.spec.ts` (6),
+`src/finance/services/ledger-reporting-currency.integration.spec.ts` (14),
+`src/finance/services/currency-backstops.integration.spec.ts` (20), plus 9 new cases in
+`ledger.service.spec.ts`. Amended: `currency-representation.integration.spec.ts`,
+`provider-currency.integration.spec.ts` (§H.1).
+
+`src/finance/ledger.constants.spec.ts` was listed in the allowlist but needed no
+change: the append-only property it would have pinned is pinned instead by the new
+migration spec, against the real builders.
+
+---
+
+## L. Verification — what was run, and the measured result
+
+Every row below is a command **executed by this package**, with its own log.
+
+| Run | Command shape | Result | Log |
+| --- | --- | --- | --- |
+| Root typecheck | `npm run typecheck` | **EXIT 0** | `raw/typecheck.log.txt` |
+| Root lint (final content) | `npx eslint . --ext .ts` | **EXIT 0** | `raw/lint.txt` |
+| Backend build | `npm run build` | **EXIT 0**, `sha256:74744d97…`, **419** source files | `raw/build.log.txt` |
+| Fresh migration replay (64) | `migration:run` on an empty DB | **64/64 executed, EXIT 0** | `raw/migration-fresh-replay.log.txt` |
+| Upgrade 62 → 64 | baseline worktree 62, then this tree | **exactly 2 new migrations, ledger 64** | `raw/upgrade-62-to-64.log.txt` |
+| Schema drift, upgrade vs fresh | columns / constraints / triggers diff | **IDENTICAL** (806 columns, 227 constraints) | `raw/schema-*.txt` |
+| Reporting acceptance (real PG) | 14 cases | **14 passed** | `raw/reporting-integration.log.txt` |
+| Database backstops + concurrency | 20 cases | **20 passed** | `raw/backstops-integration.log.txt` |
+| P2 acceptance (amended) | 11 cases | **11 passed** | `raw/p2-integration.log.txt` |
+| P3 acceptance (unchanged) | 9 cases | **9 passed** | `raw/p3-integration.log.txt` |
+| P4 acceptance (fixture amended) | 10 cases | **10 passed** | `raw/p4-integration.log.txt` |
+| Outbox leases | 4 cases | **4 passed** | `raw/outbox-lease.log.txt` |
+| Full hermetic suite | `npx jest` | **1916 passed, 525 skipped, 0 failed** | `raw/hermetic-suite.log.txt` |
+| Gated inventory, pass 1 (name-agnostic) | `jest --runInBand --testPathPattern integration` | **213 passed** (19 suites) | `raw/gated-inventory-pass1.log.txt` |
+| Gated inventory, named databases | 14 named suites | **187 passed, 9 failed (pre-existing)** | `raw/gated-inventory-named.log.txt`, `raw/gated-baseline-ab-proof.log.txt` |
+| Compiled HTTP gate | `api:gate --built` | **147 passed, 0 failed, 0 skipped, EXIT 0** | `raw/compiled-http-gate.log.txt` |
+| Gate check inventory | `api-gate --list-checks` | **147 lines, 0 duplicates**, sha256 `aea98abf…f7255` | `raw/gate-check-inventory.txt` |
+| Web typecheck / lint / tests / build | `apps/web` | **EXIT 0 / 0 errors / 82 passed / EXIT 0** | `raw/web-gates.log.txt`, `raw/web-build.log.txt` |
+| Permission catalog (read-only) | scratch harness on the final ledger | **PASS for every expressible assertion** | `raw/permission-catalog.txt` |
+| Behavioural controls | 6 mutants | **6 detected, 6 restored** | `raw/behavioral-controls.log.txt` |
+
+### L.1 The append-only rule, proven byte-for-byte before writing any migration
+
+The pre-change builders were extracted from `HEAD`, compiled next to the new ones and
+rendered for both pre-P5 eras. Both JSON dumps hash to
+`379eb76f506f17531bc52a6f4a10b9a470cb673e6c509b64245a749e21fe9d16` — i.e. the
+merged output is byte-identical to the pre-change output
+(`raw/view-render-pre-p5.json.txt` = `raw/view-render-post-p5.json.txt`). The
+transaction-currency era is in `raw/view-render-transaction-currency.json.txt`.
+
+### L.2 Build fingerprint as an independent preservation measurement
+
+`raw/build.log.txt` reports **419 source files**, against the accepted P4 build's
+**417**. The difference is exactly the two new migration files; no other source file
+was added, and the build still succeeds. That is the whole source diff, measured by
+the build rather than asserted by hand.
+
+---
+
+## M. Reporting acceptance — the actual before/after result
+
+The P5 census fixture (one organization on USD holding USD 100 + EUR 50 + unknown 30,
+with payments USD 40 and EUR 10) was re-created in the accepted 62-migration schema,
+read, then the two P5b migrations were applied to the same database.
+
+**Before (62-migration schema, `raw/upgrade-62-to-64.log.txt`):**
+
+```
+V_FINANCE_MEMBER_OUTSTANDING  USD | 180.00 | 50.00 | 130.00 | 3
+V_FINANCE_REVENUE_BY_PERIOD   USD | 50.00  | 2
+V_FINANCE_OUTSTANDING_BY_STATUS  (no currency column at all)
+```
+
+**After (64-migration schema, same rows, nothing rewritten):**
+
+```
+V_FINANCE_MEMBER_OUTSTANDING  <NULL> | 30.00  | 0.00  | 30.00   | 1
+                              EUR    | 50.00  | 10.00 | 40.00   | 1
+                              USD    | 100.00 | 40.00 | 60.00   | 1
+V_FINANCE_REVENUE_BY_PERIOD   EUR    | 10.00  | 1
+                              USD    | 40.00  | 1
+V_FINANCE_OUTSTANDING_BY_STATUS  <NULL> | 1 | 30.00 ; EUR | 1 | 40.00 ; USD | 1 | 60.00
+```
+
+Stored data unchanged across the upgrade: 3 invoices, `sum(total_amount)` = `180.00`,
+`sum(payments.amount)` = `50.00`, and the historical row's currency is **still NULL**
+(`<NULL>` above; no denomination invented).
+
+**Through the real controllers** (`raw/reporting-integration.log.txt`, case 1):
+
+```jsonc
+// GET /v1/members/{id}/outstanding-balance
+{ "currency": null, "outstanding_balance": null, "total_invoiced": null,
+  "total_paid": null, "invoice_count": 3, "unknown_currency_excluded": true,
+  "currency_totals": [
+    { "currency": "EUR", ... "outstanding_balance": "40.00", "invoice_count": 1 },
+    { "currency": "USD", ... "outstanding_balance": "60.00", "invoice_count": 1 },
+    { "currency": null,  "is_unknown": true, "outstanding_balance": "30.00", "invoice_count": 1 } ],
+  "unknown_currency_note": "1 invoice has no recorded currency; their 30.00 is excluded from outstanding_balance" }
+
+// GET /v1/financial-reports/revenue-summary
+{ "total_revenue": null, "total_revenue_currency": null, "unknown_currency_excluded": false,
+  "currency_totals": [ { "currency": "EUR", "revenue_amount": "10.00", "payment_count": 1 },
+                       { "currency": "USD", "revenue_amount": "40.00", "payment_count": 1 } ] }
+
+// GET /v1/financial-reports/outstanding-by-status
+{ "total_outstanding": null, "total_outstanding_currency": null,
+  "unknown_currency_excluded": true,
+  "buckets": [ { "currency": "EUR", "outstanding_balance": "40.00", ... },
+               { "currency": "USD", "outstanding_balance": "60.00", ... },
+               { "currency": null,  "outstanding_balance": "30.00", ... } ] }
+```
+
+Corpus coverage actually executed (14 cases, real PostgreSQL + real controllers): the
+reproduced fixture; single-currency byte preservation; multiple known currencies;
+mixed known+unknown; all-unknown; empty population; known zero-value; ten maximum
+`numeric(15,2)` aggregates; refunds and credit notes per currency; Model A floor per
+currency; no fan-out through two payments × two credit notes; no relabelling after a
+refused setting change; tenant isolation; branch/date filtering; status semantics
+(voided credit, failed refund, paid/void invoice); unknown-currency revenue disclosure.
+
+**Frontend:** no consumer exists (§C), so the "actual frontend rendering" of these
+contracts could not be exercised — that is a limitation, not a pass (§R).
+
+---
+
+## N. R-04 final disposition (P5-D4)
+
+Unchanged and re-confirmed, with no code touched: 52 R-04 specs still pass inside the
+hermetic run (`money.spec.ts` + `invoices.service.spec.ts`), the client-attributable
+boundary stays HTTP 400, and the tax-configuration-induced header overflow stays
+server-integrity (500). P5b adds no new overflow path and removes none, so **R-04
+remains resolved at the client-attributable boundary with the configuration class
+retained by design**, exactly as ratified. The only P5b-specific property is that a
+valid *reporting* aggregate is unbounded and exact, proven by the ten-maximum case
+(`99999999999999.90`).
+
+---
+
+## O. Behavioural controls
+
+Six mutants, each applied to the final source, typechecked (must be EXIT 0), detected
+by its intended spec **by assertion**, then restored by copy with a verified sha256
+and re-run green (`raw/behavioral-controls.log.txt`):
+
+| # | Mutation | Detector | Result |
+| --- | --- | --- | --- |
+| C1 | `singleKnownCurrency` accepts any non-empty distinct set — i.e. combine incompatible currencies | `ledger.service.spec.ts` | 4 tests failed, EXIT 1, restored green |
+| C2 | the unknown row is filtered out of the single-currency decision — i.e. include unknown values in a known aggregate | `ledger.service.spec.ts` | 2 failed, EXIT 1, restored green |
+| C3 | `unknown_currency_excluded` hard-coded `false` — i.e. conceal the exclusion | `ledger.service.spec.ts` | 2 failed, EXIT 1, restored green |
+| C4 | `@Matches` removed from the create DTO — i.e. bypass the validation | `organization-currency.dto.spec.ts` | 2 failed, EXIT 1, restored green |
+| C5 | the immutability predicate forced to `IF false` — i.e. remove the backstop | backstop migration spec | 1 failed, EXIT 1, restored green |
+| C6 | `PT_PACKAGES` dropped from the shared-lock table list — i.e. an uncoordinated writer boundary | backstop migration spec | 2 failed, EXIT 1, restored green |
+
+An unsafe-concurrency control at the *integration* level is covered directly by the
+concurrency cases themselves, which assert real blocking (a settled-flag check after a
+400 ms barrier) and refuse to count a timeout or a `40P01` as enforcement. The
+"incorrect overflow classification" control is **not applicable**: P5b changed no
+overflow path.
+
+---
+
+## P. Regression inventory and skip reconciliation
+
+| Inventory | Accepted reference | Measured now | Reconciliation |
+| --- | --- | --- | --- |
+| Hermetic suite | 1877 passed | **1916 passed / 525 skipped / 0 failed** | **+39 = exactly the P5b unit tests**: 14 backstop-migration + 10 view-migration + 6 DTO + 9 ledger-service currency cases. No previously-passing test was removed or skipped. |
+| Hermetic suites | 153 (of 183) | **153 passed of 185** | +2 suites = the two new integration specs, both correctly skipped without `RUN_DB_INTEGRATION`. |
+| Gated integration | 491 passed, 0 unexecuted | **400 executed: 391 passed, 9 failed** | the 9 failures are **pre-existing at the accepted checkpoint** (§P.1); 32 of 32 integration suites were executed. |
+
+### P.1 The nine gated failures, and why they are not P5b regressions
+
+`gym_test_wp02d_baseline`, `gym_test_wp02e_baseline`, `gym_test_wp04b_baseline` and
+`gym_test_wp04d_baseline` are *defect-reproduction* suites: they assert that an old
+defect still reproduces, or that an exact number of PostgreSQL waiters is observable.
+Each was re-run from a worktree at **the accepted checkpoint's own source** against a
+**62-migration schema** (`/tmp/p5b-baseline`, `raw/gated-baseline-ab-proof.log.txt`):
+
+| Suite | Candidate (P5b, 64 migrations) | Accepted checkpoint (pre-P5b, 62 migrations) | Conclusion |
+| --- | --- | --- | --- |
+| `memberships-active-slot` (WP-02D) | 2 failed — "Expected 2 PostgreSQL waiters…" | **2 failed — identical message** | pre-existing |
+| `conversion-integrity` (WP-02E) | 4 failed | **4 failed — identical** | pre-existing |
+| `manual-settlement` (WP-04B) | 1 failed — the F-11 reproduction: the second partial *succeeds* | **1 failed — identical** | pre-existing; `payments.service.ts` now contains a deliberate `continuedPartial` allowance for a manual partial, which makes the F-11 reproduction stale. F-11 stays **PARTIAL**, and this package does not touch it |
+| `invoice-numbering` (WP-04D) | 2 failed — waiter-count assertions | **2 failed — identical** | pre-existing; WP-04D's chain of custody stays **UNVERIFIED** |
+
+Two further "failures" observed during the run were **harness mistakes, not product
+failures**, and were fixed by supplying the intended environment:
+
+- `outbox-lease` reads `OUTBOX_TEST_DATABASE`, not `DB_DATABASE`; with its documented
+  variable set it passes **4/4** (`raw/outbox-lease.log.txt`).
+- `loyalty-accrual`, `transactional-publication` and `outbox-lease` *throw* (rather than
+  skip) when the database name does not match their guard; each passes against its own
+  database (37 / 36 / 4).
+
+**No P5b change is implicated in any failure**, and the 491 reference is **not
+reproducible at the accepted checkpoint** — stated as a correction, not explained away.
+
+---
+
+## Q. Permission-catalog reconciliation
+
+The checkpoint-pinned verifier (`scripts/verify-production-permission-catalog.cjs`)
+**cannot run against the final ledger**: it hard-asserts `baseline.ledger.length === 57`
+and `current.ledger.length === 58`, and diffs against a P003B2-era `baseline.json`.
+Editing it to accept 64 would weaken a quality gate, so it was **not** run and **not**
+changed. A read-only scratch harness re-executes the same assertions that remain
+expressible (`raw/permission-catalog-harness.cjs.txt`, run recorded in
+`raw/permission-catalog.txt`):
+
+- read-only transaction: `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY`, plus the
+  cluster `system_identifier` asserted against an independent expected value;
+- **63** required keys, all present, **canonically keyed**, and **active**;
+- **20** approved additions match their approved definition exactly and carry **no**
+  grant;
+- no duplicate catalog definition under case/whitespace normalisation;
+- **77** catalog rows, all active; the catalog is provisioned by
+  `ProvisionCorePermissionCatalog1796386698128` **exactly once**, at ledger index **57**
+  (unchanged position);
+- the final ledger is **64** entries and its last two are the two P5b migrations, in
+  order;
+- no duplicate grant pairs.
+
+Measured verdict: **PASS for every assertion expressible against the final ledger**.
+**NOT established**, and deliberately not claimed: catalog, ledger-prefix, role-definition
+and grant-key equality against the P003B2 baseline artifact, because that artifact is
+absent from this worktree. This is the same qualified claim P4 carried, narrowed.
+
+---
+
+## R. Remaining blockers, limitations and deployment prerequisites
+
+**Carried unchanged (§21 of the ratification):** P1–P4 bounded local closure; **F-22
+OPEN**; **F-11 PARTIAL** (and its reproduction suite is now stale — §P.1); **ML-08
+unresolved**; **WP-04C1A/B** pending separate implementation authorization; **F-21d,
+F-32, F-38, F-46 OPEN**; **R-07 unresolved** (WP-04F1); **R-04** resolved at the
+client-attributable boundary, configuration class by design; **O-2 / R-1 OPEN and
+deployment-blocking**; zero-value renewal assigned to **WP-04E**; **D-1/D-2/D-3**
+unresolved; **external provider refunds BLOCKED**; PT and inventory-wide monetary
+remediation deferred; **WP-04D historical chain of custody UNVERIFIED**; **gateway
+expansion BLOCKED**; **WP-04 OPEN**; **pilot NO-GO**; **production NO-GO**.
+
+**New, from this package:**
+
+1. **No frontend consumer exists** for the three reporting paths, so the ratified
+   consumer-display requirements ("separate known-currency totals displayed correctly",
+   "unknown-currency exclusions clearly disclosed") are proven at the JSON contract and
+   not in any UI. Any future consumer must handle `null` scalars and render
+   `currency_totals`. This is a consumer-integration prerequisite, not a defect.
+2. **Server-first, unversioned rollout only** (§C.1). There is no version negotiation and
+   no flag; a server-only rollout is supported, a client-first one is not.
+3. **`MembershipPlan.currency` still uses an `@IsIn` allowlist** rather than the lexical
+   rule. That is the pre-existing public plan contract (CUR-11 compatible) and is
+   deliberately untouched; it also means an invoice's inherited currency can only ever be
+   one of eight upper-case codes through the API, which is why B1 is safe. A plan row
+   inserted directly with a non-conformant currency would surface `23514` at invoice time
+   — the smallest further decision, if ever needed, is to validate that column.
+4. **Legacy non-conformant rows cannot be fabricated or exercised** on a fresh replay:
+   `NOT VALID` semantics (no historical validation, full enforcement on new writes) are
+   therefore asserted structurally in the migration spec and behaviourally on new writes,
+   not against a synthetic legacy row.
+5. **The frozen freeze-marker verifications are N/A** (§E.4): no marker was introduced,
+   so §13's initialization/monotonicity/rollback marker checks are not applicable.
+6. **Additional organization-row blocking** is introduced by the shared lock (§E.5, last
+   row of the table): an organization-table write now conflicts with an in-flight
+   monetary writer for the same organization, where previously only `FOR KEY SHARE` was
+   held. Measured as additional *blocking* only, with no observed deadlock.
+7. **Permission-catalog equivalence** stays qualified (§Q).
+8. **The protected-worktree aggregate digest `460725ca…` was NOT reproduced** (§T.2).
+
+---
+
+## S. Bounded closure recommendation
+
+**Recommend bounded P5 closure WITH TWO RATIFIED IMPLEMENTATION FACETS NOW DELIVERED
+AND ONE GATE NOT FULLY GREEN.** Specifically:
+
+| Ratified requirement | Result |
+| --- | --- |
+| P5-D1 currency-aware reporting | **implemented and verified** on real PostgreSQL through the real controllers; the reproduced misleading result is measurably corrected (§M) |
+| P5-D2 currency validation + error surface | **implemented**: DTO 400 surface, then two `NOT VALID` CHECKs, enforced on new writes and proven not to refuse a supported writer |
+| P5-D3 database immutability + freeze | **implemented**: B3 and B8 triggers plus shared-lock coordination on all five history boundaries; both race orderings, rollback and counter-lock compatibility verified on real connections |
+| P5-D4 R-04 classification | **retained and re-confirmed**; no change |
+| P5-D5 zero-value renewal | **confirmed deferred** to WP-04E; untouched |
+| Reporting acceptance corpus | 14/14 executed and passed |
+| Database-backstop acceptance | 20/20 executed and passed |
+| Compiled HTTP gate | **147 passed, 0 failed, 0 skipped** |
+| Full hermetic suite | **1916 passed, 0 failed** |
+| Gated integration inventory | 391 passed, **9 pre-existing failures proven not to be P5b regressions** |
+| Migration preservation | 62 accepted migrations untouched; two additive migrations; upgrade ≡ fresh replay |
+| Historical preservation | zero rows rewritten, zero denominations invented, `sum(total_amount)` and `sum(payments)` unchanged across the upgrade |
+
+**What is NOT closed:** the nine pre-existing gated failures (all outside P5b's scope,
+each named with its evidence), the frontend-consumer obligation, the qualified
+permission-catalog claim, and every standing item in §R. **Pilot stays NO-GO. Production
+stays NO-GO. WP-04 stays OPEN. Gateway expansion stays BLOCKED.** No push, merge or
+deployment was performed.
+
