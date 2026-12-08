@@ -1,0 +1,18 @@
+PASS src/finance/services/provider-currency.integration.spec.ts (31.092 s)
+  WP-04C2-P4 provider currency and amount on PostgreSQL
+    ✓ charges in the invoice currency and exact minor units, not the organization currency (622 ms)
+    ✓ reads the authoritative currency at charge time, not once at creation (628 ms)
+    ✓ refuses an unknown historical currency: no request, no settlement, no success event (445 ms)
+    ✓ refuses a deferred zero-decimal currency instead of sending x100 (787 ms)
+    ✓ refuses an amount above the documented provider ceiling (1437 ms)
+    ✓ scopes the currency lookup to the payment organization (880 ms)
+    ✓ charges the supported currency that the organization itself uses (1020 ms)
+    ✓ leaves manual settlement entirely on the desk: no provider request at all (405 ms)
+    ✓ preserves invoice payment replay and its idempotency key (358 ms)
+    ✓ keeps the transaction currency authoritative when the setting disagrees (370 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        32.175 s
+Ran all test suites matching /provider-currency\.integration\.spec\.ts$/i.

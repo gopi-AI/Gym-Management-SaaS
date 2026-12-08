@@ -178,7 +178,8 @@ separate from `gym-postgres`, `wp04c2p4-pg` and the host cluster) and Redis
 `wp04c2p5v1-redis` (`127.0.0.1:56390`, index 6). One 64-migration template
 (`p5v1_template`, `typeorm_migrations = 64`, last two = the two P5b migrations) was
 migrated once from zero and cloned per stage. Runner `/tmp/p5v1/run-stages.sh`; ledger
-`raw/stage-ledger.txt`; 22 per-stage logs `raw/<stage>.log`. One
+`raw/stage-ledger.txt`; 22 per-stage logs `raw/<stage>.log.txt` (the `.txt` suffix is
+required: `.gitignore:18` ignores `*.log`, so a plainly named log would not be retained). One
 `npx jest --runInBand --testPathPattern …` per stage, no two stages sharing a live
 database.
 
