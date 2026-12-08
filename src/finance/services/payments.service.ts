@@ -332,6 +332,40 @@ export class PaymentsService {
     return payment;
   }
 
+  /**
+   * WP-04C2-P4 — the authoritative currency of the transaction being collected.
+   *
+   * A payment has no currency column (CUR-02: it inherits through the invoice
+   * foreign key), so the denomination comes from the immutable
+   * `FINANCE_INVOICES.currency` snapshot — the membership's `currency_at_signup`
+   * for a sale/renewal invoice, the organization's billing currency at creation
+   * for a standalone desk invoice. It is read here, at charge time, and NOT from
+   * `TENANCY_ORGANIZATIONS.currency`: a current setting must never re-denominate
+   * an established transaction (CUR-04/CUR-10), and the two can legitimately
+   * disagree for a legacy row.
+   *
+   * The read is tenant-scoped by the payment's own `organization_id` (taken from
+   * the row, never from a request), takes NO lock — the value is immutable and a
+   * network call must never hold a database lock — and selects the column
+   * explicitly because it is `select: false` in the entity.
+   *
+   * `null` means **currency unknown** and travels to the gateway as unknown; it is
+   * never substituted with the organization currency, a branch currency or a
+   * provider default.
+   */
+  private async resolveAuthoritativePaymentCurrency(payment: Payment): Promise<string | null> {
+    const row: { currency: string | null } | undefined = await this.dataSource
+      .createQueryBuilder()
+      .select('invoice.currency', 'currency')
+      .from('FINANCE_INVOICES', 'invoice')
+      .where('invoice.id = :invoiceId AND invoice.organization_id = :organizationId', {
+        invoiceId: payment.invoice_id,
+        organizationId: payment.organization_id,
+      })
+      .getRawOne();
+    return row?.currency ?? null;
+  }
+
   async process(id: string): Promise<Payment> {
     const organizationId = await this.resolveAuthorizedOrg();
     const payment = await this.paymentRepository.findOne({ where: { id, organization_id: organizationId } });
@@ -342,7 +376,10 @@ export class PaymentsService {
       throw new BadRequestException('NO_SAVED_PAYMENT_METHOD');
     }
     const gateway = this.paymentGateway ?? new (require('./payment-gateway.port').UnavailablePaymentGateway)();
-    const outcome = await gateway.charge(payment, savedPaymentMethod);
+    // WP-04C2-P4: the currency is the transaction's, resolved here and made
+    // explicit in the request; the adapter refuses if it cannot be established.
+    const currency = await this.resolveAuthoritativePaymentCurrency(payment);
+    const outcome = await gateway.charge({ payment, currency, paymentMethod: savedPaymentMethod });
     await this.applyRetryOutcome(payment.id, outcome, { maxAttempts: 1 });
     return this.paymentRepository.findOneOrFail({ where: { id, organization_id: organizationId } });
   }
@@ -382,7 +419,11 @@ export class PaymentsService {
       }, { maxAttempts, now });
     }
     const gateway = this.paymentGateway ?? new (require('./payment-gateway.port').UnavailablePaymentGateway)();
-    const outcome = await gateway.charge(current, savedPaymentMethod);
+    // WP-04C2-P4: same authoritative resolution on the worker path. `current` is
+    // the payment re-read from this payment's own organization, so the currency
+    // lookup is scoped by that organization and by nothing client-supplied.
+    const currency = await this.resolveAuthoritativePaymentCurrency(current);
+    const outcome = await gateway.charge({ payment: current, currency, paymentMethod: savedPaymentMethod });
     return this.applyRetryOutcome(current.id, outcome, { maxAttempts, now });
   }
 

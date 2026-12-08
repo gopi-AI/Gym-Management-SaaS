@@ -24,6 +24,25 @@ export interface PaymentAttemptOutcome {
 }
 
 /**
+ * WP-04C2-P4 — everything a provider charge needs, with the authoritative
+ * currency made explicit.
+ *
+ * `currency` is NOT read by the adapter from a setting, a literal or the payment
+ * row (a payment has no currency column): it is the caller's resolution of the
+ * immutable financial transaction, i.e. `FINANCE_INVOICES.currency` for the
+ * invoice this payment settles (CUR-02/CUR-04). It is required — not optional —
+ * so a call site cannot silently omit it and fall back to a default, and it is
+ * `null`-able so an unestablished historical currency travels to the adapter as
+ * "unknown" and is refused there instead of being guessed.
+ */
+export interface PaymentChargeRequest {
+  readonly payment: Payment;
+  /** Authoritative ISO-4217 code of the transaction being collected, or `null` when unknown. */
+  readonly currency: string | null;
+  readonly paymentMethod?: PaymentMethod;
+}
+
+/**
  * Payment provider seam.
  *
  * Phase 1 has no payment provider: money changes hands at the desk and is
@@ -38,8 +57,16 @@ export interface PaymentGatewayPort {
    * gateway that does not exist.
    */
   readonly isConfigured: boolean;
-  attempt(payment: Payment): Promise<PaymentAttemptOutcome>;
-  charge(payment: Payment, paymentMethod?: PaymentMethod): Promise<PaymentAttemptOutcome>;
+  attempt(request: PaymentChargeRequest): Promise<PaymentAttemptOutcome>;
+  charge(request: PaymentChargeRequest): Promise<PaymentAttemptOutcome>;
+  /**
+   * WP-04C2-P4: provider refunds are NOT constructed. A refund must address the
+   * provider object that was actually charged, and no durable column stores that
+   * identity (`FINANCE_PAYMENTS.transaction_id` is last-observed, nullable and
+   * overwritten on each attempt), while the refund's currency is only knowable
+   * from that original external transaction. Implementations therefore refuse
+   * rather than send a request built from an internal payment id.
+   */
   refund(refund: Refund): Promise<PaymentAttemptOutcome>;
 }
 
@@ -57,11 +84,11 @@ export const PAYMENT_GATEWAY = 'PAYMENT_GATEWAY';
 export class UnavailablePaymentGateway implements PaymentGatewayPort {
   readonly isConfigured = false;
 
-  async attempt(payment: Payment): Promise<PaymentAttemptOutcome> {
-    return this.charge(payment);
+  async attempt(request: PaymentChargeRequest): Promise<PaymentAttemptOutcome> {
+    return this.charge(request);
   }
 
-  async charge(_payment?: Payment): Promise<PaymentAttemptOutcome> {
+  async charge(_request?: PaymentChargeRequest): Promise<PaymentAttemptOutcome> {
     return {
       succeeded: false,
       failureReason: 'No payment gateway is configured for this deployment',

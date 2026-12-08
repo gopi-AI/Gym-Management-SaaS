@@ -87,7 +87,9 @@ describe('PaymentsService', () => {
         select: jest.fn().mockReturnThis(),
         from: jest.fn().mockReturnThis(),
         where: jest.fn().mockReturnThis(),
-        getRawOne: jest.fn().mockResolvedValue({ '?column?': 1 }),
+        // WP-04C2-P4: the authoritative-currency lookup reads
+        // `FINANCE_INVOICES.currency`; a normal invoice carries a real code.
+        getRawOne: jest.fn().mockResolvedValue({ currency: 'USD' }),
       })),
     };
 
@@ -180,13 +182,56 @@ describe('PaymentsService', () => {
         where: { id: pendingPayment.id, organization_id: orgId },
       });
       expect(mockPaymentMethodsService.getDefaultPaymentMethodForOrganization).toHaveBeenCalledWith(memberId, orgId);
-      expect(mockPaymentGateway.charge).toHaveBeenCalledWith(pendingPayment, expect.objectContaining({
-        stripe_customer_id: 'cus-1', stripe_payment_method_id: 'pm-1',
-      }));
+      // WP-04C2-P4: the provider request carries the authoritative currency the
+      // service resolved from the invoice, explicitly — not a literal and not an
+      // implicit second argument.
+      expect(mockPaymentGateway.charge).toHaveBeenCalledWith({
+        payment: pendingPayment,
+        currency: 'USD',
+        paymentMethod: expect.objectContaining({
+          stripe_customer_id: 'cus-1', stripe_payment_method_id: 'pm-1',
+        }),
+      });
+      // The currency lookup is tenant-scoped by the payment's own organization
+      // and reads the INVOICE, never the organization setting (CUR-04).
+      const builder = (mockDataSource.createQueryBuilder as jest.Mock).mock.results[0].value;
+      expect(builder.from).toHaveBeenCalledWith('FINANCE_INVOICES', 'invoice');
+      expect(builder.select).toHaveBeenCalledWith('invoice.currency', 'currency');
+      expect(builder.where).toHaveBeenCalledWith(
+        'invoice.id = :invoiceId AND invoice.organization_id = :organizationId',
+        { invoiceId, organizationId: orgId },
+      );
       expect(applySpy).toHaveBeenCalledWith(
         pendingPayment.id,
         expect.objectContaining({ succeeded: true, transactionId: 'renewal-txn' }),
         { maxAttempts: 1, now },
+      );
+    });
+
+    it('passes an unknown historical currency through as null instead of substituting a setting', async () => {
+      const pendingPayment = {
+        id: 'legacy-payment', organization_id: orgId, member_id: memberId,
+        invoice_id: invoiceId, amount: '65.00', status: PAYMENT_STATUS.PENDING,
+        retry_count: 0, next_retry_at: null,
+      } as Payment;
+      mockPaymentRepo.findOne.mockResolvedValue(pendingPayment);
+      mockDataSource.createQueryBuilder.mockImplementationOnce(() => ({
+        select: jest.fn().mockReturnThis(),
+        from: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        getRawOne: jest.fn().mockResolvedValue({ currency: null }),
+      }));
+      jest.spyOn(service, 'applyRetryOutcome').mockResolvedValue({
+        status: PAYMENT_STATUS.FAILED, retryCount: 1, exhausted: true,
+      });
+
+      await service.attemptWithSavedMethod(pendingPayment, new Date(), 1);
+
+      // CUR-10: an unestablished historical denomination is reported as unknown
+      // and refused by the adapter. `TENANCY_ORGANIZATIONS.currency` (mocked as
+      // USD on the tenant context) is never used as a fallback.
+      expect(mockPaymentGateway.charge).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: null }),
       );
     });
   });
