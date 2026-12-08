@@ -450,3 +450,83 @@ production NO-GO**.
 **Verification status:** the outstanding mandatory verification inventory for
 P3-V2 is recorded in `docs/evidence/wp04c2p3v2-20261208/`.
 
+
+## WP-04C2-P3 bounded closure acceptance and WP-04C2-P4 authorization — 8 December 2026
+
+The owner **accepted bounded local closure of WP-04C2-P3** (Currency Validation,
+Enforcement and Organization Currency Freeze) within the evidence boundaries
+recorded in `docs/evidence/wp04c2p3v2-20261208/`, and authorized
+**WP-04C2-P4 — Provider-Specific Currency and Amount Conversion**. This entry
+records the acceptance and the authorization; it changes no source code,
+migration, dependency, contract, permission or HTTP gate.
+
+**Accepted P3 results** (as reported in the P3-V2 package and accepted by the
+owner): backend unit suite 1797 passed / 0 failed; mandatory gated integration
+inventory 481 passed / 0 failed / 0 unexecuted; additional service-level
+acceptance 34/34; behavioural controls C1–C6 detected and restored; compiled HTTP
+gate 147 passed / 0 failed / 0 skipped; migration-loader 11/11; production
+permission-catalog assertions PASS; root
+typecheck, lint, contracts and backend builds PASS; all 62 accepted migrations
+preserved; matching before-state, after-cleanup and post-commit protected-worktree
+fingerprints. **P3 closure is application-layer closure, not database-level or
+deployment acceptance.**
+
+**G-1 and C** are accepted as **already recorded** above; they are not
+re-litigated and the P3 campaign is not repeated to record this acceptance.
+
+**OBS-1 — accepted narrowly.** A supported free membership that creates no
+financial transaction may retain its existing behaviour. This does **not**
+authorize incompatible invoice creation, paid renewal, financial relabelling or
+subsequent incompatible monetary activity.
+
+**OBS-2 — accepted.** The relevant coordination invariants are **freshness, lock
+ordering and transaction lifetime**, not blocking alone.
+
+**Evidence qualifications retained** (not upgraded by the acceptance): the
+permission-catalog assertions were executed through a scratch harness because the
+committed verifier is checkpoint-pinned, and its original assertions are
+preserved; the C-15 worker-path invariants are established by the committed,
+DB-gated `memberships-discount-renewal.integration.spec.ts`, with the approved
+HTTP coverage substitution preserved; the 34 additional acceptance cases and the
+behavioural controls have reproducible retained artifacts but are **temporary**
+harnesses, not permanent regression coverage; the test-identity reconciliation
+stands and overlapping executions are not double-counted. Missing evidence is
+resolved through **targeted verification only**.
+
+**P4 authorized scope.** Provider-specific currency selection and exact amount
+conversion for the existing provider operations: targeted provider adapter,
+payment writer and currency-source inspection; review of authoritative provider
+documentation and installed SDK contracts; provider capability and exact
+amount-conversion design; narrow internal provider-adapter and
+financial-request-construction changes; the directly related unit, integration
+and behavioural-control tests; isolated deterministic provider test doubles; owned
+isolated PostgreSQL and Redis resources; complete mandatory regression and
+compiled HTTP verification; local policy, design, implementation and evidence
+commits.
+
+**P4 prohibitions.** No access to real provider accounts, no real payment
+credentials, no actual external financial transactions; all provider verification
+uses controlled local test doubles or isolated fixtures. **No push, merge,
+deployment, production access or historical financial modification.** No new
+migration, no dependency change, no public contract or permission change, and no
+existing HTTP gate definition may be modified. **Gateway expansion remains
+BLOCKED.**
+
+**Binding policy for P4.** CUR-01…CUR-16 and the approved P1–P3 dispositions are
+unchanged. P4 implements provider currency and amount correctness only; it does
+**not** complete external settlement reconciliation (WP-04C3), payment identity
+redesign (WP-04C1A/B) or historical compatibility (P5).
+
+**Process order.** The approved policy/design checkpoint is committed **before**
+permanent source implementation, per the standing rule established by `C`.
+
+**Standing dispositions unchanged.** P1, P2 and P3 bounded local closure; F-22
+OPEN; F-11 PARTIAL; ML-08 unresolved; WP-04C1A deferred; F-21d, F-32, F-38 and
+F-46 OPEN; R-04 PARTIAL (assigned to P5); R-07 unresolved (assigned to WP-04F1);
+PT- and inventory-wide monetary remediation deferred; historical reporting and
+database backstops pending P5; external settlement reconciliation pending
+WP-04C3; WP-04D historical preservation chain of custody UNVERIFIED; gateway
+expansion BLOCKED; WP-04 overall OPEN; **pilot NO-GO; production NO-GO**.
+
+**Verification status:** recorded in `docs/evidence/wp04c2p4-20261208/`.
+

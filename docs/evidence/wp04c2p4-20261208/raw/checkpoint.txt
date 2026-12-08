@@ -1,0 +1,47 @@
+# WP-04C2-P4 starting checkpoint — measured 2026-12-08, before any modification
+
+$ git rev-parse HEAD
+b5a09bec512dc35b32e0b6bffa2e5536d6add5e2
+$ git rev-parse HEAD^{tree}
+17f211afff40707ff918a3506705a81cb7872e01
+$ git rev-parse --abbrev-ref HEAD
+integration/continuation-20261201
+$ git status --porcelain -uall | wc -l
+9   # measured BEFORE this package's own artifacts existed: 0 (see note below)
+$ git merge-base --is-ancestor 8589e5bd HEAD
+exit=0
+$ git rev-parse 8589e5bd^{tree}
+d57e27fed907dfacc217f3a4e1362428a451dfe3
+$ git rev-parse HEAD:src
+9c4bf21d94225512864ea2528fc7bb0538e8f9e9
+$ git diff --name-only 8589e5bd HEAD | grep -vc ^docs/
+0
+$ ls src/migrations/*.ts | wc -l
+62
+$ decimal.js (package.json)
+35:    "decimal.js": "10.6.0",
+$ HTTP gate definitions (node scripts/api-gate.js --list-checks | wc -l)
+147
+$ unique ids
+147
+$ sha256sum src/finance/finance.constants.ts
+28a113f6f3a06a6538063910cf3de62d0ee45561c8678271eed30b2b87c64572  src/finance/finance.constants.ts
+$ node -v; npm -v
+v24.20.0
+11.19.0
+
+NOTE: the worktree was clean (0 entries, 0 staged) at the start of this session.
+The 9 untracked/modified entries counted above are exactly this package documentation:
+  M docs/evidence/p003b1-permission-provisioning-20261204/owner-decisions.md
+  ?? docs/evidence/wp04c2p4-20261208/README.md
+  ?? docs/evidence/wp04c2p4-20261208/raw/{baseline-probe.ts.txt,baseline-provider-requests.json,
+     checkpoint.txt,http-definitions-now.txt,migration-hashes-62.txt,preservation-before.json,
+     preservation-method.py.txt}
+
+$ sha256sum of the raw artifacts
+7795d5cbee6076b067ef8cfc2a9def0db4c560b179363ab8630b832e5e90c5d4  baseline-probe.ts.txt
+67c7686ac372634b5bebfaec595a6b3fb633cb2a8aa721bbda80811695a6708b  baseline-provider-requests.json
+aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255  http-definitions-now.txt
+869db7213cc482632028d1ed04cc2edcf595ebad0fe6ca06534d30c337e2dc31  migration-hashes-62.txt
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  preservation-before.json
+70cf9c3a803ca072bdc4b3af9b3905364e51142d30d281b879e077614162df60  preservation-method.py.txt
