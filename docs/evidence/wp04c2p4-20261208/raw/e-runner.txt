@@ -1,0 +1,13 @@
+### START typecheck 2026-12-08T12:47:22+05:30
+### END typecheck EXIT=0
+### START lint 2026-12-08T12:47:43+05:30
+### END lint EXIT=1
+### START contracts 2026-12-08T12:47:59+05:30
+### END contracts EXIT=0
+### START build 2026-12-08T12:48:02+05:30
+### END build EXIT=0
+### START migration-loader 2026-12-08T12:48:16+05:30
+### END migration-loader EXIT=0 :: Tests:       11 passed, 11 total
+### START permission-catalog 2026-12-08T12:48:38+05:30
+### END permission-catalog EXIT=1
+### ALL E STEPS FINISHED 2026-12-08T12:48:38+05:30

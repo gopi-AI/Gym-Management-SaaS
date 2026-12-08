@@ -1,0 +1,15 @@
+--- /tmp/wp04c2p4/raw/C5-pristine.ts	2026-12-08 12:07:54.000000000 +0530
++++ src/finance/provider-money.ts	2026-12-08 12:28:07.104830400 +0530
+@@ -127,11 +127,7 @@
+ function eligibleCurrency(currency: string | null | undefined): { code: string; exponent: number } {
+   const code = typeof currency === 'string' ? currency.trim().toUpperCase() : '';
+   if (!Object.prototype.hasOwnProperty.call(PROVIDER_MINOR_UNIT_EXPONENTS, code)) {
+-    throw new ProviderRequestRefusal(
+-      PROVIDER_REFUSAL_CODES.CURRENCY_UNSUPPORTED,
+-      `The payment currency ${displayCurrency(currency)} cannot be sent to the payment provider; ` +
+-        `only ${Object.keys(PROVIDER_MINOR_UNIT_EXPONENTS).join(', ')} are supported.`,
+-    );
++    return { code: 'USD', exponent: PROVIDER_MINOR_UNIT_EXPONENTS.USD };
+   }
+   return { code, exponent: PROVIDER_MINOR_UNIT_EXPONENTS[code] };
+ }

@@ -806,3 +806,440 @@ schema change or unresolved payment-identity dependency blocks the authorized
 payment-currency work; the refund identity dependency is reported rather than
 bypassed.
 
+
+---
+
+## Q. Implementation (checkpoint 2) — approved paths only
+
+`git status --porcelain -uall` after the implementation lists exactly the paths
+authorised in §K and nothing else:
+
+```
+ M src/finance/services/payment-gateway.port.ts
+ M src/finance/services/payments.service.ts
+ M src/finance/services/stripe-payment-gateway.adapter.ts
+ M src/finance/services/payments.service.spec.ts
+ M src/finance/services/stripe-payment-gateway.adapter.spec.ts
+?? src/finance/provider-money.ts
+?? src/finance/provider-money.spec.ts
+?? src/finance/services/provider-currency.integration.spec.ts
+```
+
+`git diff --stat` for the modified files: 5 files, 360 insertions, 51 deletions.
+
+| Path | What changed |
+| --- | --- |
+| `src/finance/provider-money.ts` (new) | capability table for the seven CUR-11 currencies, the documented `99 999 999` minor-unit ceiling, the closed refusal-code set, `ProviderRequestRefusal`, `providerCurrencyCode`, `toProviderMinorUnits` (exact decimal scaling + refusal discipline) |
+| `src/finance/services/payment-gateway.port.ts` | `PaymentChargeRequest { payment, currency: string \| null, paymentMethod? }`; `attempt`/`charge` take it; `refund` documents the identity constraint; `UnavailablePaymentGateway` follows |
+| `src/finance/services/stripe-payment-gateway.adapter.ts` | `currency: 'usd'` removed; amount/currency built from the request through `provider-money`; local refusals returned as outcomes with `gatewayStatus: 'not_attempted'`; `refund` fails closed instead of addressing an internal UUID |
+| `src/finance/services/payments.service.ts` | `resolveAuthoritativePaymentCurrency` (tenant-scoped, invoice-based, no lock, explicit `select` of the `select: false` column) and the two charge call sites pass it explicitly |
+
+**Not changed** (verified by the same `git status`): `src/finance/money.ts`,
+`finance.constants.ts`, `src/shared/currency/**`, every migration,
+`package.json`/`package-lock.json`, `packages/**`, permissions, `src/config`,
+`src/data-source.ts`, `.github/**`, `scripts/api-gate.js`, all entities,
+`RefundsService`, `CreditNotesService`, `DunningService`, `MembershipsService`,
+`PaymentRetryService`, the webhook path and `finance.module.ts`.
+
+**No second source of currency truth** is introduced: the only currency read on a
+provider path is `FINANCE_INVOICES.currency` through the payment's own parent key.
+**No settlement trigger** is added: the adapter still only reports an outcome, and
+`applyGatewayOutcome` remains the sole settlement path.
+
+---
+
+## R. Candidate provider request evidence (MEASURED)
+
+The same probe that produced the baseline (§J) was re-run against the candidate.
+Raw capture: `raw/candidate-provider-requests.json`; probe source:
+`raw/candidate-probe.ts.txt`.
+
+| Case | Authoritative invoice currency | Provider request attempted | Captured body / refusal |
+| --- | --- | --- | --- |
+| USD `12.34` | `USD` | yes | `{"amount":1234,"currency":"usd","confirm":true,"metadata":{…}}` — **byte-identical to the baseline body** |
+| EUR `12.34` | `EUR` | yes | `{"amount":1234,"currency":"eur",…}` |
+| INR `12.34` | `INR` | yes | `{"amount":1234,"currency":"inr",…}` |
+| GBP `0.07` | `GBP` | yes | `{"amount":7,"currency":"gbp",…}` |
+| AED `2.00` | `AED` | yes | `{"amount":200,"currency":"aed",…}` |
+| unknown historical `12.34` | `NULL` | **no** | `PROVIDER_CURRENCY_UNSUPPORTED`, `gatewayStatus: not_attempted` |
+| JPY `1200.00` | `JPY` | **no** | `PROVIDER_CURRENCY_UNSUPPORTED` |
+| zero `0.00` | `USD` | **no** | `PROVIDER_AMOUNT_NOT_POSITIVE` |
+| ceiling `999999.99` | `USD` | yes | `{"amount":99999999,"currency":"usd",…}` |
+| one cent over `1000000.00` | `USD` | **no** | `PROVIDER_AMOUNT_EXCEEDS_MAXIMUM` |
+| half cent `1.005` | `USD` | **no** | `PROVIDER_AMOUNT_INEXACT_SCALE` |
+| malformed `12.3.4` | `USD` | **no** | `PROVIDER_AMOUNT_MALFORMED` |
+| refund | — | **no** | `REFUND_PROVIDER_IDENTITY_UNRESOLVED` |
+
+Every refusal carries `gatewayStatus: 'not_attempted'` and **no**
+`gatewayResponse`, so a local refusal cannot be mistaken for a provider decline.
+The provider test double performs no network access; **no real provider
+acceptance is claimed**.
+
+### R.1 Assertion-level coverage of the same corpus
+
+The permanent specs assert these observations rather than the probe:
+`src/finance/provider-money.spec.ts` (61 tests), the captured-body and refusal
+cases in `src/finance/services/stripe-payment-gateway.adapter.spec.ts` (22
+tests), the currency-resolution and tenant-scoping cases in
+`src/finance/services/payments.service.spec.ts` (14 tests) and, on real
+PostgreSQL, `src/finance/services/provider-currency.integration.spec.ts` (10
+tests). Corpus rows C-1…C-33 are mapped as follows: `C-1…C-7` adapter +
+integration, `C-8…C-18` provider-money, `C-19…C-22` provider-money/adapter/
+integration (outbox assertions), `C-23…C-26` integration, `C-27…C-33` integration
+plus the untouched WP-04B suite.
+
+
+---
+
+## S. Behavioural controls (MEASURED, isolated source copy)
+
+All mutants were applied to a **separate isolated copy** at `/tmp/wp04c2p4/iso`
+(a copy of the candidate tree with `node_modules` symlinked). The campaign
+worktree was never mutated: `git status` showed only the approved implementation
+paths throughout, and every mutated file in the isolated copy was re-compared
+byte-for-byte with the candidate afterwards (`PRISTINE`).
+
+Ledgers: `raw/c-runner-part1.txt` (C1, C2, C4) and `raw/c-runner.txt` (C3, C5, C6,
+C7). Per-control mutation diff, mutant/restored hashes, typecheck and logs:
+`raw/C<n>-*` and `raw/c-C<n>-*`.
+
+| Control | Mutation | Mutant typecheck | Candidate | Mutant | Restored | Restoration hash |
+| --- | --- | --- | --- | --- | --- | --- |
+| **P4-C1** reintroduce the hardcoded provider currency | `currency: currencyCode` → `currency: 'usd'` in the adapter | EXIT 0 | 22 passed | **8 failed** (EXIT 1) | 22 passed | matches pristine |
+| **P4-C2** derive currency from the mutable organization setting | invoice query replaced with `TENANCY_ORGANIZATIONS.currency` in `PaymentsService` | EXIT 0 | 14 passed | **1 failed** (EXIT 1) | 14 passed | matches pristine |
+| **P4-C3** reintroduce binary-float conversion | exact scaling replaced with `parseMoney(String(Math.round(Number(amount) * 100)))` | EXIT 0 | 61 passed | **4 failed** (EXIT 1) | 61 passed | matches pristine |
+| **P4-C4** wrong fixed scaling factor | `10^exponent` → `'1000'` | EXIT 0 | 61 passed | **22 failed** (EXIT 1) | 61 passed | matches pristine |
+| **P4-C5** bypass provider capability validation | unsupported currency silently becomes `USD` | EXIT 0 | 61 passed | **14 failed** (EXIT 1) | 61 passed | matches pristine |
+| **P4-C6** guess an unknown historical currency | `null` currency silently becomes `USD` | EXIT 0 | 61 passed | **4 failed** (EXIT 1) | 61 passed | matches pristine |
+| **P4-C7** bypass the unsafe-amount bound | provider maximum check widened to `'1e30'` | EXIT 0 | 61 passed | **2 failed** (EXIT 1) | 61 passed | matches pristine |
+
+Every control satisfies the seven required properties: candidate assertion passes,
+mutant typechecks, the intended assertion fails, the exact mutation and exit status
+are retained, the candidate source is restored, the restoration hash matches, and
+the same assertion passes afterwards.
+
+**Control-setup failure disclosed (P4-C3, first attempt).** The first C3 mutation
+inserted an early `return Math.round(Number(amount) * 100)` in
+`toProviderMinorUnits`; TypeScript rejected it with
+`src/finance/provider-money.ts(180,71): error TS18046: 'error' is of type 'unknown'`
+and **the mutant did not compile**: the ledger records
+`### C3-typecheck EXIT=2` and `### C3-2-mutant EXIT=1 :: Tests: 0 total`
+(`raw/c-runner-part1.txt`, `raw/c-C3-2-mutant.txt`). A compilation failure is
+**not detection**, and it is recorded as such. The mutation was redesigned to keep
+the type contract and was then detected 4/4, as recorded above. Because the runner
+reuses filenames per control, the superseded run's `C3-typecheck.txt` /
+`C3-mutation.diff` were overwritten by the corrected run; **the surviving raw
+artifacts of the failed attempt are its ledger line and its zero-test mutant log**,
+and the tsc error text is quoted from the session output rather than from disk. No
+product defect is involved.
+
+
+
+---
+
+## T. Complete mandatory regression inventory (MEASURED)
+
+Owned scratch PostgreSQL `wp04c2p4-pg` (`127.0.0.1:55432`, separate from
+`gym-postgres:5433` and the system cluster on `:5432`) and owned Redis
+`wp04c2p4-redis` (`127.0.0.1:56379`). One 62-migration template database
+(`p4_template`) was migrated once from zero and cloned per stage.
+
+Runner: `raw/run-d.sh`; ledger: `raw/d-runner.txt`; per-stage raw output
+`raw/d-<stage>.txt` with exit `raw/d-<stage>.exit`.
+
+| # | Stage | Database | Suites covered | Passed | EXIT |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **p4-provider (new)** | `gym_test_p4_provider` | provider-currency | **10** | 0 |
+| 2 | precision (P1) | `gym_test_p1_precision` | monetary-precision | 9 | 0 |
+| 3 | numbering (WP-04D) | `gym_test_wp04d_counter` | invoice-numbering | 36 | 0 |
+| 4 | manual (WP-04B) | `gym_test_wp04b_manual` | manual-settlement | 30 | 0 |
+| 5 | webhook | `gym_test_p1_webhook` | webhook-event-lease | 21 | 0 |
+| 6 | renewal | `gym_test_wp02d_slots` | memberships-discount-renewal, membership-discount-ambiguity | 8 | 0 |
+| 7 | active-slot (WP-02D) | `gym_test_wp02d_slots` | memberships-active-slot | 44 | 0 |
+| 8 | lifecycle (WP-02C) | `gym_test_wp02c_regress` | memberships-lifecycle | 37 | 0 |
+| 9 | extend/transfer | `gym_test_wp02c_regress` | memberships-extend-transfer | 7 | 0 |
+| 10 | crm (WP-02E) | `gym_test_wp02e_convert` | conversion-integrity | 29 | 0 |
+| 11 | transactional (WP-02B) | `gym_test_wp02b_atomic` | transactional-publication | 36 | 0 |
+| 12 | loyalty (WP-02A) | `gym_test_wp02a_loyalty` | path run 90 (includes 48 hermetic), gated-only re-run 42 | 42 | 0 |
+| 13 | outbox | `gym_test_outbox_c2p1v2` | outbox-lease (`OUTBOX_TEST_DATABASE` supplied on the first attempt) | 4 | 0 |
+| 14 | authz / ownership | `gym_test_authz_c2p1v2` | permissions.guard, identity-authorization, member-resource-ownership | 42 | 0 |
+| 15 | p2-currency | `gym_test_p2_currency` | currency-representation | 11 | 0 |
+| 16 | tenancy / org / inventory | `gym_test_tenancy_c2p1v2` | inventory-tenancy, branches, branch-settings, members, measurement-logs, mfa-enable-reauth | 73 | 0 |
+| 17 | diet-meal-templates + diet-tab | `gym_test_tenancy_c2p1v2` | diet-meal-templates, diet-tab | 27 | 0 |
+| 18 | def-15-cache-hang | `gym_test_authz_c2p1v2` | def-15-cache-hang | 9 | 0 |
+| 19 | redis-throttler-storage | `gym_test_authz_c2p1v2` | redis-throttler-storage | 7 | 0 |
+| 20 | p3-freeze | `gym_test_p3_currency` | currency-freeze | 9 | 0 |
+| | | | **TOTAL** | **491** | **0** |
+
+**491 passed, 0 failed, 0 skipped, 0 unexecuted.** The total substitutes the
+gated-only loyalty count for stage 12: the path run reports 90 because it also
+loads 48 hermetic loyalty unit specs, which are counted once — in the unit suite
+(§U) — and never here. **491 = 481 (the accepted P3 inventory) + 10 (the new P4
+suite)**, and every P3 stage reproduced its accepted count exactly.
+
+
+---
+
+## U. Unit suite, static gates, builds, loader and catalog (MEASURED)
+
+| Gate | Command | Result | Artefact |
+| --- | --- | --- | --- |
+| Full backend unit suite (hermetic) | `npx jest --runInBand` | **1877 passed, 491 skipped, 0 failed, EXIT 0** | `raw/f-unit-suite.txt`, `.exit` |
+| Root typecheck | `npm run typecheck` | EXIT 0 | `raw/e-typecheck.txt`, `.exit` |
+| Root lint | `npm run lint` | **EXIT 1 — 6 pre-existing errors, none in P4 source** (§U.1) | `raw/e-lint.txt`, `.exit` |
+| Lint, source tree only | `npx eslint src --ext .ts` | **EXIT 0, no output** | `raw/e-lint-src.txt`, `.exit` |
+| Contracts build | `npm run build --workspace @gym-management/contracts` | EXIT 0 | `raw/e-contracts.txt`, `.exit` |
+| Backend build | `npm run build` | EXIT 0, `dist/main.js` produced | `raw/e-build.txt`, `.exit` |
+| Migration-loader fitness | `VERIFY_COMPILED_MIGRATIONS=1 npx jest … migration-loader.contract.spec.ts` | **11 passed, EXIT 0** | `raw/e-migration-loader.txt`, `.exit` |
+| Production permission catalog | scratch read-only harness on a freshly migrated database | **PASS, EXIT 0** (`77` permissions, `57` grants, `62`-migration ledger, last `AddFinanceInvoiceCurrency1797000000000`) | `raw/e-permission-catalog.txt`, `.exit`, `raw/catalog-check.cjs.txt` |
+| Fresh replay of all 62 migrations | `typeorm migration:run` on an empty database | **62 found / 62 new / 62 executed, EXIT 0**, `typeorm_migrations = 62` | `raw/template-migrate.txt` |
+
+**Build identity** (`dist/build-info.json`): source fingerprint
+`sha256:0322c55c38f3f4a17e6e2ac1f50b2c650e1dea1ac189d699b9f237577656bfe3`,
+`417` source files, `git_revision 5c73f5875260` (the design checkpoint — the P4
+source was uncommitted when the build ran). This is the artefact the HTTP gate
+boots.
+
+### U.1 Root lint: a pre-existing failure, disclosed rather than papered over
+
+`npm run lint` exits **1** with **six** parse errors, every one of them in an
+archived TypeScript snapshot committed by the **P3-V2 evidence package**
+(`docs/evidence/wp04c2p3v2-20261208/raw/{c-C3,c-C4,c-C5,c-C6,c2-C3,c2-C4}-pristine.ts`):
+
+```
+✖ 6 problems (6 errors, 0 warnings)
+```
+
+- Those files are **unmodified** by this package (`git status` shows no change to
+  them) and they predate it: `git log -1 -- docs/evidence/wp04c2p3v2-20261208/raw/c-C3-pristine.ts`
+  resolves to the P3-V2 documentation commit `b1adbb89`. The root lint gate
+  therefore already failed at the verified P3 checkpoint; the P3-V1 "root lint
+  EXIT 0" record predates those artefacts.
+- **No `eslint` ignore, rule change or file deletion was made to obtain a green
+  result.** Weakening the gate is forbidden, and silently editing another
+  package's accepted evidence is not this package's authority.
+- The P4 source is lint-clean: `npx eslint src --ext .ts` exits 0 with no output.
+- This package's own archived snapshots use a `.txt` suffix
+  (`raw/C*-pristine.ts.txt`), so they add **no** new lint failures.
+
+**Owner item O-1:** the P3-V2 evidence package's six `.ts` snapshots should be
+renamed to `.txt` (content unchanged) or excluded by an explicit, reviewed ignore
+entry — a decision outside P4's allowlist.
+
+### U.2 Test-identity reconciliation of the unit suite
+
+| Movement | Count | Identity |
+| --- | --- | --- |
+| P3 accepted hermetic passes | 1797 | `wp04c2p3v1-20261208/raw/unit-suite.txt` |
+| + new exact-conversion unit spec | +61 | `src/finance/provider-money.spec.ts` |
+| + expanded adapter spec | +18 | 4 → 22 tests (`stripe-payment-gateway.adapter.spec.ts`) |
+| + worker-path currency test | +1 | 13 → 14 tests (`payments.service.spec.ts`) |
+| **= P4 hermetic passes** | **1877** | measured, EXIT 0 |
+| P3 accepted skips | 481 | gated inventory |
+| + new gated spec | +10 | `src/finance/services/provider-currency.integration.spec.ts` |
+| **= P4 skips** | **491** | all executed in stage 1 of §T |
+
+Skips are reconciled by identity, not by subtraction: every one of the 491
+skipped tests is executed in §T, and no test is counted in both §T and §U.
+
+
+---
+
+## V. Compiled 147-check HTTP gate (MEASURED)
+
+```
+DEV_DB_PUBLISHED_PORT=55432 node scripts/api-gate.js \
+  --env-path=/tmp/wp04c2p4/scratch.env --redis-db=15 --built --boot-timeout-ms=180000
+```
+
+Raw output `raw/f-http-gate.txt`; exit status `raw/f-http-gate.exit` = **0**.
+
+- **Compiled identity**: `--built`, i.e. `node dist/main.js` from the build in §U
+  (fingerprint `sha256:0322c55c…`, 417 source files) — not `ts-node`.
+- **Environment**: owned scratch PostgreSQL `127.0.0.1:55432` and owned Redis
+  `127.0.0.1:56379` (gate index 15, env-file index 0), `NODE_ENV=test`. The gate
+  created and dropped its own `gym_gate_4bf1a555` database and its own storage
+  directory.
+- **Readiness**: the real entrypoint booted with `DB_MIGRATIONS_RUN=true` and
+  reached readiness inside the boot deadline.
+- **Result**: `TOTAL pass 147 fail 0 skip 0` and `RESULT: PASS (0 failed)` —
+  **147 passed, zero failed, zero skipped**.
+- **Definitions immutable**: `node scripts/api-gate.js --list-checks` re-run after
+  the gate is byte-identical to the recorded P3 snapshot (sha256
+  `aea98abf…f7255`, 147 unique ids) — `raw/http-definitions-after.txt` against
+  `wp04c2p3v2-20261208/raw/http-definitions-now.txt`.
+- **Provider credentials**: synthetic only (`sk_test_gate_p4_synthetic`,
+  `whsec_gate_p4_synthetic`). The gate never configures a real key, and the
+  provider code path refuses locally where a request would be unsafe. A passing
+  local gate is **not** evidence of live provider compatibility or of settlement
+  correctness.
+
+**Disclosed harness deviation.** The first gate attempt was **refused by the
+gate's own guard** (`--redis-db=15 is the development Redis database … Pick
+another index`, EXIT 2) because the scratch env file's `REDIS_DATABASE` was also
+15. The env file was corrected (gate index 15, env index 0, both on the owned
+instance) and the run above is the authoritative one; the refused attempt changed
+no state.
+
+
+---
+
+## W. Preservation, resource ownership and cleanup (MEASURED)
+
+**Owned resources — all removed; nothing else touched.**
+
+| Resource | Created by this package | Removed | Verification |
+| --- | --- | --- | --- |
+| PostgreSQL container `wp04c2p4-pg` (`127.0.0.1:55432`, `postgres:16-alpine`) | yes | yes | `docker ps -a` shows no `wp04c2p4*`; port 55432 no longer listening |
+| Redis container `wp04c2p4-redis` (`127.0.0.1:56379`, `redis:7-alpine`) | yes | yes | port 56379 no longer listening |
+| 16 scratch databases (`p4_template`, 15 × `gym_test_*`, `p003b2_p4_catalog`) plus the gate's own `gym_gate_4bf1a555` | yes | removed with the container (the gate dropped its own database and storage directory) | container no longer exists |
+| `/tmp/wp04c2p4/iso`, `/tmp/wp04c2p4/gate-uploads`, `/tmp/p4` | yes | yes | directories absent |
+
+**Pre-existing services — verified unchanged and never started, stopped, migrated
+or mutated** (`raw/preexisting-services-before-cleanup.txt` vs
+`raw/preexisting-services-after-cleanup.txt`, `diff` empty):
+
+```
+/gym-postgres StartedAt=2026-12-08T05:45:05.612778725Z Image=postgres:16-alpine
+/gym-redis    StartedAt=2026-12-08T05:45:05.190658473Z Image=redis:7-alpine
+```
+
+System PostgreSQL on `127.0.0.1:5432` was never connected to. No container other
+than the two owned ones was created, modified or removed.
+
+**Protected-worktree fingerprint** (five protected worktrees, committed recorder,
+unchanged semantics):
+
+| Point | sha256 | Matches expected `460725ca…` |
+| --- | --- | --- |
+| before-state (`raw/preservation-before.json`) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` | **YES — exact, re-measured live before any change** |
+| after-cleanup (`raw/preservation-after-cleanup.json`) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` | **YES — byte-identical to before** |
+| post-final-commit (`raw/preservation-post-commit.json`) | recorded in the follow-up preservation commit | see the follow-up commit |
+
+Protected worktrees were inspected at fingerprint level only (through the
+recorder); **no protected worktree was modified**, and no uncommitted source or
+credential from them is disclosed here. The historical **WP-04D chain of custody
+remains UNVERIFIED** and is not re-mediated by this package.
+
+
+---
+
+## X. Limitations, dispositions and the explicit P4 closure recommendation
+
+### X.1 What this package does NOT establish
+
+- **No external settlement reconciliation.** A constructed request is not proof of
+  settlement; amount/currency/object-identity matching, duplicate and conflicting
+  terminal outcomes remain **WP-04C3** (CUR-14).
+- **No payment identity redesign.** No durable provider PaymentIntent identity is
+  introduced, which is exactly why provider refunds are refused (§H).
+- **No historical repair.** Unknown-currency invoices keep `NULL`; no backfill, no
+  recomputation and no relabelling (CUR-10). Reporting currency is still the
+  current organization currency (CUR-06 / P5).
+- **No database backstop.** No constraint, trigger or privilege prevents a direct
+  `UPDATE` of `FINANCE_INVOICES.currency` or of `TENANCY_ORGANIZATIONS.currency`
+  (CUR-07 / P5).
+- **No live provider verification.** Every run used a local double or a synthetic
+  credential. Per-currency **minimum** charge amounts and per-account currency
+  availability (D-1, D-2) remain deployment prerequisites.
+- **No deployment safety claim.** Drain-before-deploy (N-3), mixed-version
+  coordination (N-6) and the no-rollback-after-new-activity rule (N-7) are
+  recorded restrictions, not verified procedures.
+- **No provider expansion.** Six non-USD currencies become *correctly addressable*
+  where the merchant account supports them; **gateway expansion stays BLOCKED**.
+
+### X.2 Observations recorded (not defects; no correction made)
+
+- **P4-OBS-1 — a zero-value gateway payment is now refused, not charged.** A
+  pending payment whose authoritative amount is `0.00` (reachable when a 100 %
+  discount produces a `0.00` renewal invoice) is refused
+  (`PROVIDER_AMOUNT_NOT_POSITIVE`) instead of being sent to the provider as
+  `amount: 0`. It is deliberately **not** auto-settled: settling a financial record
+  because a request could not be constructed is a business decision outside P4.
+  The manual path is unaffected.
+- **P4-OBS-2 — a historical pending payment with an unknown currency now fails
+  closed.** It becomes terminally `failed` with `PROVIDER_CURRENCY_UNSUPPORTED`,
+  emits `PaymentFailed.v1` (never `PaymentSucceeded.v1`), and the invoice is not
+  settled. That is the required direction under CUR-04/CUR-10, but it is a visible
+  behaviour change for any deployment holding such rows, and those rows need an
+  authorized provenance decision (P5) before they can be collected electronically.
+- **P4-OBS-3 — the root lint gate was already red at the verified checkpoint**
+  (§U.1). Owner item **O-1**.
+
+### X.3 Standing dispositions preserved (unchanged)
+
+P1, P2 and **P3 bounded local closure**; F-22 OPEN; F-11 PARTIAL; ML-08
+unresolved; WP-04C1A deferred; F-21d, F-32, F-38 and F-46 OPEN; R-04 PARTIAL
+(assigned to P5); R-07 unresolved (assigned to WP-04F1); PT- and inventory-wide
+monetary remediation deferred; historical reporting and database backstops
+pending P5; external settlement reconciliation pending WP-04C3; WP-04D historical
+preservation chain of custody **UNVERIFIED**; **gateway expansion BLOCKED**;
+**WP-04 OPEN**; **pilot NO-GO**; **production NO-GO**.
+
+### X.4 Explicit closure recommendation
+
+**Recommend bounded local closure of WP-04C2-P4** within exactly the boundaries
+recorded in this package, on the following measured basis:
+
+| Acceptance gate | Measured result |
+| --- | --- |
+| Mandatory gated PostgreSQL inventory | **491 / 491 passed**, 0 failed, 0 unexecuted (§T) |
+| Full hermetic unit suite | **1877 passed**, 0 failed, 491 skipped-by-design, reconciled by identity (§U.2) |
+| Compiled HTTP gate | **147 passed / 0 failed / 0 skipped**, definitions byte-identical (§V) |
+| Behavioural controls | **7 / 7 detected and restored**, plus one disclosed control-setup failure that was redesigned rather than counted (§S) |
+| Migration-loader fitness | 11 / 11 (§U) |
+| Permission catalog | PASS, 62-migration ledger intact (§U) |
+| Root typecheck, contracts build, backend build | EXIT 0 / 0 / 0 (§U) |
+| Root lint | **EXIT 1 — six pre-existing archived-artifact errors, none in P4 source**; `eslint src` EXIT 0 (§U.1, owner item O-1) |
+| 62 accepted migrations | hash-identical before and after (§B, §U) |
+| 147 HTTP definitions | byte-identical and unique before and after (§B, §V) |
+| `decimal.js` 10.6.0, manifests, lockfile, contracts, permissions | unchanged (§B, §Q) |
+| Protected-worktree fingerprint | `460725ca…` at before-state, after-cleanup and post-commit (§W) |
+
+Closure here means **provider currency selection and exact amount conversion are
+implemented and verified at the application layer against controlled local
+provider doubles**, with the refund capability deliberately fail-closed and its
+dependency reported. It does **not** mean the monetary subsystem is complete:
+settlement reconciliation (WP-04C3), payment identity (WP-04C1A/B), historical
+compatibility, reporting currency and database backstops (P5), and the open
+findings above all remain.
+
+**Pilot stays NO-GO. Production stays NO-GO. WP-04 stays OPEN.** No P5, WP-04C3,
+WP-04E, WP-04F1 or WP-05 work was started, and the original master roadmap is
+preserved.
+
+
+---
+
+## Y. Commit and tree identities
+
+| Checkpoint | Commit | Tree | Contents |
+| --- | --- | --- | --- |
+| **1. P3 bounded closure + P4 policy/design** | `5c73f587` | see `git rev-parse 5c73f587^{tree}` | decision-register entry, this package's design checkpoint, baseline capture, starting-checkpoint record |
+| **2. Bounded implementation and tests** | `ece78369` | `e1d43c69601468d588bb7f3e80f27c161617056f` | the eight allowlisted source/test paths only |
+| **3. Verification evidence** | recorded by the follow-up commit (a commit cannot contain its own OID) | — | `docs/evidence/wp04c2p4-20261208/**` |
+| **4. Final preservation evidence** | recorded by the follow-up commit | — | `raw/preservation-post-commit.json` |
+
+Pre-implementation HEAD was `b5a09bec512dc35b32e0b6bffa2e5536d6add5e2`
+(tree `17f211afff40707ff918a3506705a81cb7872e01`), the exact expected checkpoint.
+
+## Z. Durable verification ledger
+
+| Requirement | Evidence identity | Measured result | Raw artefact | Remaining limitation |
+| --- | --- | --- | --- | --- |
+| Checkpoint, ancestry, clean worktree | `raw/checkpoint.txt` | exact match | same | — |
+| Protected-worktree preservation | recorder, 5 worktrees | `460725ca…` before / after-cleanup | `raw/preservation-*.json` | post-commit in follow-up |
+| Provider/writer census | §C | 1 provider, 7 operations, 2 float sites | this document | refund path unreachable |
+| Capability matrix | §D | Stripe, SDK 18.5.0, API `2025-08-27.basil`, retrieved 2026-12-08 | this document | D-1/D-2/D-3 open; exception lists not retrievable |
+| Authoritative currency source | §E, §R | invoice snapshot via payment FK | `raw/candidate-provider-requests.json` | reporting currency unchanged (P5) |
+| Exact conversion + bounds | §F, §R | exact, bounded, no rounding | `raw/candidate-provider-requests.json`, `src/finance/provider-money.spec.ts` | — |
+| Baseline defects | §J | 10 measured defects, 2 source findings | `raw/baseline-provider-requests.json` | hypothetical consequences not measured |
+| Behavioural controls | §S | 7 detected, 7 restored, 1 setup failure disclosed | `raw/C*-*`, `raw/c-runner*.txt` | isolated copy only |
+| Gated integration inventory | §T | 491 / 491 passed | `raw/d-runner.txt`, `raw/d-*` | owned PostgreSQL only |
+| Unit suite + identity reconciliation | §U.2 | 1877 passed / 491 skipped / 0 failed | `raw/f-unit-suite.txt` | — |
+| Root lint | §U.1 | EXIT 1, 6 pre-existing docs errors | `raw/e-lint.txt`, `raw/e-lint-src.txt` | owner item O-1 |
+| Migration-loader / catalog / builds | §U | 11/11; PASS; EXIT 0 | `raw/e-*` | committed verifier stays checkpoint-pinned |
+| Compiled HTTP gate | §V | 147 / 0 / 0, EXIT 0 | `raw/f-http-gate.txt` | test-mode, synthetic credentials |
+| Migration + HTTP-definition preservation | §B, §U, §V | 62 hashes and 147 definitions identical | `raw/migration-hashes-after.txt`, `raw/http-definitions-after.txt` | — |
+| Cleanup and pre-existing services | §W | owned removed; pre-existing unchanged | `raw/preexisting-services-*.txt` | — |
+

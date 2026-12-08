@@ -1,0 +1,249 @@
+{
+  "probe": "wp04c2p4-candidate-provider-request-construction",
+  "refund": {
+    "providerRequestAttempted": false,
+    "body": null,
+    "outcome": {
+      "succeeded": false,
+      "failureReason": "A provider refund cannot be constructed: the original provider payment identity and its currency are not durably recorded for this payment.",
+      "failureCode": "REFUND_PROVIDER_IDENTITY_UNRESOLVED",
+      "gatewayStatus": "not_attempted"
+    }
+  },
+  "charge": [
+    {
+      "label": "USD invoice, 12.34",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "12.34",
+      "providerRequestAttempted": true,
+      "body": {
+        "amount": 1234,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.34"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "EUR invoice, 12.34",
+      "authoritativeInvoiceCurrency": "EUR",
+      "storedAmount": "12.34",
+      "providerRequestAttempted": true,
+      "body": {
+        "amount": 1234,
+        "currency": "eur",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.34"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "INR invoice, 12.34",
+      "authoritativeInvoiceCurrency": "INR",
+      "storedAmount": "12.34",
+      "providerRequestAttempted": true,
+      "body": {
+        "amount": 1234,
+        "currency": "inr",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.34"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "GBP invoice, 0.07",
+      "authoritativeInvoiceCurrency": "GBP",
+      "storedAmount": "0.07",
+      "providerRequestAttempted": true,
+      "body": {
+        "amount": 7,
+        "currency": "gbp",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-0.07"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "AED invoice, 2.00",
+      "authoritativeInvoiceCurrency": "AED",
+      "storedAmount": "2.00",
+      "providerRequestAttempted": true,
+      "body": {
+        "amount": 200,
+        "currency": "aed",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-2.00"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "unknown historical currency, 12.34",
+      "authoritativeInvoiceCurrency": null,
+      "storedAmount": "12.34",
+      "providerRequestAttempted": false,
+      "body": null,
+      "idempotencyKey": null,
+      "outcome": {
+        "succeeded": false,
+        "failureReason": "The payment currency unknown cannot be sent to the payment provider; only INR, USD, EUR, GBP, CAD, AUD, AED are supported.",
+        "failureCode": "PROVIDER_CURRENCY_UNSUPPORTED",
+        "gatewayStatus": "not_attempted"
+      }
+    },
+    {
+      "label": "JPY (legacy, zero-decimal), 1200",
+      "authoritativeInvoiceCurrency": "JPY",
+      "storedAmount": "1200.00",
+      "providerRequestAttempted": false,
+      "body": null,
+      "idempotencyKey": null,
+      "outcome": {
+        "succeeded": false,
+        "failureReason": "The payment currency 'JPY' cannot be sent to the payment provider; only INR, USD, EUR, GBP, CAD, AUD, AED are supported.",
+        "failureCode": "PROVIDER_CURRENCY_UNSUPPORTED",
+        "gatewayStatus": "not_attempted"
+      }
+    },
+    {
+      "label": "zero amount, 0.00",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "0.00",
+      "providerRequestAttempted": false,
+      "body": null,
+      "idempotencyKey": null,
+      "outcome": {
+        "succeeded": false,
+        "failureReason": "The payment amount 0 (minor units of USD) is not positive; a provider charge requires a positive amount.",
+        "failureCode": "PROVIDER_AMOUNT_NOT_POSITIVE",
+        "gatewayStatus": "not_attempted"
+      }
+    },
+    {
+      "label": "provider maximum, 999999.99",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "999999.99",
+      "providerRequestAttempted": true,
+      "body": {
+        "amount": 99999999,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-999999.99"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "above provider maximum, 1000000.00",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "1000000.00",
+      "providerRequestAttempted": false,
+      "body": null,
+      "idempotencyKey": null,
+      "outcome": {
+        "succeeded": false,
+        "failureReason": "The payment amount 100000000 (minor units of USD) exceeds the provider's documented maximum of 99999999.",
+        "failureCode": "PROVIDER_AMOUNT_EXCEEDS_MAXIMUM",
+        "gatewayStatus": "not_attempted"
+      }
+    },
+    {
+      "label": "half cent, 1.005",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "1.005",
+      "providerRequestAttempted": false,
+      "body": null,
+      "idempotencyKey": null,
+      "outcome": {
+        "succeeded": false,
+        "failureReason": "The payment amount cannot be represented in the provider's smallest unit for USD without rounding it.",
+        "failureCode": "PROVIDER_AMOUNT_INEXACT_SCALE",
+        "gatewayStatus": "not_attempted"
+      }
+    },
+    {
+      "label": "malformed amount",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "12.3.4",
+      "providerRequestAttempted": false,
+      "body": null,
+      "idempotencyKey": null,
+      "outcome": {
+        "succeeded": false,
+        "failureReason": "The payment amount cannot be sent to the payment provider: payment amount is not a decimal monetary value.",
+        "failureCode": "PROVIDER_AMOUNT_MALFORMED",
+        "gatewayStatus": "not_attempted"
+      }
+    }
+  ]
+}

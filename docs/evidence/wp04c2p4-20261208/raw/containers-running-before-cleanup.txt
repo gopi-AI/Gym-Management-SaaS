@@ -1,0 +1,4 @@
+gym-postgres	Up 2 hours (healthy)
+gym-redis	Up 2 hours (healthy)
+wp04c2p4-pg	Up 40 minutes
+wp04c2p4-redis	Up 39 minutes
