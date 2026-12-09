@@ -530,3 +530,54 @@ expansion BLOCKED; WP-04 overall OPEN; **pilot NO-GO; production NO-GO**.
 
 **Verification status:** recorded in `docs/evidence/wp04c2p4-20261208/`.
 
+
+## WP-04C1A owner ratification, evidence correction and closure on 9 December 2026
+
+The owner accepted the independent WP-04C1A closure review, which concluded
+**CONDITIONAL ACCEPTANCE — OWNER DISPOSITION REQUIRED**, and issued six bounded decisions.
+Source, test, migration and configuration changes are not authorised by this entry; the only
+execution authorised was documentation correction, register recording and one bounded
+documentation-only local commit.
+
+Reviewed candidate: HEAD `a2a0fa73c62759d2ee1bc6748f6b12582d8a855c`, tree
+`1dfccf79c5f9ad61b2164f687cab59dd4a0ac058`, source `06071922f3acbb8566357b78ca82addba6221b66`.
+
+| Decision | Approved disposition |
+| --- | --- |
+| OD-C1A-01 | **Bounded governance exception.** The modification of `src/finance/services/payments.service.spec.ts` outside the original eight-path design allowlist is accepted as a bounded, **retrospective** exception covering only the reviewed C1A test change: two assertions updated to reflect superseding PI policy, three additional assertions strengthening regression protection, no removal, skipping or weakening of accepted coverage. This is **not** retroactive pre-authorisation and establishes **no precedent or standing permission** for future allowlist deviations. |
+| OD-C1A-02 | **Evidence corrections.** The four inaccurate statements in §L of `docs/evidence/wp04c1a-20261209/README.md` are corrected: changed paths `12 paths, 4 new` → **9 paths, 5 new**; payment-identity hermetic corpus `34` → **39**; migration hermetic corpus `15` → **10**; payments-service assertions `34 → 37` → **14 → 17**. Original execution artifacts and historical anomalous runs are preserved unchanged and **no recorded test outcome is changed**. Additionally qualified: stage-level agreement (names, order, pass counts) is **not** proof of every individual test identity; migration catalogue **count** equality plus new-object definitions is **not** full catalogue-wide equivalence; test-evidence attribution to the final source is **supported but not cryptographically bound**; all four preservation artifacts are enumerated explicitly and distinguished as two C1A measurements (P-1, P-2) and two unmodified accepted P5 references (R-1, R-2); the claim that arbitrary privileged modification of identity fields necessarily fails safely is **withdrawn**; and the claim that historical replay refusal eliminates all operational or external financial risk is **withdrawn**. |
+| OD-C1A-03 | **Historical payment identity.** Refusal of unverifiable historical payment replays is accepted as the intended conservative behaviour of PI-12 and PI-13 within their authorised scope. No provenance inference, historical binding fabrication, backfill, key reissuance or automatic replacement payment is authorised. **A generic 409 must not be interpreted as confirmation that a payment failed, succeeded, or belongs to a historical row.** |
+| OD-C1A-04 | **T.2 release obligations.** Nine mandatory pre-deployment obligations are adopted (below). Migration 65 `down()`/reapply **can discard previously recorded operation identity and request-binding evidence**; schema rollback verification **does not** establish lossless production data rollback; no production migration rollback or deployment is authorised. A read-only operator reconciliation procedure is the retained initial design direction; a new public or internal lookup capability requires separate authorization. |
+| OD-C1A-05 | **WP-04C1B is POLICY BLOCKED.** Its identifier is historically reserved (`wp04c2p1-baseline-20261207/raw/package-renaming.md:18`) but its authoritative scope, policy decisions and acceptance corpus are absent. It is **not** retired, renamed, merged, or assigned new obligations by this closure; future ownership must be explicitly decided by the owner after the Stage B review. |
+| OD-C1A-06 | **Standing findings retained** in full, without downgrade or closure, and the independent review's local residual labels are namespaced `WP04C1A-RR-01…10` so they cannot be confused with campaign findings (mapping in `docs/evidence/wp04c1a-20261209/README.md` §V). |
+
+**OD-C1A-04 mandatory pre-deployment obligations.** (1) Coordinated monetary writer rollout;
+(2) retry and in-flight request drain planning; (3) historical pending-payment reconciliation;
+(4) client-facing replay conflict semantics; (5) an audited, tenant-scoped operator
+reconciliation procedure; (6) conflict-rate monitoring and operational alerts; (7) verification
+that refused requests create no attributable payment rows or settlement events; (8) prevention
+of blind retries with changed request bodies; (9) identity-preserving recovery and rollback
+strategy. None is satisfied by local closure and none is discharged by a test result.
+
+
+**Closure verdict recorded.** On the corrected documentation and the independent review,
+**WP-04C1A — ACCEPTED / BOUNDED LOCAL CLOSURE** applies solely to the authorised Stage 1
+internal identity scope (PI-01…PI-16) against source identity `06071922f3acbb8566357b78ca82addba6221b66`.
+PI-14 provider-stage obligations remain **DEFERRED, not accepted as complete**; provider
+request identity, provider key reservation enforcement, provider response evidence, expanded
+provider acceptance, external settlement and reconciliation are not delivered. Deployment
+readiness of any kind is **not** established, and OD-C1A-04 obligations remain mandatory.
+
+**Standing dispositions unchanged.** P1, P2, P3, P4 and P5 bounded local closure retained.
+F-11 **PARTIAL** with gateway settlement OPEN; F-22 **OPEN**; **O-2/R-1 OPEN and
+deployment-blocking** (the worker path still re-drives pre-P4 pending non-USD rows without
+comparing the outbound request to any recorded binding); R-04 residual; ML-08, D-1/D-2/D-3,
+F-21d, F-32, F-38, F-46 and R-07 unchanged; permission-catalog baseline equality **OPEN**,
+assigned to P0-03B3; existing `NOT VALID` constraint limitations retained; existing reporting
+consumer obligations retained; WP-04D historical preservation chain of custody **UNVERIFIED**;
+gateway expansion **BLOCKED**; WP-04 overall **OPEN**; **WP-04C1B POLICY BLOCKED**; **WP-04C3
+NOT AUTHORIZED**; **pilot NO-GO; production NO-GO**.
+
+**Verification status:** recorded in `docs/evidence/wp04c1a-20261209/` (evidence read, not
+re-executed; the preservation recorder was not run in this activity).
+

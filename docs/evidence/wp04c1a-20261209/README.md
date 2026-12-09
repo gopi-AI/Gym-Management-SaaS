@@ -18,6 +18,13 @@ The C1A policy register already exists and is not re-litigated here:
 exactly one forward migration."* It has been deferred at every subsequent checkpoint
 ("WP-04C1A remains deferred and its recorded policy decisions carry forward").
 
+**Ratification entry (9 December 2026).** OD-C1A-01…OD-C1A-06 are recorded in that same
+register, in the section "WP-04C1A owner ratification, evidence correction and closure on
+9 December 2026". That register entry is authoritative for the governance exception (OD-C1A-01),
+the evidence corrections (OD-C1A-02), the historical-identity decision (OD-C1A-03), the T.2
+release obligations (OD-C1A-04), the C1B status (OD-C1A-05) and the standing findings
+(OD-C1A-06). This README records how they were applied.
+
 | Package | Recorded policy basis | Disposition in this checkpoint |
 | --- | --- | --- |
 | **WP-04C1A** (payment identity protection, Stage 1) | PI-01…PI-16, approved 6 Dec 2026 | **Sufficient authority. Implemented here, bounded to PI-01…PI-16.** |
@@ -241,26 +248,42 @@ choice is mechanical, recorded in §C/§C.1, and reversible in a single additive
 
 # Implementation and verification record
 
-## L. What was actually changed (12 paths, 4 new)
+## L. What was actually changed (9 paths: 5 new, 4 modified)
 
 | Path | Change | Why |
 | --- | --- | --- |
 | `src/finance/payment-identity.ts` | **new** (298 lines) | the pure decision rule: build, parse, classify, chargeability, key normalization |
-| `src/finance/payment-identity.spec.ts` | **new** | hermetic corpus (34 tests) for every branch of the rule |
+| `src/finance/payment-identity.spec.ts` | **new** | hermetic corpus (22 `it` declarations; 39 tests after `it.each` expansion) |
 | `src/migrations/1798000000002-AddPaymentOperationIdentity.ts` | **new** | the one forward migration (PI-15) |
-| `src/migrations/__specs__/1798000000002-AddPaymentOperationIdentity.spec.ts` | **new** | hermetic migration corpus (15 tests) |
+| `src/migrations/__specs__/1798000000002-AddPaymentOperationIdentity.spec.ts` | **new** | hermetic migration corpus (10 tests) |
 | `src/finance/services/payment-identity.integration.spec.ts` | **new** | DB-gated acceptance/concurrency corpus (23 tests) |
 | `src/finance/entities/payment.entity.ts` | modified | three columns, two named indexes, doctrine comments |
 | `src/finance/services/payments.service.ts` | modified | authorize → lock → replay order, binding write, 409 classification, manual-charge guard |
 | `src/memberships/services/memberships.service.ts` | modified | trusted `renewal` kind + binding on the renewal payment write, cross-kind refusal |
 | `src/finance/services/payments.service.spec.ts` | modified — **allowlist amendment** | two pre-existing tests asserted the *withdrawn* behaviour ("any row with the key is returned"); they are re-pointed at a bound row and **three** assertions were added (historical refusal, changed amount, foreign-tenant collision). No assertion was weakened or removed. |
 
-**Allowlist amendment, declared.** §G of the design checkpoint did not list
-`src/finance/services/payments.service.spec.ts`. It had to change: two of its assertions
+**Allowlist amendment, declared and owner-accepted.** §G of the design checkpoint did not
+list `src/finance/services/payments.service.spec.ts`. It had to change: two of its assertions
 encoded the exact behaviour PI-04/PI-08 forbid, so leaving them untouched would have meant
-either keeping the defect or lying about it. The amendment *strengthens* the file
-(34 → 37 assertions in scope, 2 rewritten to require a verifiable binding). No other file
-outside §G was touched; `git status` below proves it.
+either keeping the defect or lying about it. The amendment *strengthens* the file — 14 → 17
+`it` declarations, of which two were rewritten to require a verifiable binding and three were
+added. No other file outside §G was touched.
+
+> **OD-C1A-01 (owner decision, 9 December 2026):** the modification of
+> `src/finance/services/payments.service.spec.ts` outside the original eight-path design
+> allowlist is accepted as a **bounded, retrospective governance exception** covering only
+> the reviewed C1A test change (two assertions updated to reflect superseding PI policy,
+> three added, no removal, skipping or weakening of accepted coverage). It is **not**
+> retroactive pre-authorisation and establishes **no precedent or standing permission** for
+> future allowlist deviations. See `docs/evidence/p003b1-permission-provisioning-20261204/owner-decisions.md`.
+
+> **OD-C1A-02 (owner decision, 9 December 2026) — corrections applied.** Four statements in
+> this section were inaccurate in the implementation commit and are corrected above:
+> changed paths `12 / 4 new` → **9 / 5 new**; payment-identity corpus `34` → **39**
+> (22 `it`); migration corpus `15` → **10**; payments-service assertions `34 → 37` →
+> **14 → 17 `it`**. The independent review found this section contradicting its own §P and
+> the committed artifacts; §P was already correct. No recorded test outcome, raw artifact or
+> anomalous run was changed, and no execution was repeated.
 
 ## M. Migration and legacy compatibility
 
@@ -283,6 +306,20 @@ provide a durable provider request identity, does **not** record the provider's 
 against a request record, and therefore does **not** resolve the changed-body replay risk at
 the provider boundary. PI-14 keeps provider acceptance out of Stage 1 and C1B has no
 recorded policy (§A). No claim is made that external settlement is correct.
+
+R-1 is defined at `docs/evidence/wp04c2p4v1-20261208/README.md:529` ("No code enforces the
+drain prerequisite … the worker will re-drive them under an existing key with a changed body
+and record the provider's rejection as a failure") and its owner item O-2 at `:607`. **The
+retry/worker path still does not compare an outbound provider request against any recorded
+binding**, so the R-1 hazard is intact: C1A records a binding on *renewal* rows, which makes a
+future guard possible, not present.
+
+> **OD-C1A-03 (owner decision, 9 December 2026):** refusal of unverifiable historical payment
+> replays is accepted as the intended conservative behaviour of PI-12 and PI-13 within their
+> authorised scope. No provenance inference, historical binding fabrication, backfill, key
+> reissuance or automatic replacement payment is authorised. **A generic 409 must not be
+> interpreted as confirmation that a payment failed, succeeded, or belongs to a historical
+> row.** The T.2 operational obligation (§T) remains mandatory before deployment.
 
 
 
@@ -313,6 +350,19 @@ Every row is a command executed by this package with its own retained artifact.
 The backend build reports **421** source files against the accepted **419** — exactly the two
 new `src` files (`payment-identity.ts` and the migration). No other source file was added.
 
+### O.1 Evidence qualifications (owner decision OD-C1A-02)
+
+These qualifications were required after independent review. They bound what the artifacts
+above can carry; none of them changes a recorded outcome.
+
+| # | Qualification |
+| --- | --- |
+| Q1 | **Stage-level agreement is not per-test identity.** Row 1 reproduces the accepted ledger's stage names, order and pass counts exactly (verified by diffing `raw/stage-ledger.txt` against `wp04c2p5v1-20261208/raw/stage-ledger.txt`). That establishes 525 accepted tests executed and passed *within those suites*; it does **not** prove, artifact by artifact, that each individual test identity is the one accepted. The suite files themselves are byte-unchanged, which is the stronger argument, and it rests on the unchanged `src` tree rather than on the ledger. |
+| Q2 | **Upgrade equivalence is count-based plus new-object definitions.** Row 5 compares 22 columns / 8 constraints / 10 indexes at 65, 64 and 65-again, and prints the full definitions of the three new columns, three CHECKs and three indexes. It is **not** a catalogue-wide definition diff of every column and constraint (P5b performed that for its own two migrations; C1A did not). Read the row as "the migration adds exactly the authorised objects and a revert removes exactly them", not as "the whole catalogue is byte-identical". |
+| Q3 | **Attribution to the final source is supported, not cryptographically bound.** `331a723c:src` ≡ `a2a0fa73:src` ≡ `06071922…`, so the final candidate source *is* the source of the implementation commit. The build log cites `revision 0dd9d8a7f358` (the working-tree parent at build time), and no jest log embeds a source hash. Attribution therefore rests on: same session, the implementation commit capturing exactly the working tree the runs used, a later docs-only commit, and the static consistency of the committed specs with the reported totals (`1916 + 39 + 10 + 3 = 1968`). It is **not** independently re-derivable from the artifacts alone. |
+| Q4 | **Preserved anomalous runs are evidence, not noise.** `raw/hermetic-suite.CONTAMINATED-BY-RUN_DB_INTEGRATION.log.txt`, the ledger's contaminated `### hermetic EXIT=1` line, and the two rejected gate invocations are retained unchanged. They must be read as harness failures; none is a product result, and none was deleted to tidy the record. |
+| Q5 | **No re-execution was performed to produce these qualifications.** They are derived from the committed artifacts and from read-only static inspection of the committed source. |
+
 ## P. Test-identity reconciliation (by identity, not by aggregate)
 
 | Inventory | Accepted reference | Measured now | Reconciliation |
@@ -330,6 +380,12 @@ forbid. They now require a verifiable binding, and three new assertions cover th
 refusal, the changed amount and the foreign-tenant collision. Disclosed in §L.
 
 Zero unexplained failures, zero unexecuted mandatory tests.
+
+**Scope of this table (Q1).** The reconciliation is by *count and file identity*: the new and
+changed spec files are named, their static `it` counts are given, and the arithmetic closes
+against the runner's own totals. It is not a per-test-identity diff of 2,516 test names. The
+accepted 525 are attributed through **byte-unchanged suite files plus stage-level agreement**,
+which is strong but is not the same evidentiary class as a name-by-name comparison.
 
 ---
 
@@ -380,45 +436,143 @@ Two control defects are recorded rather than smoothed over:
 | Pre-existing resources | `gym-postgres` and `gym-redis` were never started, stopped or targeted by this package: every database used here lives on the owned cluster, and the guard's published-port override was used precisely so the gate could not reach the development container. Their current `StartedAt` reflects a host-level restart outside this package, not an action taken here. |
 | Protected worktrees | never modified; measured with the **original accepted recorder**, verbatim, from `docs/evidence/wp04c2p1-baseline-20261207/raw/preservation-recorder.py.txt` (sha256 `70cf9c3a…62df60`) |
 
-Preservation, measured with that recorder at three points:
+Preservation was measured with that recorder at two points **by this package**, and compared
+against **two accepted P5 reference files**. All four are enumerated here explicitly so the
+C1A artifacts cannot be mistaken for the P5 baseline, or vice versa (OD-C1A-02; independent
+review Q4/Q5):
 
-| Point | Digest |
-| --- | --- |
-| Before any change (package start) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
-| Before implementation (design checkpoint) | `460725ca…` — `raw/preservation-before-implementation.json` |
-| **After implementation and evidence** | `460725ca…` — `raw/preservation-after.txt` |
+| # | Artifact | Owner | Role |
+| --- | --- | --- | --- |
+| P-1 | `wp04c1a-20261209/raw/preservation-before-implementation.json` | **C1A** | C1A's own measurement, taken at the design checkpoint before any source change |
+| P-2 | `wp04c1a-20261209/raw/preservation-after.txt` | **C1A** | C1A's own measurement, taken after implementation and evidence |
+| R-1 | `wp04c2p5-20261208/raw/preservation-post-commit.json` | **accepted P5 reference** | the accepted baseline artifact, not produced or modified here |
+| R-2 | `wp04c2p5-20261208/raw/preservation-after-cleanup.json` | **accepted P5 reference** | the second accepted P5 artifact, likewise unmodified |
 
-All three are byte-identical to the accepted `wp04c2p5-20261208/raw/preservation-post-commit.json`
-(`cmp` verified). The expected value in the ratifying instruction was `460725ca…`; a mismatch
-would have stopped the package before any change, and would stop it now.
+All four hash to `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095`; `cmp`
+reports P-1 ≡ R-1, P-1 ≡ R-2, P-2 ≡ R-1 and P-2 ≡ R-2 byte-for-byte, and the parsed
+per-worktree field sets are equal. The expected value in the ratifying instruction was
+`460725ca…`; a mismatch would have stopped the package before any change.
+
+**Reconciliation limit.** The recorder was **not** re-executed in this Stage-A activity
+(preservation-recorder execution is outside its authorization). The C1A preservation claim
+therefore rests on the two measurements recorded during implementation plus the byte-equality
+to the two accepted references. If those artifacts were ever lost, the claim could not be
+re-established from this documentation alone — it would require a newly authorised recorder
+run, which this closure neither performs nor substitutes. **This limitation does not prevent
+closure:** both C1A measurements exist, are committed, and are byte-identical to the accepted
+baseline.
 
 ## T. Remaining blockers and the smallest corrective authorisation
 
 | # | Blocker | Needs |
 | --- | --- | --- |
-| T.1 | **WP-04C1B has no recorded policy** — durable provider request identity, provider response identity and the O-2/R-1 changed-body replay ruling are unspecified. C1A is the internal prerequisite, not the completion. | a new owner decision defining C1B scope; not guessed here |
-| T.2 | Manual and renewal writers now refuse incompatible reuse, and **historical keys are refused (409)** by design. A client retrying a pre-C1A key sees 409 instead of a replayed success. | owner acknowledgement that this is the intended PI-12/PI-13 outcome, plus a consumer note at rollout |
+| T.1 | **WP-04C1B is POLICY BLOCKED** — its identifier is historically reserved (`wp04c2p1-baseline-20261207/raw/package-renaming.md:18`) but its authoritative scope, policy decisions and acceptance corpus are absent. Nothing here retires, renames, merges or assigns obligations to it. | explicit owner decision on C1B ownership and scope after the Stage B review; not guessed here |
+| T.2 | Manual and renewal writers now refuse incompatible reuse, and **historical keys are refused (409)** by design. A client retrying a pre-C1A key sees 409 instead of a replayed success; the refusal is conservative but **does not eliminate all operational or external financial risk** (§T.2.1). | the OD-C1A-04 pre-deployment obligations below |
 | T.3 | Timezone-less `payment_date` forms are accepted by `@IsDateString()` and resolve in the process time zone (PI-06 asks for this to be reported) | reported, not fixed: restricting accepted lexical forms would be a public-contract change |
-| T.4 | Gateway expansion, external settlement reconciliation (WP-04C3), provider refunds, WP-04E/F, WP-05 | unchanged standing exclusions; gateway expansion remains **BLOCKED** |
+| T.4 | Gateway expansion, external settlement reconciliation (WP-04C3), provider refunds, WP-04E/F, WP-05 | unchanged standing exclusions; gateway expansion remains **BLOCKED**; WP-04C3 **NOT AUTHORIZED** |
 | T.5 | Permission-catalog baseline equality | retained **OPEN**, assigned to P0-03B3, untouched here |
 
-## U. Recommendation
+### T.2.1 OD-C1A-04 — mandatory pre-deployment obligations
 
-**Recommend bounded local closure of WP-04C1A** — exactly the Stage 1 scope PI-01…PI-16
-authorized — on this evidence:
+Adopted by the owner on 9 December 2026. None is satisfied by this local closure, and none is
+discharged by a test result:
 
-- the durable internal operation identity exists in the schema (`operation_kind`, the
-  versioned `request_binding`, and two additive indexes), written only by the two trusted
-  writers, with the global unique index retained untouched;
+1. Coordinated monetary writer rollout.
+2. Retry and in-flight request drain planning.
+3. Historical pending-payment reconciliation.
+4. Client-facing replay-conflict semantics.
+5. An audited, tenant-scoped operator reconciliation procedure — a read-only procedure is the
+   retained initial design direction (recorded in the OD-C1A-04 register entry; the Stage B
+   review proposes the outline). A new public or internal lookup capability requires separate
+   authorization.
+6. Conflict-rate monitoring and operational alerts.
+7. Verification that refused requests create no attributable payment rows or settlement events.
+8. Prevention of blind retries with changed request bodies.
+9. Identity-preserving recovery and rollback strategy.
+
+> **Recorded explicitly (OD-C1A-04):** migration 65 `down()`/reapply **can discard previously
+> recorded operation identity and request-binding evidence**, and re-applies the `unknown`
+> default to rows written while the migration was live. **Schema rollback verification does not
+> establish lossless production data rollback.** No production migration rollback or deployment
+> is authorised.
+
+**Why refusal is conservative but not risk-free.** A 409 proves only that the key is bound to
+something the server cannot verify. It does not tell the client, the member or the operator
+whether money moved; it does not reconcile a provider-side outcome; and it does not prevent a
+retry that a *different* system issues under a *new* key. Two payments under two keys for one
+intent remain possible and are an operator/reconciliation concern, not something internal
+identity can prevent.
+
+## U. Closure record
+
+### U.1 Verdict
+
+> ## WP-04C1A — ACCEPTED / BOUNDED LOCAL CLOSURE
+
+Recorded 9 December 2026 on the basis of the independent closure review
+(`CONDITIONAL ACCEPTANCE — OWNER DISPOSITION REQUIRED`) and owner decisions OD-C1A-01…06.
+
+**Scope of the acceptance, exactly:**
+
+- the authorised **Stage 1 internal identity scope** of PI-01…PI-16, against the reviewed
+  source identity `06071922f3acbb8566357b78ca82addba6221b66`;
+- the durable internal operation identity, decided replay equivalence, generic
+  non-disclosing conflicts, tenant-scoped resolution, preserved global idempotency
+  uniqueness, and refusal of unverifiable historical replay.
+
+**Explicitly outside the acceptance:**
+
+- **PI-14's provider-stage obligations remain DEFERRED, not accepted as complete.** Provider
+  request identity, provider key reservation enforcement, provider response evidence and any
+  expanded provider acceptance are not delivered by C1A.
+- External settlement, reconciliation (WP-04C3) and provider refunds — **not authorised**.
+- Deployment readiness of any kind. OD-C1A-04 obligations (§T.2.1) remain unmet and mandatory.
+- `WP-04C1B` remains **POLICY BLOCKED**.
+
+### U.2 What C1A does establish
+
+- the durable internal operation identity exists in the schema (`operation_kind`, the versioned
+  `request_binding`, two additive indexes), written only by the two trusted writers, with the
+  global unique index retained untouched;
 - replay is **decided**, not assumed: an equivalent request replays with zero writes and zero
   events even after settlement, while a changed or unverifiable one is refused with a single
   generic 409 that discloses nothing about the stored operation or the winning tenant;
-- the mandatory inventory passes end to end: **1968** hermetic, **548** gated across 23
-  stages, **34** P3 service-level cases, **147** compiled HTTP checks, a 65-migration fresh
-  replay and an upgrade round trip that reproduces a fresh replay exactly;
-- three mutants are killed by both corpora and the source is restored byte-identically.
+- the recorded inventory: **1968** hermetic, **548** gated across 23 stages, **34** P3
+  service-level cases, **147** compiled HTTP checks, a 65-migration fresh replay and an upgrade
+  round trip (subject to Q2's scope);
+- three mutants killed by both corpora, source restored byte-identically (`ee615df1…`).
 
-**WP-04C1B is not implemented and not closed — it has no policy basis.** **WP-04 remains
-OPEN; pilot NO-GO; production NO-GO; O-2/R-1 deployment-blocking; gateway expansion
-BLOCKED.** Do not advance to WP-04C3 without an independent closure review.
+### U.3 Standing dispositions confirmed unchanged by this closure
+
+F-11 **PARTIAL** (gateway settlement OPEN); F-22 **OPEN**; **O-2/R-1 OPEN and
+deployment-blocking**; R-04 residual; ML-08, D-1/D-2/D-3, F-21d, F-32, F-38, F-46 and R-07
+unchanged; permission-catalog baseline equality **OPEN → P0-03B3**; `NOT VALID` constraint
+limitations retained; reporting consumer obligations retained; gateway expansion **BLOCKED**;
+pilot **NO-GO**; production **NO-GO**; WP-04 **OPEN**; WP-04C3 **NOT AUTHORIZED**.
+
+## V. Independent-review residual register (namespaced)
+
+The independent review used local labels `F-3 … F-10`, `R-2`, `G-1`, `G-2`. Those collide with
+standing campaign identifiers (F-32, F-38, F-46, R-04, R-07), so each is renamed here with the
+`WP04C1A-RR-` namespace and the original label retained for traceability. **None of these is a
+campaign finding, and no campaign finding is renamed or downgraded by their existence.**
+
+| Namespaced id | Review label | Finding | Disposition |
+| --- | --- | --- | --- |
+| WP04C1A-RR-01 | G-1 (§5B) | `payments.service.spec.ts` modified outside the 8-path allowlist | **CLOSED by OD-C1A-01** (bounded retrospective exception; no precedent) |
+| WP04C1A-RR-02 | G-2 (§6.4) | four inaccurate figures in §L | **CLOSED by OD-C1A-02** (corrected in §L; artifacts untouched) |
+| WP04C1A-RR-03 | F-3 / Q2 | upgrade equivalence is count-based plus new-object definitions, not a catalogue-wide definition diff | **RETAINED, qualified in §O.1 Q2** — does not block closure (the migration's own content is verified by its spec and by the printed definitions) |
+| WP04C1A-RR-04 | F-4 | no database-level immutability of `operation_kind` / `request_binding` | **RETAINED, re-qualified.** Application-level immutability holds (no writer updates those columns). A **privileged or arbitrary SQL writer is NOT guaranteed to fail safely**: a crafted rewrite could set a binding that a later request matches, or a kind that changes chargeability. This is a privilege-boundary concern adjacent to P0-03B3, not a C1A defect |
+| WP04C1A-RR-05 | F-5 | `request_binding` content is not DB-validated (only version + pairing) | **RETAINED** — a malformed document is rejected at read time by `parseRequestBinding`, so *application-mediated* replay refuses; it is not a database guarantee |
+| WP04C1A-RR-06 | F-6 | renewal reuse verifies kind and the invoice relationship, not binding content | **RETAINED** — PI-12-compliant as written; weaker than the manual path |
+| WP04C1A-RR-07 | F-7 | `paymentDate` resolved before the transaction | **RETAINED (informational)** |
+| WP04C1A-RR-08 | F-8 | CUR-13's reconciliation-with-PI-04 requirement is met in substance but not narrated | **RETAINED (informational)** — `money.ts`, `finance.constants.ts` and the DTOs are byte-unchanged |
+| WP04C1A-RR-09 | R-2 | the migration docblock does not state that `down()` discards identity evidence | **RETAINED** — recorded explicitly in §T.2.1 and in the register (OD-C1A-04); docblock text unchanged because source edits are outside this closure |
+| WP04C1A-RR-10 | F-10 / Q3 | evidence attribution supported, not cryptographically bound | **RETAINED, qualified in §O.1 Q3** — does not block closure |
+
+**Preservation-claim assessment (OD-C1A-02 requirement).** No preservation claim required
+reconciliation that could not be met from existing evidence: both C1A measurements exist and
+are byte-identical to both accepted references (§S). The one unreconcilable element — the
+recorder was not re-executed in Stage A — is disclosed in §S as a limit and does not prevent
+closure.
 

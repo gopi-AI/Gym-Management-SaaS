@@ -1,6 +1,31 @@
 # Authorized continuation campaign
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
+## WP-04C1A payment identity bounded local closure on 9 December 2026
+
+The owner accepted the independent WP-04C1A closure review (**CONDITIONAL ACCEPTANCE — OWNER
+DISPOSITION REQUIRED**) and ratified the package as **ACCEPTED / BOUNDED LOCAL CLOSURE** for the
+Stage 1 internal identity scope of PI-01…PI-16 against source identity
+`06071922f3acbb8566357b78ca82addba6221b66` (HEAD `a2a0fa73c62759d2ee1bc6748f6b12582d8a855c`,
+tree `1dfccf79c5f9ad61b2164f687cab59dd4a0ac058`). Six decisions are recorded in the
+[owner decision register](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md):
+OD-C1A-01 bounded retrospective allowlist exception for one test file (no precedent);
+OD-C1A-02 four evidence corrections plus five evidence qualifications; OD-C1A-03 historical
+replay refusal accepted and a 409 declared non-diagnostic; OD-C1A-04 nine mandatory
+pre-deployment obligations, with migration 65 `down()`/reapply recorded as able to discard
+recorded operation identity; OD-C1A-05 **WP-04C1B POLICY BLOCKED**; OD-C1A-06 all standing
+findings retained and review residuals namespaced `WP04C1A-RR-01…10`. The Stage A activity was
+documentation-only; no source, test, migration, dependency or configuration change was made and
+nothing was executed, deployed, pushed or merged. PI-14 provider-stage obligations remain
+deferred, not accepted as complete.
+
+F-11 remains PARTIAL with gateway settlement OPEN. F-22 remains OPEN. O-2/R-1 remain OPEN and
+deployment-blocking. R-04 residual. ML-08, D-1/D-2/D-3, F-21d, F-32, F-38, F-46 and R-07 are
+unchanged. Permission-catalog baseline equality remains OPEN under P0-03B3. Gateway expansion
+remains BLOCKED. WP-04 remains OPEN. WP-04C1B is POLICY BLOCKED. WP-04C3 is NOT AUTHORIZED.
+Pilot and production remain **NO-GO**. [Evidence](evidence/wp04c1a-20261209/README.md)
+
+
 
 ## WP-04C2-P1 exact monetary arithmetic on 7 December 2026
 

@@ -1,5 +1,30 @@
 # Execution state
 
+## WP-04C1A bounded local closure checkpoint on 9 December 2026
+
+WP-04C1A is **ACCEPTED / BOUNDED LOCAL CLOSURE** for the authorised Stage 1 internal payment
+identity scope (PI-01…PI-16) against source `06071922f3acbb8566357b78ca82addba6221b66`, on the
+independent closure review and six owner decisions OD-C1A-01…06 recorded in the
+[owner decision register](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md).
+The Stage A activity was **documentation-only**: the evidence record was corrected (nine paths /
+five new; 39 and 10 new hermetic tests; 14 → 17 existing assertions), five evidence claims were
+qualified (stage-level agreement is not per-test identity; upgrade equivalence is count-based
+plus new-object definitions; attribution is supported, not cryptographically bound; preserved
+anomalous runs are harness failures; no re-execution occurred), the review's residual labels were
+namespaced `WP04C1A-RR-01…10`, and all standing findings were retained. For the record:
+`src` remains exactly `06071922…`, all 65 migrations, all test files, manifests, lockfile,
+scripts, DTOs, permissions and contracts are unchanged, and the raw test, mutation-control and
+preservation artifacts are unmodified.
+
+PI-14 provider-stage obligations remain **deferred, not complete**. The nine OD-C1A-04
+pre-deployment obligations remain mandatory and unmet. Migration 65 `down()`/reapply can discard
+recorded operation identity — schema rollback verification is not lossless production data
+rollback. WP-04C1B is **POLICY BLOCKED**. WP-04C3 is **NOT AUTHORIZED**. F-11 PARTIAL, F-22 OPEN,
+O-2/R-1 OPEN and deployment-blocking, R-04 residual, permission-catalog baseline equality OPEN
+(P0-03B3), gateway expansion BLOCKED, WP-04 OPEN. Pilot and production remain **NO-GO**.
+[Evidence](evidence/wp04c1a-20261209/README.md)
+
+
 ## WP-04C2-P1 implementation checkpoint on 7 December 2026
 
 Source commit `89dd448690c6b45a6ca4a807aebf9de77a45b5c2`, tree `564a4ada376eb10511f95f0ebb3a8858aa418251`, on top of V-01 `0b5de90c` and dependency `5f81a1a4`. Finance monetary arithmetic is exact: finance unit suite 250 passed with zero failures, monetary precision on real PostgreSQL 9/9, invoice numbering 36/36 on both baseline and candidate, and five behavioural controls each detected their intended defect with every source hash restored. The compiled HTTP gate did **not** execute in this environment, so the 147-definition inventory is recorded and the gate result is NOT RUN. Migrations remain 61 with all hashes preserved. Pilot and production remain **NO-GO**.
