@@ -1,0 +1,6 @@
+# DISCLOSED HARNESS DEFECT (not a product result)
+The first hermetic run of this batch inherited RUN_DB_INTEGRATION=1 from the gated
+stage loop in run-verification.sh, so the 33 DB-gated suites EXECUTED instead of
+skipping and failed wholesale on stage databases that had been dropped (257 failed,
+272 skipped, 1987 passed, EXIT=1). Retained as hermetic-suite.CONTAMINATED-*.log.txt.
+The corrected run below unsets the variable (env -u) and is the evidence of record.

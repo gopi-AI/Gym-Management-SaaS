@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  ConflictException,
   Optional,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
@@ -21,6 +22,17 @@ import { Inject } from '@nestjs/common';
 import { PAYMENT_GATEWAY, PaymentGatewayPort } from './payment-gateway.port';
 import { PaymentMethodsService } from './payment-methods.service';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
+import {
+  MANUAL_KEY_PREFIX,
+  PAYMENT_OPERATION_KIND,
+  PaymentRequestFacts,
+  REQUEST_BINDING_VERSION,
+  buildRequestBinding,
+  classifyReplay,
+  isChargeableOperationKind,
+  normalizeIdempotencyKey,
+  storedIdentityOf,
+} from '../payment-identity';
 import {
   FINANCE_EVENT_TYPES,
   FINANCE_EVENT_VERSION,
@@ -90,39 +102,78 @@ export class PaymentsService {
    * Record a successful payment against an invoice
    * (`POST /v1/invoices/{id}/payments`).
    *
-   * Everything happens in ONE transaction on a row-locked invoice:
-   *   1. idempotency replay check (a repeated key returns the first payment);
-   *   2. invoice state check (only issued/partially paid invoices are payable);
-   *   3. over-payment rejection against the *derived* outstanding balance;
-   *   4. payment insert;
-   *   5. invoice status transition (partially_paid / paid);
-   *   6. `PaymentSucceeded.v1` enqueue on the same transaction.
+   * ## Order of operations (WP-04C1A, PI-09)
    *
-   * The client never supplies a status: a manual front-desk recording is money
-   * that has already changed hands, so it is written directly as `succeeded`.
+   *   0. authorize the organization — before ANY key lookup;
+   *   1. open the transaction and take the invoice row lock, which is both the scoped
+   *      ownership check and the serialization point for the invoice;
+   *   2. decide the same-key request — inside that lock, BEFORE eligibility;
+   *   3. invoice state check (only issued/partially paid invoices are payable);
+   *   4. over-payment rejection against the *derived* outstanding balance;
+   *   5. payment insert, carrying the trusted kind and the versioned request binding;
+   *   6. invoice status transition (partially_paid / paid);
+   *   7. `PaymentSucceeded.v1` enqueue on the same transaction.
+   *
+   * Steps 0 and 2 are C1A's reordering of a key lookup that used to run before the
+   * invoice was resolved. Authorization and target ownership now precede the lookup, so
+   * a key cannot be probed for an invoice the caller cannot see, and the replay decision
+   * happens under the same lock that serializes that invoice's payments.
+   *
+   * ## What a same-key request means (see `payment-identity.ts`)
+   *
+   * - equivalent request → the stored payment, 201, **zero** writes and events (PI-07),
+   *   including after the invoice settled;
+   * - different or unverifiable request → generic **409**, no write, no disclosure
+   *   (PI-04…PI-06, PI-08, PI-12, PI-13). A historical row is `operation_kind='unknown'`
+   *   and is unverifiable by construction: its replay is refused, not reconstructed.
+   *
+   * The client never supplies a status: a manual front-desk recording is money that has
+   * already changed hands, so it is written directly as `succeeded` and is excluded from
+   * gateway charging (PI-14).
    */
   async recordForInvoice(invoiceId: string, dto: CreatePaymentDto): Promise<Payment> {
     const organizationId = await this.resolveAuthorizedOrg();
     const amount = toMoneyInput(dto.amount);
-    const idempotencyKey = dto.idempotency_key?.trim() || `manual:${invoiceId}:${randomUUID()}`;
+    // PI-11: trim, keep case, never re-generate a supplied key; an absent or blank key
+    // creates a fresh identity exactly as before.
+    const requestedKey = normalizeIdempotencyKey(dto.idempotency_key);
+    const idempotencyKey = requestedKey ?? `${MANUAL_KEY_PREFIX}${invoiceId}:${randomUUID()}`;
+    const paymentDate = dto.payment_date ? new Date(dto.payment_date) : new Date();
 
     try {
       return await this.dataSource.transaction(async (manager) => {
         const paymentRepository = manager.getRepository(Payment);
 
-        // Idempotent replay: the same key must never charge twice.
-        const existing = await paymentRepository.findOne({
-          where: { idempotency_key: idempotencyKey, organization_id: organizationId },
-        });
-        if (existing) return existing;
-
-        // Row lock: concurrent recordings on the same invoice serialize, so the
-        // second one sees the first one's payment and cannot over-pay.
+        // PI-09: resolve and lock the target invoice under the authorized organization
+        // BEFORE examining the key. A foreign or unknown invoice is a 404 here, not a
+        // key-resolution opportunity.
         const invoice = await this.invoicesService.loadInvoiceForUpdate(
           manager,
           invoiceId,
           organizationId,
         );
+
+        const facts: PaymentRequestFacts = {
+          organizationId,
+          kind: PAYMENT_OPERATION_KIND.MANUAL,
+          invoiceId: invoice.id,
+          memberId: invoice.member_id,
+          amountCanonical: amount,
+          paymentMethod: dto.payment_method,
+          reference: dto.transaction_id,
+          paymentDateInput: dto.payment_date,
+          paymentDate,
+        };
+
+        if (requestedKey) {
+          const existing = await paymentRepository.findOne({
+            where: { idempotency_key: requestedKey, organization_id: organizationId },
+          });
+          // PI-07 / PI-08: an equivalent replay returns the stored payment; anything
+          // else is a conflict, decided before eligibility so a settled invoice can
+          // still answer its own replay.
+          if (existing) return this.resolveReplay(existing, facts);
+        }
 
         if (!PAYABLE_INVOICE_STATUSES.includes(invoice.status)) {
           throw new BadRequestException(
@@ -174,7 +225,10 @@ export class PaymentsService {
           );
         }
 
-        const paymentDate = dto.payment_date ? new Date(dto.payment_date) : new Date();
+        // WP-04C1A (PI-02/PI-03): the trusted writer stamps the classification and the
+        // complete request binding on the row it creates. A row written here can never
+        // be classified `unknown`, so its replay is always decidable.
+        const binding = buildRequestBinding(facts);
 
         const payment = await paymentRepository.save(
           paymentRepository.create({
@@ -188,6 +242,9 @@ export class PaymentsService {
             payment_date: paymentDate,
             status: PAYMENT_STATUS.SUCCEEDED,
             idempotency_key: idempotencyKey,
+            operation_kind: PAYMENT_OPERATION_KIND.MANUAL,
+            request_binding: binding,
+            request_binding_version: REQUEST_BINDING_VERSION,
             retry_count: 0,
             last_attempt_at: paymentDate,
             next_retry_at: null,
@@ -219,16 +276,62 @@ export class PaymentsService {
         return payment;
       });
     } catch (error) {
-      // Two concurrent requests with the same key: the unique index decides the
-      // winner and the loser returns the winner's payment instead of a 500.
-      if (dto.idempotency_key && isUniqueViolation(error)) {
+      // WP-04C1A (PI-08, PI-10): the global unique index still arbitrates concurrent
+      // same-key writers, but the loser no longer assumes the winner was its own
+      // request. Two outcomes are possible and both are decidable:
+      //   - the winner is this organization's row  → decide the replay (201 or 409);
+      //   - no row exists in this organization     → the key belongs to another tenant,
+      //     so this is a named global collision with no authorized winner: generic 409.
+      //     Never a 500, and never a lookup outside the authorized organization.
+      if (requestedKey && isUniqueViolation(error)) {
         const existing = await this.paymentRepository.findOne({
-          where: { idempotency_key: idempotencyKey, organization_id: organizationId },
+          where: { idempotency_key: requestedKey, organization_id: organizationId },
         });
-        if (existing) return existing;
+        if (existing) {
+          return this.resolveReplay(existing, {
+            organizationId,
+            kind: PAYMENT_OPERATION_KIND.MANUAL,
+            invoiceId,
+            // The invoice row was not loaded on this path, so the member is taken from
+            // the stored row's own organization-scoped identity below rather than
+            // guessed: `resolveReplay` never compares `member_id`.
+            memberId: existing.member_id,
+            amountCanonical: amount,
+            paymentMethod: dto.payment_method,
+            reference: dto.transaction_id,
+            paymentDateInput: dto.payment_date,
+            paymentDate,
+          });
+        }
+        throw this.incompatibleRequest();
       }
       throw error;
     }
+  }
+
+  /**
+   * Decide a same-key request against the row that already owns the key.
+   *
+   * PI-07: an equivalent request returns the stored payment — the caller's 201, with no
+   * additional write, no additional event and no state change (the invoice status is the
+   * one the first request produced, even if it has since settled further).
+   *
+   * PI-08: everything else is the generic conflict. The message is deliberately
+   * identical for every conflict reason and names neither the stored amount, the stored
+   * invoice, the winning organization nor the key, so a caller cannot use the error as a
+   * probe for another tenant's data.
+   */
+  private resolveReplay(existing: Payment, facts: PaymentRequestFacts): Payment {
+    const verdict = classifyReplay(storedIdentityOf(existing), facts);
+    if (verdict.outcome === 'replay') return existing;
+    throw this.incompatibleRequest();
+  }
+
+  /** The single generic 409 used for every incompatible or unverifiable reuse (PI-08). */
+  private incompatibleRequest(): ConflictException {
+    return new ConflictException(
+      'This idempotency key is already bound to a different payment request',
+    );
   }
 
   /**
@@ -371,6 +474,15 @@ export class PaymentsService {
     const payment = await this.paymentRepository.findOne({ where: { id, organization_id: organizationId } });
     if (!payment) throw new NotFoundException('Payment not found');
     if (payment.status !== PAYMENT_STATUS.PENDING) return payment;
+    // WP-04C1A (PI-14): a manual recording is money that has already changed hands. It
+    // is written `succeeded`, so the status check above already returns it — this guard
+    // states the rule instead of relying on that coincidence, and holds even if a manual
+    // row is ever left pending by a future change.
+    if (!isChargeableOperationKind(payment.operation_kind)) {
+      throw new BadRequestException(
+        'A manual recording is not chargeable; only pending gateway operations are sent to the provider',
+      );
+    }
     const savedPaymentMethod = await this.paymentMethodsService.getDefaultPaymentMethod(payment.member_id);
     if (!savedPaymentMethod) {
       throw new BadRequestException('NO_SAVED_PAYMENT_METHOD');

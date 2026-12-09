@@ -28,6 +28,13 @@ import { Payment } from '../../finance/entities/payment.entity';
 import { Invoice } from '../../finance/entities/invoice.entity';
 import { InvoiceItem } from '../../finance/entities/invoice-item.entity';
 import { PAYMENT_STATUS } from '../../finance/finance.constants';
+import {
+  PAYMENT_OPERATION_KIND,
+  PaymentRequestFacts,
+  REQUEST_BINDING_VERSION,
+  buildRequestBinding,
+} from '../../finance/payment-identity';
+import * as money from '../../finance/money';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
 import {
   assertKnownCurrencyCompatible,
@@ -572,7 +579,39 @@ export class MembershipsService {
       let payment = existingPayment ?? await payments.findOne({
         where: { organization_id: membership.organization_id, invoice_id: invoice.id, idempotency_key: idempotencyKey },
       });
+      if (payment) {
+        // WP-04C1A (PI-12) — verify trusted classification before renewal reuse.
+        //
+        // The key is client-writable text, so a manual recording may legitimately own a
+        // string that looks like a renewal key. A manual recording is never a renewal
+        // collection, so reusing it here would report a cycle as collected when no money
+        // was ever asked for. Refuse instead of adopting it.
+        //
+        // A row classified `unknown` (every pre-C1A renewal payment) is NOT refused:
+        // PI-13 forbids inferring provenance, and refusing would strand a legitimate
+        // interrupted historical cycle. `unknown` keeps the behaviour it always had.
+        if (payment.operation_kind === PAYMENT_OPERATION_KIND.MANUAL) {
+          throw new ConflictException(
+            'This renewal key is owned by a manual recording and cannot be reused for a renewal collection',
+          );
+        }
+      }
       if (!payment) {
+        const renewalAt = new Date();
+        const renewalFacts: PaymentRequestFacts = {
+          organizationId: membership.organization_id,
+          kind: PAYMENT_OPERATION_KIND.RENEWAL,
+          invoiceId: invoice.id,
+          memberId: membership.member_id,
+          // The authoritative amount is the invoice's own persisted total (a
+          // `numeric(15,2)` string); it is canonicalised through the money module so the
+          // binding compares like with like and inherits P1's precision rules unchanged.
+          amountCanonical: money.canonical(money.parseMoney(invoice.total_amount, 'invoice total')),
+          paymentMethod: 'card',
+          reference: undefined,
+          paymentDateInput: undefined,
+          paymentDate: renewalAt,
+        };
         payment = await payments.save(payments.create({
           organization_id: membership.organization_id,
           branch_id: membership.branch_id ?? null,
@@ -580,9 +619,12 @@ export class MembershipsService {
           invoice_id: invoice.id,
           payment_method: 'card',
           amount: invoice.total_amount,
-          payment_date: new Date(),
+          payment_date: renewalAt,
           status: PAYMENT_STATUS.PENDING,
           idempotency_key: idempotencyKey,
+          operation_kind: PAYMENT_OPERATION_KIND.RENEWAL,
+          request_binding: buildRequestBinding(renewalFacts),
+          request_binding_version: REQUEST_BINDING_VERSION,
           retry_count: 0,
           next_retry_at: null,
         }));

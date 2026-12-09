@@ -1,0 +1,21 @@
+# WP-04C1A commit identities (local only; nothing pushed)
+
+branch: integration/continuation-20261201
+upstream: none configured
+remote: `git ls-remote origin` shows only refs/heads/main; this branch has no remote ref
+
+Accepted starting point:  d55804749e085b0dfd649229d23864e86f91574d  tree f746094b3ead39bd7be9cd86605507a181c86780
+Design/policy checkpoint: 0dd9d8a7f35891cac0f31e4218602a7935d3afc0  tree 2050e5e8a43d869fa20bcfb6946f5162cf1832dc
+Implementation + evidence commit: the commit that adds THIS file. A commit cannot contain
+its own OID; the identity is reported in the package response.
+
+Preservation, original accepted recorder (verbatim, sha256 70cf9c3a…62df60):
+  before any change      460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+  before implementation  460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+  after implementation   460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+All three byte-identical to wp04c2p5-20261208/raw/preservation-post-commit.json (cmp).
+
+Candidate identity of the verified source:
+  src subtree at the verified content: 2c61b780a2b8ab5be0e01db042af9c25c3d14190 + the 9 paths
+  listed in README §L (4 modified, 5 added under src/)
+  backend build fingerprint: sha256:6d1f866dc66d50f0edd366f5f7e1ea6ebc8dc9148a98aa0c4a2eb53ae1a93ecf (421 source files)

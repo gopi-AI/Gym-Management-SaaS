@@ -1,0 +1,77 @@
+FAIL src/finance/payment-identity.spec.ts (13.946 s)
+  WP-04C1A payment identity
+    normalizeIdempotencyKey (PI-11)
+      ✓ trims and preserves case — no folding, no re-generation (5 ms)
+      ✓ treats absent, null and blank as "create a fresh identity" (1 ms)
+    buildRequestBinding (PI-03/PI-05/PI-06)
+      ✓ records server date intent when the caller supplied no timestamp (2 ms)
+      ✓ records explicit date intent with both the resolved instant and the lexical form (1 ms)
+      ✓ treats an omitted and a null reference identically, and preserves supplied text exactly (1 ms)
+  parseRequestBinding (PI-03)
+    ✓ accepts a binding this module wrote (1 ms)
+    ✓ rejects not an object
+    ✓ rejects an array
+    ✓ rejects null
+    ✓ rejects an unknown version
+    ✓ rejects a missing organization
+    ✓ rejects an empty invoice id
+    ✓ rejects an untrusted kind
+    ✓ rejects a non-boolean reference flag
+    ✓ rejects a present reference with no text (1 ms)
+    ✓ rejects an absent reference with text
+    ✓ rejects an unknown date mode
+    ✓ rejects explicit intent with no instant
+    ✓ rejects server intent carrying an instant
+  classifyReplay (PI-04…PI-08, PI-12, PI-13)
+    ✓ replays an equivalent request (1 ms)
+    ✓ refuses a historical row classified "unknown" (1 ms)
+    ✓ refuses a historical row classified ""
+    ✓ refuses a historical row classified "gateway" (1 ms)
+    ✓ refuses a trusted row of the other kind (renewal namespace is reserved) (1 ms)
+    ✓ refuses a null version as unverifiable
+    ✓ refuses a version the code does not know as unverifiable
+    ✓ refuses a missing binding as unverifiable
+    ✓ refuses a malformed binding as unverifiable
+  classifyReplay — recorded differences
+    ✓ refuses a binding written for another organization (1 ms)
+    ✓ refuses a binding written for another invoice — which is also another currency (1 ms)
+    ✕ refuses a changed amount, down to a single cent (9 ms)
+    ✓ refuses a changed payment method (1 ms)
+    ✓ refuses reference presence and reference text changes (1 ms)
+    ✓ replays an omitted reference against an explicit null reference (PI-05) (1 ms)
+    ✓ refuses a change of date intent (1 ms)
+    ✓ refuses a different explicit instant (1 ms)
+    ✓ replays two spellings of the same instant (PI-06 compares instants, not text)
+  isChargeableOperationKind (PI-14)
+    ✓ excludes manual recordings from charging and admits gateway work
+  generated manual key prefix (PI-11)
+    ✓ keeps the `manual:` namespace the service generates for keyless requests
+
+  ● classifyReplay — recorded differences › refuses a changed amount, down to a single cent
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "outcome": "conflict",
+    -   "reason": "amount_mismatch",
+    +   "outcome": "replay",
+      }
+
+      192 |
+      193 |   it('refuses a changed amount, down to a single cent', () => {
+    > 194 |     expect(classifyReplay(stored(), facts({ amountCanonical: '100.01' }))).toEqual({
+          |                                                                            ^
+      195 |       outcome: 'conflict',
+      196 |       reason: 'amount_mismatch',
+      197 |     });
+
+      at Object.<anonymous> (src/finance/payment-identity.spec.ts:194:76)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 38 passed, 39 total
+Snapshots:   0 total
+Time:        14.516 s
+Ran all test suites within paths "src/finance/payment-identity.spec.ts".

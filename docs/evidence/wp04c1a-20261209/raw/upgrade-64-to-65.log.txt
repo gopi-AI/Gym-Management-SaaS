@@ -1,0 +1,28 @@
+# Upgraded database: the accepted 64-migration state, then this migration re-applied.
+# The template already sits at 65, so one step is reverted first.
+## ledger at 65 .......... 65
+## columns 65 ............ 22 / constraints 8 / indexes 10
+[90m[4mquery:[24m[39m [94mDELETE[0m [94mFROM[0m [37m"typeorm_migrations"[0m [94mWHERE[0m [37m"timestamp"[0m [37m=[0m [37m$[0m[32m1[0m [94mAND[0m [37m"name"[0m [37m=[0m [37m$[0m[32m2[0m [90m-- PARAMETERS: [1798000000002,"AddPaymentOperationIdentity1798000000002"][0m
+[4mMigration AddPaymentOperationIdentity1798000000002 has been reverted successfully.[24m
+[90m[4mquery:[24m[39m [94mCOMMIT[0m
+## ledger after revert ... 64
+## columns 64 ............ 19 / constraints 5 / indexes 8
+## operation_kind at 64 .. 0
+[90m[4mquery:[24m[39m [94mINSERT INTO[0m [37m"typeorm_migrations"[0m[37m([0m[37m"timestamp"[0m[37m,[0m [37m"name"[0m[37m)[0m [94mVALUES[0m [37m([0m[37m$[0m[32m1[0m[37m,[0m [37m$[0m[32m2[0m[37m)[0m [90m-- PARAMETERS: [1798000000002,"AddPaymentOperationIdentity1798000000002"][0m
+[4mMigration AddPaymentOperationIdentity1798000000002 has been executed successfully.[24m
+[90m[4mquery:[24m[39m [94mCOMMIT[0m
+## ledger after re-apply . 65
+## columns 65 (again) .... 22 / constraints 8 / indexes 10
+## columns 65 (fresh replay) 22 / constraints 8 / indexes 10
+## the three new columns, from the upgraded database
+operation_kind | character varying | nullable=NO | default='unknown'::character varying
+request_binding | jsonb | nullable=YES | default=-
+request_binding_version | smallint | nullable=YES | default=-
+## the three CHECK constraints, and their validation state
+CHK_finance_payments_binding_pairing | validated=true | CHECK (((request_binding IS NULL) = (request_binding_version IS NULL)))
+CHK_finance_payments_binding_version | validated=true | CHECK (((request_binding_version IS NULL) OR (request_binding_version = 1)))
+CHK_finance_payments_operation_kind | validated=true | CHECK (((operation_kind)::text = ANY ((ARRAY['unknown'::character varying, 'manual'::character varying, 'renewal'::character varying])::text[])))
+## the indexes that carry identity
+CREATE INDEX "IDX_finance_payments_kind_invoice" ON public."FINANCE_PAYMENTS" USING btree (operation_kind, invoice_id)
+CREATE INDEX "IDX_finance_payments_org_idempotency" ON public."FINANCE_PAYMENTS" USING btree (organization_id, idempotency_key)
+CREATE UNIQUE INDEX "UQ_finance_payments_idempotency_key" ON public."FINANCE_PAYMENTS" USING btree (idempotency_key)

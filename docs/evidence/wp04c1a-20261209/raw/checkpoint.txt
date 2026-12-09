@@ -1,0 +1,24 @@
+# WP-04C1A checkpoint (measured before any change in this package)
+
+branch: integration/continuation-20261201
+upstream: none (nothing pushed)
+head: d55804749e085b0dfd649229d23864e86f91574d
+head-tree: f746094b3ead39bd7be9cd86605507a181c86780
+src-subtree: 2c61b780a2b8ab5be0e01db042af9c25c3d14190
+design-checkpoint: 0dd9d8a7f35891cac0f31e4218602a7935d3afc0 tree 2050e5e8a43d869fa20bcfb6946f5162cf1832dc
+ancestry: b148e976 (accepted P5 base) is an ancestor of HEAD = yes
+worktree-at-start (-uall): 0 entries
+migrations-at-start: 64
+http-definitions: 147 (node scripts/api-gate.js --list-checks | wc -l)
+decimal.js: 10.6.0 (package-lock.json packages[node_modules/decimal.js].version)
+manifests-or-lockfile-changed: 0
+accepted-migrations-modified: 0
+permissions-changed: 0
+
+preservation, original accepted recorder, before any change:
+  460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+  (recorder file sha256 70cf9c3a803ca072bdc4b3af9b3905364e51142d30d281b879e077614162df60)
+
+Expected value per the ratifying instruction: 460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+Match: YES (byte-identical to wp04c2p5-20260812 ... verified with cmp against
+wp04c2p5-20261208/raw/preservation-post-commit.json)

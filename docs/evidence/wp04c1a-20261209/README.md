@@ -237,3 +237,188 @@ register. No new business or identity decision is invented by this checkpoint: w
 register is silent (index names inside the PI-15 allowance, the binding key spelling) the
 choice is mechanical, recorded in §C/§C.1, and reversible in a single additive migration.
 
+---
+
+# Implementation and verification record
+
+## L. What was actually changed (12 paths, 4 new)
+
+| Path | Change | Why |
+| --- | --- | --- |
+| `src/finance/payment-identity.ts` | **new** (298 lines) | the pure decision rule: build, parse, classify, chargeability, key normalization |
+| `src/finance/payment-identity.spec.ts` | **new** | hermetic corpus (34 tests) for every branch of the rule |
+| `src/migrations/1798000000002-AddPaymentOperationIdentity.ts` | **new** | the one forward migration (PI-15) |
+| `src/migrations/__specs__/1798000000002-AddPaymentOperationIdentity.spec.ts` | **new** | hermetic migration corpus (15 tests) |
+| `src/finance/services/payment-identity.integration.spec.ts` | **new** | DB-gated acceptance/concurrency corpus (23 tests) |
+| `src/finance/entities/payment.entity.ts` | modified | three columns, two named indexes, doctrine comments |
+| `src/finance/services/payments.service.ts` | modified | authorize → lock → replay order, binding write, 409 classification, manual-charge guard |
+| `src/memberships/services/memberships.service.ts` | modified | trusted `renewal` kind + binding on the renewal payment write, cross-kind refusal |
+| `src/finance/services/payments.service.spec.ts` | modified — **allowlist amendment** | two pre-existing tests asserted the *withdrawn* behaviour ("any row with the key is returned"); they are re-pointed at a bound row and **three** assertions were added (historical refusal, changed amount, foreign-tenant collision). No assertion was weakened or removed. |
+
+**Allowlist amendment, declared.** §G of the design checkpoint did not list
+`src/finance/services/payments.service.spec.ts`. It had to change: two of its assertions
+encoded the exact behaviour PI-04/PI-08 forbid, so leaving them untouched would have meant
+either keeping the defect or lying about it. The amendment *strengthens* the file
+(34 → 37 assertions in scope, 2 rewritten to require a verifiable binding). No other file
+outside §G was touched; `git status` below proves it.
+
+## M. Migration and legacy compatibility
+
+| Property | Evidence |
+| --- | --- |
+| one forward migration only | ledger 64 → **65**; the 64 accepted files are byte-identical (`git diff --name-status` shows no `M` row under `src/migrations/`) |
+| additive only | three `ADD COLUMN`, three `ADD CONSTRAINT`, two `CREATE INDEX`; zero `DROP`/`RENAME`/`TYPE` in `up()` |
+| no backfill | zero `INSERT`/`UPDATE` statements; historical rows are `unknown` by column default |
+| global unique index retained | `UQ_finance_payments_idempotency_key` untouched (asserted in the migration spec) |
+| legacy rows stay readable and updatable | new columns are nullable/defaulted; a historical pending row keeps `unknown` + `NULL` binding and is refused on replay rather than altered |
+| refunds untouched | separate table, separate org-scoped index, no diff |
+| HTTP/event contracts unchanged | no controller, DTO or event-contract file in the diff |
+
+## N. O-2/R-1 disposition
+
+**UNCHANGED and still deployment-blocking for the release scope.** C1A establishes the
+durable *internal* operation identity that a later package can reconcile against, and it
+closes the internal "same key returns a different request's payment" defect. It does **not**
+provide a durable provider request identity, does **not** record the provider's response
+against a request record, and therefore does **not** resolve the changed-body replay risk at
+the provider boundary. PI-14 keeps provider acceptance out of Stage 1 and C1B has no
+recorded policy (§A). No claim is made that external settlement is correct.
+
+
+
+---
+
+# Verification record
+
+## O. What was run, and what it measured
+
+Every row is a command executed by this package with its own retained artifact.
+
+| # | Run | Command shape | Result | Artifact |
+| --- | --- | --- | --- | --- |
+| 1 | Gated inventory, 23 stages, one database each | `npx jest --runInBand --testPathPattern …` | **548 passed, 0 failed, 0 skipped, EXIT 0** | `raw/stage-ledger.txt`, `raw/stages/*.log.txt` |
+| 2 | Full hermetic suite | `env -u RUN_DB_INTEGRATION npx jest --runInBand` | **1968 passed, 548 skipped, 0 failed, EXIT 0** | `raw/hermetic-suite.log.txt` |
+| 3 | WP-04C1A acceptance + concurrency | stage `c1a-identity` | **23 passed** | `raw/stages/c1a-identity.log.txt` |
+| 4 | P3-V2 service-level corpus (archived harness, sha256 `4567a699…8070`) | `jest --runTestsByPath src/finance/services/p3v2-acceptance.integration.spec.ts` | **34 passed, EXIT 0** | `raw/p3v2-acceptance.log.txt`, `raw/p3v2-harness-identity.txt` |
+| 5 | Migration upgrade path 65 → 64 → 65 | `migration:revert` then `migration:run` | **identical to a fresh replay** (22 columns / 8 constraints / 10 indexes at both ends) | `raw/upgrade-64-to-65.log.txt` |
+| 6 | Root typecheck | `npm run typecheck` | **EXIT 0** | `raw/gate-typecheck.log.txt` |
+| 7 | Root lint | `npx eslint . --ext .ts` | **EXIT 0** | `raw/gate-lint.log.txt` |
+| 8 | Contracts build | `npm run build --workspace @gym-management/contracts` | **EXIT 0** | `raw/gate-contracts.log.txt` |
+| 9 | Backend build | `npm run build` | **EXIT 0** — `sha256:6d1f866dc66d…a93ecf`, **421** source files | `raw/gate-build.log.txt` |
+| 10 | Fresh replay, 65 migrations | `npm run migration:run` on an empty database | **65 executed**, EXIT 0 | `raw/gate-migrate.log.txt` |
+| 11 | Compiled 147-check HTTP gate | `./scripts/dev-db-env.sh --env-file … node scripts/api-gate.js … --built` | **147 passed, 0 failed, EXIT 0** | `raw/gate-http.log.txt` |
+| 12 | Gate definition inventory | `node scripts/api-gate.js --list-checks` | **147 lines, 0 duplicates** | `raw/gate-check-inventory.txt` |
+| 13 | Behavioural controls | three mutants, each compiled and run | **3/3 killed, restore identical** | `raw/M1.*`, `raw/M2.*`, `raw/M3.*`, `raw/candidate.integration.txt` |
+
+The backend build reports **421** source files against the accepted **419** — exactly the two
+new `src` files (`payment-identity.ts` and the migration). No other source file was added.
+
+## P. Test-identity reconciliation (by identity, not by aggregate)
+
+| Inventory | Accepted reference | Measured now | Reconciliation |
+| --- | --- | --- | --- |
+| Hermetic passes | 1916 | **1968** | **+52 = 39 + 10 + 3**: `payment-identity.spec.ts` (22 `it`, 39 after `it.each` expansion), the migration spec (10), and three assertions added to `payments.service.spec.ts` (14 → 17). No previously-passing test was removed or skipped. |
+| Hermetic suites | 153 of 185 | **155 of 188** | +2 passing suites = the two new specs; the third new file is the gated spec, so skipped suites rise 32 → 33 |
+| Hermetic skips | 525 | **548** | +23 = the new gated acceptance corpus, skipped without `RUN_DB_INTEGRATION` |
+| Gated passes | 525 | **548** | 525 + 23 (stage `c1a-identity`); the other 22 stages reproduced their accepted counts exactly |
+| P3 service-level cases | 34 | **34** | temporary harness, inside neither inventory, not double counted |
+| HTTP gate checks | 147 | **147** | definitions unchanged; not a test inside either inventory |
+
+Two assertions in `payments.service.spec.ts` were **rewritten** rather than added: they
+asserted that any row carrying the key is returned, which is the behaviour PI-04/PI-08
+forbid. They now require a verifiable binding, and three new assertions cover the historical
+refusal, the changed amount and the foreign-tenant collision. Disclosed in §L.
+
+Zero unexplained failures, zero unexecuted mandatory tests.
+
+---
+
+
+## Q. Behavioural controls
+
+| Control | Mutation | Compiles | Killed by | Restored |
+| --- | --- | --- | --- | --- |
+| M1 | amount comparison disabled (`... and facts.amountCanonical.length < 0`) | yes (EXIT 0) | hermetic 1 fail, integration **2** fails | yes |
+| M2 | kind comparison disabled (`... and facts.kind.length < 0`) | yes (EXIT 0) | hermetic 1 fail, integration **1** fail | yes |
+| M3 | unclassified historical row treated as a replay | yes (EXIT 0) | hermetic **3** fails, integration 1 fail | yes |
+
+`src/finance/payment-identity.ts` sha256 before and after:
+`ee615df14a1c6788...e34ca00` — **identical**. After restoration the candidate integration
+corpus passes **23/23**.
+
+Two control defects are recorded rather than smoothed over:
+
+1. **The first M1 attempt did not compile.** `if (false && ...)` produced
+   `TS18047: 'binding' is possibly 'null'`; a mutant that fails to compile is *not*
+   detection. It was redesigned in a form that keeps the type contract, and the rejected
+   attempt is described in the transcript rather than counted as a kill.
+2. **M2 initially survived the integration corpus.** The cross-kind case happened to differ
+   on the payment method as well, so it conflicted for the wrong reason. The case was
+   strengthened until every field matches the manual request except the kind, which makes it
+   specific to the reserved renewal namespace; M2 is now killed there too. That was a gap in
+   the corpus found by the control and closed by strengthening, never by relaxing.
+
+## R. Disclosed harness defects in this package
+
+| # | Defect | Effect | Correction |
+| --- | --- | --- | --- |
+| R.1 | The first hermetic run inside `run-verification.sh` inherited `RUN_DB_INTEGRATION=1` from the gated stage loop | the 33 gated suites **executed** instead of skipping and failed wholesale (257 failed / 272 skipped / 1987 passed). Not a product result. | re-run with `env -u RUN_DB_INTEGRATION`: **1968 passed / 548 skipped / 0 failed**. The contaminated log is retained as `raw/hermetic-suite.CONTAMINATED-BY-RUN_DB_INTEGRATION.log.txt` beside `raw/hermetic-suite.note.txt`, and the corrected line is appended to the ledger |
+| R.2 | Two rejected gate invocations (the wrapper run through `node`; then a guard flag the wrapper does not accept) | the wrapper is bash and takes `--env-file PATH` **before** the command; the gate refuses `--redis-db` equal to the env file's own index | the working form is recorded in §O row 11; both rejections are visible in the transcript and changed no state |
+| R.3 | A session boundary cleared `/tmp` and stopped the owned containers mid-package | the first verification batch's logs were lost | **all evidence was re-produced and written into this repository directory**, which is why every artifact in §O is committed rather than scratch |
+
+---
+
+
+## S. Commits, cleanup and preservation
+
+| Item | Value |
+| --- | --- |
+| Design/policy checkpoint | `0dd9d8a7f35891cac0f31e4218602a7935d3afc0`, tree `2050e5e8a43d869fa20bcfb6946f5162cf1832dc` |
+| Implementation + evidence commit | reported in the package response and in `raw/commit-identities.txt` (a commit cannot contain its own OID) |
+| Branch / remote | `integration/continuation-20261201`, **no upstream**; nothing pushed, merged or deployed |
+| Owned resources removed | PostgreSQL `wp04c1a-pg` with every database it held (`c1a_template`, the 13 `gym_test_*` stage databases, `gym_gate_c1a`, `gym_upgrade_c1a`); Redis `wp04c1a-redis`; the transient `src/finance/services/p3v2-acceptance.integration.spec.ts`; `/tmp` scratch |
+| Pre-existing resources | `gym-postgres` and `gym-redis` were never restarted and never targeted: every database used here lives on the owned cluster |
+| Protected worktrees | never modified; measured with the **original accepted recorder**, verbatim, from `docs/evidence/wp04c2p1-baseline-20261207/raw/preservation-recorder.py.txt` (sha256 `70cf9c3a…62df60`) |
+
+Preservation, measured with that recorder at three points:
+
+| Point | Digest |
+| --- | --- |
+| Before any change (package start) | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` |
+| Before implementation (design checkpoint) | `460725ca…` — `raw/preservation-before-implementation.json` |
+| **After implementation and evidence** | `460725ca…` — `raw/preservation-after.txt` |
+
+All three are byte-identical to the accepted `wp04c2p5-20261208/raw/preservation-post-commit.json`
+(`cmp` verified). The expected value in the ratifying instruction was `460725ca…`; a mismatch
+would have stopped the package before any change, and would stop it now.
+
+## T. Remaining blockers and the smallest corrective authorisation
+
+| # | Blocker | Needs |
+| --- | --- | --- |
+| T.1 | **WP-04C1B has no recorded policy** — durable provider request identity, provider response identity and the O-2/R-1 changed-body replay ruling are unspecified. C1A is the internal prerequisite, not the completion. | a new owner decision defining C1B scope; not guessed here |
+| T.2 | Manual and renewal writers now refuse incompatible reuse, and **historical keys are refused (409)** by design. A client retrying a pre-C1A key sees 409 instead of a replayed success. | owner acknowledgement that this is the intended PI-12/PI-13 outcome, plus a consumer note at rollout |
+| T.3 | Timezone-less `payment_date` forms are accepted by `@IsDateString()` and resolve in the process time zone (PI-06 asks for this to be reported) | reported, not fixed: restricting accepted lexical forms would be a public-contract change |
+| T.4 | Gateway expansion, external settlement reconciliation (WP-04C3), provider refunds, WP-04E/F, WP-05 | unchanged standing exclusions; gateway expansion remains **BLOCKED** |
+| T.5 | Permission-catalog baseline equality | retained **OPEN**, assigned to P0-03B3, untouched here |
+
+## U. Recommendation
+
+**Recommend bounded local closure of WP-04C1A** — exactly the Stage 1 scope PI-01…PI-16
+authorized — on this evidence:
+
+- the durable internal operation identity exists in the schema (`operation_kind`, the
+  versioned `request_binding`, and two additive indexes), written only by the two trusted
+  writers, with the global unique index retained untouched;
+- replay is **decided**, not assumed: an equivalent request replays with zero writes and zero
+  events even after settlement, while a changed or unverifiable one is refused with a single
+  generic 409 that discloses nothing about the stored operation or the winning tenant;
+- the mandatory inventory passes end to end: **1968** hermetic, **548** gated across 23
+  stages, **34** P3 service-level cases, **147** compiled HTTP checks, a 65-migration fresh
+  replay and an upgrade round trip that reproduces a fresh replay exactly;
+- three mutants are killed by both corpora and the source is restored byte-identically.
+
+**WP-04C1B is not implemented and not closed — it has no policy basis.** **WP-04 remains
+OPEN; pilot NO-GO; production NO-GO; O-2/R-1 deployment-blocking; gateway expansion
+BLOCKED.** Do not advance to WP-04C3 without an independent closure review.
+

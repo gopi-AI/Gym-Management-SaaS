@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# WP-04C1A remaining durable verification: P3 corpus, migration upgrade path, static gates,
+# compiled 147-check HTTP gate.
+set -uo pipefail
+ROOT=/home/cyberbeast/Projects/gym-saas-campaign-20261201
+OUT=$ROOT/docs/evidence/wp04c1a-20261209/raw
+export PGPASSWORD=postgres
+cd "$ROOT" || exit 90
+PSQL="psql -h 127.0.0.1 -p 55441 -U postgres"
+DBENV="DB_HOST=127.0.0.1 DB_PORT=55441 DB_USERNAME=postgres DB_PASSWORD=postgres"
+
+# ------------------------------------------------ A. P3-V2 service-level corpus (34 cases)
+cp docs/evidence/wp04c2p3v2-20261208/raw/p3v2-acceptance.integration.spec.ts.txt \
+   src/finance/services/p3v2-acceptance.integration.spec.ts
+sha256sum src/finance/services/p3v2-acceptance.integration.spec.ts > "$OUT/p3v2-harness-identity.txt"
+$PSQL -d postgres -tAc "DROP DATABASE IF EXISTS gym_test_p3v2_accept WITH (FORCE)" >/dev/null 2>&1
+$PSQL -d postgres -tAc "CREATE DATABASE gym_test_p3v2_accept TEMPLATE c1a_template" >/dev/null 2>&1
+env $DBENV DB_DATABASE=gym_test_p3v2_accept RUN_DB_INTEGRATION=1 npx jest --runInBand \
+  --runTestsByPath src/finance/services/p3v2-acceptance.integration.spec.ts \
+  > "$OUT/p3v2-acceptance.log.txt" 2>&1
+echo "### p3v2 EXIT=$? :: $(grep -aE '^Tests:' "$OUT/p3v2-acceptance.log.txt" | tail -1)"
+rm -f src/finance/services/p3v2-acceptance.integration.spec.ts
+echo "### p3v2 harness removed; non-evidence changes=$(git status --porcelain -uall | grep -vc 'docs/evidence/wp04c1a-20261209/')"
+
+# ------------------------------------------------ B. migration upgrade 65 -> 64 -> 65
+$PSQL -d postgres -tAc "DROP DATABASE IF EXISTS gym_upgrade_c1a WITH (FORCE)" >/dev/null 2>&1
+$PSQL -d postgres -tAc "CREATE DATABASE gym_upgrade_c1a TEMPLATE c1a_template" >/dev/null 2>&1
+COLS="select count(*) from information_schema.columns where table_name='FINANCE_PAYMENTS'"
+CONS="select count(*) from pg_constraint c join pg_class t on t.oid=c.conrelid where t.relname='FINANCE_PAYMENTS'"
+IDX="select count(*) from pg_indexes where tablename='FINANCE_PAYMENTS'"
+{
+  echo "# Upgraded database: the accepted 64-migration state, then this migration re-applied."
+  echo "# The template already sits at 65, so one step is reverted first."
+  echo "## ledger at 65 .......... $($PSQL -d gym_upgrade_c1a -tAc 'select count(*) from typeorm_migrations')"
+  echo "## columns 65 ............ $($PSQL -d gym_upgrade_c1a -tAc "$COLS") / constraints $($PSQL -d gym_upgrade_c1a -tAc "$CONS") / indexes $($PSQL -d gym_upgrade_c1a -tAc "$IDX")"
+  env $DBENV DB_DATABASE=gym_upgrade_c1a npx typeorm-ts-node-commonjs -d src/data-source.ts \
+    migration:revert 2>&1 | tail -3
+  echo "## ledger after revert ... $($PSQL -d gym_upgrade_c1a -tAc 'select count(*) from typeorm_migrations')"
+  echo "## columns 64 ............ $($PSQL -d gym_upgrade_c1a -tAc "$COLS") / constraints $($PSQL -d gym_upgrade_c1a -tAc "$CONS") / indexes $($PSQL -d gym_upgrade_c1a -tAc "$IDX")"
+  echo "## operation_kind at 64 .. $($PSQL -d gym_upgrade_c1a -tAc "select count(*) from information_schema.columns where table_name='FINANCE_PAYMENTS' and column_name='operation_kind'")"
+  env $DBENV DB_DATABASE=gym_upgrade_c1a npx typeorm-ts-node-commonjs -d src/data-source.ts \
+    migration:run 2>&1 | tail -3
+  echo "## ledger after re-apply . $($PSQL -d gym_upgrade_c1a -tAc 'select count(*) from typeorm_migrations')"
+  echo "## columns 65 (again) .... $($PSQL -d gym_upgrade_c1a -tAc "$COLS") / constraints $($PSQL -d gym_upgrade_c1a -tAc "$CONS") / indexes $($PSQL -d gym_upgrade_c1a -tAc "$IDX")"
+  echo "## columns 65 (fresh replay) $($PSQL -d c1a_template -tAc "$COLS") / constraints $($PSQL -d c1a_template -tAc "$CONS") / indexes $($PSQL -d c1a_template -tAc "$IDX")"
+  echo "## the three new columns, from the upgraded database"
+  $PSQL -d gym_upgrade_c1a -tAc "select column_name||' | '||data_type||' | nullable='||is_nullable||' | default='||coalesce(column_default,'-') from information_schema.columns where table_name='FINANCE_PAYMENTS' and column_name in ('operation_kind','request_binding','request_binding_version') order by column_name"
+  echo "## the three CHECK constraints, and their validation state"
+  $PSQL -d gym_upgrade_c1a -tAc "select conname||' | validated='||convalidated||' | '||pg_get_constraintdef(oid) from pg_constraint where conname like 'CHK_finance_payments_%' order by conname"
+  echo "## the indexes that carry identity"
+  $PSQL -d gym_upgrade_c1a -tAc "select indexdef from pg_indexes where tablename='FINANCE_PAYMENTS' and (indexname like '%idempotency%' or indexname like '%kind_invoice%') order by indexname"
+} > "$OUT/upgrade-64-to-65.log.txt" 2>&1
+echo "### upgrade evidence written"
+echo REMAININGDONE
