@@ -1,6 +1,40 @@
 # Authorized continuation campaign
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
+
+## WP-04C1B Stage A owner dispositions and design amendment on 9 December 2026
+
+The independent acceptance review of the frozen C1B checkpoint returned **HOLD — MATERIAL DESIGN OR
+VERIFICATION GAP** with six narrow findings (F-1…F-6) and accepted the architecture in principle. The
+owner then ratified **OD-C1B-12…OD-C1B-17**, authorizing a documentation-only amendment (Stage A) and
+**conditional bounded local implementation** (Stage B) thereafter.
+
+* **OD-C1B-12** — dispatch capability commit validity: a CAS alone never authorizes dispatch; the
+  single-use capability exists only after a positively confirmed commit and is voided on rollback,
+  failed commit or unknown outcome. New mandatory acceptance case **K-24 (A–F)**.
+* **OD-C1B-13** — **Option B**: an evidence-supported definitive decline concludes immediately and
+  terminally, inside the existing authorized failure path, with one dispatch and truthful counters.
+  Accepted consequence: failure-event and dunning timing change; the three-attempt exhaustion model
+  is not reproduced. No decline-delay scheduler, no fabricated attempts.
+* **OD-C1B-14** — configuration identity `STRIPE_ACCOUNT_ID` + `STRIPE_ENVIRONMENT`, `.env.example`
+  authorized with non-secret placeholders; SDK/API version/timeout/zero-retry/idempotency preserved;
+  missing identity prevents dispatch; deployed identity remains a release gate.
+* **OD-C1B-15** — lease **200 000 ms** provisional liveness default; correctness independent of its
+  magnitude; K-7 proves safety under a shortened lease.
+* **OD-C1B-16** — transition enforcement at **both** application and database level, with exact
+  preconditions (right-class observation, operation/attempt relationship), bounded scope and the
+  privileged-role caveat; external-dispatch prevention remains a deployment obligation.
+* **OD-C1B-17** — authoritative creation provenance (no `B` row is **not** proof of "historical"),
+  `integrity_anomaly` class, transmission count removed as an authorization criterion, and the
+  `docs/evidence/wp04c1b-20261209/` package authorized for new artifacts only.
+
+The amendment closes conditions **C-1…C-6**, reclassifies **L-1/L-3** as resolved implementation-entry
+decisions, records **L-10** provisionally, freezes the 30-path allowlist (**plus** the authorized
+`.env.example` row and the evidence-package row) and freezes **K-1…K-24**. Only documentation
+changed: `wp04c1b-20261209/README.md`, `owner-decisions.md`, this file and `EXECUTION-STATE.md`.
+Deferred obligations and deployment blockers are unchanged: L-2/L-4/L-5/L-6/L-7/L-8/L-9, PI-14 raw-key
+reservation, `C1B-RR-02`, F-11 PARTIAL, F-22 OPEN, R-1 open, O-2 OPEN, gateway expansion BLOCKED,
+pilot NO-GO, production NO-GO.
 ## WP-04C1B frozen policy and design checkpoint on 9 December 2026
 
 The owner accepted the C1B v2.1 architecture direction after independent review

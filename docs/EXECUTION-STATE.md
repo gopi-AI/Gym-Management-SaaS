@@ -1,5 +1,28 @@
 # Execution state
 
+## WP-04C1B Stage A amendment on 9 December 2026
+
+Independent acceptance review of the frozen checkpoint returned **HOLD** with six narrow findings
+(F-1 capability commit validity, F-2 unimplementable decline timeline, F-3 misclassified config
+decision, F-4 provenance contradiction, F-5 count-as-authorization, F-6 unspecified guard
+mechanism). Owner decisions **OD-C1B-12…17** close them and authorize a documentation-only Stage A
+plus **conditional** bounded local implementation.
+
+Status after Stage A: **WP-04C1B DESIGN AMENDED / CONDITIONALLY AUTHORIZED FOR BOUNDED LOCAL
+IMPLEMENTATION (not implemented)**. Dispatch is a single-use capability whose validity requires a
+**positively confirmed commit** (K-24 A–F); the decline path is frozen to **Option B** (immediate
+terminal, one dispatch, truthful counters, no scheduler, no fabricated attempts); configuration
+identity is `STRIPE_ACCOUNT_ID` + `STRIPE_ENVIRONMENT` with `.env.example` authorized; the lease is a
+200 000 ms liveness default; local financial transitions are guarded at both application and database
+level with a bounded scope and a recorded privileged-role caveat; provenance uses authoritative
+creation `interaction_evidence_version` so a missing operation row is never read as "historical".
+L-1/L-3 resolved, L-10 provisional; L-2/L-4/L-5/L-6/L-7/L-8/L-9 retained.
+
+Unchanged blockers: **R-1 open pending independent evidence acceptance**, **O-2 OPEN and
+deployment-blocking**, L-5 writer exclusion deployment-blocking, L-9 dependency on C3, PI-14 raw-key
+reservation deferred, `C1B-RR-02` legacy exposure OPEN, F-11 PARTIAL, F-22 OPEN, WP-04C3 NOT
+AUTHORIZED, gateway expansion BLOCKED, pilot NO-GO, production NO-GO.
+
 ## WP-04C1B frozen policy and design checkpoint on 9 December 2026
 
 WP-04C1B policy is **ratified as principles** (OD-C1B-01…11) and one design checkpoint is frozen
