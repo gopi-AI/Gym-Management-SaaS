@@ -376,8 +376,8 @@ Two control defects are recorded rather than smoothed over:
 | Design/policy checkpoint | `0dd9d8a7f35891cac0f31e4218602a7935d3afc0`, tree `2050e5e8a43d869fa20bcfb6946f5162cf1832dc` |
 | Implementation + evidence commit | reported in the package response and in `raw/commit-identities.txt` (a commit cannot contain its own OID) |
 | Branch / remote | `integration/continuation-20261201`, **no upstream**; nothing pushed, merged or deployed |
-| Owned resources removed | PostgreSQL `wp04c1a-pg` with every database it held (`c1a_template`, the 13 `gym_test_*` stage databases, `gym_gate_c1a`, `gym_upgrade_c1a`); Redis `wp04c1a-redis`; the transient `src/finance/services/p3v2-acceptance.integration.spec.ts`; `/tmp` scratch |
-| Pre-existing resources | `gym-postgres` and `gym-redis` were never restarted and never targeted: every database used here lives on the owned cluster |
+| Owned resources removed | PostgreSQL `wp04c1a-pg` with every database it held (the 65-migration template, the `gym_test_*` stage databases, `gym_gate_c1a`, `gym_upgrade_c1a`); Redis `wp04c1a-redis`; the transient `src/finance/services/p3v2-acceptance.integration.spec.ts`; `/tmp` scratch |
+| Pre-existing resources | `gym-postgres` and `gym-redis` were never started, stopped or targeted by this package: every database used here lives on the owned cluster, and the guard's published-port override was used precisely so the gate could not reach the development container. Their current `StartedAt` reflects a host-level restart outside this package, not an action taken here. |
 | Protected worktrees | never modified; measured with the **original accepted recorder**, verbatim, from `docs/evidence/wp04c2p1-baseline-20261207/raw/preservation-recorder.py.txt` (sha256 `70cf9c3a…62df60`) |
 
 Preservation, measured with that recorder at three points:
