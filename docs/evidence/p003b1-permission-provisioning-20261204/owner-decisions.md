@@ -621,12 +621,62 @@ acceptance specification are recorded in
 | OD-C1B-25 | **Database trust boundary** (resolves independent findings IR-02 and A-8). §H.3 is corrected to distinguish five separate levels that must never be conflated: **application authorization**, **database protocol enforcement**, **transactional consistency**, **database role and privilege limits**, and **external provider behaviour**. A transaction-local setting is **NOT** an independent authentication of ownership: `set_config('c1b.ownership_generation', …, true)` is written *by the mutating transaction itself*, and any session able to read `B.ownership_generation` can set a matching value, so the guard enforces **protocol conformance** — genuinely useful against non-participating writers, but proving nothing about a participating one. The reported default application-role configuration is documented explicitly — `.env.example:24` sets `DB_USERNAME=postgres` and `src/app.module.ts:155` defaults to the same value, so the default deployment connects the application as the table owner, which can disable the trigger — together with its implications. **Production role separation, least privilege and independent deployment verification are required** before the guard carries operational weight. **P0-03B3 and all associated owner gates are retained.** |
 | OD-C1B-26 | **Dual preservation controls** (resolves independent finding IR-04). The original accepted preservation recorder, its **protected-worktree scope** and its historical reference `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` are **retained unchanged**; that recorder is **not replaced, modified or executed** in this stage. A **separate campaign-specific integrity manifest** is specified in §U, covering the expected campaign source identity, all 65 published migration hashes, dependency manifests and lockfile, contract surface, protected paths and the authorized change set. Unrelated drift in worktrees outside campaign scope is **reported, never silently normalized**. Historical preservation evidence is labelled historical and is **never** presented as a fresh measurement. K-31 records the conformance obligation. |
 | OD-C1B-27 | **Execution governance** (resolves independent findings IR-03, IR-05 and A-12). The following figures are **corrected and normative**, and the earlier "~2.7 spec files per minute ⇒ ≈60 minutes" statement is **withdrawn as an arithmetic error** (a unit inversion plus a 4-file denominator error): hermetic spec files **155** (192 `*.spec.ts` − 33 `integration.spec.ts` − 4 Playwright e2e, subject to identity reconciliation); completed files in the recorded partial run **7**; observed elapsed **≈19 minutes**; observed throughput **≈0.368 files/minute**; observed time per file **≈2.71 minutes**; arithmetic extrapolation **≈7 hours** for 155 files. The extrapolation is a **planning estimate, NOT a validated execution duration**, and must not be quoted as a measured expectation. A durable, **resumable** execution ledger is specified in §V with explicit identities, environment fingerprints, resource ownership, outcomes and stop conditions. **No partial execution may be represented as complete acceptance.** |
+| OD-C1B-28 | **Database guard population — resolves H1** (authoritative; supersedes the population wording of OD-C1B-18). The normative guard population for the six existing classes is **`P0 ∪ P3 ∪ P4 ∪ P5`**, which for ordinary classification is **every non-manual payment whose `interaction_evidence_version` is NOT NULL** — equivalently, non-manual **minus `P2`**. **`P0` must not escape enforcement merely because its version is not 1**; the earlier `P3 ∪ P4 ∪ P5` formulation in §H.1 was wrong and is withdrawn. Every normative reference is reconciled by Stage A.2: §H.1, §H.2, §Q.1, §Q.4, §Q.7, §X.3, K-8, K-15, K-20, K-27, K-28. **Inconsistent combinations** of operation kind, retained version marker and unexpected binding evidence are **dispositioned explicitly in §Q.7**; none is asserted impossible unless an enforceable invariant is named, and the only invariant that is named is the one OD-C1B-29 requires (evidence-lifecycle protection) plus the classification-field immutability required here. **Unauthorized changes to classification fields are rejected**, so applicable enforcement cannot be escaped by reclassifying a row: `operation_kind`, `interaction_evidence_version`, `idempotency_key` and `organization_id` are immutable after insert on every row in the guard population, enforced in the database, and verified read-only that nothing in the current source mutates them (so the invariant breaks no accepted behaviour). K-27 is corrected to enumerate **exactly the six populations `P0`…`P5`**, counting P0 once. **Accepted WP-04B manual-payment behaviour and legitimate historical (`P2`) compatibility are preserved unchanged.** |
+| OD-C1B-29 | **Missing evidence, provenance and retention — resolves H2** (authoritative; supersedes the alarm semantics of OD-C1B-17 and OD-C1B-23 **only** as to the missing-binding case, and to that extent only). A `version = 1` payment without its required binding is an **ambiguous missing-evidence condition**, not a verified historical record and not an established corruption. It **must** remain non-dispatchable, **must** reject unauthorized terminal transitions, **must** be **detectable**, **must never** be silently treated as verified historical evidence, and **must never** be definitively attributed to a particular writer without supporting evidence. **P4 detection is now mandatory** (it was previously silenced); its signal must accurately represent **missing evidence** and must **distinguish uncertainty (`missing_evidence`) from positively established corruption (`inconsistent_provenance`, `invalid_version`)** — three distinct signal classes, never merged. **No claim is made** that the database default, `B` existence alone, attempt count, ownership generation, lease expiry or process restart proves writer identity. Database-level protection against inappropriate **deletion or mutation** of required binding evidence during its protected lifecycle is required (§Q.8) and is reconciled with **L-4**: the protection is a **referential-lifecycle invariant scoped to the parent payment's existence**, **not** a retention period; **no retention policy is invented**, **no indefinite retention of sensitive evidence is established**, and L-4 remains **open**. Required behaviour is specified for **writer omission**, **incomplete evidence**, **inappropriate evidence deletion** and **inconsistent provenance**. Acceptance is extended by **K-15 (re-derived), K-33 and K-34**. **Neither deletion protection nor detection establishes authoritative writer attribution**: the exact unresolved limitation is that a `P4` row produced by a defective *participating* writer remains **indistinguishable** from one produced by a *non-participating* writer, and detection makes that condition **visible, not attributed**. **REQ-2 is NOT approved as a standalone attribution solution** and is recorded as withdrawn in that role. |
+| OD-C1B-30 | **Mandatory detective control — resolves H3** (authoritative). **K-8(c) remains a mandatory local acceptance case and is NOT descoped.** The previously unavailable control is now authorized as a future implementation path: **`src/finance/services/provider-invariant-detector.service.ts`**, making the implementation allowlist **exactly 32 rows** — the existing 31 plus this detector. **Existing module-registration authorization (row 29, `finance.module.ts`) is reused; no additional non-test path is created.** **No detector code may be written during Stage A.2.** Required design is specified in **§Y**: input population, detection conditions per signal class, tenant boundary, truthful output semantics, execution entry point and verification requirements. The detector **must not** dispatch payments, fabricate financial outcomes, expose sensitive provider evidence, or alter payment state. **Detection must not rely solely on an error or audit record that disappears when the rejected transaction rolls back** — a rejected `P4` transition leaves no durable trace, so the only sound basis is a **read-only scan of committed state**. **K-8(c) has a feasible authorized test location**: the detector's database-truth assertions may be verified inside allowlisted row 10 (`provider-dispatch.integration.spec.ts`, real PostgreSQL). A dedicated unit spec is **desirable** and is reported as **REQ-4** — `src/finance/services/provider-invariant-detector.service.spec.ts` — **NOT activated**; no further test path is required to satisfy K-8(c). **B-2 remains local-acceptance blocking until the detector is implemented and verified.** |
+| OD-C1B-31 | **Reconstructed configuration decision — ratification** (authoritative). The reconstructed **OD-C1B-14** row is **ratified**, having been checked for fidelity against the historical authorization before ratification. Fidelity basis: the reconstructed wording draws every element from four corroborating committed locations (§I, §J row 30, §K-9, §P) plus the Stage A execution-plan summary, and **adds no obligation that those locations do not already state**. The one element that is *restated rather than newly decided* is the unchanged transport profile (SDK 18.5.0 / API `2025-08-27.basil` / timeout 80 000 ms / `maxNetworkRetries` 0), which is **OD-C1B-10's existing decision cited, not a new one** — recorded here so the ratification cannot be read as expanding authority. **The reconstruction label and the W-9 disclosure are preserved**: the row remains identified as a declared reconstruction and is **not** represented as a recovered original row. The approved provider-identity configuration (`STRIPE_ACCOUNT_ID`, `STRIPE_ENVIRONMENT`), the **fail-closed** dispatch behaviour when configuration is missing or invalid, and the configuration-path authorization (existing `ConfigService.get`, `.env.example` non-secret placeholders only) are preserved unchanged. **No material excess over the historical authorization was found; nothing required stopping.** |
 
 
 
 
 
-**Recorded correction.** The v2.1 acceptance expectation that an ordinary HTTP 500 yields two
+
+### Decision precedence — explicit, in the authoritative ledger
+
+Later decisions supersede earlier ones **only where a row says so explicitly**. Where no supersession is
+stated, the earlier decision remains in force. This rule is recorded here so that no reader has to infer
+precedence from chronology or from a design section.
+
+| Superseding row | Supersedes | Extent |
+| --- | --- | --- |
+| **OD-C1B-28** | **OD-C1B-18** | the **guard population wording** only (`P3 ∪ P4 ∪ P5` → `P0 ∪ P3 ∪ P4 ∪ P5`). OD-18's population *concept*, its manual/historical exclusions and its re-derivation duty remain in force |
+| **OD-C1B-29** | **OD-C1B-17** | the **alarm semantics for the missing-binding case** only. OD-17's other clauses — missing `B` is never proof of "historical", all unverifiable cases refuse dispatch, transmission count is not an authorization criterion — remain in force |
+| **OD-C1B-29** | **OD-C1B-23** | the **"P4 does not alarm"** clause only. OD-23's substance remains in force: `DEFAULT 1` is not writer provenance, participation provenance is the `B` row, `evidence_created_by_version` stays erased, and dispatch authorization never derives from counts, timestamps, generation or restart |
+| **OD-C1B-30** | the **Stage A.1 consequence** recorded in §R.6 that B-2 "does not block bounded local acceptance" | that consequence only. The §H control-2 requirement was never withdrawn |
+| **OD-C1B-31** | the **provisional status** of the OD-C1B-14 reconstruction | ratification of wording only; the reconstruction label and W-9 stay |
+
+### Additional owner dispositions recorded by Stage A.2
+
+**B-1 / L-11 — interim interrupted renewal, bounded local acceptance only.** The owner **accepts** the
+explicitly documented interim condition: the payment **remains `pending`**; there is **no uncertain
+automatic redispatch**; there is **no fabricated terminal failure or provider outcome**; there is **no
+fabricated escalation event**; there is **no membership extension without confirmed settlement**; and
+there is **no repeated retry selection**. **Operational recovery remains unresolved.** This is **not**
+production acceptance: **B-1, L-11 and O-2 remain deployment-blocking** until a truthful, independently
+verified reconciliation or escalation route exists.
+
+**REQ-1 — integration-test scope.** **No claim is made** that a B0 run against **migration 65** can
+determine which tests fail once **migration 66** is applied. **Static inspection may narrow the
+candidate set**; **definitive impact enumeration requires separately authorized candidate execution with
+migration 66 applied.** Any additional test modification must be **individually justified and
+authorized**, and **no unrelated assertion may be weakened and no expected outcome silently changed.**
+
+**REQ-2 — closed in its proposed role.** `src/finance/entities/payment.entity.ts` is **NOT approved as a
+standalone attribution solution**: a writer-set marker is omitted by the same defect it aims to detect
+and does nothing about evidence deletion. Any future proposal must come with the detection and
+lifecycle-protection duties OD-C1B-29 imposes.
+
+**REQ-3 — method selected: R3-A.** Temporary, hash-verified restoration; **not** a permanent allowlist
+row. Required SHA-256
+`4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070`; temporary path
+`src/finance/services/p3v2-acceptance.integration.spec.ts`; archive
+`docs/evidence/wp04c2p3v2-20261208/raw/p3v2-acceptance.integration.spec.ts.txt`. **Both fresh 34-case
+executions remain required** (pre-change B0 and post-change acceptance), each separately authorized,
+each with hash verification before execution, cleanup after, and identity reconciliation. **The harness
+must remain unchanged.** Method selection **does not authorize restoration or execution during
+Stage A.2.** Procedure: checkpoint §V.2 item 4 and **§V.5**.
+
+
 transport attempts was **wrong** and is withdrawn: with `maxNetworkRetries = 0` the locked SDK
 stops at the retry-limit check **before** its status-code branches, so an ordinary 500/409/503
 produces **one** HTTP-client invocation, while a qualifying initial connection-closure failure can
@@ -699,5 +749,40 @@ NO-GO.
 database, provider API, harness restoration or preservation recorder was executed. The two untracked
 raw evidence ledgers were preserved **byte-for-byte** and their inaccuracies recorded as errata in
 the checkpoint §W rather than rewritten.
+
+---
+
+## WP-04C1B Stage A.2 — targeted final corrective amendment, 10 December 2026
+
+**Trigger.** The **Stage A.1-R** independent review returned **HOLD** with three confirmed blockers:
+**H1** (guard population contradiction), **H2** (missing-evidence attribution and the OD-17/OD-23
+alarm conflict), **H3** (a frozen local acceptance case requiring a control with no authorized path).
+The HOLD is accepted without dispute.
+
+**Decisions recorded:** **OD-C1B-28** (guard population `P0 ∪ P3 ∪ P4 ∪ P5`, classification-field
+immutability, inconsistent-combination dispositions), **OD-C1B-29** (missing evidence as an ambiguous
+condition, mandatory `P4` detection with three distinct signal classes, evidence-lifecycle protection
+reconciled with L-4, explicit non-attribution limitation), **OD-C1B-30** (mandatory detective control,
+allowlist to **exactly 32 rows**, no code in this stage), **OD-C1B-31** (ratification of the
+reconstructed OD-C1B-14 wording with its reconstruction label preserved).
+
+**Precedence is now recorded in this ledger** (see *Decision precedence* above), so no reader has to
+infer supersession from chronology or from a design section.
+
+**Additional dispositions:** B-1/L-11 interim condition accepted **for bounded local acceptance only**
+(operational recovery unresolved; B-1/L-11/O-2 remain deployment-blocking); REQ-1 evidence-source claim
+corrected (migration-65 B0 cannot enumerate migration-66 impact); REQ-2 **closed** as a standalone
+attribution solution; REQ-3 **method selected R3-A** (temporary hash-verified restoration, both fresh
+executions required, nothing authorized in this stage).
+
+**Stage A.2 does not change any obligation.** L-4 remains **open** — the §Q.8 protection is a
+lifecycle/referential invariant, not a retention policy. R-1, O-2, L-5, L-9, L-11, PI-14, `C1B-RR-02`,
+F-11, F-22 and P0-03B3 obligations are preserved unchanged. WP-04C1B **OPEN**; WP-04 **OPEN**;
+WP-04C3 **NOT AUTHORIZED**; gateway expansion **BLOCKED**; pilot **NO-GO**; production **NO-GO**.
+
+**Verification status:** documentation only. No test, build, migration, container, database, provider
+API, harness restoration, detector code or preservation recorder was executed. The two untracked raw
+evidence ledgers remain **byte-for-byte** identical (`e752c819…f4110f`, `35188dac…a0e3243e`).
+
 
 

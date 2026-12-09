@@ -1,6 +1,51 @@
 # Execution state
 
-## WP-04C1B Stage A.1 corrective amendment on 10 December 2026
+## WP-04C1B Stage A.2 targeted final corrective amendment on 10 December 2026
+
+The **Stage A.1-R** independent review returned **HOLD** on three confirmed blockers: **H1** guard
+population contradiction, **H2** missing-evidence attribution plus the OD-17/OD-23 alarm conflict, and
+**H3** a frozen local acceptance case (K-8(c)) requiring a control with no authorized path. The HOLD is
+accepted without dispute. Owner decisions **OD-C1B-28…31** record the correction.
+
+Status after Stage A.2: **WP-04C1B DESIGN AMENDED THREE TIMES — NOT INDEPENDENTLY ACCEPTED — STAGE
+B0/B1/B2 NOT AUTHORIZED.**
+
+* **H1 resolved.** Guard population is **`P0 ∪ P3 ∪ P4 ∪ P5`** — non-manual with a non-null
+  `interaction_evidence_version`. `P0` no longer escapes enforcement through a literal reading of the
+  withdrawn `P3 ∪ P4 ∪ P5` wording. **Classification fields are immutable after insert**, so a row cannot
+  be moved out of the guard by rewriting `operation_kind` or resetting the version marker. §Q.7
+  dispositions nine inconsistent combinations; K-27 enumerates exactly `P0`…`P5`.
+* **H2 resolved as a specification, with a stated limitation.** `P4` is an **ambiguous missing-evidence
+  condition**: non-dispatchable, transition-refusing, **detectable**, never verified historical, never
+  attributed. Three distinct signal classes (`missing_evidence` / `inconsistent_provenance` /
+  `invalid_version`) are never merged. **Evidence-lifecycle protection** rejects deletion or mutation of
+  binding evidence while the parent payment exists — a *lifecycle invariant, not a retention policy* —
+  and **L-4 stays open**. The **non-attribution limitation** is recorded and carried into **O-2**;
+  **REQ-2 is closed** as an attribution solution.
+* **H3 resolved by authorizing the path, not by descoping the case.** Allowlist is **exactly 32 rows**,
+  adding `src/finance/services/provider-invariant-detector.service.ts`; registration reuses row 29.
+  **§Y** specifies the detector as a **read-only committed-state scan**, because a rejected transition
+  leaves no durable trace. **B-2 remains local-acceptance blocking until implemented and verified.**
+* **OD-C1B-31** ratifies the reconstructed OD-C1B-14 wording with its reconstruction label and W-9
+  disclosure intact.
+
+**Additional dispositions:** B-1/L-11 interim condition **accepted for bounded local acceptance only**
+(operational recovery unresolved); **REQ-1** corrected — migration-65 B0 cannot enumerate migration-66
+impact; **REQ-3 method R3-A selected** with both fresh 34-case executions still required; **W-14** added;
+**§V.5** adds the pre-change and post-change harness procedures.
+
+**Blockers open, by category:** **B-2** local-acceptance blocking; **REQ-3** baseline-execution blocking;
+**REQ-1** Stage-B planning blocking; **B-1/L-11**, **O-2**, **L-4**, **L-5**, **L-9** deployment-blocking;
+**P4 non-attribution** an accepted limitation via O-2. **Next required step: a focused Stage A.2-R
+independent acceptance** limited to H1/H2/H3 and their directly affected requirements. **No execution is
+authorized.**
+
+Unchanged: **R-1 open**, **O-2 OPEN and deployment-blocking**, L-5 writer exclusion, L-9 dependency on
+C3, L-11 interrupted-renewal escalation, PI-14 raw-key reservation deferred, `C1B-RR-02` legacy exposure
+OPEN, F-11 PARTIAL, F-22 OPEN, P0-03B3 retained, WP-04 OPEN, WP-04C3 NOT AUTHORIZED, gateway expansion
+BLOCKED, pilot NO-GO, production NO-GO.
+
+## WP-04C1B Stage A.1 corrective amendment on 10 December 2026 (*superseded by Stage A.2 above*)
 
 The **Stage A-R independent architecture acceptance review** returned **HOLD — Stage A not accepted as
 complete**. It confirmed 4 of 6 conditions (C-1, C-2, C-3, C-6) and 4 of 6 findings (F-1, F-2, F-3,
@@ -14,7 +59,8 @@ NOT AUTHORIZED.**
 
 * **One normative population matrix** (§Q) replaces the contradictory §H.1/§H.2 scope: `P0` invalid
   version, `P1` manual, `P2` historical, `P3` participating, `P4` `unevidenced_post_scaffold`,
-  `P5` `integrity_anomaly`; guard population = `P3 ∪ P4 ∪ P5` **regardless of `B` presence**; `P1`/`P2`
+  `P5` `integrity_anomaly`; guard population = `P0 ∪ P3 ∪ P4 ∪ P5` *(Stage A.1 wrote `P3 ∪ P4 ∪ P5`;
+  corrected by Stage A.2)* **regardless of `B` presence**; `P1`/`P2`
   outside the guard and never locked out.
 * **`DEFAULT 1` is not writer provenance** (OD-C1B-23). Participation provenance is the **provider-operation
   row**; the column is a schema-era marker; `evidence_created_by_version` is erased; only `P0`/`P5` alarm.
@@ -39,7 +85,7 @@ NOT AUTHORIZED.**
 restored as a **declared reconstruction** (W-9), not presented as a recovered original.
 
 **Blockers open by design:** **B-1** interrupted-renewal escalation (§R.5); **B-2** the detective control
-has no allowlisted path (§R.6). **Open owner decisions:** REQ-1 (integration-suite expansion implied by
+had no allowlisted path at that time (§R.6 — **path authorized by Stage A.2, OD-C1B-30**). **Open owner decisions:** REQ-1 (integration-suite expansion implied by
 the fail-closed guard, enumerable only from B0), REQ-2 (optional `P4` attribution), REQ-3 (P3-harness
 restoration: R3-A or R3-B).
 

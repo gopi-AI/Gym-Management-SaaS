@@ -29,13 +29,73 @@ owner then ratified **OD-C1B-12…OD-C1B-17**, authorizing a documentation-only 
   `docs/evidence/wp04c1b-20261209/` package authorized for new artifacts only.
 
 The amendment closes conditions **C-1…C-6**, reclassifies **L-1/L-3** as resolved implementation-entry
-decisions, records **L-10** provisionally, freezes the **31-row** allowlist (14 new files, 16 modified
+decisions, records **L-10** provisionally, freezes the allowlist at the 31 rows then in force (14 new
+files, 16 modified
 files, 1 authorized evidence package — the earlier "30-path allowlist (plus …)" wording implied 32 and is
 **withdrawn**, erratum W-3) and freezes **K-1…K-24**. Only documentation
 changed: `wp04c1b-20261209/README.md`, `owner-decisions.md`, this file and `EXECUTION-STATE.md`.
 Deferred obligations and deployment blockers are unchanged: L-2/L-4/L-5/L-6/L-7/L-8/L-9, PI-14 raw-key
 reservation, `C1B-RR-02`, F-11 PARTIAL, F-22 OPEN, R-1 open, O-2 OPEN, gateway expansion BLOCKED,
 pilot NO-GO, production NO-GO.
+## WP-04C1B Stage A.2 targeted final corrective amendment on 10 December 2026
+
+The **Stage A.1-R** independent review returned **HOLD** with three confirmed blockers — **H1** guard
+population contradiction, **H2** missing-evidence attribution and the OD-17/OD-23 alarm conflict, **H3** a
+frozen local acceptance case requiring a control with no authorized path. The HOLD is accepted without
+dispute.
+
+Owner decisions **OD-C1B-28…31** authorise and record a targeted documentation-only correction.
+
+* **OD-C1B-28 — guard population.** The normative population is **`P0 ∪ P3 ∪ P4 ∪ P5`** = every
+  non-manual payment whose `interaction_evidence_version` is **NOT NULL** = non-manual minus `P2`. `P0`
+  must not escape enforcement because its version is not 1. §H.1's `P3 ∪ P4 ∪ P5` wording is **withdrawn**.
+  **Classification fields are immutable after insert** (`operation_kind`, `interaction_evidence_version`,
+  `idempotency_key`, `organization_id`) so enforcement cannot be escaped by reclassification — verified
+  read-only that nothing in the current source mutates them. **§Q.7** dispositions nine inconsistent
+  combinations without asserting any is impossible absent a named invariant. **K-27** now enumerates
+  exactly `P0`…`P5`, counting P0 once.
+* **OD-C1B-29 — missing evidence.** A `version = 1` payment without its binding is an **ambiguous
+  missing-evidence condition**: non-dispatchable, transition-refusing, **detectable**, never verified
+  historical, never attributed to a writer. **P4 detection is mandatory**, with **three distinct signal
+  classes** — `missing_evidence`, `inconsistent_provenance`, `invalid_version` — never merged.
+  **Evidence-lifecycle protection** (§Q.8) rejects deletion/mutation of binding evidence while the parent
+  payment exists, reconciled with **L-4** as a *lifecycle invariant, not a retention policy*; L-4 stays
+  open. The **non-attribution limitation** is recorded and carried into O-2. **REQ-2 closed** as an
+  attribution solution.
+* **OD-C1B-30 — mandatory detective control.** **K-8(c) is retained, not descoped.** Allowlist becomes
+  **exactly 32 rows** by adding `src/finance/services/provider-invariant-detector.service.ts`; module
+  registration reuses row 29; **no detector code in this stage**. **§Y** specifies entry point, input
+  population, detection conditions, tenant boundary, truthful output and verification. Detection is a
+  **read-only committed-state scan**, because a rejected transition leaves no durable trace. **B-2
+  remains local-acceptance blocking until implemented and verified** — correcting the Stage A.1 claim
+  that it did not block local acceptance.
+* **OD-C1B-31 — reconstructed OD-C1B-14 ratified.** Fidelity checked against §I, §J row 30, §K-9 and §P;
+  the one restated element is OD-10's transport profile (cited, not new). Reconstruction label and W-9
+  disclosure preserved; **not** presented as a recovered original.
+
+**Additional dispositions recorded in the owner ledger:** B-1/L-11 interim condition **accepted for
+bounded local acceptance only** (operational recovery unresolved; B-1/L-11/O-2 stay deployment-blocking);
+**REQ-1** corrected — B0 at migration 65 **cannot** enumerate migration-66 test impact, which requires
+separately authorized candidate execution; **REQ-2 closed**; **REQ-3 method R3-A selected** (temporary
+hash-verified restoration, **both** fresh 34-case executions still required, nothing authorized here).
+
+**Minor corrections:** K-27 double count fixed; REQ-1 evidence source fixed; **§V.5** adds the pre-change
+and post-change P3 harness procedures; **W-14** corrects the unsupported reproducibility statement;
+allowlist references reconciled to **32 rows**; checkpoint identity references updated without embedding
+the commit's own hash.
+
+**Status after Stage A.2: WP-04C1B DESIGN AMENDED THREE TIMES — NOT INDEPENDENTLY ACCEPTED — STAGE
+B0/B1/B2 NOT AUTHORIZED.** A **focused Stage A.2-R** independent acceptance limited to H1/H2/H3 and their
+directly affected requirements is required. Open blockers unchanged: **B-1/L-11** and **O-2**
+(deployment-blocking), **B-2** (local-acceptance blocking), **P4 non-attribution** (accepted limitation,
+via O-2), **REQ-3** (B0 completion), **REQ-1** (Stage-B planning).
+
+Only documentation changed: `wp04c1b-20261209/README.md`, `owner-decisions.md`, this file and
+`EXECUTION-STATE.md`. Source remains `06071922…`; all 65 migrations unchanged; the two untracked raw
+ledgers byte-identical. Standing obligations preserved: R-1, O-2, L-4, L-5, L-9, L-11, PI-14,
+`C1B-RR-02`, F-11, F-22, P0-03B3; WP-04 OPEN; WP-04C3 NOT AUTHORIZED; gateway expansion BLOCKED; pilot
+NO-GO; production NO-GO.
+
 ## WP-04C1B Stage A.1 corrective amendment on 10 December 2026
 
 The **Stage A-R independent architecture acceptance review** reviewed Stage A and returned **HOLD —
@@ -48,7 +108,8 @@ The owner then ratified **OD-C1B-18…OD-C1B-27**, authorizing a documentation-o
 (Stage A.1):
 
 * **OD-C1B-18** — one **exhaustive, mutually exclusive population matrix** (§Q) replaces the
-  contradictory §H.1/§H.2 scope. Population = `P3 ∪ P4 ∪ P5` **regardless of whether the `B` row exists**,
+  contradictory §H.1/§H.2 scope. Population = `P0 ∪ P3 ∪ P4 ∪ P5` — *(Stage A.1 wrote `P3 ∪ P4 ∪ P5`;
+  corrected by Stage A.2, OD-C1B-28)* — **regardless of whether the `B` row exists**,
   so a participating payment cannot escape enforcement because its binding is missing. `P1` manual and
   `P2` historical are outside the guard and are never locked out.
 * **OD-C1B-19** — manual payments excluded using the **existing** `isChargeableOperationKind` predicate
@@ -87,7 +148,8 @@ reconstructed and labelled).
 **Status after Stage A.1: WP-04C1B DESIGN AMENDED TWICE — NOT INDEPENDENTLY ACCEPTED — STAGE B0/B1/B2
 NOT AUTHORIZED.** **Stage A.1 completion is not acceptance**; a **Stage A.1-R independent review** is
 required before any further authorization. Two blockers remain open by design: **B-1** (interrupted-renewal
-escalation) and **B-2** (the detective control has no allowlisted path). Open owner decisions: **REQ-1**,
+escalation) and **B-2** (at that time the detective control had no allowlisted path — **path authorized by
+Stage A.2, OD-C1B-30**). Open owner decisions: **REQ-1**,
 **REQ-2**, **REQ-3**, B-1/L-11, B-2.
 
 Only documentation changed: `wp04c1b-20261209/README.md`, `owner-decisions.md`, this file and
