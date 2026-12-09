@@ -29,12 +29,75 @@ owner then ratified **OD-C1B-12…OD-C1B-17**, authorizing a documentation-only 
   `docs/evidence/wp04c1b-20261209/` package authorized for new artifacts only.
 
 The amendment closes conditions **C-1…C-6**, reclassifies **L-1/L-3** as resolved implementation-entry
-decisions, records **L-10** provisionally, freezes the 30-path allowlist (**plus** the authorized
-`.env.example` row and the evidence-package row) and freezes **K-1…K-24**. Only documentation
+decisions, records **L-10** provisionally, freezes the **31-row** allowlist (14 new files, 16 modified
+files, 1 authorized evidence package — the earlier "30-path allowlist (plus …)" wording implied 32 and is
+**withdrawn**, erratum W-3) and freezes **K-1…K-24**. Only documentation
 changed: `wp04c1b-20261209/README.md`, `owner-decisions.md`, this file and `EXECUTION-STATE.md`.
 Deferred obligations and deployment blockers are unchanged: L-2/L-4/L-5/L-6/L-7/L-8/L-9, PI-14 raw-key
 reservation, `C1B-RR-02`, F-11 PARTIAL, F-22 OPEN, R-1 open, O-2 OPEN, gateway expansion BLOCKED,
 pilot NO-GO, production NO-GO.
+## WP-04C1B Stage A.1 corrective amendment on 10 December 2026
+
+The **Stage A-R independent architecture acceptance review** reviewed Stage A and returned **HOLD —
+Stage A not accepted as complete**. It confirmed **4 of 6** conditions closed (C-1, C-2, C-3, C-6) and
+**4 of 6** findings closed (F-1, F-2, F-3, F-5), leaving **C-4, C-5, F-4 and F-6 open**, plus five
+independent findings (IR-01…IR-05) and twelve specific defects (A-1…A-12). **The HOLD is accepted without
+dispute**; the previous Stage A self-assessment is withdrawn.
+
+The owner then ratified **OD-C1B-18…OD-C1B-27**, authorizing a documentation-only corrective amendment
+(Stage A.1):
+
+* **OD-C1B-18** — one **exhaustive, mutually exclusive population matrix** (§Q) replaces the
+  contradictory §H.1/§H.2 scope. Population = `P3 ∪ P4 ∪ P5` **regardless of whether the `B` row exists**,
+  so a participating payment cannot escape enforcement because its binding is missing. `P1` manual and
+  `P2` historical are outside the guard and are never locked out.
+* **OD-C1B-19** — manual payments excluded using the **existing** `isChargeableOperationKind` predicate
+  (`payment-identity.ts:286–288`); "gateway-capable" is **defined** as that predicate. WP-04B behaviour
+  preserved.
+* **OD-C1B-20** — the previously unlisted **interrupted-renewal reversal** (`memberships.service.ts:584–595`
+  → `:638–642`) is documented with its complete consequence list and **no fabricated outcome**. **No safe
+  escalation path exists inside the authorized boundary** → reported as **blocker B-1**, not invented.
+* **OD-C1B-21** — K-21 split into **K-21.A** (B0 equality, pre-change) and **K-21.B** (delta
+  reconciliation, post-change). Unchanged aggregates are no longer demanded after authorized additions.
+* **OD-C1B-22** — the **34-case P3 harness** remains a fresh-acceptance requirement. Its recorded hash
+  `4567a699…8070` matches the archived text byte-for-byte, so restoration is verifiable. Reported as
+  **REQ-3** (two mutually exclusive options); **not activated**.
+* **OD-C1B-23** — **`DEFAULT 1` is not writer provenance.** Participation provenance is the **`B` row**;
+  `interaction_evidence_version` is re-scoped to a schema-era marker; `evidence_created_by_version` is
+  **erased**; only `P0`/`P5` alarm.
+* **OD-C1B-24** — **mixed-fleet safety is not assumed.** Migration 66 is not deployable where a
+  non-participating writer can still settle payments; deployment ordering is a gate-4 obligation;
+  L-5/O-2 retained.
+* **OD-C1B-25** — the database trust boundary is corrected to **five distinct levels**; a
+  transaction-local GUC is **protocol conformance, not ownership proof**; the reported default
+  `DB_USERNAME=postgres` application role and its implications are disclosed.
+* **OD-C1B-26** — the original recorder, its scope and `460725ca…` are **retained and not executed**; a
+  separate **campaign integrity manifest** is specified.
+* **OD-C1B-27** — execution governance: the "~2.7 files/minute ⇒ ≈60 minutes" claim is **withdrawn as a
+  unit inversion plus a denominator error**. Corrected: **155** hermetic files, **7** completed,
+  **≈19 min**, **0.368 files/min**, **2.71 min/file**, **≈7 h** extrapolation — a **planning estimate
+  only**.
+
+**Result:** A-1…A-12 closed; IR-01…IR-05 disposed; **F-4 and F-6 closed**; **C-4 and C-5 closed**.
+Thirteen errata (W-1…W-13) are recorded in the checkpoint §W with the original raw evidence preserved
+**byte-for-byte**. One pre-existing ledger defect was found and disclosed: **OD-C1B-14 had no row** in
+`owner-decisions.md` despite four checkpoint citations and allowlist row 30 depending on it (W-9,
+reconstructed and labelled).
+
+**Status after Stage A.1: WP-04C1B DESIGN AMENDED TWICE — NOT INDEPENDENTLY ACCEPTED — STAGE B0/B1/B2
+NOT AUTHORIZED.** **Stage A.1 completion is not acceptance**; a **Stage A.1-R independent review** is
+required before any further authorization. Two blockers remain open by design: **B-1** (interrupted-renewal
+escalation) and **B-2** (the detective control has no allowlisted path). Open owner decisions: **REQ-1**,
+**REQ-2**, **REQ-3**, B-1/L-11, B-2.
+
+Only documentation changed: `wp04c1b-20261209/README.md`, `owner-decisions.md`, this file and
+`EXECUTION-STATE.md`. Source remains `06071922…`; all 65 migrations are unchanged; the two untracked raw
+ledgers are byte-identical. Deferred obligations and deployment blockers are unchanged: L-2/L-4/L-5/L-6/L-7/L-8/L-9/L-11,
+PI-14 raw-key reservation, `C1B-RR-02`, F-11 PARTIAL, F-22 OPEN, R-1 open, O-2 OPEN, gateway expansion
+BLOCKED, pilot NO-GO, production NO-GO.
+
+
+
 ## WP-04C1B frozen policy and design checkpoint on 9 December 2026
 
 The owner accepted the C1B v2.1 architecture direction after independent review

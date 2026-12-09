@@ -1,5 +1,56 @@
 # Execution state
 
+## WP-04C1B Stage A.1 corrective amendment on 10 December 2026
+
+The **Stage A-R independent architecture acceptance review** returned **HOLD — Stage A not accepted as
+complete**. It confirmed 4 of 6 conditions (C-1, C-2, C-3, C-6) and 4 of 6 findings (F-1, F-2, F-3,
+F-5), leaving **C-4, C-5, F-4, F-6 open**, plus findings IR-01…IR-05 and defects A-1…A-12. The HOLD is
+accepted without dispute.
+
+Owner decisions **OD-C1B-18…27** authorise and record a documentation-only corrective amendment.
+
+Status after Stage A.1: **WP-04C1B DESIGN AMENDED TWICE — NOT INDEPENDENTLY ACCEPTED — STAGE B0/B1/B2
+NOT AUTHORIZED.**
+
+* **One normative population matrix** (§Q) replaces the contradictory §H.1/§H.2 scope: `P0` invalid
+  version, `P1` manual, `P2` historical, `P3` participating, `P4` `unevidenced_post_scaffold`,
+  `P5` `integrity_anomaly`; guard population = `P3 ∪ P4 ∪ P5` **regardless of `B` presence**; `P1`/`P2`
+  outside the guard and never locked out.
+* **`DEFAULT 1` is not writer provenance** (OD-C1B-23). Participation provenance is the **provider-operation
+  row**; the column is a schema-era marker; `evidence_created_by_version` is erased; only `P0`/`P5` alarm.
+* **Interrupted historical renewal** is specified (§R): adoption of a pre-C1B `unknown` pending payment is
+  refused, with a complete no-fabrication consequence list. **No safe escalation path exists inside the
+  authorized boundary → blocker B-1**, recorded rather than invented; L-11 added as deployment-blocking.
+* **Mixed-fleet safety is not assumed** (§S): migration 66 is not deployable where a non-participating
+  writer can still settle payments. Deployment ordering is a gate-4 obligation.
+* **Trust boundary corrected to five levels** (§H.3): a transaction-local GUC is protocol conformance,
+  **not** ownership proof; the default `DB_USERNAME=postgres` application role is disclosed.
+* **K-21 split**: K-21.A (B0 pre-change equality) and K-21.B (post-change delta reconciliation).
+  Unchanged aggregates are no longer demanded after authorized additions. **K-25…K-32** added.
+* **Baseline figures corrected** (OD-C1B-27): **155** hermetic files, **7** completed, **≈19 min**,
+  **0.368 files/min**, **2.71 min/file**, **≈7 h** extrapolation — a **planning estimate only**. The
+  earlier "2.7 files/minute ⇒ ≈60 minutes" claim is withdrawn as a unit inversion.
+* **Dual preservation** (§U): the original recorder, its scope and `460725ca…` are retained and **not
+  executed**; a separate campaign integrity manifest is specified. Thirteen errata (W-1…W-13) are
+  recorded in the checkpoint §W with the raw evidence preserved byte-for-byte.
+
+**Blocker found and disclosed during the amendment:** `OD-C1B-14` had **no row** in `owner-decisions.md`
+(16 rows for 17 decisions) even though four checkpoint sections and allowlist row 30 cite it. The row is
+restored as a **declared reconstruction** (W-9), not presented as a recovered original.
+
+**Blockers open by design:** **B-1** interrupted-renewal escalation (§R.5); **B-2** the detective control
+has no allowlisted path (§R.6). **Open owner decisions:** REQ-1 (integration-suite expansion implied by
+the fail-closed guard, enumerable only from B0), REQ-2 (optional `P4` attribution), REQ-3 (P3-harness
+restoration: R3-A or R3-B).
+
+**Next required step: Stage A.1-R independent review.** Completion of Stage A.1 is **not** acceptance and
+authorizes no execution. **B0 (baseline-only) is specified in checkpoint §V and is NOT authorized.**
+
+Unchanged blockers: **R-1 open**, **O-2 OPEN and deployment-blocking**, L-5 writer exclusion
+deployment-blocking, L-9 dependency on C3, L-11 interrupted-renewal escalation deployment-blocking,
+PI-14 raw-key reservation deferred, `C1B-RR-02` legacy exposure OPEN, F-11 PARTIAL, F-22 OPEN, WP-04 OPEN,
+WP-04C3 NOT AUTHORIZED, gateway expansion BLOCKED, pilot NO-GO, production NO-GO.
+
 ## WP-04C1B Stage A amendment on 9 December 2026
 
 Independent acceptance review of the frozen checkpoint returned **HOLD** with six narrow findings
@@ -14,8 +65,10 @@ IMPLEMENTATION (not implemented)**. Dispatch is a single-use capability whose va
 terminal, one dispatch, truthful counters, no scheduler, no fabricated attempts); configuration
 identity is `STRIPE_ACCOUNT_ID` + `STRIPE_ENVIRONMENT` with `.env.example` authorized; the lease is a
 200 000 ms liveness default; local financial transitions are guarded at both application and database
-level with a bounded scope and a recorded privileged-role caveat; provenance uses authoritative
-creation `interaction_evidence_version` so a missing operation row is never read as "historical".
+level with a bounded scope and a recorded privileged-role caveat; provenance uses
+`interaction_evidence_version` so a missing operation row is never read as "historical". *(That last
+clause was **amended on 10 December 2026** — see the Stage A.1 entry below: the column is a schema-era
+marker only, and participation provenance is the provider-operation row, not the column default.)*
 L-1/L-3 resolved, L-10 provisional; L-2/L-4/L-5/L-6/L-7/L-8/L-9 retained.
 
 Unchanged blockers: **R-1 open pending independent evidence acceptance**, **O-2 OPEN and

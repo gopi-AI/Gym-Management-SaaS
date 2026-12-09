@@ -1,16 +1,22 @@
 # WP-04C1B — frozen policy and design checkpoint
 
-Status: **FROZEN FOR INDEPENDENT ACCEPTANCE.** Not implemented. Not implementation-authorized.
-Date: 9 December 2026 · Campaign `/home/cyberbeast/Projects/gym-saas-campaign-20261201` ·
-branch `integration/continuation-20261201` · candidate HEAD
-`6e619cea856c33df06fa073258b95119c6b3855e`, tree
-`493d3164f552507707ab56b89d5650a8a21f73cf`, source
+Status: **DESIGN AMENDED TWICE — HOLD WITHDRAWN PENDING INDEPENDENT RE-ACCEPTANCE.** Not implemented.
+Not implementation-authorized. Stage B0, B1 and B2 are **not** authorized.
+Date: 10 December 2026 · Campaign `/home/cyberbeast/Projects/gym-saas-campaign-20261201` ·
+branch `integration/continuation-20261201` · candidate HEAD `da79de20ad48c497e520fb51b35143eb33729e29`,
+tree `fa897cf80df0b9eaf4d3a67a246db27e5bc13a72`, source
 `06071922f3acbb8566357b78ca82addba6221b66`.
+Stage A checkpoint: `da79de20`, parent `5aa4056d7b2ffd88afe4c0e1152c1c0023f1c96d`.
+Previous reviewed checkpoint (pre-Stage-A): `6e619cea856c33df06fa073258b95119c6b3855e`, tree
+`493d3164f552507707ab56b89d5650a8a21f73cf`. *(Corrected by Stage A.1, erratum W-6: the earlier header
+identified the checkpoint as `6e619cea`/`493d3164`, which is the **pre-amendment** state. This document
+cannot embed the hash of the commit that contains it, so it names both identities explicitly.)*
 
-This checkpoint records **approved owner policy principles** (OD-C1B-01…11) and the
-**resolved final review corrections** (C1B-FR-01…08). It authorizes nothing: no source, test,
-migration, dependency or configuration change, and no execution of any kind. Owner decisions
-recorded here are policy *principles with stated limitations*, not implementation approval.
+This checkpoint records **approved owner policy principles** (OD-C1B-01…11), the **resolved final review
+corrections** (C1B-FR-01…08), the **Stage A amendment** (OD-C1B-12…17) and the **Stage A.1 corrective
+amendment** (OD-C1B-18…27). It authorizes nothing: no source, test, migration, dependency or
+configuration change, and no execution of any kind. Owner decisions recorded here are policy
+*principles with stated limitations*, not implementation approval.
 
 WP-04C1A remains **ACCEPTED / BOUNDED LOCAL CLOSURE** and is not reopened by this document.
 
@@ -164,24 +170,42 @@ A **never-dispatched** operation must never be described as having "expired prov
 retention". Any *local* maximum-preparation-age policy is a **separate proposal** requiring
 owner approval (§L-8) and is **not** part of this design.
 
-### C.4 Six provenance categories with authoritative creation provenance (OD-C1B-17, corrects F-4)
+### C.4 Provenance classification — OD-C1B-17 as amended by OD-C1B-19 and OD-C1B-23 (corrects F-4; supersedes the earlier six-category table)
 
-A missing `B` row is **never** sufficient proof that a payment is historical. Classification uses
-**authoritative creation provenance**, not the absence of evidence: the migration adds a nullable
-`FINANCE_PAYMENTS.interaction_evidence_version`. Every pre-existing row keeps `NULL` (no backfill,
-no inference); every C1B-era writer sets it to `1` in the same transaction that inserts `B`.
+A missing `B` row is **never** sufficient proof that a payment is historical. Classification is by
+**provenance class**, defined once in **§Q** (the normative population matrix). This section states
+only what the categories mean; **§Q governs** where the two differ.
 
-| Category | Authoritative test | Dispatch |
-| --- | --- | --- |
-| `historical_unverifiable` | gateway-capable payment with `interaction_evidence_version IS NULL` (**predates C1B**), no `B` row | refused (OD-C1B-05) |
-| `integrity_anomaly` | `interaction_evidence_version = 1` but **no** `B` row, or evidence and state disagree | refused **+ alarm** — never silently treated as historical or as new |
-| `new_prepared` | `B` exists, `state='prepared'` | allowed **once**, after a confirmed-commit CAS (§C.1(3)) |
-| `intent_committed` | `B` exists, `state='intent_recorded'`, transmissions 0..n | refused → `ambiguous` |
-| `potentially_dispatched` | `B` exists, ≥1 `C`/`D` row | refused |
-| `restored_uncertain` | the restore point predates a `C`/`D` row, or evidence and state disagree | refused → escalate |
+Two corrections to the previous text, both material:
 
-**Every** non-`new_prepared` class refuses dispatch. Classification never converts "unknown" into
-"safe", and a zero transmission count never upgrades a class.
+1. **`interaction_evidence_version` is a schema-era marker, not writer provenance** (OD-C1B-23). The
+   migration adds it nullable with no backfill and sets `DEFAULT 1`. A column default records only
+   *"this INSERT omitted the column and happened after migration 66"*. It is applied equally to
+   participating C1B writers, non-participating writers, seeds and ad-hoc SQL, so **`DEFAULT 1` is
+   not evidence of C1B-aware writer identity** and must never be cited as such. The operative
+   participation provenance is the **existence of the `B` row written in the same transaction as the
+   payment row**.
+2. **Every classification is qualified by `isChargeableOperationKind(payment.operation_kind)`**
+   (OD-C1B-19), the existing predicate at `src/finance/payment-identity.ts:286–288`
+   (`kind !== PAYMENT_OPERATION_KIND.MANUAL`). The previous text applied this qualifier to the
+   historical row but omitted it from the anomaly row, which would have classified every
+   post-migration **manual** payment as an integrity anomaly and contradicted §H.2.
+
+| Class (§Q) | Population | Authoritative test | Dispatch |
+| --- | --- | --- | --- |
+| **P0** `invalid_evidence_version` | non-manual, version ∉ {NULL, 1} | explicit stored value | refused **+ alarm** |
+| **P1** `manual` | `operation_kind='manual'` | `isChargeableOperationKind` = false | never dispatchable (PI-14); **outside** the guard |
+| **P2** `historical_unverifiable` | non-manual, version IS NULL | no `B` row, pre-migration row | refused (OD-C1B-05); **outside** the guard, must not be locked out |
+| **P3** `participating` | non-manual, version = 1, exactly one consistent `B` | `B.organization_id`/`provider_key` agree | allowed **once**, after a confirmed-commit CAS (§C.1(3)) |
+| **P4** `unevidenced_post_scaffold` | non-manual, version = 1, **no** `B` row | post-scaffold insert without participation evidence | refused; guarded; **no alarm** (not attributable to a defect) |
+| **P5** `integrity_anomaly` | non-manual, version = 1, `B` present but **inconsistent** | duplicate `B`, tenant mismatch, key mismatch | refused **+ alarm** |
+
+**Every** non-`P3` class refuses dispatch. Classification never converts "unknown" into "safe", and a
+zero transmission count never upgrades a class. The `restored_uncertain` condition (§G.3) remains a
+**computed** condition layered on P2/P3, not a seventh row: a restore point that predates a `C`/`D`
+row escalates whatever class it lands in.
+
+
 
 ---
 
@@ -337,11 +361,11 @@ payment method, no gateway configured, provider-request refusal before dispatch)
 
 | # | Area | Site | Change |
 | --- | --- | --- | --- |
-| 1 | Retry eligibility | `payments.service.ts:549-556` `findDueRetries` | excludes operations with a spent capability / non-`prepared` state |
+| 1 | Retry eligibility | `payments.service.ts:549-556` `findDueRetries` | **provenance-based** exclusion (OD-C1B-20): a payment whose provenance class is not `P3` is never re-selected by any retry scan. The previous wording ("excludes operations with a spent capability / non-`prepared` state") was **insufficient**: a `P2`/`P4` payment has **no `B` row at all**, so no state-based predicate can exclude it, and every scan would re-select it forever |
 | 2 | Retry scheduling | `payments.service.ts:643-647` | no same-operation re-dispatch; definitive decline concludes **immediately** (OD-C1B-13); uncertain outcomes stay `pending` with no terminal schedule |
 | 3 | Retry driver | `payment-retry.service.ts:71-95` | claim-aware; counts only real dispatches; a spent capability is never re-dispatched |
 | 4 | Renewal dispatch | `memberships.service.ts:638-642` | goes through the dispatcher; replacement operation prevented |
-| 5 | Renewal outcome | `memberships.service.ts:646-472` | unchanged (still keys on `succeeded`) |
+| 5 | Renewal outcome | `memberships.service.ts:646-672` | unchanged (still keys on `succeeded`). *(Stage A.1, erratum W-5: the previous reference read `:646-472`, an inverted range.)* |
 | 6 | Dunning / collection | `dunning.service.ts:123` | excludes uncertain obligations; a definitive decline is `failed` immediately and therefore dunnable **earlier** (OD-C1B-13) |
 | 7 | Adapter classification | `stripe-payment-gateway.adapter.ts:103-155` | class table §E.1 replaces the binary test |
 | 8 | Webhook application | `webhook-event.processor.ts:133-182` | links an inbound observation; respects the class |
@@ -349,6 +373,12 @@ payment method, no gateway configured, provider-request refusal before dispatch)
 | 10 | Operator visibility | no operator surface exists today | new internal states are observable only in the database; a lookup capability is separately gated (§L-6) |
 | 11 | Reporting | `ledger.constants.ts:150`, `invoices.service.ts:242` | unchanged predicates; longer `pending` residence changes ageing behaviour |
 | 12 | Configuration / DI | `stripe-payment-gateway.adapter.ts:48-52`, `finance.module.ts:102-113` | explicit transport + identity configuration; new service registered |
+| 13 | **Interrupted historical renewal** (new — OD-C1B-20) | `memberships.service.ts:584-595` (adoption) → `:638-642` (dispatch) | a pre-C1B `unknown` renewal payment adopted by an interrupted cycle is **`P2` historical**; dispatch is **refused** and the cycle **stops collecting**. This reverses the C1A invariant documented in the code comment at `:589-595` (*"refusing would strand a legitimate interrupted historical cycle"*) and was **absent from the previous 12-row inventory**. Full specification, consequences and blocker **B-1** in §R |
+
+**Inventory status.** The table was previously stated as complete at 12 rows. It was **not** complete:
+row 13 was missing, which is the substance of independent finding A-3. The inventory is now 13 rows and
+that claim is withdrawn until an independent reviewer re-derives it from the source.
+
 
 ---
 
@@ -400,9 +430,9 @@ Composite foreign keys `(organization_id, payment_id)` and `(organization_id,
 provider_operation_id)` referencing unique `(organization_id, id)` pairs make cross-tenant
 parentage **impossible to insert**, not merely discouraged. This requires one additive unique index
 on `FINANCE_PAYMENTS (organization_id, id)`, plus **one additive nullable column**
-`FINANCE_PAYMENTS.interaction_evidence_version` (§C.4, OD-C1B-17) that supplies authoritative
-creation provenance. Both `FINANCE_PAYMENTS` changes are additive: no column is dropped, retyped or
-backfilled, and every pre-existing row keeps `NULL`.
+`FINANCE_PAYMENTS.interaction_evidence_version` (§C.4, OD-C1B-17) that supplies a **schema-era
+marker** — *not* writer provenance, see §Q.3 and erratum W-10. Both `FINANCE_PAYMENTS` changes are
+additive: no column is dropped, retyped or backfilled, and every pre-existing row keeps `NULL`.
 
 ### G.5 Evidence content and security (OD-C1B-07)
 
@@ -421,63 +451,127 @@ Retention durations, reader roles and deletion obligations are **not invented** 
 ---
 
 
-## H. Writer compatibility and recovery — OD-C1B-08, OD-C1B-16, FR-03, F-6
+## H. Writer compatibility and recovery — OD-C1B-08, OD-C1B-16 (as amended by OD-C1B-18 and OD-C1B-25), FR-03, F-6
 
-Five controls, kept strictly separate. **No layer is claimed to do another layer's job.**
+Five controls, kept strictly separate. **No layer is claimed to do another layer's job.** A sixth row
+records the one control this design *requires* but has **no allowlisted path to implement**.
 
 | # | Control | Mechanism | Strength | Enforceable in-repo? |
 | --- | --- | --- | --- | --- |
-| 1 | New-writer enforcement | application: dispatcher requires `B`, a confirmed-commit capability, and a known `evidence_created_by_version` | strong for new binaries | yes |
-| 2 | Detection of incompatible writes | scheduled invariant: terminal payment with no definitive observation; observation with no operation; attempt without a capability; `interaction_evidence_version=1` payment without `B` | detective | yes |
+| 1 | New-writer enforcement | application: the dispatcher requires a `P3` provenance class, a confirmed-commit capability, and a recognised `interaction_evidence_version` | strong for new binaries | yes |
+| 2 | Detection of incompatible writes | scheduled invariant: terminal payment with no definitive observation; observation with no operation; attempt without a capability; `P4`/`P5` population surfacing | detective | **claimed yes — no allowlisted path exists**: the §J allowlist contains no detector file. Recorded as **blocker B-2** (§R.6) |
 | 3a | Prevention of unauthorized **local** financial transitions — **application** | dispatcher/`applyGatewayOutcome` re-checks ownership generation and performs conditional transitions (`UPDATE … WHERE status='pending' AND generation=:g`) | preventive, in-process | yes |
-| 3b | Prevention of unauthorized **local** financial transitions — **database** | `BEFORE UPDATE` trigger on `FINANCE_PAYMENTS`, created in migration 66 | preventive, in-DB | yes |
-| 4 | Prevention of incompatible **external dispatch** | **not** database-enforceable; requires effective exclusion of old binaries | unsolved | **NO — deployment blocker** |
+| 3b | Prevention of unauthorized **local** financial transitions — **database** | `BEFORE UPDATE` trigger on `FINANCE_PAYMENTS`, created in migration 66 | preventive, in-DB, **fail-closed**, protocol-conformance (not ownership-proof — §H.3) | yes |
+| 4 | Prevention of incompatible **external dispatch** | **not database-enforceable**; requires effective exclusion of old binaries | unsolved | **NO — deployment blocker** |
 
-### H.1 Exact database guard preconditions (OD-C1B-16, resolves F-6)
+*(Erratum W-1: the previous row 1 required a "known `evidence_created_by_version`". That identifier was
+never defined anywhere in this checkpoint and is **erased**. The single version identifier is
+`FINANCE_PAYMENTS.interaction_evidence_version`, and the operative participation signal is the `B`
+row — see §Q and OD-C1B-23.)*
 
-The trigger fires only when `NEW.status` differs from `OLD.status` and the payment is
-**gateway-capable**; it permits `pending → succeeded` only when *all* of the following hold, and
-`pending → failed` likewise with the decline class:
+### H.1 Exact database guard preconditions (OD-C1B-16, reconciled by OD-C1B-18)
+
+**Population — reconciled with §H.2.** The trigger fires on `NEW.status <> OLD.status` **only for the
+guard population defined in §Q**: every payment with `interaction_evidence_version = 1` that is **not**
+`P1` manual. That population is **P3 ∪ P4 ∪ P5** and it is defined **independently of whether the `B`
+row exists**.
+
+The previous text said the trigger fires for a *"gateway-capable payment"*, which was under-specified
+and self-contradictory: `isChargeableOperationKind('unknown')` is **true**, so that wording would have
+placed `P2` historical rows inside the guard and locked them out — directly contradicting §H.2's
+"must not be locked out". The phrase "gateway-capable" is **withdrawn as a population predicate** and
+retained only as a description of the `P1`/non-`P1` distinction.
+
+For **`P3`** the guard permits `pending → succeeded` (or `pending → failed` for the decline class) only
+when *all* of the following hold:
 
 | Precondition | Exact requirement |
 | --- | --- |
-| Operation relationship | exactly one `B` row with `B.payment_id = NEW.id` **and** `B.organization_id = NEW.organization_id` |
+| Operation relationship | **exactly one** `B` row with `B.payment_id = NEW.id` **and** `B.organization_id = NEW.organization_id` **and** `B.provider_key = OLD.idempotency_key` |
 | Operation state | `succeeded` ⇒ `B.state='observed_terminal_success'`; `failed` ⇒ `B.state='observed_terminal_decline'` |
-| Ownership | `B.ownership_generation` equals the generation the mutating transaction declares, and `B.state` is terminal (i.e. the capability was spent) |
+| Ownership | `B.ownership_generation` equals the generation the mutating transaction declares (§H.3 limits what this proves) |
 | Evidence | at least one `D` row with `D.provider_operation_id = B.id`, `D.observation_kind` of the **right class** (§E.1), and `D.attempt_id` linked to a `C` row of the same operation |
-| Attempt sufficiency | a bare `C` row **never** satisfies the guard — an attempt without a right-class observation is rejected |
-| Direction | any other transition on a gateway-capable payment (e.g. `failed → succeeded`, `succeeded → pending`, re-entry) is rejected |
+| Attempt sufficiency | a bare `C` row **never** satisfies the guard |
+| Direction | any other transition in the population (e.g. `failed → succeeded`, `succeeded → pending`, re-entry) is rejected |
+
+For **`P4` and `P5`** the guard **rejects every status change**, because the operation-relationship
+precondition cannot be satisfied. This is deliberate and is the direct consequence of OD-C1B-18's
+"a participating payment must not escape enforcement because its binding is missing". It also means
+such a row **cannot be settled locally by any writer**, and must be escalated (§Q.6).
 
 The generation is passed through a transaction-scoped GUC (`set_config('c1b.ownership_generation', …, true)`);
 the trigger is `SECURITY INVOKER` and raises `check_violation` with a stable SQLSTATE so the
 application can distinguish a guard rejection from a transient failure.
 
-### H.2 Guard scope — explicitly bounded
 
-| Population | Guard applies? | Rationale |
+
+### H.2 Guard scope — reconciled with §Q and explicitly bounded
+
+| Population (§Q) | Guard applies? | Rationale |
 | --- | --- | --- |
-| C1B-era gateway operations (`interaction_evidence_version=1` with `B`) | **yes** | the guarded population |
-| Manual payments (`operation_kind='manual'`, never gateway-dispatched) | **no** | unchanged accepted behaviour; no `B` row exists and none is fabricated |
-| Historical gateway payments (`interaction_evidence_version IS NULL`) | **no** (must not be locked out) | they predate the evidence model; they remain `historical_unverifiable` for dispatch purposes, and blocking their existing webhook-driven transitions would change accepted behaviour |
-| Existing webhook processing | **yes**, same rule | the processor routes through the same conclusion path; no bypass |
-| Refund-related operations | **no** | refunds are explicitly out of scope (no refund redesign) |
+| `P3` participating (`version = 1`, exactly one consistent `B`) | **yes** | the fully-evidenced population |
+| `P4` `unevidenced_post_scaffold` (`version = 1`, **no** `B`) | **yes — rejects every transition** | OD-C1B-18: missing evidence must not be an escape hatch. Previously this class was outside the guard by implication, which allowed a `P4` row to be settled locally |
+| `P5` `integrity_anomaly` (`version = 1`, inconsistent `B`) | **yes — rejects every transition** | inconsistent evidence can never authorise a local transition |
+| `P0` invalid evidence version | **yes — rejects every transition** | an unknown writer version is not a licence to settle |
+| `P1` manual (`operation_kind='manual'`) | **no** | never gateway-dispatched, no `B` row, written `succeeded` at creation; unchanged accepted WP-04B behaviour (OD-C1B-19) |
+| `P2` historical (`version IS NULL`) | **no** — must not be locked out | they predate the evidence model; they remain `historical_unverifiable` for dispatch purposes, and blocking their existing webhook-driven transitions would change accepted behaviour |
+| Existing webhook processing | **yes**, same rules | the processor routes through the same conclusion path; no bypass |
+| Refund-related operations | **no** | refunds are outside C1B scope (no refund redesign) |
 
-**Stop condition honoured:** this scope is derivable from existing policy — the guard attaches to
-the evidence it requires, and only C1B-era gateway payments have that evidence. No population is
-granted a broad bypass.
+**Compatibility exception, stated once and without ambiguity.** `P1` and `P2` are outside the guard
+because they have no C1B evidence to reason about. That is the *only* exception, it is enumerated in
+the population matrix rather than granted by prose, and it is what makes the §H.1 population
+reconciliation non-circular. **No population is granted a broad bypass.**
 
-### H.3 Privileged-role caveat
+*(Erratum W-2: the previous §H.2 said the guarded population was "`interaction_evidence_version=1`
+**with `B`**", while §H.1 said "gateway-capable". Those are different populations with opposite
+consequences. OD-C1B-18 resolves the conflict in favour of the wider population above; the narrower
+phrasing is withdrawn.)*
 
-The guard is a **database object, not a security boundary**: a superuser, the migration role, or a
-role with `TRIGGER`/`session_replication_role` privileges can disable it. It therefore raises the
-cost of an unauthorized local transition and makes one *visible*; it does **not** prove that no
-such transition occurred. Equivalent caveat to the accepted P5 backstops.
 
-An old binary may bypass (1), (2), (3a) and (3b) — a database constraint cannot prevent an
-arbitrary outbound call, and a simulated local status update proves nothing about outbound
-behaviour. Effective old-writer exclusion remains an **infrastructure-dependent deployment gate**
-(§L-5); bounded local acceptance is a **separate** gate (§M). No production rollback, recovery,
-credential rotation or cutover is authorized.
+
+### H.3 Database trust boundary — five levels, never conflated (OD-C1B-25; supersedes the earlier caveat)
+
+The guard is a **database object, not a security boundary**. The previous text said only that a
+superuser or trigger-owner could disable it, and that an old binary "may bypass (1), (2), (3a) and
+(3b)". Both statements were imprecise. The correct decomposition:
+
+| Level | What it establishes | What it does **not** establish |
+| --- | --- | --- |
+| **Application authorization** | the in-process caller held a single-use capability produced by a positively confirmed commit (§C.1) | nothing about any other process or binary |
+| **Database protocol enforcement** | a status change was accompanied by a declared generation and by right-class evidence rows | that the declaring transaction *owned* the operation |
+| **Transactional consistency** | the financial transition, the outbox record and the evidence share one transaction boundary | nothing about external provider state |
+| **Database role and privilege limits** | what a given role can do to the schema and to the trigger | nothing when the application role *is* the owner |
+| **External provider behaviour** | **nothing at this level** | whether any request reached the provider, or was charged |
+
+**A transaction-local setting is not authentication.** `set_config('c1b.ownership_generation', …, true)`
+is written **by the mutating transaction itself**. Any session that can read `B.ownership_generation`
+can set a matching value, so the "Ownership" precondition enforces **protocol conformance**, not
+ownership. Its genuine value is real and must be stated in the same breath: it **fails closed for
+writers that do not participate in the protocol at all** (legacy binaries, ad-hoc SQL, manual
+corrections). It proves nothing about a participating writer that chooses to set the variable.
+
+**Reported default role configuration and its implications.** `.env.example:24` sets
+`DB_USERNAME=postgres` and `src/app.module.ts:155` defaults to the same value, so the **default
+deployment connects the application as the table owner**, which can `ALTER TABLE … DISABLE TRIGGER`
+or set `session_replication_role` itself. In that configuration control 3b carries **no weight against
+the application**; it constrains only other binaries using a different role. **Production role
+separation, least privilege and independent deployment verification are therefore mandatory** before
+the guard is described as an operational control. **P0-03B3 and all associated owner gates are
+retained.**
+
+**Correction to the bypass claim.** An old binary running as an ordinary non-owner role **cannot**
+bypass control 3b: its `UPDATE` is rejected with `check_violation`, which is an **availability event**,
+not a harmless bypass. That asymmetry is the difference between "old binaries ignore the guard" and
+"old binaries fail hard against the guard", and it is why §S makes deployment ordering a hard
+requirement rather than a preference.
+
+**Unchanged:** a database constraint cannot prevent an arbitrary outbound call, and a simulated local
+status update proves nothing about outbound behaviour. Effective old-writer exclusion remains an
+**infrastructure-dependent deployment gate** (§L-5); bounded local acceptance is a **separate** gate
+(§M). No production rollback, recovery, credential rotation or cutover is authorized.
+
+
 
 ---
 
@@ -525,8 +619,16 @@ Semantics:
 
 ## J. Frozen implementation allowlist (activated for Stage B)
 
-Thirty paths, frozen by owner authority. No wildcards, no unnamed files, no "related paths". Every
-entry is a full path. Adding a path requires an owner decision — not an amendment in flight.
+**Thirty-one rows**, frozen by owner authority: 14 new files, 16 modified files and 1 authorized
+evidence package. No wildcards, no unnamed files, no "related paths". Every entry is a full path.
+Adding a path requires an owner decision — not an amendment in flight.
+
+*(Erratum W-3, corrected by Stage A.1: this paragraph previously read "Thirty paths" while the table
+below contains 31 rows, and `docs/EXECUTION-PLAN.md` described it as "the 30-path allowlist (plus the
+authorized `.env.example` row and the evidence-package row)", which arithmetically implies 32. **The
+table is the authoritative instrument and it has 31 rows.** Both prose statements are withdrawn. Any
+additional path — including REQ-1, REQ-2 and REQ-3 in §J.4 — is **not** in the allowlist and is not
+activated.)*
 
 | # | Path | Nature |
 | --- | --- | --- |
@@ -568,39 +670,75 @@ module. Every other evidence package is excluded — there is **no wildcard** ac
 `docs/evidence/**`. Adding a path outside this table requires an owner decision, not an amendment in
 flight.
 
+### J.4 Requested expansions — reported, **NOT activated**
+
+Stage A.1 identified three places where completing the corrected design may need a path that is not in
+the 31-row table. Each is listed with its trigger condition and is **inert** until separately
+authorized. None of them is part of the current allowlist, and none has been created or modified.
+
+| ID | Path(s) | Trigger | Why it may be needed | Status |
+| --- | --- | --- | --- | --- |
+| **REQ-1** | a subset of the 33 `*.integration.spec.ts` files that create a `FINANCE_PAYMENTS` row directly and then drive it to a terminal status | the OD-C1B-18 guard is **fail-closed** for `P4`, so a suite-created row (`version = 1` by default, no `B`) can no longer reach `succeeded`/`failed` | those suites would need to construct `P3` evidence or assert the new rejection. **The exact set cannot be enumerated honestly from static reading** — 8 integration specs reference payment creation and 2 drive status, but which ones a fixture path actually exercises must be measured in B0 (K-21.A) | **NOT ACTIVATED.** Enumeration is a B0 deliverable; authorization must follow the measurement |
+| **REQ-2** | `src/finance/entities/payment.entity.ts` | only if the owner requires `P4` (`unevidenced_post_scaffold`) to be **attributable to a writer** rather than merely refused | without an entity-visible column, a participating writer cannot set the marker explicitly and the default remains indistinguishable from any other post-scaffold insert (OD-C1B-23) | **NOT ACTIVATED.** The design is complete and safe **without** it: `P4` refuses dispatch and refuses local settlement. This is a *diagnostic*, not a safety, upgrade |
+| **REQ-3** | `src/finance/services/p3v2-acceptance.integration.spec.ts` | the 34-case P3 harness must be executed fresh (OD-C1B-22) and the file does not exist in the tree | hash-verified restoration from archived evidence, or an approved equivalent isolated execution | **NOT ACTIVATED.** Two mutually exclusive options in §J.5; the owner must choose |
+
+### J.5 REQ-3 options — mutually exclusive, owner choice required
+
+| Option | Procedure | Advantage | Cost / risk |
+| --- | --- | --- | --- |
+| **R3-A — temporary restore, hash-verified, then removed** | copy `docs/evidence/wp04c2p3v2-20261208/raw/p3v2-acceptance.integration.spec.ts.txt` to `src/finance/services/p3v2-acceptance.integration.spec.ts`; `sha256sum` must equal `4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070` **before** execution; run; then delete the file and prove `git status` is clean of it | exact identity, no permanent scope growth | creates a transient source file; must be provably removed; the deletion must be recorded |
+| **R3-B — permanent allowlist row 32** | add the harness path to §J permanently | reproducible for every future gate | widens the frozen scope permanently and adds a 32nd row to an instrument the owner has just fixed at 31 |
+
+**Recommendation: R3-A**, because it preserves the 31-row instrument, keeps identity provable by hash,
+and leaves no permanent scope growth. It still requires **explicit authorization** because it writes a
+source path. **Nothing is restored during Stage A.1.**
+
+
+
 ---
 
 
-## K. Frozen acceptance specification — 24 cases (frozen; **not executed during Stage A**)
+## K. Frozen acceptance specification — 32 cases (frozen; **not executed during Stage A or A.1**)
 
-Regression baseline preserved and **not** re-baselined: 1,968 hermetic · 548 database-gated ·
-34 P3 service-level · 147 compiled HTTP definitions · 65 existing migration files · all accepted
-preservation obligations. **Counts do not establish test identity**; identity is established only
-by unchanged suite files plus named new cases.
+**Baseline reference (corrected by OD-C1B-27).** The accepted pre-change corpus is 1,968 hermetic
+passed and 548 skipped · 548 database-gated passed across 23 stages · 34 P3 service-level · 147
+compiled HTTP definitions · 65 existing migration files · all accepted preservation obligations.
+**Counts do not establish test identity**; identity is established by unchanged suite files plus named
+new cases. **Equality is required only in B0, before any source change (K-21.A).** After implementation
+the requirement is "no pre-existing test identity lost" plus reconciliation of every delta (K-21.B).
+The earlier framing, which demanded unchanged aggregate totals *after* adding authorized acceptance
+tests, was **unsatisfiable** and is withdrawn (OD-C1B-21).
+
+**Corpus size figures are planning figures.** 155 hermetic spec files, not 159: 192 `*.spec.ts`
+− 33 `integration.spec.ts` − 4 Playwright e2e specs that the accepted hermetic command excludes by
+configuration. The earlier "7 / 159" denominator was wrong by the 4 excluded files and is withdrawn
+(OD-C1B-27, erratum W-4).
 
 | # | Acceptance case | Exact assertion |
 | --- | --- | --- |
 | K-1 | Provider operation identity and stable keys | with N injected failures and process restarts, `COUNT(DISTINCT provider_key)` per payment = **1**, equal to `FINANCE_PAYMENTS.idempotency_key` |
-| K-2 | Atomic preparation | a gateway-capable payment and its `B` row are created in **one** transaction; aborting it leaves neither; no C1B-era payment exists without `B` |
+| K-2 | Atomic preparation | a `P3`-destined payment and its `B` row are created in **one** transaction; aborting it leaves neither; no payment with `interaction_evidence_version = 1` and `operation_kind <> 'manual'` exists without `B` |
 | K-3 | Pre-dispatch intent and commit validity | dispatch occurs **only** after (i) `prepared → intent_recorded` and (ii) **confirmed commit** of the intent transaction; the capability used is the generation returned by that committed CAS; **zero** dispatch invocations and **zero** HTTP-client invocations occur when the commit is rolled back, fails, or is unconfirmed (extended by OD-C1B-12; see K-24) |
-| K-4 | Request equivalence | each allowlisted field mutated ⇒ hash differs ⇒ **0** dispatch invocations; an unclassified field fails the allowlist test |
+| K-4 | Request equivalence | each allowlisted field mutated ⇒ hash differs ⇒ **0** dispatch invocations; a field outside the closed allowlist set is **rejected**, not ignored (the mechanism must be named, mirroring `buildRequestBinding`) |
 | K-5 | Provider namespace integrity | a duplicate `(account, environment, provider_key)` insert **fails**; the existing global `idempotency_key` uniqueness still fails on duplicate |
 | K-6 | Concurrent ownership | two workers racing one operation ⇒ **exactly one** CAS succeeds ⇒ **exactly one** dispatch invocation |
-| K-7 | Lease expiry during the external call | lease expires mid-call; the second worker's CAS fails; `dispatch_invocations(operation) = 1`; the stale worker performs **no** financial transition |
-| K-8 | Stale-worker completion — **four layers distinguished** | (a) *application enforcement*: the stale worker's transition is rejected by the generation fence and it may only append an observation; (b) *database enforcement*: the trigger rejects the same transition independently of the application; (c) *local detection*: the detector reports the anomaly; (d) *external dispatch prevention*: **not asserted** — unverifiable locally (§H.3, §L-5) |
+| K-7 | Lease expiry during the external call | lease expires mid-call; the second worker's CAS fails; `dispatch_invocations(operation) = 1`; the stale worker performs **no** financial transition. **Also asserts** that the configured default lease equals **200 000 ms** (OD-C1B-15) — an *observable*, never a correctness dependency: the same case must pass with the lease shortened to the smallest value the harness can drive |
+| K-8 | Stale-worker completion — **four layers distinguished, re-derived from §Q** | (a) *application enforcement*: the stale worker's transition is rejected by the generation fence and it may only append an observation; (b) *database enforcement*: the trigger rejects the same transition independently of the application, for every population in the §Q guard set (`P0`, `P3`, `P4`, `P5`); (c) *local detection*: the detector reports the anomaly — **note blocker B-2, the detector has no allowlisted path**; (d) *external dispatch prevention*: **not asserted** — unverifiable locally (§H.3, §L-5) |
 | K-9 | SDK transport behaviour | `maxNetworkRetries=0`: HTTP 500 ⇒ **1** HTTP-client invocation; 409 ⇒ **1**; 503 ⇒ **1**; qualifying initial connection-closure ⇒ **≤2**; every invocation in a dispatch carries the **same** `Idempotency-Key` |
 | K-10 | Corrected HTTP 500 assertion | the withdrawn "500 ⇒ 2 transmissions" expectation is **absent** from the corpus, and the record states it was withdrawn |
 | K-11 | Process-crash recovery | real `SIGKILL` of a child process in each pre-dispatch and post-intent window; after restart exactly one provenance class per window; no window yields a second dispatch |
+
 | K-12 | Database failure boundaries | connection killed before intent commit ⇒ operation still `prepared` **and zero dispatch invocations by the original holder**; killed after the response but before commit ⇒ `ambiguous`, not `failed`; in every injected case the HTTP-client invocation count of the failed holder is **0** (a bare "expected row state" observation is **not** accepted as proof of no external invocation) |
 | K-13 | Ambiguity and non-terminal outcomes | 409 / 5xx / timeout / `processing` / `requires_action` / `requires_capture` each ⇒ payment stays `pending`, **0** further dispatches, **0** `PaymentFailed.v1`, **0** dunning eligibility |
 | K-14 | Definitive decline — **frozen to Option B** (OD-C1B-13) | a definitive-decline observation ⇒ status `failed`, `last_failure_reason` set from the attributable evidence, **exactly one** `PaymentFailed.v1`, `retry_count` = 1 (real dispatches only), **0** additional dispatch invocations, **0** fabricated `C`/`D` rows, no new `B` row, no key rotation, and dunning eligibility follows the existing checks; the former "failure after three attempts" expectation is **absent** from the corpus |
-| K-15 | Historical dispatch refusal and provenance integrity | a gateway-capable payment with `interaction_evidence_version IS NULL` and no `B` row ⇒ `historical_unverifiable`, **0** dispatch invocations, operator-visible; a payment with `interaction_evidence_version = 1` and **no** `B` row ⇒ `integrity_anomaly` (never `historical`, never dispatchable), alarm emitted; neither case fabricates a `B` row |
+| K-15 | Provenance classification — **re-derived from §Q by OD-C1B-18/19/23** | table-driven over every population: (i) `P2` non-manual `version IS NULL`, no `B` ⇒ `historical_unverifiable`, **0 dispatch invocations**, operator-visible; (ii) `P4` non-manual `version = 1`, **no** `B` ⇒ `unevidenced_post_scaffold`, **never `historical`**, **never dispatchable**, **no alarm**; (iii) `P5` `version = 1` with a `B` row that is duplicated, tenant-mismatched or key-mismatched ⇒ `integrity_anomaly`, **alarm emitted**; (iv) `P0` `version ∉ {NULL, 1}` ⇒ `invalid_evidence_version`, refused, **alarm emitted**; (v) a payment with `version = 1` and **no** `B` whose `operation_kind = 'manual'` is **`P1`, not any anomaly** — the negative control that the previous wording would have failed. No case fabricates a `B` row. **No alarm may be raised for `P2` or `P4`** |
 | K-16 | Replacement collection prevention | after any non-success class, no new `B` row, no new key and no replacement payment is created by any path |
 | K-17 | Observation dedup and conflicts | exact duplicates collapse; same provider id with different content ⇒ **both retained** and flagged; unmatched inbound evidence fabricates no `B` row |
 | K-18 | Tenant-consistent relationships | a cross-tenant parent insert **fails** (composite FK); an observation for a foreign operation cannot be attached |
 | K-19 | Sensitive-data exclusion | captured evidence, logs and event payloads contain no PAN/CVC/token/secret; only allowlisted fields exist; **no real provider data** is used locally |
-| K-20 | Migration and writer compatibility — **four layers distinguished** | (a) migration spec proves additive-only and 65 accepted migrations unchanged; (b) *application enforcement*: an unauthorized transition is refused before write; (c) *database enforcement*: the trigger rejects the same transition even when the application is bypassed (direct `UPDATE`, bare `C` row without a right-class `D` row, missing/incorrect generation); (d) *unverified external dispatch prevention*: **not asserted**, recorded as a deployment obligation; plus a writer that does not know the evidence version refuses to dispatch |
-| K-21 | Existing financial and event behaviour | full regression at the exact candidate identity: 1,968 / 548 / 34 / 147, unchanged C1A identity behaviour, unchanged manual payment semantics |
+| K-20 | Migration and writer compatibility — **four layers distinguished, re-derived from §Q** | (a) migration spec proves additive-only and the 65 accepted migrations byte-unchanged; (b) *application enforcement*: an unauthorized transition on a `P3` payment is refused before write; (c) *database enforcement*: the trigger rejects the same transition even when the application is bypassed (direct `UPDATE`, bare `C` row without a right-class `D` row, missing/incorrect generation), **and rejects every status change on `P0`/`P4`/`P5`**, **and permits the existing terminal transitions of `P1`/`P2`** (the compatibility control that the withdrawn population predicate would have violated); (d) *unverified external dispatch prevention*: **not asserted**, recorded as a deployment obligation; plus a writer that does not recognise the evidence version refuses to dispatch |
+| K-21.A | Existing financial and event behaviour — **pre-change baseline (B0 only)** (OD-C1B-21) | at the **unchanged** source identity `06071922…`, establish **by identity and outcome**: 1,968 hermetic passed **and** 548 skipped, 548 gated passed across the 23 accepted stages, 34 P3 service-level passed, 147 compiled HTTP definitions passed, 65 migrations executed with all 65 hashes unchanged. **Aggregate equality is required here and only here**, because nothing has been added yet. Full procedure in §V |
+| K-21.B | Existing financial and event behaviour — **post-implementation** (OD-C1B-21) | **no pre-existing test identity is lost, skipped or weakened** without explicit recorded owner approval, proven by a per-file/per-case reconciliation against the B0 baseline; **every** new or intentionally changed test is reconciled **by identity** with a stated reason in §X.3; unchanged C1A identity behaviour and unchanged manual payment semantics. **Aggregate totals are expected to change and are not compared for equality** |
 | K-22 | Mutation controls | ≥3 mutants per guard (capability CAS bypass, equivalence disabled, class ⇒ failed, fence ignored); mutants **compiled**, assertion-killed, restoration proven by sha256; a compilation failure is **not** a kill |
 | K-23 | Evidence attribution | every artifact records source identity, stripe version, API version, configuration identity, command, exit status and environment; provider-double results are labelled non-production |
 | K-24 | **Commit boundary** (OD-C1B-12) | sub-cases A–F below; each asserts both **application dispatch invocations** and **HTTP-client invocations**, never merely the expected row state |
@@ -628,10 +766,29 @@ in the acceptance record; K-24.D therefore asserts **no dispatch by anyone**, no
 charging, production writer exclusion, retention/role policy or deployment readiness. Those are
 §M gates 3–4 and the §L decisions.
 
+### K-25…K-32 — cases added by the Stage A.1 amendment (OD-C1B-18…27)
+
+Uniquely numbered and non-overlapping with K-1…K-24 and with the K-24 sub-cases A–F. K-25…K-28 are
+**behavioural**; K-29…K-32 are **governance** cases whose evidence is a record, not a test outcome, and
+they are labelled so they cannot be mistaken for runtime assertions.
+
+| # | Acceptance case | Exact assertion |
+| --- | --- | --- |
+| **K-25** | Manual payment exclusion — **positive and negative** (OD-C1B-19) | *(positive)* a manual payment created through `POST /v1/invoices/{id}/payments`, **including one created after migration 66**, is classified **`P1`**, is never dispatchable, raises **no** anomaly or alarm, and its existing replay-refusal and key-ownership semantics are byte-unchanged; *(negative)* the same row's `interaction_evidence_version = 1` and its lack of a `B` row must **not** produce `integrity_anomaly` — the exact false positive the withdrawn K-15 would have produced |
+| **K-26** | Interrupted historical renewal (OD-C1B-20, §R) | given a membership due for renewal whose `membership-renewal:<id>:<renewal_date>` payment already exists as a pre-C1B `unknown` **`pending`** row: the adoption path runs, provenance is `P2`, **0 dispatch invocations**, **0 HTTP-client invocations**, **0 fabricated `C`/`D`/attempt rows**, `retry_count` unchanged, status stays `pending`, no `PaymentFailed.v1`, **no** membership extension, invoice unchanged and still outstanding, and a **second** retry scan does **not** re-select the payment. Assertions are on invocation counts and row identity, not on log text |
+| **K-27** | Population matrix exhaustiveness and mutual exclusivity (OD-C1B-18) | a table-driven enumeration over the six populations plus the invalid-version case: every fixture classifies into **exactly one** population; every non-`P3` population yields **0** dispatch invocations; the classifier is total (no unclassified row, no default-to-safe branch). The fixture set must include the boundary rows where two predicates could both match (manual + `version = 1`; historical + a stray `B` row) |
+| **K-28** | Participation provenance is not a column default (OD-C1B-23) | inserting a payment with the column **omitted** (default applies) and **no** `B` row yields **`P4`**, never `P3`; inserting with an explicit `B` row in the same transaction yields **`P3`**; setting the column to `2` yields **`P0`**. The case must **fail** if any implementation treats `interaction_evidence_version = 1` alone as participation evidence |
+| **K-29** | Mixed-fleet deployment ordering — **governance** (OD-C1B-24) | the acceptance record states, in writing, that migration 66 is **not deployable** to any environment where a non-participating writer can still create or settle payments; that production writer exclusion is a **gate-4** precondition; and that no local test result is presented as evidence of external-dispatch prevention. **No runtime assertion is possible and none is claimed** |
+| **K-30** | Trust-boundary documentation conformance — **governance** (OD-C1B-25) | the acceptance record contains **no** claim that the GUC authenticates ownership, and names all five levels (§H.3) separately; the reported default `DB_USERNAME=postgres` configuration and its implication are recorded; production role separation is listed as a deployment obligation. A record that describes the trigger as a security boundary **fails** this case |
+| **K-31** | Dual preservation conformance — **governance** (OD-C1B-26) | the historical reference `460725ca…` is labelled historical and is **not** presented as a fresh measurement from any stage after Stage A; the campaign manifest (§U) exists, names its scope and lists the 65 migration hashes; any unrelated worktree drift is **reported** and neither normalized nor silently absorbed |
+| **K-32** | Execution-ledger conformance — **governance** (OD-C1B-27) | every executed stage has a ledger row carrying: source identity, tree, command, environment fingerprint, resource ownership, exit status, per-file/per-stage outcome and stop condition; **no partial run is represented as complete**; any interrupted run is marked incomplete and is resumable from its own record |
+
+
+
 ---
 
 
-## L. Decision ledger — three resolved, seven retained
+## L. Decision ledger — two resolved, one provisional, eight retained
 
 | # | Decision | Status | Authority | Remaining class |
 | --- | --- | --- | --- | --- |
@@ -644,15 +801,26 @@ charging, production writer exclusion, retention/role policy or deployment readi
 | L-7 | Legacy sensitive-evidence remediation scope (`C1B-RR-02`) | open — legacy exposure remains | — | **D** |
 | L-8 | Local maximum-preparation-age policy for never-dispatched operations (§C.3) | open — no local cutoff; never-dispatched operations are not "retention-expired" | — | **D** |
 | L-9 | Whether O-2 closure depends on a C3 capability (provider outcome retrieval) | open — **deployment-blocking** | — | **C** |
-| L-10 | Transport values: lease duration and timeout margin | **RESOLVED provisionally — lease 200 000 ms** | **OD-C1B-15** | — (confirmation, not architecture) |
+| L-10 | Transport values: lease duration and timeout margin | **PROVISIONAL — lease 200 000 ms approved as a liveness default; the value itself remains confirmable** | **OD-C1B-15** | — (confirmation, not architecture) |
+| L-11 | Escalation and operational-visibility route for interrupted historical renewals (`P2` adopted by an active renewal cycle) — blocker **B-1** in §R.5 | open — no truthful automatic path exists inside the authorized implementation boundary; the interim local outcome is specified and non-fabricating, but it is **not** an escalation, so **O-2 cannot close** on it | — | **C** |
+
+*(Erratum W-7: L-10 was previously listed as "RESOLVED provisionally" while the §L heading counted it
+among the resolved items. A provisional value is not a resolution — OD-C1B-15 itself says
+"provisionally", so the status column now says so too. Correctness never depends on the value:
+K-7 must pass with the lease shortened.)*
 
 Classes: **A** blocks local implementation design · **B** blocks bounded local acceptance ·
 **C** blocks deployment only · **D** future separately authorized work.
 
-**No decision remains class A and none remains class B.** The earlier statement that "no class-A
-blocker exists" was **incorrect for L-1 and L-3**, which were later shown to block implementation
-entry (independent review, F-2/F-3). Both are now resolved by owner authority; the seven remaining
-items are deployment gates or future work.
+**No decision remains class A and none remains class B** — and that is now an assertion about
+*decision* blockers only. **Specification** blockers are tracked separately as **B-1** (§R.5) and
+**B-2** (§R.6); they are not §L items and their existence must not be read as "no blocker remains".
+The earlier statement that "no class-A blocker exists" was **incorrect for L-1 and L-3**, which were
+later shown to block implementation entry (independent review, F-2/F-3). Both are resolved by owner
+authority. **Eight** items remain: L-2, L-4, L-5, L-6, L-7, L-8, L-9 and L-11 — **five** class **D**
+(L-2, L-4, L-6, L-7, L-8) and **three** class **C** (L-5, L-9, L-11). *(Erratum W-8: the previous
+text said "seven remaining … four future work (D) … two deployment-only (C)", which did not add up;
+seven items with five class-D was already the arithmetic.)*
 
 ---
 
@@ -670,62 +838,613 @@ keeps ownership of its provider-identity clause; C1B addresses it without changi
 
 ---
 
-## N. Readiness verdict — Stage A amendment complete
+## N. Readiness verdict — superseded by the Stage A.1 review outcome
 
-**DESIGN AMENDED — SIX INDEPENDENT CONDITIONS CLOSED — CONDITIONAL BOUNDED IMPLEMENTATION
-AUTHORIZED.**
+**SUPERSEDED. Do not rely on this section's original conclusion.** It read *"DESIGN AMENDED — SIX
+INDEPENDENT CONDITIONS CLOSED — CONDITIONAL BOUNDED IMPLEMENTATION AUTHORIZED"*. The Stage A-R
+independent review **rejected** that self-assessment and returned **HOLD**, confirming only four of
+the six conditions and four of the six findings. The current verdict is in **§X**.
 
-The independent acceptance review returned **HOLD** with three material findings (F-1 dispatch
-capability commit validity, F-2 unimplementable decline timeline, F-3 misclassified configuration
-decision) and three minor ones (F-4 provenance contradiction, F-5 count-as-authorization
-presentation, F-6 unspecified guard mechanism). All six are resolved by owner decisions
-OD-C1B-12…OD-C1B-17 recorded here and in `owner-decisions.md`.
+The table below is retained with the language that was originally claimed next to the independent
+result, because the divergence between the two is itself part of the record.
 
-| Review condition | Resolution | Status |
-| --- | --- | --- |
-| C-1 capability commit validity | OD-C1B-12; §C.1(2)–(4), §C.2, §C.4; **K-24 A–F**; K-3/K-12 extended | **CLOSED** |
-| C-2 decline timeline mechanism + L-1 | OD-C1B-13; §E.3 frozen to Option B; K-14 frozen | **CLOSED** |
-| C-3 configuration identity + `.env.example` | OD-C1B-14; §I; allowlist rows 30 | **CLOSED** |
-| C-4 transition-guard mechanism | OD-C1B-16; §H.1–H.3; K-8/K-20 four-layer | **CLOSED** |
-| C-5 provenance and count corrections | OD-C1B-17; §C.2, §C.4; K-15 unchanged and strengthened | **CLOSED** |
-| C-6 evidence-directory authorization | OD-C1B-17; allowlist row 31 | **CLOSED** |
+| Condition | Claimed at Stage A | Independent result (Stage A-R) | Now closed by |
+| --- | --- | --- | --- |
+| C-1 capability commit validity | CLOSED | ✅ confirmed closed | OD-C1B-12; §C.1(2)–(4), §C.2; **K-24 A–F**; K-3/K-12 |
+| C-2 decline timeline mechanism + L-1 | CLOSED | ✅ confirmed closed | OD-C1B-13; §E.3 Option B; K-14 |
+| C-3 configuration identity + `.env.example` | CLOSED | ✅ confirmed closed | OD-C1B-14; §I; allowlist row 30 |
+| C-4 transition-guard mechanism | CLOSED | ❌ **NOT closed** — §H.1 and §H.2 defined different populations, so K-20(c) was not deterministically writable | **OD-C1B-18, OD-C1B-24, OD-C1B-25**; §H.1–H.3; §Q; K-8/K-20 re-derived |
+| C-5 provenance and count corrections | "CLOSED … K-15 unchanged and strengthened" | ❌ **NOT closed** — the anomaly predicate contradicted §H.2, a column default is not writer provenance, and an unlisted behaviour reversal was found | **OD-C1B-19, OD-C1B-20, OD-C1B-23**; §C.4; §Q; §R; F.2 row 13; K-15/K-25/K-26/K-27/K-28 |
+| C-6 evidence-directory authorization | CLOSED | ✅ confirmed closed | OD-C1B-17; allowlist row 31 |
 
-**Implementation is authorized only as bounded local implementation under the §J allowlist**, and
-only after the implementation-entry reconciliation. It is **not** authorization to deploy, to claim
-provider production behaviour, or to close F-11, F-22 or O-2.
-
----
-
-## O. Non-mutation statement — Stage A
-
-Documentation only. No source, test, migration, dependency or configuration file was changed by this
-amendment; the source tree remains `06071922f3acbb8566357b78ca82addba6221b66`, all 65 migrations are
-unchanged, raw evidence is unchanged, and no test, build, migration, container, database, provider
-API or recorder was executed during Stage A. C1A is not reopened.
+**No implementation is authorized.** The earlier sentence "Implementation is authorized only as
+bounded local implementation under the §J allowlist" is **withdrawn**: Stage A.1 completion is not
+independent acceptance, Stage B0/B1/B2 require separate authorization, and a Stage A.1-R review is
+required first (§X).
 
 ---
 
-## P. Stage A amendment record — OD-C1B-12…OD-C1B-17
+## O. Non-mutation statement — Stages A and A.1
+
+**Stage A (9 December 2026).** Documentation only. No source, test, migration, dependency or
+configuration file was changed; the source tree remains `06071922f3acbb8566357b78ca82addba6221b66`,
+all 65 migrations are unchanged, raw evidence is unchanged, and no test, build, migration, container,
+database, provider API or recorder was executed during Stage A.
+
+**Stage A.1 (10 December 2026).** Documentation only, and the same statement holds with the same
+identities. Additionally: the two untracked raw evidence ledgers
+(`raw/stageB-entry-reconciliation.md`, `raw/stageB-baseline-hermetic.txt`) were **not** opened for
+writing and remain **byte-identical** to their original hashes `e752c819…f4110f` and `35188dac…a0e3243e`;
+their inaccuracies are recorded as **errata in §W** rather than corrected in place. No harness was
+restored, no database or container was created, no preservation recorder was executed, and nothing was
+pushed. C1A is not reopened.
+
+---
+
+## P. Amendment records
+
+### P.1 Stage A record — OD-C1B-12…OD-C1B-17
 
 | OD | Decision | Recorded in |
 | --- | --- | --- |
 | **OD-C1B-12** | dispatch capability commit validity | §C.1(2)–(4), §C.2, §C.4, K-3, K-12, **K-24** |
 | **OD-C1B-13** | **Option B** — immediate terminal for evidence-supported definitive decline | §E.1, §E.3, §F.2 rows 2/3/6/9, K-14 |
-| **OD-C1B-14** | configuration identity: `STRIPE_ACCOUNT_ID`, `STRIPE_ENVIRONMENT`, `.env.example` authorised | §I, §J row 30, K-9 |
+| **OD-C1B-14** | configuration identity: `STRIPE_ACCOUNT_ID`, `STRIPE_ENVIRONMENT`, `.env.example` authorised *(row reconstructed in `owner-decisions.md` by Stage A.1 — erratum W-9)* | §I, §J row 30, K-9 |
 | **OD-C1B-15** | lease 200 000 ms (provisional liveness default) | §C.1(5), §I, K-7 |
-| **OD-C1B-16** | application + database transition enforcement, exact preconditions and scope | §H.1–H.3, K-8, K-20 |
-| **OD-C1B-17** | provenance and evidence scope; count removed as an authorization criterion; evidence package authorised | §C.2, §C.4, §G.4, §J row 31, K-15, K-17 |
+| **OD-C1B-16** | application + database transition enforcement, exact preconditions and scope *(scope superseded by OD-C1B-18)* | §H.1–H.3, K-8, K-20 |
+| **OD-C1B-17** | provenance and evidence scope; count removed as an authorization criterion; evidence package authorised *(provenance mechanism amended by OD-C1B-23)* | §C.2, §C.4, §G.4, §J row 31, K-15, K-17 |
+
+### P.2 Stage A.1 record — OD-C1B-18…OD-C1B-27
+
+| OD | Decision | Recorded in |
+| --- | --- | --- |
+| **OD-C1B-18** | exhaustive, mutually exclusive guard population matrix; §H.1 vs §H.2 resolved | **§Q** (normative), §C.4, §H.1, §H.2, K-8, K-15, K-20, K-27 |
+| **OD-C1B-19** | manual payment exclusion via the existing `isChargeableOperationKind` predicate | §C.4, §H.2, §Q.2, **K-25** |
+| **OD-C1B-20** | interrupted historical renewal — no redispatch, defined outcome, blocker B-1 | §F.2 row 13, **§R**, K-26, L-11 |
+| **OD-C1B-21** | baseline equality (B0) versus post-change regression (delta) | §K preamble, **K-21.A**, **K-21.B**, §V |
+| **OD-C1B-22** | 34-case P3 harness retained as a fresh-acceptance requirement; restoration procedure | §J.4 **REQ-3**, §J.5, §V.4 |
+| **OD-C1B-23** | participation provenance = the `B` row, not a column default; `evidence_created_by_version` erased | §C.4, §G.4, **§Q.3**, K-15, K-28, erratum W-1 |
+| **OD-C1B-24** | mixed-fleet deployment and writer-exclusion ordering | **§S**, §H.3, K-29 |
+| **OD-C1B-25** | database trust boundary — five levels; default role configuration disclosed | **§H.3**, K-30 |
+| **OD-C1B-26** | dual preservation: historical recorder retained, campaign manifest added | **§U**, K-31 |
+| **OD-C1B-27** | execution governance — corrected figures, resumable ledger | §K preamble, **§V**, K-32, erratum W-4 |
+
 
 **OD-C1B-01…OD-C1B-11 are preserved unchanged**, except where these decisions explicitly clarify
-them (§C.2 for 03/04, §E.3 for 04, §H for 08, §I for 09).
+them (§C.2 for 03/04, §E.3 for 04, §H for 08, §I for 09). **OD-C1B-12…OD-C1B-17 rows are likewise
+preserved verbatim in `owner-decisions.md`**; Stage A.1 changes only the *design expression* they
+point at, and every such change is listed in §X.2.
 
-**Design detail introduced by this amendment (recorded, not silent):** authoritative creation
-provenance requires a durable marker, so `FINANCE_PAYMENTS.interaction_evidence_version` (nullable,
-no backfill) is added to the §G schema. Without it, "no `B` row" cannot distinguish a pre-C1B
-payment from a defective C1B write, which is exactly the F-4 defect. This is the minimum change
-that satisfies OD-C1B-17's "use authoritative creation provenance"; it does not widen scope.
+*(Erratum W-10: the paragraph below described the durable marker as establishing **authoritative
+creation provenance**. OD-C1B-23 corrects that characterisation: the marker is a **schema-era**
+marker, `DEFAULT 1` is **not** proof of C1B-aware writer identity, and participation provenance is
+the `B` row. The paragraph is retained for history and is superseded by §Q.3.)*
+
+**Design detail introduced by the Stage A amendment (recorded, not silent):** a durable marker,
+`FINANCE_PAYMENTS.interaction_evidence_version` (nullable, no backfill), is added to the §G schema.
+Without it, "no `B` row" cannot distinguish a pre-C1B payment from a post-scaffold payment, which is
+exactly the F-4 defect. This is the minimum change that satisfies OD-C1B-17's "use authoritative
+creation provenance"; it does not widen scope. **What it cannot do** — and what OD-C1B-23 records — is
+distinguish a participating writer from a non-participating one, because a column default is applied
+to every post-migration insert regardless of writer. That residual is carried as class `P4` and is
+handled by refusal, not by alarm.
 
 **Deferred obligations retained unchanged:** PI-14 raw-key reservation (partial), `C1B-RR-02` legacy
-sensitive-evidence exposure, L-2, L-4, L-5, L-6, L-7, L-8, L-9, F-11 PARTIAL, F-22 OPEN, R-1 open,
-O-2 OPEN and deployment-blocking, gateway expansion BLOCKED, pilot NO-GO, production NO-GO.
+sensitive-evidence exposure, L-2, L-4, L-5, L-6, L-7, L-8, L-9, L-11, F-11 PARTIAL, F-22 OPEN, R-1
+open, O-2 OPEN and deployment-blocking, gateway expansion BLOCKED, pilot NO-GO, production NO-GO.
+
+---
+
+## Q. Payment population and transition matrix — **normative** (OD-C1B-18, OD-C1B-19, OD-C1B-23)
+
+This section is the single normative statement of which payments exist, how each is classified, and
+which transitions are permitted. **Where any other section disagrees with §Q, §Q governs.** It exists
+because §H.1 and §H.2 previously defined different populations with opposite consequences.
+
+### Q.1 Evaluation order — exhaustive and mutually exclusive
+
+Evaluated **in this order, first match wins**. The classifier is **total**: there is no unclassified
+row and no default-to-safe branch.
+
+| # | Population | Predicate | Why it is exhaustive |
+| --- | --- | --- | --- |
+| **P0** | `invalid_evidence_version` | `isChargeableOperationKind(kind)` **and** `interaction_evidence_version NOT IN (NULL, 1)` | catches any future or unknown writer version, mirroring the C1A `request_binding_version` precedent |
+| **P1** | `manual` | `NOT isChargeableOperationKind(kind)` — i.e. `operation_kind = 'manual'` | removed first, so no manual row can ever reach P2…P5 regardless of version or `B` presence |
+| **P2** | `historical_unverifiable` | non-manual **and** `interaction_evidence_version IS NULL` | a `NULL` marker cannot be produced after migration 66, so this class is exactly the pre-migration population |
+| **P3** | `participating` | non-manual **and** `version = 1` **and** exactly one `B` with `B.payment_id = payment.id`, `B.organization_id = payment.organization_id`, `B.provider_key = payment.idempotency_key` | the positive case: participation evidence present and internally consistent |
+| **P4** | `unevidenced_post_scaffold` | non-manual **and** `version = 1` **and** zero `B` rows | the remainder of the `version = 1` population when no operation row exists |
+| **P5** | `integrity_anomaly` | non-manual **and** `version = 1` **and** ≥1 `B` row failing any P3 consistency conjunct (duplicate, tenant mismatch, key mismatch) | the only remaining case in the `version = 1` population |
+
+**Mutual exclusivity** follows from ordered evaluation plus the `B`-cardinality partition inside the
+`version = 1` population (zero / exactly-one-consistent / other). **Exhaustiveness** follows because
+`isChargeableOperationKind` is a total boolean, `interaction_evidence_version` is `NULL`, `1` or other,
+and `B` cardinality is `0`, `1` or `>1`.
+
+### Q.2 Manual payments — the exclusion that was missing (OD-C1B-19)
+
+"Gateway-capable" is **defined** as `isChargeableOperationKind(payment.operation_kind)`, the existing
+predicate at `src/finance/payment-identity.ts:286–288`
+(`kind !== PAYMENT_OPERATION_KIND.MANUAL`). `PAYMENT_OPERATION_KIND` has exactly three members —
+`unknown`, `manual`, `renewal` — and **no** `gateway` member, which is why the term needed defining.
+
+Manual payments are excluded **twice**, and both facts were verified in the source before this
+decision:
+1. they are removed at step **P1**, before any version-aware test runs; and
+2. they are written `status = succeeded` at creation (`payments.service.ts:241`), so they never cross
+   the guarded `pending → terminal` transition at all.
+
+**Preserved unchanged:** WP-04B manual recording semantics — `POST /v1/invoices/{id}/payments`,
+`operation_kind = 'manual'`, key-ownership refusal (a `membership-renewal:…` key owned by a manual row
+is never adopted for a renewal), replay refusal, and the absence of any provider dispatch. K-25 is the
+acceptance case.
+
+### Q.3 Participation provenance (OD-C1B-23)
+
+| Question | Answer |
+| --- | --- |
+| What proves a payment was created by a participating C1B writer? | **The `B` row written in the same transaction as the payment row.** Nothing else. |
+| What does `interaction_evidence_version = 1` prove? | Only that the insert occurred after migration 66 and omitted the column. It is a **schema-era marker**. |
+| What does `DEFAULT 1` prove? | Nothing about the writer. The default is applied to participating writers, non-participating writers, seeds and ad-hoc SQL alike. |
+| Can `DEFAULT 1` be used as an authorization input? | **No.** It appears in no authorization predicate. |
+| What is `evidence_created_by_version`? | **Erased.** It was never defined; the only version identifier is `interaction_evidence_version` (erratum W-1). |
+
+**Explicitly not authorization inputs**, in any population: attempt counts, `C`/`D` row counts,
+timestamps, lease expiry, worker generation, process restart, or the absence of an error. Authorization
+derives only from the provenance class (§Q.1) plus a positively confirmed commit and the in-process
+single-use capability (§C.1).
+
+### Q.4 Transitions — permitted and prohibited per population
+
+`T` below means a **status change** (`NEW.status <> OLD.status`) on a `FINANCE_PAYMENTS` row.
+
+| Population | Application obligation | Database obligation (guard) | Permitted `T` | Prohibited `T` | Outcome on attempt |
+| --- | --- | --- | --- | --- | --- |
+| **P0** | never dispatch; raise alarm | **reject every `T`** | none | all | `check_violation` + alarm; escalate |
+| **P1** | never dispatch (PI-14 already enforces) | **guard does not apply** | existing accepted manual behaviour (rows are born `succeeded`, so no `T` occurs in practice) | any dispatch | unchanged WP-04B behaviour |
+| **P2** | never dispatch (OD-C1B-05) | **guard does not apply** — compatibility exception | existing accepted terminal transitions continue | any dispatch | unchanged accepted behaviour; the renewal consequence is §R |
+| **P3** | dispatch only via a confirmed-commit capability | permit only with the §H.1 evidence predicate | `pending → succeeded`; `pending → failed` for the decline class (OD-C1B-13) | every other `T`, including `failed → succeeded`, `succeeded → pending`, and re-entry | `check_violation`; a stale worker may still append observations |
+| **P4** | never dispatch; **no alarm** | **reject every `T`** | none | all | `check_violation`; cannot be settled locally; escalate |
+| **P5** | never dispatch; raise alarm | **reject every `T`** | none | all | `check_violation` + alarm; escalate |
+
+**Note the asymmetry, deliberately.** `P4` is fail-closed at the database but silent at the alarm
+layer, because it is *not attributable* to a defect — a non-participating writer produces exactly the
+same signature. Alarming on it would fire continuously throughout the mixed-fleet window that §L-5
+declares unsolved. If the owner wants attribution, **REQ-2** is the smallest enabling amendment.
+
+### Q.5 Application versus database responsibility, stated once
+
+* **Application** decides *whether to ask the provider* (provenance class + capability) and *which
+  transition to attempt* (class table §E.1). It is the only layer that can prevent an outbound call.
+* **Database** decides *whether a local transition is recorded at all*. It cannot observe an outbound
+  call.
+* **Neither** establishes what the provider did. That is C3 territory and is never inferred locally.
+
+### Q.6 Escalation outcomes
+
+| Population | Escalation outcome | Closed by |
+| --- | --- | --- |
+| P0 | alarm + operator triage; no automatic resolution | C3 / operator (L-6) |
+| P4 | **no alarm**, no automatic resolution; remains non-dispatchable **and non-settleable locally** | **O-2** (deployment-blocking) — the `P4` inventory is an O-2 item |
+| P5 | alarm + operator triage | C3 / operator (L-6) |
+| P2 adopted by an active renewal cycle | **blocker B-1** — see §R | **L-11** (deployment-blocking) |
+
+---
+
+## R. Interrupted historical renewal — behaviour, consequences and escalation (OD-C1B-20)
+
+### R.1 The behaviour, stated exactly as the source implements it
+
+Read from `src/memberships/services/memberships.service.ts` **[DI]**:
+
+1. The renewal key is deterministic and cycle-scoped:
+   `` `membership-renewal:${membership.id}:${membership.renewal_date}` `` (`:510`).
+2. **Adoption:** an existing payment is looked up by `(organization_id, idempotency_key)` (`:511-514`).
+   If no renewal invoice for the current cycle is found and such a payment exists, the invoice is taken
+   from that payment (`:528-531`).
+3. A payment whose `operation_kind = 'manual'` is **refused** as a renewal collection (`:588-595`).
+4. A payment classified **`unknown`** — every pre-C1A renewal payment — is **explicitly NOT refused**,
+   with the in-code justification *"refusing would strand a legitimate interrupted historical cycle.
+   `unknown` keeps the behaviour it always had."* (`:589-595`).
+5. A genuinely new payment is created `status = PENDING`, `operation_kind = RENEWAL`,
+   `next_retry_at = null` (`:599-632`).
+6. **Dispatch** happens **outside** the transaction, whenever the payment is `pending` and
+   `next_retry_at` is null or due (`:633-642`).
+7. Membership extension runs **only** when the payment reads back `succeeded` (`:646` onward).
+
+### R.2 What C1B does to step 4, and why this is a behaviour change
+
+An adopted `unknown` row has `interaction_evidence_version IS NULL` and no `B` row, so under §Q it is
+**`P2 historical_unverifiable`**. §C.4/OD-C1B-05 refuse dispatch for that class. Therefore:
+
+> **The interrupted cycle stops collecting.** Step 6 becomes a refusal, not a dispatch.
+
+This is the **correct** financial-safety outcome: the operation's external settlement is unknown, its
+provider retention may have elapsed, and re-dispatching the same key would either replay a cached
+outcome or duplicate a charge. What is **not** acceptable is that this reversal was **absent from the
+12-row §F.2 inventory**, absent from every K case, and contradicted an explicit invariant in the code
+it changes. A-3 is that omission; it is now recorded as **F.2 row 13** with acceptance case **K-26**.
+
+### R.3 Consequences — the complete list, with no fabrication
+
+| Consequence | Resulting state | Fabrication? |
+| --- | --- | --- |
+| Payment status | stays **`pending`** — never forced to `failed`, never `succeeded` | none |
+| `retry_count` | **unchanged** — it counts real dispatches; a refusal is not a dispatch | none |
+| `last_failure_reason` | unchanged | none |
+| Attempt rows (`C`) | none created | none |
+| Observations (`D`) | none created | none |
+| `PaymentFailed.v1` | **not emitted** — the outcome is not a failure | none |
+| Membership `end_date` / `renewal_date` | **not extended** | none — a false extension is a financial misstatement |
+| `MembershipRenewed.v1` | not emitted | none |
+| Invoice state | unchanged; remains `sent` / `partially_paid` and therefore **outstanding** | none |
+| Dunning | **no escalation**: `DUNNING_ESCALATED` requires `payment.status = failed` **and** `retry_count >= PAYMENT_RETRY_DEFAULTS.MAX_ATTEMPTS (3)` — neither holds | none |
+| Retry scheduler | **must not re-select** the row. `findDueRetries` selects `status = pending AND (next_retry_at IS NULL OR next_retry_at <= now)`, and a new renewal row is created with `next_retry_at = null`, so without the §F.2 row 1 change the row is re-selected on **every** scan, forever | none, but it is an unbounded work loop |
+| Operational visibility | database only — **no operator surface exists** (L-6) | none |
+
+### R.4 Why no automatic path is authorised
+
+Automatic re-dispatch, a replacement key, a replacement payment, a synthesised failure and a
+synthesised success are **all** excluded by OD-C1B-02/04/05/13 and are not re-opened here. The refusal
+is final for the bounded local scope.
+
+### R.5 **Blocker B-1** — no safe escalation path inside the authorized boundary
+
+Three candidate escalation routes were examined. **None is available under current authority**, and
+this is reported rather than worked around:
+
+| Route | Why it cannot be used now |
+| --- | --- |
+| **Terminal failure** (`pending → failed` + `PaymentFailed.v1`) | would assert a financial outcome the evidence does not support — forbidden by OD-C1B-05/13, which state that non-definitive outcomes are not failures |
+| **Operator surface** (queue, list, alert endpoint) | L-6 is open and **no allowlisted path exists** for a controller, DTO or query service; the §J allowlist contains no such row |
+| **Escalation event** | the only existing candidates are false here: `PaymentFailed.v1` asserts failure, and `DunningEscalated.v1` is invoice-scoped and predicated on a `failed` payment with `retry_count >= 3`. A truthful new event needs a new versioned contract, and `packages/contracts/**` is **excluded** by §J |
+
+**Disposition.** For the **bounded local** scope the outcome is the honest non-fabricating state in
+§R.3, with the retry re-selection removed (§F.2 row 1). **O-2 remains OPEN and deployment-blocking**,
+and **L-11** is recorded as a class **C** deployment gate: the interrupted-renewal population must be
+inventoried and given a decided outcome before deployment, alongside the O-2 inventory. **This stage
+does not invent a mechanism to make the gap disappear.**
+
+### R.6 **Blocker B-2** — the detector has no allowlisted path
+
+§H control 2 requires a *detective* control (terminal payment with no definitive observation;
+observation with no operation; `P4`/`P5` surfacing). The §J allowlist contains **no** file for a
+scheduled detector, and creating one needs a new service plus module registration. The control is
+therefore **specified but unimplementable inside the frozen allowlist.** Reported as **B-2**. It does
+not block bounded local acceptance — detection is not a safety control and K-8(c) is documented as
+affected — but it must be resolved before deployment authorization.
+
+---
+
+## S. Mixed-fleet deployment and writer exclusion (OD-C1B-24)
+
+The guard from OD-C1B-18 is **fail-closed**. A payment created by a non-participating writer is `P4`,
+which means its `pending → terminal` transition is **rejected**. That converts an unsolved security
+question (L-5) into a hard **ordering** constraint, and this section states it rather than leaving it
+to be discovered during a deployment.
+
+| Sequence | Status | Reason |
+| --- | --- | --- |
+| **Single-binary, all-participating**: stop all writers → apply migration 66 → start only participating writers | ✅ **supported** | no `P4` producer exists after the stop, so the guard has nothing to reject |
+| **Rolling, old and new binaries both serving** | ❌ **prohibited** | an old-binary renewal creates `P4`; its `succeeded` transition raises `check_violation`; membership renewal fails hard |
+| **Migrate first, then replace binaries** | ❌ **prohibited** | identical failure, and the window is longer |
+| **Guard disabled during the transition** (`DISABLE TRIGGER`) | ❌ **prohibited** | defeats control 3b and, with the default `DB_USERNAME=postgres` role, is trivially reachable — which is precisely why it must be forbidden rather than merely discouraged |
+| **Old binary that never transitions a `P4` row** (e.g. dispatch-only path, or webhook-only) | ⚠️ **unresolved** | depends on per-deployment traffic and cannot be assumed; must be established per environment by the O-2 inventory |
+| Production deployment at all | ❌ **blocked** | L-5, L-9, L-11 open; O-2 open; production is NO-GO regardless |
+
+**Mandatory gate-4 obligations, recorded:**
+1. **Production writer exclusion precedes enforcement activation.** Migration 66 is not deployable to
+   any environment where a non-participating writer can create or settle payments.
+2. **Deployment ordering is validated**, not assumed: the O-2 inventory must classify the existing
+   payment population **before** the migration is applied, because after it is applied `P4` rows
+   become locally unsettleable.
+3. **Role separation precedes any claim that the guard is a control** (§H.3): production must not run
+   as the table owner.
+4. **No external-provider prevention is inferred** from any local guarantee. A database guard cannot
+   stop an outbound call.
+
+---
+
+## U. Dual preservation controls (OD-C1B-26)
+
+### U.1 Historical control — retained unchanged, not executed
+
+| Item | Value |
+| --- | --- |
+| Recorder | `docs/evidence/wp04c2p1-baseline-20261207/raw/preservation-recorder.py.txt` |
+| Recorder sha256 | `70cf9c3a803ca072bdc4b3af9b3905364e51142d30d281b879e077614162df60` **[DI]**, matching the accepted prefix `70cf9c3a…62df60` |
+| Historical reference | `460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095` — **historical evidence, not re-verified here** |
+| Protected scope (as the recorder defines it) | `Gym-Management-SaaS`, `gym-saas-campaign-frontend-cache`, `gym-saas-campaign-p006-20261201`, `gym-saas-def-26-implementation`, `gym-saas-def-26-organization-deactivation` |
+| Status | **retained, unmodified, not executed in Stage A or A.1** |
+
+**Two properties of that control must be stated, because relying on it silently would be wrong:**
+1. **The campaign worktree is not in its scope.** `gym-saas-campaign-20261201` — the tree actually
+   being modified — is **absent** from the five-root list, so the reference does not attest the
+   cleanliness of the work under acceptance.
+2. **It includes a worktree that other sessions actively modify.** `Gym-Management-SaaS` was observed
+   dirty (12 modified, ~50 untracked paths). A re-run today would **not** reproduce `460725ca…`, through
+   no fault of C1B. The reference is a point-in-time snapshot, not a re-checkable invariant.
+
+**Consequence:** the historical reference is evidence about the *environment as it was*. It is never
+presented as a measurement of any stage. **No normalization of unrelated drift is permitted:** drift in
+those worktrees is **reported**, and the campaign is judged on its own manifest below.
+
+### U.2 Campaign integrity manifest — to be produced by B0, specified here
+
+A separate, campaign-scoped manifest is required. It is a **B0 artifact**, not a Stage A.1 artifact;
+this section defines its schema and the exact commands, and **no command below is executed now**.
+
+| Field | Source | Purpose |
+| --- | --- | --- |
+| `campaign_head`, `campaign_tree`, `campaign_src` | `git rev-parse HEAD HEAD^{tree} HEAD:src` | pins the exact identity under acceptance (expected `da79de20` / `fa897cf8…` / `06071922…` before any change) |
+| `migrations[]` | `git ls-tree -r --name-only HEAD -- src/migrations \| grep '\.ts$'` + `sha256sum src/migrations/*.ts \| sort` | **all 65** published migration hashes, plus the count 65 as a cross-check |
+| `manifests` | `sha256sum package.json package-lock.json` and each workspace manifest | dependency identity |
+| `contracts` | `sha256sum $(git ls-tree -r --name-only HEAD -- packages/contracts/src)` | the event/DTO surface that C1B must not change |
+| `protected_paths` | hashes of `src/finance/finance.constants.ts`, `packages/contracts/**`, `.env.example` | proves the excluded set stayed untouched |
+| `authorized_changes` | `git diff --name-status` against the manifest base, compared to the 31-row allowlist | proves the change set is exactly the authorized set |
+| `environment` | node version, jest version, `LOAD_BEFORE`, foreign-`jest` count, DB owner/name/port | makes the measurement attributable |
+| `outcome` | per-file / per-stage results and exit status | makes it auditable |
+
+**Rule.** A campaign manifest is **fresh measurement** by definition. It never absorbs, replaces or
+"corrects" the historical reference, and the historical reference is never used to justify a campaign
+conclusion.
+
+---
+
+## V. Stage B0 — baseline-only execution plan (**specification only; nothing here is executed**)
+
+Derived from the accepted C1A evidence (`docs/evidence/wp04c1a-20261209/README.md` §O rows 1, 2, 4, 5,
+10, 11, 12). **The accepted serial method is reproduced verbatim.** Sharding, path exclusion and a
+database-template strategy are **explicitly not adopted**: each would change either the corpus
+(membership) or the execution mode, and any one of them requires a written equivalence argument and
+**separate acceptance** before use (OD-C1B-27).
+
+### V.1 Identity latch and hermetic baseline (items 1–2)
+
+**Item 1 — identity latch, before any command.** Record `git rev-parse HEAD`, `HEAD^{tree}`,
+`HEAD:src`; expected `da79de20ad48c497e520fb51b35143eb33729e29` / `fa897cf80df0b9eaf4d3a67a246db27e5bc13a72` /
+`06071922f3acbb8566357b78ca82addba6221b66`. Record `git rev-list --count HEAD -- src/migrations` = 65
+and `git status --porcelain` (must show only the two untracked raw ledgers plus new B0 artifacts).
+**Stop immediately on any mismatch.**
+
+**Item 2 — hermetic, accepted method, verbatim:**
+
+```
+env -u RUN_DB_INTEGRATION npx jest --runInBand
+```
+
+* Expected: **1,968 passed, 548 skipped, 0 failed, EXIT 0**.
+* **Do not** substitute `--testPathIgnorePatterns 'integration\.spec\.ts$'`: that *removes* 33 files
+  instead of *skipping* 548 tests, which changes the corpus and makes the run non-comparable to the
+  accepted aggregate (this was IR-05).
+* **Do not** shard or parallelise. `--runInBand` is the accepted mode; the C1A record shows serial mode
+  was deliberate.
+* `RUN_DB_INTEGRATION` **must be absent** (`env -u`), and its absence must be **recorded**, not assumed.
+* Run with a **warmed** ts-jest transform cache (a cold first run is not a datum; record cold/warm
+  explicitly).
+* Reconcile **by file, not by total**: every one of the **155** hermetic spec files appears as
+  passed-or-skipped with its own result; the 33 gated files must appear as skipped, not absent.
+* Record `LOAD_BEFORE`, foreign-`jest` count, `--json --outputFile`, and the exit code.
+
+**Item 3 — gated, 23 stages, one owned database per stage** (accepted C1A §O row 1): the same stage
+names, order and per-stage counts as the accepted `stage-ledger.txt`; expected **548 passed, 0 failed,
+0 skipped, EXIT 0**; per-stage counts diffed against the accepted ledger, not only the sum.
+
+### V.2 P3 harness, HTTP gate and migrations (items 4–7)
+
+**Item 4 — P3 34-case harness.** **Cannot execute until the owner chooses REQ-3 (§J.5).** Required
+sequence once authorized: restore → verify `sha256sum` equals
+`4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070` → owned isolated PostgreSQL →
+`RUN_DB_INTEGRATION=1` → `jest --runTestsByPath src/finance/services/p3v2-acceptance.integration.spec.ts`
+→ expect **34 passed, EXIT 0** → remove the restored file → prove `git status` is clean of it. If REQ-3
+is not authorized, the row is recorded as **`HELD — REQ-3`** and **B0 cannot be declared complete**
+(OD-C1B-22: historical results do not satisfy fresh acceptance).
+
+**Item 5 — 147 compiled HTTP definitions.** Two distinct obligations: `node scripts/api-gate.js
+--list-checks` (**147 lines, 0 duplicates**, no database access per its own usage text) and the
+executed `--built` gate (**147 passed, 0 failed, EXIT 0**). Definitions must be byte-identical to the
+C1A captured inventory.
+
+**Item 6 — 65 migrations.** Fresh replay on an empty owned database → **65 executed, EXIT 0**; **plus**
+the `65 → 64 → 65` revert/run equivalence from C1A §O row 5 (22 columns / 8 constraints / 10 indexes
+identical at both ends), and confirmation that all 65 hashes equal the campaign manifest.
+
+**Item 7 — published hashes.** All 65 migration hashes are written into the campaign manifest (§U.2)
+and the B0 ledger. The count 65 and the hash list must agree in both directions.
+
+### V.3 Resources, isolation, contamination and cleanup (items 8–9)
+
+| Obligation | Requirement |
+| --- | --- |
+| **Resource ownership** | every database/container used for a gated stage is **created by this run**, carries a unique non-default name and port, and is recorded with its owner before use. No shared or pre-existing instance is used |
+| **Isolation** | one database per gated stage (accepted structure). C1B tables may be created by migration 66 **only** in the post-implementation corpus, never in B0 |
+| **Contamination detection** | before quoting any timing or count: re-read `LOAD_BEFORE`, count foreign `jest` processes, and confirm none is rooted in a foreign worktree. A run sharing the host with a foreign suite is reported as contended, never silently treated as clean |
+| **Cold vs warm** | recorded explicitly. A first run after install is a cold transform and is not a stability datum |
+| **Cleanup** | every container/database created is removed and its removal recorded; the worktree is returned to its pre-run `git status` **except** for B0 artifacts; a leftover resource is reported as an incomplete stage |
+| **No normalization** | unrelated worktree drift observed during B0 is **reported**, never cleaned, pruned or reset |
+
+### V.4 Durable execution record, interruption recovery and stop conditions (items 10–11)
+
+**Ledger row schema — one row per executed unit, append-only.** `unit_id` (spec path or stage name) ·
+`command` (exact) · `source_identity` / `tree` · `environment` (node, jest, cold/warm, `LOAD_BEFORE`,
+foreign-`jest` count) · `resource` (database/container name, port, owner) · `started_at` / `ended_at` ·
+`outcome` ∈ {passed, failed, skipped, not-run, held} · `exit_code` · `artifact_path` · `stop_condition`.
+
+**Resumability.** The ledger is the resume key: a unit is complete only when it has a row with
+`outcome = passed` **and** a retained artifact. A run interrupted mid-unit leaves **no** completed row
+for that unit and it is re-executed. `--json --outputFile` is written per invocation so per-file results
+survive a crash. **A partially completed ledger is reported as incomplete — never as acceptance.**
+
+**Planning figure, not a measurement.** 155 hermetic files at an observed ≈2.71 min/file on this host
+gives an arithmetic extrapolation of **≈7 hours** for the hermetic set alone (OD-C1B-27). This is a
+planning estimate derived from **7** observed files under **unrecorded** host contention; it is not a
+validated duration, and B0 must publish its own measured figures rather than this one.
+
+**Stop conditions — any one halts the stage and is reported; none is worked around:**
+1. Any identity mismatch in item 1 (branch, HEAD, tree, `HEAD:src`, migration count).
+2. Any unexpected worktree modification beyond the authorized evidence package.
+3. A hermetic total that does not equal **1,968 passed / 548 skipped / 0 failed**.
+4. Any gated stage whose count differs from the accepted `stage-ledger.txt`.
+5. A skip that is not an accepted gated skip — a newly skipped or silently excluded test is a stop, not
+   a number to explain away.
+6. HTTP `--list-checks` ≠ 147, or any definition drift.
+7. Migration replay ≠ 65, or any hash mismatch, or a failed `65 → 64 → 65` equivalence.
+8. The P3 row unauthorised (`HELD — REQ-3`) — recorded, and B0 declared **incomplete**.
+9. A foreign `jest` process rooted in another worktree overlapping the measured run.
+10. Any resource left behind, or cleanup unproven.
+11. Any temptation to relax a threshold, exclude a file, or re-run toward a green result. **No threshold
+    in this checkpoint may be weakened to obtain a pass.**
+
+---
+
+## W. Errata — original evidence preserved, inaccuracies recorded
+
+The two untracked raw ledgers were **not modified**. Their sha256 values are unchanged
+(`e752c819…f4110f`, `35188dac…a0e3243e`) and they remain untracked. Their defects are recorded here
+instead of being edited in place, because rewriting evidence to make it look correct retrospectively
+would destroy the very property the evidence exists to provide.
+
+| # | Location | Erratum |
+| --- | --- | --- |
+| **W-1** | checkpoint §H row 1 (as committed) | `evidence_created_by_version` was named once as a dispatcher precondition and never defined. **Erased.** The single version identifier is `interaction_evidence_version`. |
+| **W-2** | checkpoint §H.1 vs §H.2 (as committed) | "gateway-capable" and "`version = 1` **with** `B`" defined different populations with opposite consequences. Resolved by §Q; both phrasings withdrawn as population predicates. |
+| **W-3** | checkpoint §J prose and `EXECUTION-PLAN.md` | "Thirty paths" vs a 31-row table vs "the 30-path allowlist (plus two rows)" = 32. **The table governs: 31 rows.** |
+| **W-4** | `raw/stageB-baseline-hermetic.txt:38-41` and `raw/stageB-entry-reconciliation.md:64-68` | "~2.7 spec files per minute … ≈60 minutes" is a **unit inversion plus a 4-file denominator error**. Corrected: 7 files in ≈19 min = **0.368 files/min** = **2.71 min/file**; denominator **155**, not 159; extrapolation **≈7 h**, not ≈60 min. **Planning estimate only.** |
+| **W-5** | checkpoint §F.2 row 5 (as committed) | reference `memberships.service.ts:646-472` is an inverted range; corrected to `646-672`. |
+| **W-6** | checkpoint header (as committed) | declared the checkpoint as `6e619cea` / `493d3164`, which is the **pre-amendment** identity (verified: `6e619cea^{tree} = 493d3164…`). Corrected at the header. |
+| **W-7** | checkpoint §L, L-10 row | "RESOLVED provisionally" is not a resolution; status now "PROVISIONAL". |
+| **W-8** | §L closing narrative and `owner-decisions.md` | "four future work (D) … two deployment-only (C)" while seven items remained (five class D). Corrected to eight items / five D / three C after L-11. |
+| **W-9** | `owner-decisions.md` | **OD-C1B-14 had no table row** (16 rows for 17 decisions) although four checkpoint sections and allowlist row 30 cite it. Row added by Stage A.1 as a **declared reconstruction**, labelled as such. |
+| **W-10** | checkpoint §P (as committed) | described `interaction_evidence_version` as establishing "authoritative creation provenance". It is a **schema-era marker**; participation provenance is the `B` row (OD-C1B-23). |
+| **W-11** | `raw/stageB-entry-reconciliation.md` §1 | asserts the worktree was "clean ✓" while the ledger itself makes `git status` non-empty (`?? …/raw/`). Should read "clean apart from this evidence directory". |
+| **W-12** | `raw/stageB-entry-reconciliation.md` §6 | asserts "No design decision is open for any step", which was false at the time (the §H.1/§H.2 conflict and the unlisted renewal reversal were open). Withdrawn; see §Q and §R. |
+| **W-13** | checkpoint §F.2 (as committed) | presented as a complete inventory of 12 changed contracts. Row 13 (interrupted-renewal adoption) was missing. Inventory is now 13 rows; the completeness claim is withdrawn pending independent re-derivation. |
+
+**Disclosure of a gap in the Stage A-R review itself.** That review verified that OD-C1B-01…11 were
+unaltered but did **not** verify that all of OD-C1B-01…17 were *present*. W-9 was therefore missed by
+the independent review and found only in Stage A.1. Stated here so that this amendment does not
+overstate the review that produced it.
+
+---
+
+## X. Stage A.1 record — dispositions and verdict
+
+### X.1 Independent finding closure — A-1…A-12
+
+| # | Finding | Disposition | Where | Closed? |
+| --- | --- | --- | --- | --- |
+| **A-1** | §H.1 vs §H.2 trigger populations contradicted each other; K-20(c) not deterministically writable | exhaustive, mutually exclusive six-population matrix; population = `P3 ∪ P4 ∪ P5` **regardless of `B` presence**; "gateway-capable" withdrawn as a predicate | OD-C1B-18; **§Q**; §H.1–H.2; K-8/K-20 | ✅ **CLOSED** |
+| **A-2** | `integrity_anomaly` test omitted the manual qualifier ⇒ every post-migration manual payment would alarm | `P1` removed first; "gateway-capable" **defined** as the existing `isChargeableOperationKind`; manual rows also never transition | OD-C1B-19; §Q.1–Q.2; K-25; K-15(v) | ✅ **CLOSED** |
+| **A-3** | interrupted-renewal reversal unlisted, uncased, unowned | full behaviour specification, complete consequence list, **blocker B-1** reported rather than invented around; F.2 row 13; K-26; L-11 | OD-C1B-20; **§R** | ✅ **CLOSED as a specification; B-1 remains open as a deployment blocker** |
+| **A-4** | K-21 demanded an unsatisfiable equality; the 34-case harness is absent from the tree and off-allowlist | K-21 split into **K-21.A** (B0 equality) and **K-21.B** (delta reconciliation); harness retained as a fresh requirement with hash-verified restoration options | OD-C1B-21, OD-C1B-22; §K; §J.4 **REQ-3**; §J.5; §V.2 | ✅ **CLOSED as a requirement; REQ-3 awaits owner choice** |
+| **A-5** | allowlist cardinality disputed (30 / 31 / 32) | table governs at **31 rows**; both prose statements withdrawn; extra paths moved to §J.4 and marked inert | §J preamble, erratum W-3 | ✅ **CLOSED** |
+| **A-6** | `evidence_created_by_version` named once, never defined | **erased**; single identifier named | §H row 1 erratum W-1; §Q.3 | ✅ **CLOSED** |
+| **A-7** | third provenance population (`version = 1`, no `B`) conflated with a defect | named `P4 unevidenced_post_scaffold`; refuses dispatch **and** local settlement; **no alarm**; O-2 inventory item; REQ-2 offered as an optional diagnostic upgrade | OD-C1B-23; §Q.1, §Q.4, §Q.6 | ✅ **CLOSED** |
+| **A-8** | trust boundary overstated; old-binary bypass claim imprecise | five levels separated; GUC declared protocol conformance, **not** ownership; default `DB_USERNAME=postgres` disclosed; old binary **fails hard**, which is an availability event | OD-C1B-24, OD-C1B-25; **§H.3**; **§S** | ✅ **CLOSED** |
+| **A-9** | L-10 "resolved provisionally"; no acceptance hook for 200 000 ms | status **PROVISIONAL**; K-7 asserts the value as an *observable* and must also pass with the lease shortened | §L; K-7; erratum W-7 | ✅ **CLOSED** |
+| **A-10** | §F.2 row 5 line reference inverted (`646-472`) | corrected to `646-672` | §F.2 row 5; erratum W-5 | ✅ **CLOSED** |
+| **A-11** | checkpoint header named the pre-amendment identity | header now names `da79de20`/`fa897cf8…` **and** the previous `6e619cea`/`493d3164…`, and states why a commit cannot contain its own hash | header; erratum W-6 | ✅ **CLOSED** |
+| **A-12** | baseline rate inverted ~7×; denominator 159 vs 155 | corrected and normative: 0.368 files/min, 2.71 min/file, 155 files, ≈7 h, planning-only | OD-C1B-27; §K preamble; §V.4; erratum W-4 | ✅ **CLOSED** |
+
+### X.2 Independent review findings — IR-01…IR-05, and reconciled F/C dispositions
+
+| # | Finding | Disposition |
+| --- | --- | --- |
+| **IR-01** | provenance not authoritative; DEFAULT ≥ writer identity; anomaly class ambiguous | resolved by OD-C1B-23 (§Q.3): participation = `B` row; DEFAULT re-scoped to schema-era marker; `P4` separated and silenced; manual excluded |
+| **IR-02** | enforcement overstated; population contradictory; trust model wrong | resolved by OD-C1B-18/24/25 (§Q, §H.3, §S). **Residual and permanent limitation retained**: a database guard cannot prevent an outbound call, and local protocol conformance is not ownership proof |
+| **IR-03** | rate arithmetic wrong ~7×; measurement not self-contained | resolved by OD-C1B-27 (§K preamble, §V.4): corrected figures, planning-only framing, ledger schema, contention recording |
+| **IR-04** | ledger identities consistent; preservation reference structurally unsound | resolved by OD-C1B-26 (§U): historical reference retained and labelled; campaign manifest specified; scope mismatch disclosed; errata W-11/W-12 recorded |
+| **IR-05** | baseline procedure under-specified; C1B command diverged from the accepted one | resolved by §V: accepted serial method reproduced verbatim; path-exclusion, sharding and template strategies explicitly not adopted without an equivalence argument and separate acceptance |
+
+| # | Prior status | Reconciled status |
+| --- | --- | --- |
+| F-1 | closed | **unchanged: CLOSED** (no new evidence invalidates it) |
+| F-2 | closed | **unchanged: CLOSED** |
+| F-3 | closed | **unchanged: CLOSED** |
+| **F-4** | open (Stage A-R) | **CLOSED** by OD-C1B-19/20/23 — mechanism replaced, manual exclusion fixed, unlisted reversal recorded |
+| F-5 | closed | **unchanged: CLOSED** |
+| **F-6** | open (Stage A-R) | **CLOSED** by OD-C1B-18/24/25 — population matrix, ordering, trust boundary |
+| C-1 | closed | **unchanged: CLOSED** |
+| C-2 | closed | **unchanged: CLOSED** |
+| C-3 | closed | **unchanged: CLOSED** |
+| **C-4** | open (Stage A-R) | **CLOSED** — §Q + §H.1/H.2 + K-8/K-20 re-derived |
+| **C-5** | open (Stage A-R) | **CLOSED** — §Q.3 + F.2 row 13 + §R + K-15/K-25/K-26/K-28 |
+| C-6 | closed | **unchanged: CLOSED** |
+
+### X.3 Amendment ledger — every normative change and its authority
+
+Nothing in this table is silent. Each row states what changed, under whose authority, and whether it
+changes an **approved expectation**.
+
+| # | Change | Authority | Changes an approved expectation? |
+| --- | --- | --- | --- |
+| 1 | Guard population widened from "`version = 1` with `B`" to `P3 ∪ P4 ∪ P5` (i.e. `P0`/`P4`/`P5` now reject **every** local status change) | OD-C1B-18 | **YES** — these populations were previously implicitly settleable locally. Recorded; requires deployment ordering (§S) |
+| 2 | `P4` (`version = 1`, no `B`) **no longer raises an alarm**; it refuses dispatch and refuses local settlement silently | OD-C1B-23 | **YES** — the earlier text demanded an alarm. Alarm semantics are now: only `P0`/`P5` |
+| 3 | Manual payments excluded from every provenance class by the existing `isChargeableOperationKind` predicate | OD-C1B-19 | **NO** — this preserves accepted WP-04B behaviour; it removes a false positive |
+| 4 | Interrupted historical renewal is **refused** where C1A dispatched it | OD-C1B-20 | **YES** — a money-path behaviour reversal. Accepted because the alternative fabricates certainty; **blocker B-1** recorded; L-11 added |
+| 5 | `findDueRetries` exclusion becomes **provenance-based** rather than state-based | OD-C1B-20 | **YES** — prevents an unbounded re-selection loop; no financial effect |
+| 6 | K-7 additionally asserts the 200 000 ms default **as an observable** | OD-C1B-15/27 | **NO** — adds an assertion, never a correctness dependency |
+| 7 | K-21 split into K-21.A (B0 equality) / K-21.B (delta reconciliation) | OD-C1B-21 | **NO** — replaces an unsatisfiable demand with a testable one |
+| 8 | K-15 re-derived into five population sub-assertions | OD-C1B-18/19/23 | **YES** — `P4` expects no alarm, which the previous wording contradicted |
+| 9 | `K-25…K-32` added (4 behavioural, 4 governance) | OD-C1B-18…27 | **NO** — additions only; K-1…K-24 identifiers all preserved |
+| 10 | L-10 restated as PROVISIONAL; L-11 added as class C | OD-C1B-15/20 | **NO** — status accuracy; one new deployment gate |
+| 11 | 31-row allowlist affirmed; REQ-1/REQ-2/REQ-3 recorded as inert | OD-C1B-18/22/23 | **NO** — no activation |
+| 12 | `evidence_created_by_version` erased | OD-C1B-23 | **NO** — an undefined identifier removed |
+| 13 | Trust boundary rewritten to five levels; default role disclosed | OD-C1B-25 | **NO** — claim correction only |
+| 14 | `OD-C1B-14` row reconstructed in the ledger | Stage A.1 (declared) | **NO** — restores a missing authority; labelled a reconstruction |
+
+**No pre-existing accepted expectation is changed without an owner decision recorded here.** Rows 1, 2,
+4, 5 and 8 are the five that do change expectations, and each names the OD that authorised it.
+
+### X.4 Verdict
+
+**STAGE A.1 DOCUMENTATION AMENDMENT COMPLETE — NOT INDEPENDENTLY ACCEPTED.**
+
+Delivered: OD-C1B-18…27 recorded; A-1…A-12 closed; F-4 and F-6 closed; C-4 and C-5 closed; a single
+normative population/transition matrix (§Q); the interrupted-renewal specification and its consequences
+(§R); the mixed-fleet ordering constraint (§S); dual preservation (§U); the full B0 procedure (§V);
+thirteen recorded errata with the original evidence byte-preserved (§W).
+
+**What this verdict is not:**
+* It is **not** independent acceptance. The Stage A-R review returned HOLD; this amendment resolves its
+  findings, and it cannot certify its own resolution. **A Stage A.1-R independent review is required.**
+* It is **not** implementation authorization. **Stage B0, B1 and B2 are not authorized.**
+* It is **not** readiness. Two blockers remain open by design: **B-1** (no safe escalation for
+  interrupted renewals) and **B-2** (the detector has no allowlisted path).
+
+**Open owner decisions, each required before the corresponding step:**
+
+| ID | Decision needed | Blocks |
+| --- | --- | --- |
+| **REQ-3** (R3-A or R3-B) | authorize the P3-harness restoration method | **B0 completion** (K-21.A) |
+| **REQ-1** | authorize the integration-suite expansion the fail-closed guard implies, after B0 measures it | Stage B1 acceptance (K-21.B) |
+| **REQ-2** | decide whether `P4` must be *attributable* rather than merely refused | optional; diagnostic only |
+| **B-1 / L-11** | decide the interrupted-renewal escalation route (operator surface, new contract, or accepted non-escalation) | **deployment** |
+| **B-2** | authorize a path for the detective control | **deployment** |
+| L-5 / L-9 / O-2 | unchanged, deployment-blocking | deployment |
+
+**Unchanged standing positions.** WP-04C1B **OPEN**; WP-04 **OPEN**; WP-04C3 **NOT AUTHORIZED**;
+R-1 open; O-2 OPEN and deployment-blocking; L-5 and L-9 deployment-blocking; PI-14 partial;
+`C1B-RR-02` OPEN; F-11 PARTIAL; F-22 OPEN; gateway expansion **BLOCKED**; pilot **NO-GO**; production
+**NO-GO**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
