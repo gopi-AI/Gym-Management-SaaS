@@ -1,5 +1,28 @@
 # Execution state
 
+## WP-04C1B frozen policy and design checkpoint on 9 December 2026
+
+WP-04C1B policy is **ratified as principles** (OD-C1B-01…11) and one design checkpoint is frozen
+for independent acceptance: [wp04c1b-20261209](evidence/wp04c1b-20261209/README.md). The eight
+final review corrections are resolved; the single-dispatch **capability** model (a CAS-returned
+ownership generation, not a state query, not a lease, not a transmission count) replaces every
+earlier dispatch-authorization variant; attempts are strictly append-only with transport outcomes
+carried as observations; retention is a **prohibition**, never an authorization; public payment
+statuses, DTOs and event schemas are unchanged while the changed **behaviours** are enumerated
+(twelve, not two). One recorded correction: the v2.1 claim that an ordinary HTTP 500 produces two
+transport attempts is **withdrawn** — the locked SDK checks its retry limit before its status-code
+branches.
+
+**Nothing was implemented or executed.** Source remains `06071922f3acbb8566357b78ca82addba6221b66`,
+all 65 migrations, tests, manifests, lockfile, configuration, scripts and contracts are unchanged,
+and no test, build, migration, container, database, provider API or recorder was run. Ten
+remaining decisions are classified by blocking stage (none is class A): L-1…L-10 in the checkpoint
+§L. **WP-04C1B remains POLICY BLOCKED**; the four closure gates (R-1, O-2, bounded local
+acceptance, deployment) remain separate. WP-04C1A remains ACCEPTED / BOUNDED LOCAL CLOSURE and is
+not reopened. WP-04C3 NOT AUTHORIZED. WP-04 OPEN. F-11 PARTIAL. F-22 OPEN. O-2/R-1 OPEN and
+deployment-blocking. Gateway expansion BLOCKED. Pilot and production NO-GO.
+
+
 ## WP-04C1A bounded local closure checkpoint on 9 December 2026
 
 WP-04C1A is **ACCEPTED / BOUNDED LOCAL CLOSURE** for the authorised Stage 1 internal payment

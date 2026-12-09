@@ -581,3 +581,46 @@ NOT AUTHORIZED**; **pilot NO-GO; production NO-GO**.
 **Verification status:** recorded in `docs/evidence/wp04c1a-20261209/` (evidence read, not
 re-executed; the preservation recorder was not run in this activity).
 
+
+## WP-04C1B owner policy ratification and frozen design checkpoint on 9 December 2026
+
+The owner accepted the WP-04C1B v2.1 architecture direction after independent review
+(**CONDITIONAL DESIGN ACCEPTANCE — TARGETED CORRECTIONS REQUIRED**) and ratified eleven policy
+**principles**. These are policy with stated limitations, **not implementation authorization**.
+The consolidated design, corrections, schema, state machine, implementation allowlist and frozen
+acceptance specification are recorded in
+[the C1B frozen design checkpoint](../wp04c1b-20261209/README.md).
+
+| Decision | Approved policy principle (with limitation) |
+| --- | --- |
+| OD-C1B-01 | **Charter and ownership.** C1A owns internal payment operation identity; C1B owns durable provider operation identity, provider request consistency, dispatch authorization, transport policy, uncertainty protection and durable interaction evidence; C3 owns new external reconciliation decisions and financial convergence. C1B may preserve an existing authorized financial transition **only** when supported by definitive, attributable provider evidence, and **must not** introduce new settlement authority or silently redesign reconciliation. |
+| OD-C1B-02 | **Stable provider operation identity.** The existing provider-visible idempotency key is preserved for the same provider operation; attempt number, worker generation, lease expiry, process restart and uncertain outcome never rotate it; no automatic replacement provider operation. Local tenant ownership is separated from the external provider key namespace; the stronger existing **global** local uniqueness is retained. PI-14 raw-key reservation is **partially** satisfied (a provider dispatch may use only a recorded key and must refuse a `manual`-owned key); completing it would change accepted manual payment behaviour and therefore remains **separately gated**. **PI-14 is not complete** merely because keys remain stable. |
+| OD-C1B-03 | **Atomic preparation and dispatch intent.** New gateway-capable payments establish provider operation identity **atomically** with the internal creation boundary; no external dispatch before durable identity and committed intent; no database transaction or row lock across the external call. An operation with committed intent **must not** become dispatchable merely because the recorded transmission count is zero, and absence of transmission evidence is **not** proof of non-dispatch. |
+| OD-C1B-04 | **Ambiguity and retry.** No automatic application-level re-drive of an ambiguous provider operation; no automatic replacement payment, key rotation or unsupported failure conclusion. Provider retention is **not** dispatch authority; lease expiry is **not** dispatch authority. For a definitive decline only existing authorized failure recording is preserved; any genuinely new provider operation requires separate explicit authority. Consequences for existing retry, renewal and dunning behaviour are recorded in the checkpoint §E.3/§F and require decision L-1. |
+| OD-C1B-05 | **Public contract and uncertainty protection.** Public payment statuses remain `pending`, `succeeded`, `failed`; non-definitive provider outcomes remain `pending` with a separate **internal** provider interaction state. Approved: suppression of `PaymentFailed.v1` for non-definitive outcomes; exclusion of uncertain financial obligations from unauthorized retry, dunning and replacement collection; no false membership extension, invoice settlement or success event. Public DTO/HTTP/event schema changes require separate approval. **Unchanged schemas do not imply unchanged behaviour** — every changed behavioural contract is enumerated in the checkpoint §F.2. |
+
+| OD-C1B-06 | **Non-terminal provider outcomes.** `processing`, `requires_action`, `requires_capture` and any other non-definitive supported provider state must not be treated as financial failure; status remains `pending`; no automatic redispatch or replacement collection; provider observations and operator visibility are preserved. Timeouts, elapsed age and unavailable evidence must not establish financial failure. Escalation and reconciliation authority remain separately gated. |
+| OD-C1B-07 | **Evidence security and retention.** Approved: minimized, classified provider interaction evidence; no new indefinite raw payload retention; no PAN, CVC, secrets or unauthorized sensitive error content in new evidence or logs; provider identity preserved for the required financial-integrity lifetime; identity, observation, transport-diagnostic and audit requirements kept separate. Concrete production retention periods, reader roles and deletion obligations are **not** decided here and are not invented. **C1B-RR-02 legacy sensitive-evidence exposure remains OPEN** and is not remediated by adding new tables. No real sensitive provider data may be used in local verification. |
+| OD-C1B-08 | **Writer compatibility and recovery.** Effective prevention of incompatible monetary writers is **mandatory for deployment**. Detection of unauthorized local financial state changes is **not** equivalent to preventing external dispatch; an old binary may bypass an application-only check; database constraints cannot prevent arbitrary outbound network calls. The unresolved infrastructure dependency is retained as a **deployment blocker**. Bounded local acceptance and deployment acceptance are separate gates. No production rollback, recovery, credential rotation or cutover is authorized. |
+| OD-C1B-09 | **Provider configuration.** Approved: explicit provider account, environment, API version and transport-policy identity; preservation of existing provider behaviour except for explicitly approved changes; no Stripe SDK upgrade, no API-version upgrade, no credential rotation. The real configuration and module-registration paths were inspected before freezing the allowlist. Account identifiers, environment values and credentials are **not** invented here. |
+| OD-C1B-10 | **Transport policy.** Preserve Stripe SDK **18.5.0**; use the existing effective API version (verified in the locked dependency as **`2025-08-27.basil`**); set `maxNetworkRetries` explicitly to **zero**; initially preserve the existing **80 000 ms** timeout; recognise the qualifying **connection-closure special retry** in the locked SDK. Application dispatch invocation, HTTP-client invocation, actual network transmission, provider-received request and external financial operation are distinct and must not be conflated. **No exactly-once transmission or exactly-once external charging is claimed.** Lease duration is selected for coordination and availability, never as the sole duplicate-dispatch prevention mechanism. |
+| OD-C1B-11 | **Separate closure gates.** Distinct gates are retained for R-1 technical remediation, O-2 operational exposure closure, C1B bounded local acceptance, and deployment authorization. C1B cannot automatically close F-11, F-22 or O-2. MP-09 and its existing finding relationship remain intact. |
+
+**Recorded correction.** The v2.1 acceptance expectation that an ordinary HTTP 500 yields two
+transport attempts was **wrong** and is withdrawn: with `maxNetworkRetries = 0` the locked SDK
+stops at the retry-limit check **before** its status-code branches, so an ordinary 500/409/503
+produces **one** HTTP-client invocation, while a qualifying initial connection-closure failure can
+produce at most two. No retry behaviour was added to satisfy the mistaken test.
+
+**Remaining decisions are classified in the checkpoint §L** (A blocks local design, B blocks local
+acceptance, C blocks deployment, D future work). **No item is classified A.**
+
+**Standing dispositions unchanged.** WP-04C1A ACCEPTED / BOUNDED LOCAL CLOSURE (not reopened);
+**WP-04C1B not implemented; POLICY BLOCKED pending formal approval and independent acceptance of
+the frozen checkpoint**; WP-04C3 NOT AUTHORIZED; WP-04 OPEN; F-11 PARTIAL; F-22 OPEN; **O-2/R-1
+OPEN and deployment-blocking**; all other standing findings and residual obligations unchanged;
+gateway expansion BLOCKED; pilot NO-GO; production NO-GO.
+
+**Verification status:** documentation only; no test, build, migration, container, database,
+provider API or preservation recorder was executed in this activity.
+

@@ -1,6 +1,33 @@
 # Authorized continuation campaign
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
+## WP-04C1B frozen policy and design checkpoint on 9 December 2026
+
+The owner accepted the C1B v2.1 architecture direction after independent review
+(**CONDITIONAL DESIGN ACCEPTANCE — TARGETED CORRECTIONS REQUIRED**), ratified eleven policy
+principles OD-C1B-01…11, and froze one design checkpoint for independent acceptance. The eight
+final review corrections (C1B-FR-01…08) are resolved; the incorrect v2.1 expectation that an
+ordinary HTTP 500 produces two transport attempts is **withdrawn** (with `maxNetworkRetries = 0`
+the locked SDK stops at the retry-limit check before its status-code branches, so an ordinary
+500/409/503 yields one HTTP-client invocation and only a qualifying connection-closure failure can
+yield two). **This is policy and design only — no implementation is authorized, and no source,
+test, migration, dependency or configuration file was changed.** Ten remaining decisions are
+classified by blocking stage (none blocks local implementation design): L-1 decline timeline,
+L-2 non-terminal lifetime, L-3 provider configuration identity, L-4 evidence retention/roles,
+L-5 incompatible-writer exclusion, L-6 operator visibility, L-7 legacy sensitive-evidence
+remediation, L-8 local preparation-age policy, L-9 O-2 dependency on C3, L-10 transport values.
+**WP-04C1B remains POLICY BLOCKED pending formal approval and independent acceptance** of
+[the frozen checkpoint](evidence/wp04c1b-20261209/README.md); owner policy is recorded in the
+[owner decision register](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md).
+The four separate closure gates are retained: R-1 technical remediation, O-2 operational exposure
+closure, C1B bounded local acceptance, deployment authorization.
+
+F-11 remains PARTIAL with gateway settlement OPEN. F-22 remains OPEN. O-2/R-1 remain OPEN and
+deployment-blocking. WP-04C1A remains ACCEPTED / BOUNDED LOCAL CLOSURE and is not reopened.
+WP-04C3 is NOT AUTHORIZED. WP-04 remains OPEN. All other standing findings are unchanged. Gateway
+expansion remains BLOCKED. Pilot and production remain **NO-GO**.
+
+
 ## WP-04C1A payment identity bounded local closure on 9 December 2026
 
 The owner accepted the independent WP-04C1A closure review (**CONDITIONAL ACCEPTANCE — OWNER
