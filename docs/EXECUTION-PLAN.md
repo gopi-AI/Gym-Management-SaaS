@@ -2,7 +2,27 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
-## WP-04C1B Stage A.6 K-12 acceptance correction on 10 December 2026
+## WP-04C1B Stage A.7 provider namespace and renewal creation on 10 December 2026
+
+OD-C1B-39 defers an ordinary new renewal if the required account or environment is missing
+or invalid. Preserve any existing invoice and commit no new invoice, payment or provider
+evidence. Preserve the due cycle through renewal and expiry selection, with no dispatch,
+attempt increment or financial conclusion. A valid namespace with temporary gateway
+unavailability and existing historical or validly bound payments follow their approved rules.
+
+K-2 covers four invalid/missing config inputs against both invoice conditions, the separately
+observed committed-state and invocation assertions, recovery without duplicates and the
+existing-behavior controls. K-20, K-26 and K-28 retain their existing lanes. The 32-row
+allowlist supports this work. The bounded inspection records separate dispositions still
+needed for an absent saved method and a provider-refused invoice amount or currency.
+[Renewal matrix and acceptance cases](evidence/wp04c1b-20261209/README.md#f3-new-renewal-preparation-under-od-c1b-39)
+
+The next gate is focused independent confirmation and owner ratification at the amended
+checkpoint, including baseline continuity. B0 remains historical at `5696dcb162ba10948c2fde4e76389005163298a8`.
+Disposition of the remaining preparation cases and separate renewed authority precede B1.
+[Inspection and independent gate](evidence/wp04c1b-20261209/README.md#aa1-stage-a7-bounded-creation-path-inspection-and-allowlist)
+
+## Historical WP-04C1B Stage A.6 K-12 acceptance correction on 10 December 2026
 
 OD-C1B-38 and W-19 resolve the Stage B1 HOLD by distinguishing two fault injection
 points. Verify zero application dispatches and HTTP-client invocations by the failed holder

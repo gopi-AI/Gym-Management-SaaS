@@ -1,6 +1,25 @@
 # Execution state
 
-## WP-04C1B Stage A.6 checkpoint on 10 December 2026
+## WP-04C1B Stage A.7 checkpoint on 10 December 2026
+
+**OD-C1B-39 recorded. Targeted independent confirmation pending. B1 suspended.**
+The owner accepted the resumed HOLD and approved deferral of new renewal preparation
+when the required provider account or environment is missing or invalid. The due cycle
+remains eligible. No partial financial preparation or provider invocation is allowed.
+OD-C1B-38 retains its prior scope. A valid namespace with an unavailable gateway follows
+the existing policy. Other missing canonical request inputs still require owner disposition.
+[Owner decision](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c1b-stage-a7-renewal-creation-with-unavailable-provider-namespace-on-10-december-2026)
+
+The amendment starts from HEAD `0e56ee970054ce4c2561a2b3fb05119d56eba751`, tree
+`1f57af8ca69d455752fa65d7205088db8a2997fe`, and source
+`06071922f3acbb8566357b78ca82addba6221b66`. All three historical evidence packages and all
+65 migrations are retained. B0 applicability at Stage A.7 awaits independent confirmation
+and ratification. B0 remains attributed to `5696dcb162ba10948c2fde4e76389005163298a8`.
+WP-04C1B and WP-04 remain open. B2 and WP-04C3 remain unauthorized. Gateway expansion
+remains blocked. Pilot and production remain NO-GO.
+[Continuity and review gate](evidence/wp04c1b-20261209/README.md#aa2-stage-a7-independent-gate-and-b0-continuity)
+
+## Historical WP-04C1B Stage A.6 checkpoint on 10 December 2026
 
 **K-12 corrected under OD-C1B-38. Targeted independent confirmation pending. B1 suspended.**
 The owner accepted the B1 HOLD finding and authorized a documentation-only amendment.

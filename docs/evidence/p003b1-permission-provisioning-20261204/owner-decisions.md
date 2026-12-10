@@ -651,6 +651,7 @@ precedence from chronology or from a design section.
 | **OD-C1B-36** | **OD-C1B-32, solely for ordinary insertion scope** | The version-1 insert check now also requires pending initial status. The classification, version, immutability and settled manual/historical and subsequent-transition rules retain their prior scope. |
 | **OD-C1B-37** | **OD-C1B-36, SQLSTATE wording only** | `23514` applies to violations the initial-state database guard evaluates and rejects. Pre-guard PostgreSQL validation retains its native SQLSTATE. The pending/version-1 invariant, rejection and persisted-state requirements are unchanged. |
 | **OD-C1B-38** | **K-12, contradictory invocation-count wording only** | Zero total dispatch and HTTP-client invocations apply to the failed holder at the pre-dispatch intent commit. After a recorded response, count the true pre-fault invocation and require zero additional invocations after fault or restart. OD-C1B-12, K-3, K-24 A–F and the existing settlement and retry rules remain in force. |
+| **OD-C1B-39** | **OD-C1B-05 and §F.2, new renewal creation with missing or invalid provider account or environment only** | Authorize deferral of the new renewal write and preservation of the due cycle in that condition. OD-C1B-03 atomic preparation, §§C.1/Q.8 immutable binding, OD-C1B-38 and existing gateway-availability and existing-payment rules retain their scope. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -841,3 +842,17 @@ amendment and one local documentation commit. B1 execution authority remains sus
 The approved financial behaviour, implementation allowlist and other acceptance cases
 retain their existing scope. Stage A.6 requires targeted independent confirmation of
 the correction and baseline applicability at the amended checkpoint.
+
+## WP-04C1B Stage A.7 renewal creation with unavailable provider namespace on 10 December 2026
+
+The owner accepts the resumed B1 HOLD and authorizes a four-path documentation amendment and one
+local documentation commit. B1 remains suspended.
+[Resumed B1 HOLD evidence](../wp04c1b-20261209/raw/b1-resumed-0e56ee97/HOLD.md)
+
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-39 | **New renewal creation with unavailable provider namespace.** Every new ordinary non-manual renewal payment starts pending at evidence version 1 and commits with exactly one consistent immutable binding. If the required provider account or environment is missing or invalid, defer the new renewal. Commit neither a new invoice nor a payment, binding, or operation for that attempt. Preserve any existing invoice and the due membership, its dates, and the renewal obligation. Make zero provider dispatches, HTTP-client invocations, or payment-attempt increments. Record no fabricated result or terminal financial event. Once a valid namespace is available, an otherwise eligible due renewal can proceed through ordinary creation under existing locks and idempotency rules. No partial financial preparation, placeholder identity, nullable required binding operand, or binding backfill is authorized. The decision applies only to new renewal creation under this namespace condition. Valid namespace with gateway unavailability, historical payments, and existing valid bindings retain their approved preparation, dispatch and settlement rules. §§C.1, F.2–F.3, I, Q.8, K-2/K-20/K-26/K-28 and §AA govern the verification. |
+
+Targeted independent confirmation and separate owner ratification are required at the amended
+checkpoint. The decision supplies no disposition for other missing canonical request inputs
+identified in the focused §AA inspection.
