@@ -2,7 +2,25 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
-## WP-04C1B Stage A.4 initial payment-state amendment on 10 December 2026
+## WP-04C1B Stage A.6 K-12 acceptance correction on 10 December 2026
+
+OD-C1B-38 and W-19 resolve the Stage B1 HOLD by distinguishing two fault injection
+points. Verify zero application dispatches and HTTP-client invocations by the failed holder
+at the pre-dispatch intent commit. Verify one recorded HTTP-client invocation before the
+post-response settlement fault in the controlled fixture and zero additional invocations
+after fault or restart. Use independent committed reads to verify a pending payment,
+existing ambiguity semantics, unchanged invoice paid and ledger totals, and no terminal
+outbox event from the failed settlement. K-3 and K-24 A–F retain the confirmed-commit model.
+[Corrected K-12 assertions](evidence/wp04c1b-20261209/README.md#k-12-sub-cases--database-failure-phases)
+
+Targeted independent confirmation must verify the correction, its static feasibility and
+baseline applicability using the exact amended identity, the four-path diff, unchanged
+executable inputs and preserved B0 and B1 evidence. B0 and B0-R remain historical at
+`5696dcb162ba10948c2fde4e76389005163298a8`. B1 remains suspended and requires separate
+owner authorization to resume at a confirmed checkpoint.
+[Independent confirmation evidence](evidence/wp04c1b-20261209/README.md#aa-stage-a3-semantic-walkthrough-and-independent-review-gate)
+
+## Historical WP-04C1B Stage A.4 initial payment-state amendment on 10 December 2026
 
 The owner accepted the Stage A.3 author's self-review HOLD on initial terminal status. OD-C1B-36
 adds pending-only creation for every ordinary new non-manual payment at the application and
@@ -41,7 +59,7 @@ The four additional hashes reconcile with historical blobs, and two have no loca
 per-file digest artifact. W-15 and W-16 correct the Stage A.2 line-count and B0 identity/inventory
 record.
 
-The historical next gate was a focused Stage A.3-R. See Stage A.4 above for the current review gate. Independently accepted
+The historical next gate was a focused Stage A.3-R. Independently accepted
 design and separate owner authority are needed for B0. B1/B2 and WP-04C3 also remain unauthorized.
 B-1/L-11 and O-2 remain deployment-blocking. B-2 remains local-acceptance blocking. REQ-1 still needs
 candidate execution with migration 66, and REQ-3 still requires both fresh 34-case runs. REQ-4 is

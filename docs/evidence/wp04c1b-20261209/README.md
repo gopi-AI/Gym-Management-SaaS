@@ -1,6 +1,6 @@
 # WP-04C1B — frozen policy and design checkpoint
 
-Status **STAGE A.5 SQLSTATE ERRATUM COMPLETE, TARGETED INDEPENDENT CONFIRMATION PENDING**. B0, B1 and B2 require separate authority.
+Status **STAGE A.6 K-12 CORRECTION RECORDED, TARGETED INDEPENDENT CONFIRMATION PENDING**. B1 remains suspended.
 Date 10 December 2026 · Campaign `/home/cyberbeast/Projects/gym-saas-campaign-20261201` ·
 branch `integration/continuation-20261201` · source `06071922f3acbb8566357b78ca82addba6221b66`.
 
@@ -10,12 +10,13 @@ Historical amendment chain: pre-Stage-A `6e619cea856c33df06fa073258b95119c6b3855
 `618cc704ff7ca6b46abc53ad683bde0d52571b96`; Stage A.2 `0801c7ddd4c0611a8a5f7c00f969150de3331118` /
 `ab4d059eae1cae0c9df208a6fc85e7cfd66df85a`; Stage A.3 `802e44d0d8d3f2ee1e5961e9df9db3ed793f51a2` /
 `f6f7da9b35f247f85c06d2186c4612fe1a828b37`, the input and parent of Stage A.4.
-A subsequent owner-issued B0 authorization supplies the exact independently accepted documentation commit
-and tree (§U.2, §V.1). This document carries source identity and stage history only.
+The separate owner-issued B0 authorization pinned the accepted documentation commit and tree
+for that execution (§U.2, §V.1). §AA identifies that historical checkpoint.
 
-The owner ledger records OD-C1B-01…37 and their precedence. OD-C1B-36 governs initial payment state.
-Stage A.5 clarifies only its SQLSTATE wording under OD-C1B-37. The amendment authorizes documentation only.
-§AA records the affected acceptance assertions and the targeted confirmation gate.
+The owner ledger records OD-C1B-01…38 and their precedence. OD-C1B-36 governs initial payment state,
+with the Stage A.5 SQLSTATE clarification in OD-C1B-37. Stage A.6 corrects only K-12's
+failure-phase invocation accounting under OD-C1B-38. §AA records the scope of targeted independent
+confirmation and the evidence required to assess B0 applicability at the amended checkpoint.
 
 WP-04C1A remains **ACCEPTED / BOUNDED LOCAL CLOSURE** and is not reopened by this document.
 
@@ -126,6 +127,11 @@ by one statement and consumed by the caller that obtained it:
    is OD-C1B-03's "absence of transmission evidence is not proof of non-dispatch", applied
    honestly: the design accepts an irreducible crash window rather than papering over it with a
    count check.
+
+OD-C1B-38 distinguishes the pre-dispatch **intent commit** from the post-response local
+**settlement commit**. K-12.A applies the confirmed-commit rule above to the original holder.
+K-12.B begins after confirmed intent and capability consumption. A subsequent database fault
+leaves the operation non-dispatchable under the existing state model (§E.2, K-12.B).
 
 ### C.2 Authorization matrix (the single table; replaces all earlier variants)
 
@@ -274,6 +280,12 @@ former three-attempt exhaustion path.
 `observed_terminal_decline`, `observed_nonterminal`, `observed_ambiguous`} → `concluded_*` (C3).
 Exception states: `request_conflict`, `writer_incompatible`, `historical_unverifiable`,
 `restored_uncertain`. **No provider-retention state exists** (§C.3).
+
+For the post-response fault in K-12.B, use the already committed evidence and state to
+interpret ambiguity. For example, a durable `intent_recorded` with a spent capability
+is non-dispatchable under §C.2 even if the fault prevents recording an observation. Assert
+committed state through a separate read and identify any later recovery or observation
+separately. The fault case requires no successful ambiguity write during database unavailability.
 
 ### E.3 Definitive decline — frozen policy (OD-C1B-13; resolves L-1 and FR-04)
 
@@ -723,8 +735,7 @@ configuration. The earlier "7 / 159" denominator was wrong by the 4 excluded fil
 | K-9 | SDK transport behaviour | `maxNetworkRetries=0`: HTTP 500 ⇒ **1** HTTP-client invocation; 409 ⇒ **1**; 503 ⇒ **1**; qualifying initial connection-closure ⇒ **≤2**; every invocation in a dispatch carries the **same** `Idempotency-Key` |
 | K-10 | Corrected HTTP 500 assertion | the withdrawn "500 ⇒ 2 transmissions" expectation is **absent** from the corpus, and the record states it was withdrawn |
 | K-11 | Process-crash recovery | real `SIGKILL` of a child process in each pre-dispatch and post-intent window; after restart exactly one provenance class per window; no window yields a second dispatch |
-
-| K-12 | Database failure boundaries | connection killed before intent commit ⇒ operation still `prepared` **and zero dispatch invocations by the original holder**; killed after the response but before commit ⇒ `ambiguous`, not `failed`; in every injected case the HTTP-client invocation count of the failed holder is **0** (a bare "expected row state" observation is **not** accepted as proof of no external invocation) |
+| K-12 | Database failure boundaries (OD-C1B-38) | Both scenarios below are mandatory. A proves zero dispatch and HTTP-client invocations by the failed intent holder. B proves one recorded HTTP-client invocation before the post-response fault and zero additional dispatch or HTTP-client invocations after the fault or on restart. Both require independent committed-state assertions. |
 | K-13 | Ambiguity and non-terminal outcomes | 409 / 5xx / timeout / `processing` / `requires_action` / `requires_capture` each ⇒ payment stays `pending`, **0** further dispatches, **0** `PaymentFailed.v1`, **0** dunning eligibility |
 | K-14 | Definitive decline — **frozen to Option B** (OD-C1B-13) | a definitive-decline observation ⇒ status `failed`, `last_failure_reason` set from the attributable evidence, **exactly one** `PaymentFailed.v1`, `retry_count` = 1 (real dispatches only), **0** additional dispatch invocations, **0** fabricated `C`/`D` rows, no new `B` row, no key rotation, and dunning eligibility follows the existing checks; the former "failure after three attempts" expectation is **absent** from the corpus |
 | K-15 | Provenance and binding classification | Under §§Q.1 and Q.8, clean P1/P2 preserve compatibility and never dispatch, P0 emits `invalid_version`, P4 emits `missing_evidence` without attribution, and P5 emits `inconsistent_provenance`. For P3, one completely consistent B is necessary. For P5, vary duplicate count, payment/tenant, key, account, and environment independently, including missing bound values, a false comparison from NULL and one matching candidate among duplicates. Each fails binding and produces zero dispatches and no terminal transition. An unexpected B on P1/P2 retains the original class and yields the separate inconsistency signal. Use the isolated fixtures below when ordinary constraints reject the input. |
@@ -738,6 +749,23 @@ configuration. The earlier "7 / 159" denominator was wrong by the 4 excluded fil
 | K-22 | Mutation controls | ≥3 mutants per guard (capability CAS bypass, equivalence disabled, class ⇒ failed, fence ignored); mutants **compiled**, assertion-killed, restoration proven by sha256; a compilation failure is **not** a kill |
 | K-23 | Evidence attribution | every artifact records source identity, stripe version, API version, configuration identity, command, exit status and environment; provider-double results are labelled non-production |
 | K-24 | **Commit boundary** (OD-C1B-12) | sub-cases A–F below; each asserts both **application dispatch invocations** and **HTTP-client invocations**, never merely the expected row state |
+
+### K-12 sub-cases — database failure phases
+
+| Scenario | Fault injection | Invocation assertions | Committed-state assertions |
+| --- | --- | --- | --- |
+| **A — pre-dispatch intent commit** | Terminate the connection before the intent transaction commits in the known-rollback fixture. Use the K-24 seam and independent committed reads for the failed or unconfirmed commit variants. | **0** provider dispatches and **0** HTTP-client invocations by the failed holder. No capability may be reconstructed from persisted counters, generation, lease expiry or restart. | A known rollback or non-commit leaves `prepared`. An unconfirmed commit follows the two K-24.D/E branches according to actual committed state. Durable intent remains non-dispatchable. A later worker may acquire only independently against confirmed `prepared` state through the normal CAS and confirmed intent commit. The failed acquisition causes no fabricated attempt or financial outcome, no terminal outbox event and no change to invoice paid or ledger totals. |
+| **B — post-provider-response local settlement** | Confirm intent and consume the capability. Use the recording HTTP client with one synthetic response. After the response reaches the holder, terminate the settlement connection before the local settlement transaction submits COMMIT. This fixture isolates known non-commit from lost commit acknowledgement. | **Exactly 1** recorded HTTP-client invocation before the fault. **0 additional** dispatch or HTTP-client invocations after the fault or on restart, and no automatic uncertain redispatch. Keep the actual invocation record and truthful counters. | A separate read after the failed settlement shows the payment still `pending`, no committed terminal success or failure, no terminal outbox event and unchanged invoice paid and ledger totals. The operation remains or is interpreted as ambiguous under §§C.2/E.2. Report the state committed before the fault separately from any later recovery or observation. |
+
+For both scenarios, observe application dispatch and HTTP-client counts independently of row state.
+In B, retain the invocation and response markers outside the failing transaction, then exercise
+restart or retry against the same operation with the recorder still observing. Compare committed
+payment, evidence, outbox and scoped invoice paid and ledger state before and after the fault.
+Any records durably committed before the fault remain attributable to that phase. The failed
+transaction cannot supply a committed settlement or a mandatory ambiguity write. A rollback
+does not erase an observed HTTP invocation, and an invocation or response alone cannot establish
+external financial settlement (§D.3). The one-invocation expectation applies to this controlled
+fixture. K-9 retains the approved SDK transport bounds.
 
 ### K-24 sub-cases — dispatch capability commit validity
 
@@ -756,6 +784,8 @@ connection terminated at the commit boundary; the seam proves the *holder's* beh
 counts) and **cannot** prove whether a provider received a request, and a killed backend cannot
 distinguish "commit landed before the kill" from "commit did not land". Both limitations are stated
 in the acceptance record; K-24.D therefore asserts **no dispatch by anyone**, not "no charge".
+K-24 covers the pre-dispatch intent commit and supplies the commit-outcome variants for K-12.A.
+K-12.B uses the later settlement fault after a confirmed intent commit and an observed response.
 
 **Local acceptance vs production release.** K-1…K-24 are **bounded local acceptance**. They do
 **not** establish provider production behaviour, provider receipt counts, exactly-once external
@@ -1566,6 +1596,7 @@ would destroy the very property the evidence exists to provide.
 | **W-16** | Stage A.2 §§U.2/V.1 checkpoint and migration count | The Stage A identity was historical. The old Git path-history count returned **41 commits**, not the loader's **65 migration files**. The B0 owner pins the independently accepted documentation HEAD/tree, and B0 reconciles the exact file inventory and hashes under §§U.2–U.3. |
 | **W-17** | Stage A.3 §§Q.1, H.1 and §AA A/E | The ordinary insert gate enforced version 1 and left initial payment status to the writer. A terminal INSERT skips the status UPDATE guard and existing paid totals count succeeded rows. OD-C1B-36 requires pending at both creation boundaries and K-20/K-28 cover rejected initial states, unchanged totals and subsequent valid settlement. |
 | **W-18** | Stage A.4 §Q.1, K-28 and walkthroughs A/E | OD-C1B-37 scopes `23514` to initial-state guard violations and preserves native pre-guard errors. The overlength `varchar(50)` case expects `22001`. Both rejection paths retain exact persisted-state and invoice paid-total checks. Actual error ordering requires candidate verification. |
+| **W-19** | K-12 at the Stage A.5 checkpoint | The zero total for the failed holder contradicted the post-response fixture. OD-C1B-38 restricts that zero total to the failed intent holder. The post-response fixture records one pre-fault HTTP invocation and zero further invocations. Independent committed reads verify pending payment and absent settlement effects under the existing ambiguity model. |
 
 **Disclosure of a gap in the Stage A-R review itself.** That review verified that OD-C1B-01…11 were
 unaltered but did **not** verify that all of OD-C1B-01…17 were *present*. W-9 was therefore missed by
@@ -1844,11 +1875,11 @@ for these documentation stages remain unavailable.
 | **A. Creation and classification** · OD-32/33/36/37 | §§Q.1/Q.7/Q.8. P0…P5, omitted defaults versus explicit NULL, pending-only new non-manual creation | Application assigns pending and rejects invalid creation. Atomic DDL preserves historical NULL and enforces version 1 plus pending at INSERT regardless of B. Manual creation retains its existing path. | `23514` for initial-state guard violations. An uncast overlength status is expected to fail native validation with `22001`. A defaulted pending row without B is P4. A separately seeded invalid marker remains P0. | K-2, K-15, K-25, K-27, K-28. Pre-66 P2 survives, manual succeeds as P1, and valid pending creation yields P4 or P3 according to binding. | Terminal, NULL and invalid initial states are refused with or without B. K-28 verifies guard and native-validation rejections separately, with exact persisted-state and paid-total preservation for both. Defensive fixtures remain separate. | Rows 1–2, 6–7, 10, 15, 26. DI status constants, writers, DDL and accounting. IF proposed enforcement, pending candidate verification. |
 | **B. Classification changes** · OD-32 | §Q.7, all P0…P5, including source and destination classes | Independent, null-safe OLD/NEW comparison of kind, marker, key and organization on every update. Same-value and authorized ordinary writes remain allowed. No actual mutation, including with a status change | `23514` and atomic rollback | K-34 ordinary authorized update persists in each tested class and leaves class unchanged | Reject every field change, NULL transitions, key/tenant changes and combined reclassification/status attempts. Exact rows preserved | Rows 1–2, 10. DI creation assignments; IF check placement. Execute per-class before/after assertions |
 | **C. Binding creation and validation** · OD-33 | §§C.1, G.4, Q.1, Q.8. B candidates for P3/P4/P5, plus unexpected B on P1/P2 | One atomic consistent B. Required payment, tenant, key, valid account/environment and equality to the frozen bound pair. Count candidates before filtering. Duplicate, incomplete and mismatched bindings cannot qualify | Required constraints/alignment checks refuse invalid ordinary writes. Committed invalid B yields P5; P1/P2 preserve class with a binding finding | K-2, K-5, K-15, K-18, K-27. Valid B with the original namespace classifies P3; current configuration change does not invalidate stored evidence | Vary cardinality, every reference operand and each account/environment operand including NULL. One matching B among duplicates remains P5 | Rows 1–10, 15, 20, 26, 29. DI approved provider fields and actual parent schema; IF shared predicate parity and new constraints. Execute ordinary and defensive lanes |
-| **D. Dispatch eligibility** · OD-32/33, retaining OD-12/23 | §§C.1–C.2, I, Q.3/Q.4. P3 only | Consistent binding plus request equivalence, matching current provider identity, committed CAS and single-use capability. Refuse every other class and any missing authority. Neither counts nor detection grant eligibility | Zero dispatch/HTTP invocations on refusal, no reconstructed capability | K-3/K-4/K-24 retained; K-15/K-27/K-28 amended. Valid P3 and confirmed capability permit the authorized invocation | No dispatch for P0/P1/P2/P4/P5, wrong runtime identity, failed or unknown commit, or reused latch | Rows 6–11, 13, 15, 17–20, 24, 26, 29. IF integration retains original protocol; execute recorded doubles and mandatory capability cases |
-| **E. Terminal settlement** · OD-32/33/36/37, retaining OD-13/16 | §§E.1/H.1/H.2/Q.4. Initially pending new non-manual row, guarded P3, P0/P4/P5 refusal, P1/P2 compatibility | INSERT prevents a terminal starting state. UPDATE requires exact P3 binding, permitted direction and operation state, matching generation and same-tenant right-class D resolved to C. Manual and historical flows retain accepted behaviour. | `23514` for a violation rejected by the initial-state or settlement guard. Pre-guard validation retains its native SQLSTATE. No financial or outbox change after rejection. | K-8(a,b), K-15, K-20/K-28. Pending and decline contribute nothing to invoice paid totals. Valid P3 success contributes its amount there exactly once, and P1/P2 compatibility holds. | Reject terminal creation, wrong or missing binding/C/D, and stale or missing generation. Verify exact persisted state and unchanged paid totals for both K-28 rejection cases. Detector coverage stays separate from prevention. | Rows 1–2, 8–10, 15, 18, 24, 26. DI ledger and writer behaviour. IF candidate transaction and committed-state assertions. |
+| **D. Dispatch eligibility** · OD-32/33/38, retaining OD-12/23 | §§C.1–C.2, I, Q.3/Q.4. P3 only | Consistent binding plus request equivalence, matching current provider identity, committed CAS and single-use capability. Refuse every other class and any missing authority. Neither counts nor detection grant eligibility | Zero dispatch/HTTP invocations on refusal, no reconstructed capability | K-3/K-4/K-24 retained, with the failed intent holder assertions traced through K-12.A; K-15/K-27/K-28 amended. Valid P3 and confirmed capability permit the authorized invocation | No dispatch for P0/P1/P2/P4/P5, wrong runtime identity, failed or unconfirmed intent commit, or reused latch | Rows 6–11, 13, 15, 17–20, 24, 26, 29. IF integration retains original protocol; execute recorded doubles and mandatory capability cases |
+| **E. Terminal settlement** · OD-32/33/36/37/38, retaining OD-13/16 | §§E.1/E.2/H.1/H.2/Q.4. Initially pending new non-manual row, guarded P3, P0/P4/P5 refusal, P1/P2 compatibility | INSERT prevents a terminal starting state. UPDATE requires exact P3 binding, permitted direction and operation state, matching generation and same-tenant right-class D resolved to C. Manual and historical flows retain accepted behaviour. | `23514` for a violation rejected by the initial-state or settlement guard. Pre-guard validation retains its native SQLSTATE. No financial or outbox change after rejection. | K-8(a,b), K-15, K-20/K-28. Pending and decline contribute nothing to invoice paid totals. Valid P3 success contributes its amount there exactly once, and P1/P2 compatibility holds. | Reject terminal creation, wrong or missing binding/C/D, and stale or missing generation. Verify exact persisted state and unchanged paid totals for both K-28 rejection cases. K-12.B verifies pending payment, ambiguity, zero further invocations and unchanged settlement effects after the post-response fault. Detector coverage stays separate from prevention. | Rows 1–2, 8–10, 15, 18, 24, 26. DI ledger and writer behaviour. IF candidate transaction and committed-state assertions. |
 | **F. Evidence lifecycle** · OD-33 | §Q.8. Payment and associated B/C/D with live or transaction-deleted parent | New NO ACTION FKs initially immediate, named deferral only in the synthetic parent-first transaction. Forbid deletion while payment exists, B frozen-field mutation and C/D updates. D then C then B after the parent in the same transaction. Refund FK unchanged | `23514` for evidence guard; `23503` for NO ACTION violation. Failed paths preserve exact rows | K-33. Synthetic no-refund parent deletion, ordered evidence cleanup, forced constraint check and commit leave no orphans | Independent child delete even with deferral, frozen mutation, incomplete parent-only cleanup and refund-blocked deletion fail at specified boundaries | Rows 1–5, 10. DI existing payment/refund DDL; IF same-transaction visibility and feasibility. Candidate PostgreSQL catalog, transaction and second-connection checks required |
 | **G. Observation linkage and findings** · OD-34 | §§G.3, Q.8, R.6, Y. Materialized D, guarded payment anomalies and unexpected bindings. Unmatched webhooks outside D | Required same-tenant D→B FK, optional D→C scoped to same operation. Read-only committed snapshot, authorized tenant filter and minimal identifiers. No foreign IDs or state writes | Ordinary broken D linkage fails `23502`/`23503`. Defensive committed link emits `missing_operation_link`; all other codes stay distinct | K-8(c), K-18, K-35. Exact finding for absent/null/wrong-tenant required link, separate codes for other defects, correct tenant owner | Valid D and unmatched webhooks yield no broken-link finding. Clean rows and clean rollback yield no false signal. No dispatch, secret output or mutation | Rows 1–2, 5, 10, 18, 29, 32. DI current worker/module paths, IF fixtures and scan. Execute both lanes and assert exact outputs |
-| **H. Baseline entry and inventory** · OD-35 retaining OD-21/22/26/27 | §§U.2–U.3, V.1–V.5. Accepted documentation tree, source, 65 files, two preservation controls, R3-A | Owner pins independently accepted HEAD/tree. Compare exact loader-visible source/compiled identities and reconciled hashes. Run serial baseline with owned, isolated resources under separate authority. No stale checkpoint, unapproved fixture or unexpected file | Stop before execution on identity/inventory mismatch or missing authority. R3-A stays held without authorization; durable ledger records any incomplete run | K-21.A/B, K-31/K-32. Match all 65 hashes, preserve original reference, obtain full accepted corpus and 34 named pre/post outcomes in their separate phases | Reject extra/missing/changed migrations and mismatched HEAD/tree/status/harness. Expected skips stay counted without sharding or exclusions. No contamination or unproven cleanup | No implementation path for B0. Row 31 evidence, existing loader/gate and original recorder, separately authorized temporary R3-A. DI hashes/loader/archive; HR corpus; fresh B0 and post-change runs unavailable |
+| **H. Baseline entry and inventory** · OD-35 retaining OD-21/22/26/27 | §§U.2–U.3, V.1–V.5. Accepted documentation tree, source, 65 files, two preservation controls, R3-A | Owner pins independently accepted HEAD/tree. Compare exact loader-visible source/compiled identities and reconciled hashes. Run serial baseline with owned, isolated resources under separate authority. No stale checkpoint, unapproved fixture or unexpected file | Stop before execution on identity/inventory mismatch or missing authority. R3-A stays held without authorization; durable ledger records any incomplete run | K-21.A/B, K-31/K-32. Match all 65 hashes, preserve original reference, obtain full accepted corpus and 34 named pre/post outcomes in their separate phases | Reject extra/missing/changed migrations and mismatched HEAD/tree/status/harness. Expected skips stay counted without sharding or exclusions. No contamination or unproven cleanup | No implementation path for B0. Row 31 evidence, existing loader/gate and original recorder, separately authorized temporary R3-A. DI hashes/loader/archive. Accepted B0 execution belongs to the original checkpoint below. Post-change execution remains pending |
 
 **Static consistency result.** The pending-only non-manual INSERT and evidence-guarded
 settlement UPDATE cover consecutive operations. A valid pending payment begins without changing
@@ -1862,16 +1893,29 @@ findings use separate fixture lanes. The B0 latch has no circular self-identity 
 identities instead of path history. No new implementation path is needed by this design. Migration
 66, detector implementation, fixture feasibility and candidate outcomes remain unverified at runtime.
 
-**Independent gate.** The owner accepted the Stage A.4-R finding. Request targeted independent
-confirmation of OD-C1B-37, §Q.1, K-28, walkthroughs A/E and checkpoint integrity. The Stage A.4-R
-reviewer is eligible if independent of the Stage A.5 amendment. Independent acceptance and exact
-owner-pinned execution authority remain distinct prerequisites for B0. B0 authority must
-cover R3-A restoration, execution and cleanup, run-owned isolated PostgreSQL/Redis and database/gate
-setup and cleanup, the serial test/build/compiled gate corpus, migration replay and equivalence,
-original recorder measurement, separate campaign manifest, contamination checks and durable
-evidence. Post-change restoration and execution require separate authority.
+**Stage A.6 baseline continuity and independent gate.** The owner accepts Stage A.5-R and B0-R.
+The accepted B0 execution remains attached to HEAD `5696dcb162ba10948c2fde4e76389005163298a8`,
+tree `5b58c60d455f106c93e6fabb5d015f69e125346f` and source
+`06071922f3acbb8566357b78ca82addba6221b66`. Stage A.6 changes only the four authorized
+documentation paths. No B0 execution is attributed to the new documentation commit.
+[Accepted B0 evidence](raw/b0-5696dcb1/README.md) · [B1 hold evidence](raw/b1-5696dcb1/hold.txt)
+
+An independent reviewer must confirm OD-C1B-38 and its narrow precedence, both K-12 fault
+points, counters, persisted financial effects and recovery semantics, and the links to §§C.1/E.2,
+K-3, K-24, W-19 and walkthroughs D/E. To assess applicability of the accepted baseline, verify
+the amended commit, parent, tree and unchanged source, with an exact four-path diff against the
+B0 checkpoint. Confirm byte identity of the executable inputs, test inventory, configuration,
+dependencies, contracts and all 65 migration filenames and hashes. Reconcile all 206 B0 artifact
+hashes, both untracked historical ledgers, the original recorder and archive, the exact untracked
+inventory and the historical B1 hold evidence, including its campaign manifest
+`b31d03414007f6a703dffc7135e9c58e46498ee25569ed970b51cad5a6719788`. Check that the prior
+build provenance and per-case outcomes are attributed to the original B0 identity.
+Stage A.6 establishes static feasibility. Runtime K-12 evidence remains pending candidate
+verification. B1 resumption requires separate owner authority against an independently confirmed
+checkpoint. B0 rerun and post-change R3-A execution have separate authority boundaries.
 
 WP-04C1B and WP-04 remain open. B-1, B-2, REQ-1, REQ-3, R-1, O-2, L-4, L-5, L-9, L-11, PI-14,
 `C1B-RR-02`, F-11, F-22, P0-03B3 and the other accepted deferred obligations retain their standing
-dispositions. REQ-4 remains optional and unauthorized. B0/B1/B2 and WP-04C3 remain unauthorized.
+dispositions. REQ-4 remains optional and unauthorized. B1 remains suspended. B2 and WP-04C3
+remain unauthorized.
 Gateway expansion remains blocked. Pilot and production remain NO-GO.

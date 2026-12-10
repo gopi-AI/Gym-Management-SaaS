@@ -650,6 +650,7 @@ precedence from chronology or from a design section.
 | **OD-C1B-35** | **OD-C1B-21/22/26/27 and the Stage A.2 R3-A procedure** | Correct the live B0 identity/inventory latch and spell out the unchanged harness prerequisites. Preserve the serial corpus, preservation controls and separate authorities. |
 | **OD-C1B-36** | **OD-C1B-32, solely for ordinary insertion scope** | The version-1 insert check now also requires pending initial status. The classification, version, immutability and settled manual/historical and subsequent-transition rules retain their prior scope. |
 | **OD-C1B-37** | **OD-C1B-36, SQLSTATE wording only** | `23514` applies to violations the initial-state database guard evaluates and rejects. Pre-guard PostgreSQL validation retains its native SQLSTATE. The pending/version-1 invariant, rejection and persisted-state requirements are unchanged. |
+| **OD-C1B-38** | **K-12, contradictory invocation-count wording only** | Zero total dispatch and HTTP-client invocations apply to the failed holder at the pre-dispatch intent commit. After a recorded response, count the true pre-fault invocation and require zero additional invocations after fault or restart. OD-C1B-12, K-3, K-24 A–F and the existing settlement and retry rules remain in force. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -826,3 +827,17 @@ The owner accepts the Stage A.4-R finding and authorizes the SQLSTATE clarificat
 | ID | Authoritative decision and verification boundary |
 | --- | --- |
 | OD-C1B-37 | **Rejection semantics.** Ordinary new non-manual payments still begin pending at evidence version 1, regardless of binding. The initial-state database guard raises `23514` for violations it evaluates and rejects. Native PostgreSQL validation failures before guard evaluation retain their applicable native SQLSTATE. For the existing `varchar(50)` status column, an otherwise valid direct insert supplying 51 non-space characters without an explicit truncating cast is expected to fail with `22001`. Both rejection paths require exact persisted-state and invoice paid-total preservation. Candidate verification must establish the error ordering and outcomes. §§Q.1 and AA and K-28 govern the distinction. |
+
+## WP-04C1B Stage A.6 K-12 failure-phase accounting clarification on 10 December 2026
+
+The owner accepts the Stage B1 HOLD finding and authorizes this four-path documentation
+amendment and one local documentation commit. B1 execution authority remains suspended.
+[Stage B1 hold evidence](../wp04c1b-20261209/raw/b1-5696dcb1/hold.txt)
+
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-38 | **Failure-phase accounting clarification.** Supersedes only K-12's contradictory invocation-count wording. **A, pre-dispatch intent commit:** when the intent commit fails, rolls back or lacks positive confirmation, the failed holder makes zero provider dispatches and zero HTTP-client invocations. No capability can be reconstructed from persisted counters, generation, lease expiry or restart. Preserve the approved rollback and uncertain-commit handling with no fabricated financial outcome. **B, post-provider-response local settlement:** in the controlled single-response fixture, record exactly one HTTP-client invocation before the injected database fault. Inject the fault after the response and before successful local settlement commit. Require zero additional invocations after fault or restart, no automatic uncertain redispatch, a pending payment and an operation that remains or is interpreted as ambiguous under the approved model. Preserve truthful counters and the actual invocation history, with no fabricated terminal success or failure. A successful write while the database is unavailable is unnecessary. Distinguish the state committed before the fault from ambiguity represented through recovery or subsequent observation. An HTTP invocation or response alone cannot establish external financial settlement. §§C.1/E.2, K-12 and §AA specify the acceptance evidence. |
+
+The approved financial behaviour, implementation allowlist and other acceptance cases
+retain their existing scope. Stage A.6 requires targeted independent confirmation of
+the correction and baseline applicability at the amended checkpoint.

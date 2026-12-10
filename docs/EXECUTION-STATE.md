@@ -1,6 +1,25 @@
 # Execution state
 
-## WP-04C1B Stage A.4 checkpoint on 10 December 2026
+## WP-04C1B Stage A.6 checkpoint on 10 December 2026
+
+**K-12 corrected under OD-C1B-38. Targeted independent confirmation pending. B1 suspended.**
+The owner accepted the B1 HOLD finding and authorized a documentation-only amendment.
+A failed or unconfirmed intent commit permits zero dispatch or HTTP-client invocations from
+the failed holder. The controlled post-response settlement fault has one recorded prior
+HTTP-client invocation and zero additional invocations after fault or restart. The payment
+remains pending and the existing ambiguity and financial integrity rules govern.
+[Owner decision](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c1b-stage-a6-k-12-failure-phase-accounting-clarification-on-10-december-2026)
+
+The amendment starts from HEAD `5696dcb162ba10948c2fde4e76389005163298a8`, tree
+`5b58c60d455f106c93e6fabb5d015f69e125346f` and source
+`06071922f3acbb8566357b78ca82addba6221b66`. Accepted B0 and B0-R evidence remains at that
+original checkpoint. The four-path diff and preserved source and evidence support an independent
+baseline-applicability review. Candidate execution remains pending. WP-04C1B and WP-04 remain
+open. B2 and WP-04C3 remain unauthorized. Gateway expansion remains blocked. Pilot and
+production remain NO-GO.
+[Baseline and review gate](evidence/wp04c1b-20261209/README.md#aa-stage-a3-semantic-walkthrough-and-independent-review-gate)
+
+## Historical WP-04C1B Stage A.4 checkpoint on 10 December 2026
 
 **Stage A.5 SQLSTATE erratum recorded. Targeted independent confirmation pending. B0/B1/B2 are unauthorized.**
 The owner accepted the Stage A.3 author's self-review HOLD. OD-C1B-36 requires pending and version
