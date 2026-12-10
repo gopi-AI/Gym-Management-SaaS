@@ -644,6 +644,10 @@ precedence from chronology or from a design section.
 | **OD-C1B-29** | **OD-C1B-23** | the **"P4 does not alarm"** clause only. OD-23's substance remains in force: `DEFAULT 1` is not writer provenance, participation provenance is the `B` row, `evidence_created_by_version` stays erased, and dispatch authorization never derives from counts, timestamps, generation or restart |
 | **OD-C1B-30** | the **Stage A.1 consequence** recorded in §R.6 that B-2 "does not block bounded local acceptance" | that consequence only. The §H control-2 requirement was never withdrawn |
 | **OD-C1B-31** | the **provisional status** of the OD-C1B-14 reconstruction | ratification of wording only; the reconstruction label and W-9 stay |
+| **OD-C1B-32** | **OD-C1B-18/23/28** | Executable version semantics, ordinary insert boundary, fixture assumptions and exact all-row immutability scope only. The six classes, manual/historical compatibility and participation/capability policy remain. |
+| **OD-C1B-33** | **OD-C1B-16/17/29** | Binding completeness and the design of protected parent/child evidence removal only. P4 non-attribution, the distinct original signals, observed settlement requirements and L-4 remain. |
+| **OD-C1B-34** | **OD-C1B-30** | Complete the detector contract and mandatory acceptance assertions for broken required operation linkage. Path authority, tenant restrictions and B-2 remain. |
+| **OD-C1B-35** | **OD-C1B-21/22/26/27 and the Stage A.2 R3-A procedure** | Correct the live B0 identity/inventory latch and spell out the unchanged harness prerequisites. Preserve the serial corpus, preservation controls and separate authorities. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -784,5 +788,18 @@ WP-04C3 **NOT AUTHORIZED**; gateway expansion **BLOCKED**; pilot **NO-GO**; prod
 API, harness restoration, detector code or preservation recorder was executed. The two untracked raw
 evidence ledgers remain **byte-for-byte** identical (`e752c819…f4110f`, `35188dac…a0e3243e`).
 
+## WP-04C1B Stage A.3 semantic correction on 10 December 2026
 
+The owner accepts the Stage A.2-R HOLD and authorizes the four named documentation amendments and
+one local documentation commit. OD-C1B-01…31 rows are preserved verbatim. The precedence table
+above specifies the narrow scope of the following authoritative decisions.
 
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-32 | **H1, null-safe classifier and ordinary insertion.** Use the explicit non-null and not-equal-to-1 predicate for P0. Migration 66 adds the nullable column without backfill, then atomically installs the default and required version-1 insert guard before releasing the payment-table write lock. Explicit NULL and unsupported versions on ordinary new non-manual rows are rejected. Existing P2 and accepted manual P1 remain compatible. Defaulted non-participating inserts may be P4 and cannot dispatch or settle. All payment rows reject actual changes to kind, version, key and tenant independently of the status guard. Same-value and permitted business writes remain. §§Q.1/Q.7 and K-27/K-28/K-34 govern ordinary and separate defensive candidate fixtures. |
+| OD-C1B-33 | **H2, common binding and referential lifecycle.** §Q.8 is authoritative for classification, guard and detector. Require one candidate in total and matching immutable payment, tenant, key, valid account and environment against the frozen bound pair. Preserve request equivalence and the dispatch capability rules. Evidence deletion is refused while the payment exists. Only for a separately authorized isolated synthetic fixture with no blocking references, defer the new named NO ACTION edges in one transaction, delete the payment then D/C/B, and force verification before commit. Existing refund NO ACTION remains immediate. K-33 requires exact failed and successful persisted-state assertions. L-4 stays open and P4 remains unattributed under O-2. |
+| OD-C1B-34 | **H3, missing required operation linkage.** The mandatory committed-state detector returns `missing_operation_link` for a materialized D without a valid same-tenant required B link. An intentionally unmatched webhook stays outside D. Preserve all other distinct signals, truthful identifiers-only scoped output, and the read-only/no-dispatch/no-mutation boundary. K-8(c), K-18 and K-35 require ordinary FK rejection and independent defensive committed-state assertions in existing paths. B-2 remains local-acceptance blocking until implemented and proven. |
+| OD-C1B-35 | **H4, B0 execution-entry identity.** The owner-issued future B0 authorization supplies the independently accepted documentation HEAD and tree and permits only the defined baseline. §U reconciles the unchanged 61-entry manifest and four additional historical migration blobs, with artifact gaps separately classified. Use the actual top-level loader scope and exact 65 filename/hash pairs. §V retains the accepted serial corpus, both preservation controls and R3-A. The unchanged harness requires owned loopback PostgreSQL at the exact database name `gym_test_p3v2_accept`, historical gating and 34 named cases per separately authorized run. |
+
+Stage A.3 used static inspection and hash comparison. The correction awaits a focused independent
+Stage A.3-R on H1–H4. No implementation or execution authority derives from this amendment.

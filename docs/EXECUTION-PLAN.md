@@ -2,7 +2,34 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
-## WP-04C1B Stage A owner dispositions and design amendment on 9 December 2026
+## WP-04C1B Stage A.3 semantic amendment on 10 December 2026
+
+The owner accepted the Stage A.2-R HOLD. OD-C1B-32…35 govern the focused documentation correction.
+
+| Decision | Required behaviour and directed acceptance |
+| --- | --- |
+| OD-C1B-32 / H1 | Null-safe six-class partition, atomic installation of the strict version-1 ordinary non-manual insert rule, historical NULL preservation, all-row classification immutability and separate defensive fixtures. Verify K-27, K-28 and K-34. |
+| OD-C1B-33 / H2 | One frozen binding predicate across classification, guard and detector. K-33 verifies rejection and the explicitly ordered synthetic parent-first transaction with named deferred C1B foreign keys, no orphans and unchanged refund NO ACTION. P4 writer attribution stays unresolved under O-2. |
+| OD-C1B-34 / H3 | Require the committed `missing_operation_link` finding, distinguish unmatched webhooks, and verify ordinary FK rejection and defensive committed-state detection in K-8(c), K-18 and K-35. |
+| OD-C1B-35 / H4 | B0 authority supplies the exact independently accepted documentation HEAD and tree, validated with the unchanged source and exact loader-aligned 65-file hash inventory. Preserve both preservation controls, the accepted serial baseline and the separate pre-change and post-change R3-A executions. |
+
+The [normative design and test trace](evidence/wp04c1b-20261209/README.md#aa-stage-a3-semantic-walkthrough-and-independent-review-gate)
+specify allowed writes, rejected writes, evidence meanings, the unchanged 32-row scope and remaining
+candidate verification. [Migration reconciliation and B0 latch](evidence/wp04c1b-20261209/README.md#u2-campaign-integrity-manifest-od-c1b-26-and-od-c1b-35)
+are authoritative over historical checkpoint references. The old 61-entry manifest stays intact.
+The four additional hashes reconcile with historical blobs, and two have no located contemporaneous
+per-file digest artifact. W-15 and W-16 correct the Stage A.2 line-count and B0 identity/inventory
+record.
+
+Next gate is a focused Stage A.3-R on H1–H4 and their affected requirements. Independently accepted
+design and separate owner authority are needed for B0. B1/B2 and WP-04C3 also remain unauthorized.
+B-1/L-11 and O-2 remain deployment-blocking. B-2 remains local-acceptance blocking. REQ-1 still needs
+candidate execution with migration 66, and REQ-3 still requires both fresh 34-case runs. REQ-4 is
+optional and unauthorized. All standing R-1, L-4/L-5/L-9, PI-14, C1B-RR-02, F-11, F-22 and P0-03B3
+obligations remain. WP-04C1B and WP-04 remain open. Gateway expansion is blocked. Pilot and
+production remain NO-GO.
+
+## Historical WP-04C1B Stage A owner dispositions on 9 December 2026
 
 The independent acceptance review of the frozen C1B checkpoint returned **HOLD — MATERIAL DESIGN OR
 VERIFICATION GAP** with six narrow findings (F-1…F-6) and accepted the architecture in principle. The
@@ -37,7 +64,7 @@ changed: `wp04c1b-20261209/README.md`, `owner-decisions.md`, this file and `EXEC
 Deferred obligations and deployment blockers are unchanged: L-2/L-4/L-5/L-6/L-7/L-8/L-9, PI-14 raw-key
 reservation, `C1B-RR-02`, F-11 PARTIAL, F-22 OPEN, R-1 open, O-2 OPEN, gateway expansion BLOCKED,
 pilot NO-GO, production NO-GO.
-## WP-04C1B Stage A.2 targeted final corrective amendment on 10 December 2026
+## Historical WP-04C1B Stage A.2 amendment on 10 December 2026
 
 The **Stage A.1-R** independent review returned **HOLD** with three confirmed blockers — **H1** guard
 population contradiction, **H2** missing-evidence attribution and the OD-17/OD-23 alarm conflict, **H3** a

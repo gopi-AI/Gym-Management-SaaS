@@ -1,6 +1,37 @@
 # Execution state
 
-## WP-04C1B Stage A.2 targeted final corrective amendment on 10 December 2026
+## WP-04C1B Stage A.3 checkpoint on 10 December 2026
+
+**Documentation complete. Focused independent acceptance pending. B0/B1/B2 not authorized.**
+The Stage A.2-R HOLD was accepted. OD-C1B-32 through 35 correct H1 through H4 in the
+[authoritative owner ledger](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c1b-stage-a3-semantic-correction-on-10-december-2026).
+
+- **H1** specifies null-safe classification, version-1 ordinary non-manual inserts, preserved
+  historical NULLs and all-row classification immutability.
+- **H2** specifies one binding predicate and a testable parent-first synthetic lifecycle that
+  preserves active evidence and the existing immediate refund constraint. Candidate K-33
+  execution must confirm visibility, rollback and successful cleanup.
+- **H3** specifies broken required operation linkage as a distinct committed-state finding and
+  keeps intentionally unmatched webhooks outside the C1B observation scan.
+- **H4** requires the future B0 authority to pin the exact independently accepted documentation
+  HEAD and tree. Source remains `06071922f3acbb8566357b78ca82addba6221b66`. The 65-file
+  reconciliation retains the older manifest and differentiates recorded digests from historical
+  byte comparisons. R3-A retains the fixed loopback database name and separate authorities.
+
+The Stage A.2 input and historical parent is `0801c7ddd4c0611a8a5f7c00f969150de3331118`, tree
+`ab4d059eae1cae0c9df208a6fc85e7cfd66df85a`. The amendment leaves the 32-row allowlist, all 65
+migration bytes, both untracked raw ledgers, and the preservation recorder unchanged. Static
+inspection does not establish runtime outcomes or current reproducibility of the historical
+preservation digest. [Stage A.3 trace and readiness boundary](evidence/wp04c1b-20261209/README.md#aa-stage-a3-semantic-walkthrough-and-independent-review-gate)
+
+The next gate is a focused Stage A.3-R. B-2 remains local-acceptance blocking. REQ-1 remains
+candidate-dependent and REQ-3 still requires both separate executions. B-1/L-11, O-2, L-5 and L-9
+retain their deployment restrictions. P4 non-attribution remains the accepted local limitation.
+R-1, L-4, PI-14, C1B-RR-02, F-11, F-22 and P0-03B3 retain their standing dispositions. WP-04C1B and
+WP-04 are open. WP-04C3 is unauthorized, gateway expansion is blocked, and pilot and production
+remain NO-GO.
+
+## Historical WP-04C1B Stage A.2 amendment on 10 December 2026 (superseded by Stage A.3)
 
 The **Stage A.1-R** independent review returned **HOLD** on three confirmed blockers: **H1** guard
 population contradiction, **H2** missing-evidence attribution plus the OD-17/OD-23 alarm conflict, and
@@ -45,7 +76,7 @@ C3, L-11 interrupted-renewal escalation, PI-14 raw-key reservation deferred, `C1
 OPEN, F-11 PARTIAL, F-22 OPEN, P0-03B3 retained, WP-04 OPEN, WP-04C3 NOT AUTHORIZED, gateway expansion
 BLOCKED, pilot NO-GO, production NO-GO.
 
-## WP-04C1B Stage A.1 corrective amendment on 10 December 2026 (*superseded by Stage A.2 above*)
+## WP-04C1B Stage A.1 corrective amendment on 10 December 2026 (historical, superseded by subsequent amendments)
 
 The **Stage A-R independent architecture acceptance review** returned **HOLD — Stage A not accepted as
 complete**. It confirmed 4 of 6 conditions (C-1, C-2, C-3, C-6) and 4 of 6 findings (F-1, F-2, F-3,
