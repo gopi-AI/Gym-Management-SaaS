@@ -2,7 +2,7 @@
 
 ## WP-04C1B Stage A.4 checkpoint on 10 December 2026
 
-**Documentation complete. Separate-reviewer acceptance pending. B0/B1/B2 are unauthorized.**
+**Stage A.5 SQLSTATE erratum recorded. Targeted independent confirmation pending. B0/B1/B2 are unauthorized.**
 The owner accepted the Stage A.3 author's self-review HOLD. OD-C1B-36 requires pending and version
 1 for ordinary new non-manual inserts, even when binding evidence is available. Application
 creation and the database check refuse invalid initial state. K-20 and K-28 now require exact
@@ -17,8 +17,10 @@ the 32-row allowlist, all 65 migrations, both raw ledgers, all historical decisi
 the baseline procedure and standing obligations. W-17 records the corrected initial-state gap.
 No implementation or runtime verification occurred.
 
-The next gate is a separate reviewer session for OD-C1B-36, the affected payment lifecycle and
-final checkpoint integrity. WP-04C1B and WP-04 remain OPEN. WP-04C3 is unauthorized. Gateway
+The owner accepted the Stage A.4-R finding. OD-C1B-37 and W-18 scope `23514` to initial-state
+guard violations and retain native `22001` for the overlength status case. K-28 checks exact state
+and invoice paid totals for both. PostgreSQL execution remains pending. The next gate is
+targeted independent confirmation of the erratum and checkpoint integrity. WP-04C1B and WP-04 remain OPEN. WP-04C3 is unauthorized. Gateway
 expansion remains blocked. Pilot and production remain NO-GO.
 
 ## Historical WP-04C1B Stage A.3 checkpoint on 10 December 2026

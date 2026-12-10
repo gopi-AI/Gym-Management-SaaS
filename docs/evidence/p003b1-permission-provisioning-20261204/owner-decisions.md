@@ -649,6 +649,7 @@ precedence from chronology or from a design section.
 | **OD-C1B-34** | **OD-C1B-30** | Complete the detector contract and mandatory acceptance assertions for broken required operation linkage. Path authority, tenant restrictions and B-2 remain. |
 | **OD-C1B-35** | **OD-C1B-21/22/26/27 and the Stage A.2 R3-A procedure** | Correct the live B0 identity/inventory latch and spell out the unchanged harness prerequisites. Preserve the serial corpus, preservation controls and separate authorities. |
 | **OD-C1B-36** | **OD-C1B-32, solely for ordinary insertion scope** | The version-1 insert check now also requires pending initial status. The classification, version, immutability and settled manual/historical and subsequent-transition rules retain their prior scope. |
+| **OD-C1B-37** | **OD-C1B-36, SQLSTATE wording only** | `23514` applies to violations the initial-state database guard evaluates and rejects. Pre-guard PostgreSQL validation retains its native SQLSTATE. The pending/version-1 invariant, rejection and persisted-state requirements are unchanged. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -817,3 +818,11 @@ authorizes a surgical documentation correction.
 A separate reviewer session must review OD-C1B-36, the affected payment lifecycle requirements and
 the final checkpoint. This amendment grants no independent acceptance or implementation or execution
 authority.
+
+## WP-04C1B Stage A.5 SQLSTATE acceptance erratum on 10 December 2026
+
+The owner accepts the Stage A.4-R finding and authorizes the SQLSTATE clarification only.
+
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-37 | **Rejection semantics.** Ordinary new non-manual payments still begin pending at evidence version 1, regardless of binding. The initial-state database guard raises `23514` for violations it evaluates and rejects. Native PostgreSQL validation failures before guard evaluation retain their applicable native SQLSTATE. For the existing `varchar(50)` status column, an otherwise valid direct insert supplying 51 non-space characters without an explicit truncating cast is expected to fail with `22001`. Both rejection paths require exact persisted-state and invoice paid-total preservation. Candidate verification must establish the error ordering and outcomes. §§Q.1 and AA and K-28 govern the distinction. |

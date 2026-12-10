@@ -17,9 +17,10 @@ later guarded success or decline. Verification fits the existing migration, appl
 integration paths. The baseline and other design requirements retain their scope.
 [Insertion and transition specification](evidence/wp04c1b-20261209/README.md#q1-evaluation-order-and-insertion-boundary)
 
-The next gate is a separate reviewer session for OD-C1B-36, the affected payment lifecycle and
-final checkpoint integrity. This documentation step grants no independent acceptance or B0/B1/B2
-execution authority. All standing restrictions and deployment blockers remain in force.
+Stage A.4-R identified one remaining SQLSTATE wording issue. Stage A.5 records OD-C1B-37 and
+separates guard rejection (`23514`) from pre-guard native validation, including the expected
+overlength status error (`22001`). The next gate is targeted independent confirmation of this
+erratum and checkpoint integrity. B0/B1/B2 execution requires separate authority. All standing restrictions and deployment blockers remain in force.
 
 ## Historical WP-04C1B Stage A.3 semantic amendment on 10 December 2026
 
