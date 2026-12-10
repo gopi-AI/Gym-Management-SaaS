@@ -648,6 +648,7 @@ precedence from chronology or from a design section.
 | **OD-C1B-33** | **OD-C1B-16/17/29** | Binding completeness and the design of protected parent/child evidence removal only. P4 non-attribution, the distinct original signals, observed settlement requirements and L-4 remain. |
 | **OD-C1B-34** | **OD-C1B-30** | Complete the detector contract and mandatory acceptance assertions for broken required operation linkage. Path authority, tenant restrictions and B-2 remain. |
 | **OD-C1B-35** | **OD-C1B-21/22/26/27 and the Stage A.2 R3-A procedure** | Correct the live B0 identity/inventory latch and spell out the unchanged harness prerequisites. Preserve the serial corpus, preservation controls and separate authorities. |
+| **OD-C1B-36** | **OD-C1B-32, solely for ordinary insertion scope** | The version-1 insert check now also requires pending initial status. The classification, version, immutability and settled manual/historical and subsequent-transition rules retain their prior scope. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -803,3 +804,16 @@ above specifies the narrow scope of the following authoritative decisions.
 
 Stage A.3 used static inspection and hash comparison. The correction awaits a focused independent
 Stage A.3-R on H1–H4. No implementation or execution authority derives from this amendment.
+
+## WP-04C1B Stage A.4 initial payment-state correction on 10 December 2026
+
+The owner accepts the HOLD from the Stage A.3 amendment author's read-only self-review and
+authorizes a surgical documentation correction.
+
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-36 | **Initial payment-state integrity.** Ordinary new non-manual payments begin pending. The application explicitly assigns pending and rejects invalid initial status before writes or aborts the creation transaction. The database rejects `NEW.status IS DISTINCT FROM 'pending'` with `23514`, regardless of any binding evidence, alongside OD-C1B-32's version-1 requirement. Terminal, NULL and other invalid initial statuses are refused. The default may fill an omitted status and is not the enforcement mechanism. Rejected creation leaves no payment, related financial change or change in paid totals. Manual P1 continues to be created succeeded through its existing path. Existing historical P2 compatibility and later evidence-guarded settlement are preserved. §§Q.1/Q.4 and H.1 govern. K-20/K-28 verify both boundaries, the absence of persisted effects, and subsequent settlement. The allowlist and existing financial states, events, contracts and provider behaviour retain their approved scope. |
+
+A separate reviewer session must review OD-C1B-36, the affected payment lifecycle requirements and
+the final checkpoint. This amendment grants no independent acceptance or implementation or execution
+authority.

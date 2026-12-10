@@ -2,7 +2,26 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
-## WP-04C1B Stage A.3 semantic amendment on 10 December 2026
+## WP-04C1B Stage A.4 initial payment-state amendment on 10 December 2026
+
+The owner accepted the Stage A.3 author's self-review HOLD on initial terminal status. OD-C1B-36
+adds pending-only creation for every ordinary new non-manual payment at the application and
+database insert boundaries. The database rejects succeeded, failed, NULL and any other
+non-pending initial status independently of binding presence and alongside the existing
+version-1 check. Preserve manual succeeded-at-creation, historical compatibility and the approved
+subsequent settlement protocol.
+
+K-28 covers valid pending creation and both rejection boundaries, including committed financial
+state and paid-total comparisons after rejection. K-20 connects valid pending creation to the
+later guarded success or decline. Verification fits the existing migration, application and
+integration paths. The baseline and other design requirements retain their scope.
+[Insertion and transition specification](evidence/wp04c1b-20261209/README.md#q1-evaluation-order-and-insertion-boundary)
+
+The next gate is a separate reviewer session for OD-C1B-36, the affected payment lifecycle and
+final checkpoint integrity. This documentation step grants no independent acceptance or B0/B1/B2
+execution authority. All standing restrictions and deployment blockers remain in force.
+
+## Historical WP-04C1B Stage A.3 semantic amendment on 10 December 2026
 
 The owner accepted the Stage A.2-R HOLD. OD-C1B-32…35 govern the focused documentation correction.
 
@@ -21,7 +40,7 @@ The four additional hashes reconcile with historical blobs, and two have no loca
 per-file digest artifact. W-15 and W-16 correct the Stage A.2 line-count and B0 identity/inventory
 record.
 
-Next gate is a focused Stage A.3-R on H1–H4 and their affected requirements. Independently accepted
+The historical next gate was a focused Stage A.3-R. See Stage A.4 above for the current review gate. Independently accepted
 design and separate owner authority are needed for B0. B1/B2 and WP-04C3 also remain unauthorized.
 B-1/L-11 and O-2 remain deployment-blocking. B-2 remains local-acceptance blocking. REQ-1 still needs
 candidate execution with migration 66, and REQ-3 still requires both fresh 34-case runs. REQ-4 is

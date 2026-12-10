@@ -1,6 +1,27 @@
 # Execution state
 
-## WP-04C1B Stage A.3 checkpoint on 10 December 2026
+## WP-04C1B Stage A.4 checkpoint on 10 December 2026
+
+**Documentation complete. Separate-reviewer acceptance pending. B0/B1/B2 are unauthorized.**
+The owner accepted the Stage A.3 author's self-review HOLD. OD-C1B-36 requires pending and version
+1 for ordinary new non-manual inserts, even when binding evidence is available. Application
+creation and the database check refuse invalid initial state. K-20 and K-28 now require exact
+rollback and unchanged paid totals on rejection, followed by verification of the existing
+evidence-guarded transition from a valid pending payment. Manual and historical behaviour
+retain their approved scope. [Stage A.4 owner decision](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c1b-stage-a4-initial-payment-state-correction-on-10-december-2026)
+
+The amendment input was `802e44d0d8d3f2ee1e5961e9df9db3ed793f51a2`, tree
+`f6f7da9b35f247f85c06d2186c4612fe1a828b37`. Source remains
+`06071922f3acbb8566357b78ca82addba6221b66`. The four-path documentation correction retains
+the 32-row allowlist, all 65 migrations, both raw ledgers, all historical decision rows,
+the baseline procedure and standing obligations. W-17 records the corrected initial-state gap.
+No implementation or runtime verification occurred.
+
+The next gate is a separate reviewer session for OD-C1B-36, the affected payment lifecycle and
+final checkpoint integrity. WP-04C1B and WP-04 remain OPEN. WP-04C3 is unauthorized. Gateway
+expansion remains blocked. Pilot and production remain NO-GO.
+
+## Historical WP-04C1B Stage A.3 checkpoint on 10 December 2026
 
 **Documentation complete. Focused independent acceptance pending. B0/B1/B2 not authorized.**
 The Stage A.2-R HOLD was accepted. OD-C1B-32 through 35 correct H1 through H4 in the
@@ -24,7 +45,7 @@ migration bytes, both untracked raw ledgers, and the preservation recorder uncha
 inspection does not establish runtime outcomes or current reproducibility of the historical
 preservation digest. [Stage A.3 trace and readiness boundary](evidence/wp04c1b-20261209/README.md#aa-stage-a3-semantic-walkthrough-and-independent-review-gate)
 
-The next gate is a focused Stage A.3-R. B-2 remains local-acceptance blocking. REQ-1 remains
+Stage A.3 called for focused review. Stage A.4 above records the current gate. B-2 remains local-acceptance blocking. REQ-1 remains
 candidate-dependent and REQ-3 still requires both separate executions. B-1/L-11, O-2, L-5 and L-9
 retain their deployment restrictions. P4 non-attribution remains the accepted local limitation.
 R-1, L-4, PI-14, C1B-RR-02, F-11, F-22 and P0-03B3 retain their standing dispositions. WP-04C1B and
