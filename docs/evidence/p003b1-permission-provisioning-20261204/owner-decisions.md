@@ -652,6 +652,8 @@ precedence from chronology or from a design section.
 | **OD-C1B-37** | **OD-C1B-36, SQLSTATE wording only** | `23514` applies to violations the initial-state database guard evaluates and rejects. Pre-guard PostgreSQL validation retains its native SQLSTATE. The pending/version-1 invariant, rejection and persisted-state requirements are unchanged. |
 | **OD-C1B-38** | **K-12, contradictory invocation-count wording only** | Zero total dispatch and HTTP-client invocations apply to the failed holder at the pre-dispatch intent commit. After a recorded response, count the true pre-fault invocation and require zero additional invocations after fault or restart. OD-C1B-12, K-3, K-24 A–F and the existing settlement and retry rules remain in force. |
 | **OD-C1B-39** | **OD-C1B-05 and §F.2, new renewal creation with missing or invalid provider account or environment only** | Authorize deferral of the new renewal write and preservation of the due cycle in that condition. OD-C1B-03 atomic preparation, §§C.1/Q.8 immutable binding, OD-C1B-38 and existing gateway-availability and existing-payment rules retain their scope. |
+| **OD-C1B-40** | **OD-C1B-05 and §§E.3/F.2, only new automatic renewal preparation without an eligible saved default payment method** | Defer before any financial preparation commits. Retain existing method selection and K-4 immutable request equivalence. No fallback method or binding backfill. |
+| **OD-C1B-41** | **OD-C1B-05 and §§E.3/F.2, only new automatic renewal preparation with a provider-ineligible invoice amount or currency** | Defer before any financial preparation commits, using the existing provider request validator and existing money and currency rules. Zero-value fulfilment requires a separate owner decision before relevant production behaviour is accepted. OD-C1B-39 and OD-C1B-40 retain their scope. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -856,3 +858,17 @@ local documentation commit. B1 remains suspended.
 Targeted independent confirmation and separate owner ratification are required at the amended
 checkpoint. The decision supplies no disposition for other missing canonical request inputs
 identified in the focused §AA inspection.
+
+## WP-04C1B Stage A.8 consolidated renewal preparation on 10 December 2026
+
+The owner accepts the two Stage A.7 preparation findings and authorizes a four-path
+documentation amendment and one local documentation commit. B1 remains suspended.
+
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-40 | **Missing eligible saved default payment method.** When an ordinary new automatic renewal requires a payment and has no eligible scoped saved default, defer. Commit no invoice, payment, binding, provider operation or observation, financial outcome, or terminal event. Preserve existing invoices and financial and membership state, including dates and the due cycle. Provider dispatches, HTTP-client invocations and attempt increments are zero. A later eligible default permits ordinary preparation under existing eligibility, concurrency and idempotency rules. Retain the approved default-method selection. No arbitrary fallback, placeholder, binding backfill, entitlement grant, or replacement of the method frozen in an existing binding is authorized. Existing ambiguous payments retain their existing handling. |
+| OD-C1B-41 | **Invalid provider request amount or currency.** If the calculated or reused renewal invoice total and currency fail the existing provider conversion, precision, currency or bound validation, defer new automatic preparation with the same no-partial-write, unchanged-state and zero-invocation requirements as OD-C1B-39/40. This includes zero after discounting, above-bound amounts, unsupported or unknown currency and other existing validator failures. No new limits, rounding, currency substitution or unapproved conversion. Zero-value renewals may represent legitimate commercial entitlements. For this automatic provider-payment path, defer without fabricating settlement, extension or terminal event. Zero-value fulfilment requires a separate owner disposition before relevant production behaviour is accepted. This authorizes no free-renewal workflow, invoice or entitlement policy. |
+
+OD-C1B-39 retains its scope. Temporary gateway unavailability with otherwise valid
+preparation inputs and existing-payment handling retain their approved rules. §§F.3,
+Q.8 and AA consolidate the decision boundaries. K-2 and K-4 define the candidate evidence.

@@ -2,7 +2,30 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
-## WP-04C1B Stage A.7 provider namespace and renewal creation on 10 December 2026
+## WP-04C1B Stage A.8 consolidated renewal preparation on 10 December 2026
+
+OD-C1B-40 defers a new automatic renewal without an eligible saved default method.
+OD-C1B-41 defers when the authoritative renewal invoice amount or currency fails the
+existing provider validator. OD-C1B-39 retains the namespace boundary. All three
+deferrals preserve existing invoices, financial and membership state, and the due
+cycle. They commit no preparation or outcome and make zero invocations or attempt
+increments. Existing methods frozen in a binding and pre-dispatch client
+unavailability retain their approved handling.
+[Consolidated preparation and deferral](evidence/wp04c1b-20261209/README.md#f3-new-renewal-preparation-under-od-c1b-39)
+
+K-2 and K-4 cover failed prerequisites, recovery, exact rollback, frozen request
+identity and existing-payment controls. The 32-row allowlist supports the approved
+changes. Zero-value commercial fulfilment is a separate production obligation.
+Owner disposition is needed for a recovered due cycle the bounded renewal pass
+omits before automatic expiry can consume it.
+[Bounded readiness assessment](evidence/wp04c1b-20261209/README.md#aa3-stage-a8-bounded-implementation-readiness-inspection)
+
+Use one combined independent A.7/A.8 review for OD-C1B-39 through 41 and B0
+continuity. B0 was executed at `5696dcb162ba10948c2fde4e76389005163298a8`.
+Ratification, expiry disposition and separate renewed authority precede resumed B1.
+[Combined independent gate](evidence/wp04c1b-20261209/README.md#aa4-stage-a8-combined-independent-review-and-b0-continuity)
+
+## Historical WP-04C1B Stage A.7 provider namespace and renewal creation on 10 December 2026
 
 OD-C1B-39 defers an ordinary new renewal if the required account or environment is missing
 or invalid. Preserve any existing invoice and commit no new invoice, payment or provider
