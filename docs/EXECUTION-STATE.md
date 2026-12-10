@@ -1,6 +1,27 @@
 # Execution state
 
-## WP-04C1B Stage A.8 checkpoint on 10 December 2026
+## WP-04C1B Stage A.9 checkpoint on 10 December 2026
+
+**OD-C1B-42 recorded. Combined independent confirmation pending. B1 suspended.**
+The owner resolved the Stage A.8 expiry recovery finding. Automatic expiry preserves
+an otherwise eligible, unconsumed due cycle until its ordinary preparation opportunity,
+including across recovery, rollback, bounded passes and restart. The existing end date,
+access checks, renewal eligibility and financial lifecycle still govern.
+[Owner decision](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c1b-stage-a9-deferred-renewal-recovery-and-expiry-on-10-december-2026)
+
+The amendment starts from HEAD `389ded527801a6e636f0a48d599f8f4684b9d439`, tree
+`04df0dfc7d645a0475e476fa4c43b22882b9e6b5`, and source
+`06071922f3acbb8566357b78ca82addba6221b66`. The 65 migrations, historical evidence and
+421 build inputs remain preserved. B0 execution remains at
+`5696dcb162ba10948c2fde4e76389005163298a8`. Combined review and ratification cover
+applicability at the amended checkpoint. Zero-value fulfilment remains open before
+relevant production behaviour is accepted.
+[Combined review and B0 continuity](evidence/wp04c1b-20261209/README.md#aa6-stage-a9-combined-independent-review-and-b0-continuity)
+
+WP-04C1B and WP-04 remain open. B2 and WP-04C3 remain unauthorized. Gateway expansion
+remains blocked. Pilot and production remain NO-GO.
+
+## Historical WP-04C1B Stage A.8 checkpoint on 10 December 2026
 
 **OD-C1B-40 and OD-C1B-41 recorded. Combined independent confirmation pending. B1 suspended.**
 The owner resolved the two Stage A.7 preparation findings. Missing eligible default method and

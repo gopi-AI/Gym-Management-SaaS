@@ -654,6 +654,7 @@ precedence from chronology or from a design section.
 | **OD-C1B-39** | **OD-C1B-05 and §F.2, new renewal creation with missing or invalid provider account or environment only** | Authorize deferral of the new renewal write and preservation of the due cycle in that condition. OD-C1B-03 atomic preparation, §§C.1/Q.8 immutable binding, OD-C1B-38 and existing gateway-availability and existing-payment rules retain their scope. |
 | **OD-C1B-40** | **OD-C1B-05 and §§E.3/F.2, only new automatic renewal preparation without an eligible saved default payment method** | Defer before any financial preparation commits. Retain existing method selection and K-4 immutable request equivalence. No fallback method or binding backfill. |
 | **OD-C1B-41** | **OD-C1B-05 and §§E.3/F.2, only new automatic renewal preparation with a provider-ineligible invoice amount or currency** | Defer before any financial preparation commits, using the existing provider request validator and existing money and currency rules. Zero-value fulfilment requires a separate owner decision before relevant production behaviour is accepted. OD-C1B-39 and OD-C1B-40 retain their scope. |
+| **OD-C1B-42** | **§§F.2–F.4, automatic expiry ordering for otherwise eligible, unconsumed automatic renewal cycles only** | Preserve the ordinary renewal preparation opportunity through deferral, recovery, rollback, bounded selection and restart, based on existing committed state. OD-C1B-39 through 41, financial safeguards, existing access checks and expiry outside this boundary retain their scope. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -872,3 +873,16 @@ documentation amendment and one local documentation commit. B1 remains suspended
 OD-C1B-39 retains its scope. Temporary gateway unavailability with otherwise valid
 preparation inputs and existing-payment handling retain their approved rules. §§F.3,
 Q.8 and AA consolidate the decision boundaries. K-2 and K-4 define the candidate evidence.
+
+## WP-04C1B Stage A.9 deferred renewal recovery and expiry on 10 December 2026
+
+The owner accepts the Stage A.8 expiry recovery finding and authorizes this four-path
+documentation amendment and one local documentation commit. B1 remains suspended.
+
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-42 | **Protect the ordinary preparation opportunity of an otherwise eligible, unconsumed automatic renewal cycle.** Automatic expiry must not permanently exclude the cycle solely because ordinary renewal has yet to reach it. This includes deferral under OD-C1B-39 through 41, restored prerequisites, and failed or rolled-back preparation. Derive protection from committed membership lifecycle, due cycle, established eligibility and existing cycle records. Revalidate under existing tenant and locking rules across separate bounded batches, worker boundaries, restart and concurrent processing. Apply the existing invoice, payment, binding and dispatch lifecycle after successful atomic preparation. Honor definitive ineligibility, cancellation and automatic-renewal disablement and preserve normal expiry where it applies. The rule does not alter the end date, access and entitlement checks, cancellation, financial truth or any existing payment restriction. No blanket expiry exception, free access, grace period, reopening, new scheduler, durable marker, state field, additional migration or new path is authorized. §§F.3–F.4 and K-2 govern recovery evidence. K-4 retains its existing scope. |
+
+The decision protects an ordinary preparation opportunity subject to eligibility and execution.
+Zero-value fulfilment remains a separate production business-policy obligation. Stage A.9 joins
+the combined independent review of OD-C1B-39 through 42 and B0 continuity.

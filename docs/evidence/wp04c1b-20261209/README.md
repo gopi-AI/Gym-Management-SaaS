@@ -1,6 +1,6 @@
 # WP-04C1B — frozen policy and design checkpoint
 
-Status **STAGE A.8 CONSOLIDATED RENEWAL PREPARATION RECORDED, COMBINED INDEPENDENT CONFIRMATION PENDING**. B1 remains suspended.
+Status **STAGE A.9 DEFERRED RENEWAL RECOVERY RECORDED, COMBINED INDEPENDENT CONFIRMATION PENDING**. B1 remains suspended.
 Date 10 December 2026 · Campaign `/home/cyberbeast/Projects/gym-saas-campaign-20261201` ·
 branch `integration/continuation-20261201` · source `06071922f3acbb8566357b78ca82addba6221b66`.
 
@@ -13,9 +13,10 @@ Historical amendment chain: pre-Stage-A `6e619cea856c33df06fa073258b95119c6b3855
 The separate owner-issued B0 authorization pinned the accepted documentation commit and tree
 for that execution (§U.2, §V.1). §AA identifies that historical checkpoint.
 
-The owner ledger records OD-C1B-01…41 and their precedence. OD-C1B-36 governs initial payment state
+The owner ledger records OD-C1B-01…42 and their precedence. OD-C1B-36 governs initial payment state
 with OD-C1B-37's SQLSTATE clarification. OD-C1B-38 governs K-12 failure-phase invocation
-accounting. OD-C1B-39 through 41 govern new renewal preparation. §§F.3 and AA record the
+accounting. OD-C1B-39 through 41 govern new renewal preparation. OD-C1B-42 preserves the
+ordinary preparation opportunity through recovery and expiry. §§F.3–F.4 and AA record the
 policy, bounded inspection and combined review gate.
 
 WP-04C1A remains **ACCEPTED / BOUNDED LOCAL CLOSURE** and is not reopened by this document.
@@ -370,9 +371,10 @@ Deferral leaves a due membership cycle and creates no payment retry item.
 | 14 | **New renewal creation with unavailable provider namespace** (OD-C1B-39) | `memberships.service.ts` · new-payment branch and renewal/expiry selection | Defer the new renewal before any financial write can commit. An existing invoice and the due cycle remain intact. This changes the prior invoice/payment commit ahead of the gateway check only when the account or environment is missing or invalid and the cycle requires a new payment. §F.3 distinguishes the namespace condition and K-2 covers the deferral. |
 | 15 | **New automatic renewal without an eligible saved default method** (OD-C1B-40) | New-payment branch in memberships.service.ts and the existing scoped method selection | Defer without committed financial preparation. Once a default is eligible, ordinary preparation can freeze its references. A later default change cannot rewrite an existing binding. |
 | 16 | **New automatic renewal with provider-ineligible amount or currency** (OD-C1B-41) | New-payment branch in memberships.service.ts and the existing provider-money.ts validation | Defer without committed financial preparation. Preserve existing invoice and provider money rules. Zero-value commercial fulfilment remains open. |
+| 17 | **Deferred-cycle recovery and automatic expiry** (OD-C1B-42) | Existing renewal and expiry selection and locked expiry recheck | Preserve the ordinary preparation opportunity of the otherwise eligible, unconsumed due cycle through bounded batches, prerequisite recovery, rollback and restart. Existing payment and access rules retain their scope. |
 
-**Inventory history.** Finding A-3 added row 13 for interrupted historical renewals. Stage A.7
-added row 14. Stage A.8 adds rows 15–16. Existing-payment behaviours retain their scope.
+**Inventory history.** Finding A-3 added row 13. Stage A.7 added row 14, Stage A.8 added rows
+15–16, and Stage A.9 adds row 17. Existing-payment behaviours retain their scope.
 
 ### F.3 New renewal preparation under OD-C1B-39
 
@@ -418,11 +420,48 @@ from that attempt, no settlement or terminal event, and no extension or entitlem
 Commercial fulfilment requires a separate owner disposition before relevant production behaviour
 is accepted. This is an interim provider-payment rule.
 
-**Expiry and cycle eligibility.** Retain the approved OD-C1B-39 expiry interaction across the
-three deferrals. The absence of an open invoice because of deferral must not consume an otherwise
-eligible due cycle. Keep the original end date and existing date-window access. Preserve expiry
-rules outside the deferred cases. §AA records the outstanding recovery ordering issue when a
-prerequisite becomes valid between separately bounded renewal and expiry passes.
+**Expiry and cycle eligibility.** OD-C1B-42 protects the ordinary preparation opportunity
+across the three deferral paths and after prerequisite recovery. Keep the existing end-date
+access checks. §F.4 governs the expiry recheck and §AA records the selection and access assessment.
+
+### F.4 Deferred cycle recovery and expiry under OD-C1B-42
+
+Derive protection from existing committed state. Identify the scoped membership and due cycle
+from the organization, membership identity and renewal date. Revalidate the established renewal
+conditions, including lifecycle status, due date, and applicable cancellation or automatic-renewal
+disablement, under the ordinary locks. Resolve the existing cycle payment using the existing
+renewal key and apply the existing invoice reuse and payment classification rules. A reused
+invoice can exist without a cycle payment. Check committed preparation independently of expiry
+selection or an earlier failed attempt.
+
+For an otherwise eligible due cycle requiring new preparation, both a prior deferral with no
+committed writes and the same due cycle awaiting its first selection have the same durable
+state. Protect the ordinary opportunity in both cases. Neither continued prerequisite failure
+nor prerequisite recovery removes that protection. Before changing expiry status, re-read the
+lifecycle, cycle and relevant committed records under the existing scoped expiry row lock.
+A recorded observation or attempted write supplies no proof that the payment and binding
+committed. The existing eligibility, reuse and access rules govern outside this boundary.
+
+| Recovery condition | Renewal outcome | Automatic expiry |
+| --- | --- | --- |
+| **A. Preparation still deferred** | Preserve the unconsumed due cycle and any existing invoice. No new committed preparation, dispatch, attempt increment or financial outcome. | Keep the eligible cycle discoverable without emitting an expiry event solely for lack of preparation. |
+| **B. Preparation now eligible but not yet selected** | Preserve the same cycle key and eligibility for ordinary processing. | Apply the same committed-state guard even when the prerequisite is now valid or the cycle fell outside the renewal batch. |
+| **C. Preparation attempted but failed or rolled back** | Read committed state. Failed or rolled-back preparation does not consume the due cycle. | Retain protection while this same cycle is eligible and unprepared. |
+| **D. Successful atomic preparation** | The pending version-1 payment and consistent immutable B commit together, with the invoice created or reused. | Apply the established invoice/payment lifecycle and existing open renewal invoice guard where applicable. Preparation itself grants neither access nor settlement. |
+| **E. Definitive ineligibility under established rules** | Honor cancellation, disablement and other established eligibility rules. Existing historical, bound, spent or ambiguous payments retain their existing handling. | Apply normal expiry where applicable. Keep terminal memberships terminal and preserve existing expiry exclusions. |
+
+Renewal and expiry can use separate bounded selections and run in either order. Keep existing
+tenant-scoped serialization, organization-before-membership lock ordering where applicable,
+cycle key and uniqueness. Scheduling or process-local state supplies no authority to expire or
+dispatch. Preserve existing worker cadence and batch bounds. No new scheduler, durable marker,
+field or migration beyond approved migration 66 is required.
+
+Keep the original end date and current access and entitlement checks. Protection neither
+extends membership nor creates a grace period, access, payment or settlement. The existing
+rules for staff actions and the active slot retain their scope. An indefinitely unavailable
+prerequisite can leave a cycle unprepared. Zero-value fulfilment remains open before relevant
+production behaviour is accepted. The policy guarantees neither prerequisites nor execution
+opportunities for unconditional eventual renewal.
 
 ---
 
@@ -785,7 +824,7 @@ configuration. The earlier "7 / 159" denominator was wrong by the 4 excluded fil
 | # | Acceptance case | Exact assertion |
 | --- | --- | --- |
 | K-1 | Provider operation identity and stable keys | with N injected failures and process restarts, `COUNT(DISTINCT provider_key)` per payment = **1**, equal to `FINANCE_PAYMENTS.idempotency_key` |
-| K-2 | Atomic preparation (OD-C1B-03/39/40/41) | Participating creation commits its payment and exactly one consistent B together, or rollback leaves neither. Verify the consolidated renewal preparation scenarios below. The P4 negative control in K-28 remains allowed for a defaulted non-participating insert and never authorizes dispatch. |
+| K-2 | Atomic preparation and deferred renewal recovery (OD-C1B-03/39/40/41/42) | Participating creation commits its payment and exactly one consistent B together, or rollback leaves neither. Verify the consolidated preparation and expiry-recovery scenarios below. The P4 negative control in K-28 remains allowed for a defaulted non-participating insert and never authorizes dispatch. |
 | K-3 | Pre-dispatch intent and commit validity | dispatch occurs **only** after (i) `prepared → intent_recorded` and (ii) **confirmed commit** of the intent transaction; the capability used is the generation returned by that committed CAS; **zero** dispatch invocations and **zero** HTTP-client invocations occur when the commit is rolled back, fails, or is unconfirmed (extended by OD-C1B-12; see K-24) |
 | K-4 | Request equivalence | each allowlisted field mutated ⇒ hash differs ⇒ **0** dispatch invocations; a field outside the closed allowlist set is **rejected**, not ignored (the mechanism must be named, mirroring `buildRequestBinding`). Verify that validated provider namespace, customer and method references, and canonical amount and currency equal the frozen values. Changing the default after B exists cannot mutate it or authorize a different request. |
 | K-5 | Provider namespace integrity | Duplicate `(account, environment, provider_key)` insertion fails. Existing global payment-key uniqueness is preserved. Consistency and frozen namespace assertions also apply under K-15 and K-33. |
@@ -821,10 +860,16 @@ configuration. The earlier "7 / 159" denominator was wrong by the 4 excluded fil
 | **Valid namespace with gateway unavailable before dispatch** | Use valid payment/request inputs and separately control client availability. Observe prepared pending/version-1 payment and B with unchanged financial outcome or membership dates and zero invocations. Retry only after ordinary eligibility and the confirmed-commit checks allow it. |
 | **Existing payments** | Run the K-26 historical pending adoption control. For a valid existing binding, verify same-row reuse and no mutation of frozen evidence, with refusal on a runtime namespace mismatch or a spent/uncertain operation. |
 | **Frozen method and existing bindings** | After committing a valid B, change the default method. Independently verify the original binding and cycle payment are unchanged and a changed requested method yields zero dispatch/HTTP invocations under K-4. A spent or ambiguous operation remains non-dispatchable even after applicable inputs recover. |
-| **Expiry interaction** | Give the new-cycle deferral fixture a past end date and no open renewal invoice. Exercise renewal and the following expiry pass. Verify the deferred cycle stays eligible and emits no expiry or renewal event as a result of the deferral. Verify later eligible ordinary renewal under restored configuration. Repeat for missing-method and provider-invalid deferral. Check that date-window access remains unchanged. Preserve existing expiry controls outside conditions A, E and F. The recovery ordering across separately bounded scans or a restart requires the owner disposition in §AA.3. |
+| **Expiry interaction** | Give the new-cycle deferral fixture a past end date and no open renewal invoice. Exercise renewal and the following expiry pass. Verify the deferred cycle stays eligible and emits no expiry or renewal event as a result of the deferral. Verify later eligible ordinary renewal under restored configuration. Repeat for missing-method and provider-invalid deferral. Check that date-window access remains unchanged. Preserve existing expiry controls outside the §F.4 protected-cycle boundary. Apply OD-C1B-42 and the additional recovery scenarios below. |
+| **Recovered before selection** | Defer a due renewal with no existing invoice under each of OD-C1B-39 through 41. Restore the prerequisite before the next renewal pass and execute expiry first. Independently verify the same due cycle, unchanged status and dates, invoice, payment, binding/evidence, counters, ledger, history and outbox. Measure zero dispatch and HTTP calls in the protected interval. Ordinary processing can later prepare the same cycle. |
+| **Batch boundary and restart** | Use more candidates than the fixture batch limit. Put the recovered cycle beyond the first renewal batch but inside the expiry scan and repeat after a fresh process starts against the same committed database. An empty local state must not forfeit the cycle. Show ordinary processing reaches a ready cycle behind persistently deferred rows and that a protected expiry prefix does not suppress normal expiry behind it when batches continue. |
+| **Concurrent renewal and expiry with rollback** | Drive both lock orders on independent writer connections. Force failed or rolled-back preparation before the expiry recheck. An independent observer must see the unconsumed cycle, unchanged financial and membership state and no fabricated payment, settlement, expiry or terminal event. Verify zero dispatch/HTTP calls for failed preparation. Under later valid preparation, retries and contention must produce at most one cycle invoice, payment and immutable B, using the existing invoice reuse rule. |
+| **Access and ineligibility controls** | Preserve the original end date and check-in denial of an otherwise active past-end protected membership. Verify normal expiry and its existing event behavior for a definitively ineligible expiry candidate. Cancellation and absent or disabled automatic renewal do not enter protection. Exercise the K-26 historical and spent/ambiguous classes and confirm existing frozen binding and K-4 refusal behaviour. |
 
 Use the authorized membership lifecycle integration specification (§J row 28) for the
-committed-state and scheduled domain paths. Use the authorized provider integration
+committed-state, concurrency, expiry and fresh-process domain paths. Use the existing
+membership service spec (§J row 27) for scoped eligibility, selection and check-in predicate
+controls. Use the authorized provider integration
 specifications (§J rows 10–11) for the dispatch and HTTP-client seams as applicable. K-20
 and K-28 retain the independent database guard lanes. K-26 retains the historical adoption case.
 K-23 attribution applies to all fixtures.
@@ -1687,6 +1732,7 @@ would destroy the very property the evidence exists to provide.
 | **W-20** | New renewal creation and immutable provider binding at the Stage A.6 checkpoint | The prior renewal path could commit its invoice and pending payment before checking the gateway. Required namespace values could be absent, leaving no permitted binding or backfill. OD-C1B-39 authorizes deferral only for new renewals with a missing or invalid account or environment, including preservation of the due cycle. §§F.2–F.3, K-2 and §AA record the change, acceptance evidence and remaining findings. |
 | **W-21** | Saved default method at the Stage A.7 renewal boundary | The earlier renewal could commit before method lookup, while adding a method later would change the frozen request. OD-C1B-40 defers new preparation until an eligible default exists and preserves an existing B and K-4. |
 | **W-22** | Amount and currency at the Stage A.7 renewal boundary | The earlier renewal could commit before the provider validator refused the invoice inputs. OD-C1B-41 requires no-partial-write deferral using the existing validator. Zero-value commercial fulfilment remains open. |
+| **W-23** | Stage A.8 recovery between bounded renewal and expiry passes | The previous deferral rule could lose a due cycle when prerequisites recovered before expiry but before ordinary renewal selected it. OD-C1B-42 derives expiry protection from the committed eligible, unconsumed cycle through rollback and restart, with the original access window and existing payment lifecycle preserved. |
 
 **Disclosure of a gap in the Stage A-R review itself.** That review verified that OD-C1B-01…11 were
 unaltered but did **not** verify that all of OD-C1B-01…17 were *present*. W-9 was therefore missed by
@@ -1962,7 +2008,7 @@ for these documentation stages remain unavailable.
 
 | Walkthrough and authority | Normative definition and relevant population | Proposed invariant, permitted operation, prohibited operation | Error or detection semantics | Criterion and positive assertion | Negative assertion | Authorized path and evidence obligation |
 | --- | --- | --- | --- | --- | --- | --- |
-| **A. Creation and classification** · OD-32/33/36/37/39/40/41 | §§Q.1/Q.7/Q.8. P0…P5, omitted defaults versus explicit NULL, pending-only new non-manual creation | Application assigns pending and rejects invalid creation. Atomic DDL preserves historical NULL and enforces version 1 plus pending at INSERT regardless of B. Manual creation retains its existing path. OD-C1B-39 through 41 defer new renewal preparation under §F.3.A/E/F. | `23514` for initial-state guard violations. An uncast overlength status is expected to fail native validation with `22001`. A defaulted pending row without B is P4. A separately seeded invalid marker remains P0. | K-2, K-15, K-25, K-27, K-28. Pre-66 P2 survives, manual succeeds as P1, and valid pending creation yields P4 or P3 according to binding. K-2 proves eligible renewal creation after prerequisite recovery. | Terminal, NULL and invalid initial states are refused with or without B. K-28 verifies guard and native-validation rejections separately, with exact persisted-state and paid-total preservation for both. Defensive fixtures remain separate. K-2 verifies exact deferral, including the expiry pass. | Rows 1–2, 6–7, 10, 15, 20, 26–28. DI status constants, writers, DDL and accounting. IF proposed enforcement, pending candidate verification. |
+| **A. Creation and classification** · OD-32/33/36/37/39/40/41/42 | §§Q.1/Q.7/Q.8. P0…P5, omitted defaults versus explicit NULL, pending-only new non-manual creation | Application assigns pending and rejects invalid creation. Atomic DDL preserves historical NULL and enforces version 1 plus pending at INSERT regardless of B. Manual creation retains its existing path. OD-C1B-39 through 41 defer preparation under §F.3.A/E/F; OD-C1B-42 preserves the ordinary opportunity under §F.4. | `23514` for initial-state guard violations. An uncast overlength status is expected to fail native validation with `22001`. A defaulted pending row without B is P4. A separately seeded invalid marker remains P0. | K-2, K-15, K-25, K-27, K-28. Pre-66 P2 survives, manual succeeds as P1, and valid pending creation yields P4 or P3 according to binding. K-2 proves eligible renewal creation after prerequisite recovery. | Terminal, NULL and invalid initial states are refused with or without B. K-28 verifies guard and native-validation rejections separately, with exact persisted-state and paid-total preservation for both. Defensive fixtures remain separate. K-2 verifies exact deferral, recovery before selection, expiry/renewal locking, rollback, restart and existing access checks. | Rows 1–2, 6–7, 10, 15, 20, 26–28. DI status constants, writers, DDL and accounting. IF proposed enforcement, pending candidate verification. |
 | **B. Classification changes** · OD-32 | §Q.7, all P0…P5, including source and destination classes | Independent, null-safe OLD/NEW comparison of kind, marker, key and organization on every update. Same-value and authorized ordinary writes remain allowed. No actual mutation, including with a status change | `23514` and atomic rollback | K-34 ordinary authorized update persists in each tested class and leaves class unchanged | Reject every field change, NULL transitions, key/tenant changes and combined reclassification/status attempts. Exact rows preserved | Rows 1–2, 10. DI creation assignments; IF check placement. Execute per-class before/after assertions |
 | **C. Binding creation and validation** · OD-33/39/40/41 | §§C.1, G.4, Q.1, Q.8. B candidates for P3/P4/P5, plus unexpected B on P1/P2 | One atomic consistent B. Required payment, tenant, key, valid account/environment and equality to the frozen bound pair. Count candidates before filtering. Duplicate, incomplete and mismatched bindings cannot qualify. Freeze the validated namespace, saved method and provider amount/currency. Deferral creates no unbound payment. | Required constraints/alignment checks refuse invalid ordinary writes. Committed invalid B yields P5; P1/P2 preserve class with a binding finding | K-2, K-4, K-5, K-15, K-18, K-27. Valid B with the original namespace classifies P3; current configuration change does not invalidate stored evidence. K-2 separates namespace validity from pre-dispatch availability | Vary cardinality, every reference operand and each account/environment operand including NULL. One matching B among duplicates remains P5 | Rows 1–10, 15, 20, 26, 29. DI approved provider fields and actual parent schema; IF shared predicate parity and new constraints. Execute ordinary and defensive lanes |
 | **D. Dispatch eligibility** · OD-32/33/38/39/40/41, retaining OD-12/23 | §§C.1–C.2, I, Q.3/Q.4. P3 only | Consistent binding plus request equivalence, matching current provider identity, committed CAS and single-use capability. Refuse every other class and any missing authority. Neither counts nor detection grant eligibility | Zero dispatch/HTTP invocations on refusal, no reconstructed capability. K-2 records zero invocations on creation deferral or a known pre-dispatch outage. | K-3/K-4/K-24 retained, with the failed intent holder assertions traced through K-12.A; K-15/K-27/K-28 amended. Valid P3 and confirmed capability permit the authorized invocation. K-4 refuses substitution of a different default method | No dispatch for P0/P1/P2/P4/P5, wrong runtime identity, failed or unconfirmed intent commit, or reused latch | Rows 6–11, 13, 15, 17–20, 24, 26, 29. IF integration retains original protocol; execute recorded doubles and mandatory capability cases |
@@ -2079,12 +2125,12 @@ dispositions through OD-C1B-40 and OD-C1B-41. §AA.4 gives the current combined 
 | Atomicity and observability | The caller's renewal transaction already owns invoice number allocation, invoice and related records, and the invoice-created outbox entry. For a newly calculated invoice, an invalid provider input must abort the caller's transaction and roll back any provisional writes, including numbering and outbox. Committing a pending version-1 payment requires the consistent immutable B in the same transaction. Application dispatch and HTTP counts are measured separately from committed state. Dispatch remains outside the transaction behind positively confirmed intent. |
 | Gateway availability and existing operations | Prepare a valid new request despite pre-dispatch client unavailability. A historical, bound, spent or uncertain existing operation follows its approved path. The gateway availability flag alone cannot identify a missing provider namespace, and a response failure does not grant re-dispatch. |
 
-**Expiry recovery still needs owner disposition.** The [scheduled worker](../../../src/shared/workers/membership-expiry.worker.ts#L33)
+**Historical Stage A.8 expiry recovery finding.** The [scheduled worker](../../../src/shared/workers/membership-expiry.worker.ts#L33)
 runs a bounded renewal batch ordered by renewal date and then a separately bounded expiry batch
 ordered by end date. [Expiry](../../../src/memberships/services/memberships.service.ts#L715)
 can move an overdue member to expired when no open renewal invoice exists. Expiry removes the
 membership from the ordinary renewal scan, which requires active status. The approved guard
-protects the cycle while a prerequisite is unavailable. The following recovery case remains open.
+protects the cycle while a prerequisite is unavailable. The following recovery case was open at Stage A.8.
 
 A default method can become available between the two passes. Configuration can also recover
 before a restart, with the now-valid cycle outside the next renewal batch but inside the expiry
@@ -2093,11 +2139,11 @@ invoice or payment. That committed state cannot distinguish a previously deferre
 an identical due cycle that has not yet been considered. A guard that checks only whether the
 prerequisite is currently invalid would allow expiry to consume the previously deferred cycle.
 
-The owner needs to decide whether an otherwise eligible, unconsumed due cycle without a cycle
+Stage A.8 asked whether an otherwise eligible, unconsumed due cycle without a cycle
 payment must receive an ordinary renewal opportunity before automatic expiry, including when
 the renewal batch omits it or a restart intervenes. This would extend the expiry rule to a
 recovered cycle while preserving the existing schedule. No durable marker, new scheduling
-behaviour or more general expiry exception is selected here. Candidate verification must exercise the
+behaviour or more general expiry exception was selected in Stage A.8. Candidate verification must exercise the
 existing batch limits and order, including a recovered cycle behind deferred rows. The [check-in predicate](../../../src/memberships/services/memberships.service.ts#L137)
 checks the end date independently of active status. Preserving the original end date does not
 extend check-in eligibility. The existing active-slot rule retains its scope.
@@ -2108,13 +2154,12 @@ identity, dispatch and finance wiring, and rows 9–11/21/27–28 cover candidat
 existing invoice and method selection helpers, provider validator and scheduler. Lookup
 placement, rollback signalling and captured request inputs are ordinary engineering work.
 Committed-state, concurrency, recovery and affected legacy-suite checks remain runtime
-obligations under K-2, K-4, REQ-1 and the other retained criteria. The expiry recovery ordering
-is a policy question, without a demonstrated need for a new implementation path for the
-approved correction. Zero-value fulfilment remains an explicit production business-policy
+obligations under K-2, K-4, REQ-1 and the other retained criteria. The expiry recovery ordering was a Stage A.8 policy question. OD-C1B-42 now supplies
+the disposition in §F.4 without a demonstrated need for a new implementation path. Zero-value fulfilment remains an explicit production business-policy
 obligation. Other accepted deployment limits retain their scope. No further concrete
 preparation-policy conflict was found in this bounded inspection.
 
-### AA.4 Stage A.8 combined independent review and B0 continuity
+### AA.4 Historical Stage A.8 combined independent review and B0 continuity
 
 Stage A.8 starts at HEAD `793143c0991468b8e26f795d0769f275f732a8e9`, tree
 `e542f074f3c9f3a1c7ee0f80ec1a3c49d0e2bdc3` and source
@@ -2133,8 +2178,86 @@ B1 HOLD files and all 13 resumed HOLD files. Their B1 campaign manifest digests 
 `b31d03414007f6a703dffc7135e9c58e46498ee25569ed970b51cad5a6719788` and
 `967195a180c338ef5b3d33afbb82f8f82e0d443182042d52b24336fbafab170b`, respectively.
 Actual build attribution remains revision-specific. B0 applicability awaits combined
-independent confirmation and owner ratification. B1 stays suspended pending the expiry
-disposition and separate renewed authority.
+independent confirmation and owner ratification. The owner subsequently supplied the
+expiry disposition in OD-C1B-42. B1 remains suspended. §AA.6 gives the current review gate.
+[Accepted historical B0](raw/b0-5696dcb1/README.md)
+
+### AA.5 Stage A.9 bounded renewal, expiry and access inspection
+
+**Committed eligibility and locking.** The [renewal scan](../../../src/memberships/services/memberships.service.ts#L454)
+selects active memberships with a non-null due renewal date. Preparation additionally
+revalidates the scoped row, finite term, renewal snapshot and plan duration under the existing
+locks, then resolves the cycle key and invoice/payment reuse. This checkout has no separate
+automatic-renewal flag in the gym membership entity. An absent renewal date excludes the row.
+Honor any established disablement and cancellation without adding a new setting. Provider
+namespace, method and request amount/currency failures are preparation deferrals, not proof
+that an otherwise eligible cycle is definitively ineligible.
+
+The [expiry recheck](../../../src/memberships/services/memberships.service.ts#L715) locks
+the scoped membership, checks status and end date, and presently preserves a membership that
+has an open renewal invoice. Row 26 can apply the shared durable eligibility and same-cycle
+check before automatic expiry. The check can distinguish a successful atomic preparation from
+a protected due cycle by committed records. It cannot distinguish two identical unprepared
+rows based on which was considered earlier. The OD-C1B-42 boundary protects both without a
+marker. Retain the existing invoice guard and concurrent cancellation handling. Preparation
+retains the organization-before-membership lock order and uses the same global payment-key
+uniqueness constraint. Expiry must not take an organization lock after its membership lock.
+
+**Bounded selection and starvation.** The [existing worker](../../../src/shared/workers/membership-expiry.worker.ts#L33)
+calls renewal and expiry separately with finite limits. Renewal orders by renewal date and
+expiry by end date. A retained oldest-first prefix of deferred rows can fill every renewal
+batch. An analogous prefix of protected memberships can fill every expiry batch and delay
+definitively ineligible candidates behind it. A tie-breaker alone provides stable ordering
+but does not move either selection window. Use bounded progress within the existing service
+passes, for example advancing a stable date-and-ID traversal across bounded batches. Do not
+let an unchanged deferred or protected prefix monopolize all visits while passes continue.
+Traversal mechanics are an engineering decision within row 26. Process-local traversal state
+may aid progress but cannot decide protection or consumption. Test restart with no local
+state and continued ordinary processing under the existing cadence and limits. This does not
+guarantee progress across arbitrarily interrupted execution or permanent prerequisite failure.
+
+**Access and status consumers.** [Attendance](../../../src/attendance/services/attendance.service.ts#L562)
+authorizes check-in through the [membership predicate](../../../src/memberships/services/memberships.service.ts#L137),
+which requires active status and an allowed date window. An active row retained after its
+unchanged end date still fails check-in. [Member 360](../../../src/members/services/member-360.service.ts#L53)
+can still display active status and suggest check-in from the status-only quick-action rule.
+The [current quick-action button](../../../apps/web/src/components/members/Member360Header.tsx#L68)
+has no handler. Attendance remains the authorization path for an actual check-in. The display and analytics status counts
+are observable consequences of retaining status. The active-slot constraint still regards the
+row as active, which can block creation of another active membership. Explicit staff lifecycle
+actions continue to use their existing permissions and status rules. None of these inspected
+consumers automatically extends dates or grants post-end access as a result of protection.
+There is no authority to change status presentation, free the slot or widen staff operations.
+The existing active slot and visible status can persist if a prerequisite remains unavailable.
+Fully discounted renewal fulfilment remains a separate production policy obligation.
+
+**Allowlist and remaining work.** Existing rows 26–28 cover the service, unit and real PostgreSQL
+lifecycle cases. The lifecycle harness already uses independent writer and observer connections.
+Use the existing row 10/11 provider integration paths for invocation fixtures when needed. There
+is no new implementation path, scheduler, schema or durable marker. Lock revalidation and bounded
+traversal are implementation decisions. Database rollback, concurrent ordering, restart,
+fairness, access and old-suite effects require candidate verification. The bounded inspection
+found no further owner-policy or scope blocker for OD-C1B-42. Zero-value fulfilment and accepted
+deployment limitations remain open.
+
+### AA.6 Stage A.9 combined independent review and B0 continuity
+
+The amendment input was HEAD `389ded527801a6e636f0a48d599f8f4684b9d439`, parent
+`793143c0991468b8e26f795d0769f275f732a8e9`, tree
+`04df0dfc7d645a0475e476fa4c43b22882b9e6b5` and source
+`06071922f3acbb8566357b78ca82addba6221b66`. Use one independent A.7/A.8/A.9 review
+for OD-C1B-39 through 42 and explicit precedence. Verify the durable eligibility guard,
+expiry after prerequisite recovery and rollback, bounded progress and restart, access and
+status consumers, K-2/K-4 and K-26 controls, unchanged K-12.A/B and K-24 A–F, and
+feasibility in the 32-row allowlist. Verify the exact four-path documentation diff.
+
+B0 remains attributed to HEAD `5696dcb162ba10948c2fde4e76389005163298a8`, tree
+`5b58c60d455f106c93e6fabb5d015f69e125346f`. Confirm unchanged executable inputs and
+the 421-input fingerprint `6d1f866dc66d50f0edd366f5f7e1ea6ebc8dc9148a98aa0c4a2eb53ae1a93ecf`,
+the 65 published migrations, the 206 B0 hashes, 18 original and 13 resumed B1 HOLD files,
+both B1 campaign manifest pins and the original ledgers, recorder and archive. No B0 execution
+is attributed to A.9. Baseline applicability awaits combined independent confirmation and
+owner ratification. B1 requires separate renewed authority.
 [Accepted historical B0](raw/b0-5696dcb1/README.md)
 
 WP-04C1B and WP-04 remain open. B-1, B-2, REQ-1, REQ-3, R-1, O-2, L-4, L-5, L-9, L-11, PI-14,

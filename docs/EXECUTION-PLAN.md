@@ -2,7 +2,28 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
-## WP-04C1B Stage A.8 consolidated renewal preparation on 10 December 2026
+## WP-04C1B Stage A.9 deferred renewal recovery and expiry on 10 December 2026
+
+OD-C1B-42 preserves an otherwise eligible unconsumed automatic renewal cycle when
+expiry runs before ordinary preparation, including when prerequisites recover between
+bounded passes or after restart. Derive the guard from committed membership and cycle
+state under the existing locks. A rolled-back preparation leaves the cycle eligible.
+Successful preparation follows the existing financial lifecycle.
+[Renewal and expiry matrix](evidence/wp04c1b-20261209/README.md#f4-deferred-cycle-recovery-and-expiry-under-od-c1b-42)
+
+K-2 covers expiry before recovered selection, batch boundaries, restart, concurrent
+rollback, later preparation, and normal expiry/access controls. Retaining the active
+row does not change the end-date access check. A fixed oldest-first prefix can starve
+both bounded selections. Verify progress within the existing worker cadence and the
+32-row allowlist. Zero-value fulfilment remains an unresolved production obligation.
+[Bounded inspection](evidence/wp04c1b-20261209/README.md#aa5-stage-a9-bounded-renewal-expiry-and-access-inspection)
+
+Use one combined independent A.7/A.8/A.9 review of OD-C1B-39 through 42 and B0
+continuity. The B0 execution remains at `5696dcb162ba10948c2fde4e76389005163298a8`.
+Ratification and separate renewed authority precede resumed B1.
+[Combined review gate](evidence/wp04c1b-20261209/README.md#aa6-stage-a9-combined-independent-review-and-b0-continuity)
+
+## Historical WP-04C1B Stage A.8 consolidated renewal preparation on 10 December 2026
 
 OD-C1B-40 defers a new automatic renewal without an eligible saved default method.
 OD-C1B-41 defers when the authoritative renewal invoice amount or currency fails the
