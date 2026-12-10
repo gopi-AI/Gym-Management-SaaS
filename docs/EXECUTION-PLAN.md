@@ -2,7 +2,20 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
-## WP-04C1B Stage A.9 deferred renewal recovery and expiry on 10 December 2026
+## WP-04C1B webhook intake scope amendment on 11 December 2026
+
+OD-C1B-43 appends row 33 solely for the existing §G.2 integrity alarm when a signed repeat
+delivery conflicts with the authoritative committed event. The intake service owns the sequential
+and concurrent uniqueness-conflict comparisons. Existing row 25 verifies both orderings and
+exact-duplicate acknowledgement under K-17. Rows 1–32 retain their prior scope.
+[Scope and acceptance traceability](evidence/wp04c1b-20261209/README.md#aa7-webhook-intake-authorization-and-bounded-source-ownership-check)
+
+Confirm the one-path allowlist expansion, the four-path documentation diff and preservation under
+the targeted independent gate. Historical B0 remains attributed to
+`5696dcb162ba10948c2fde4e76389005163298a8`. The owner must separately renew B1 authority
+after independent confirmation.
+
+## Historical WP-04C1B Stage A.9 deferred renewal recovery and expiry on 10 December 2026
 
 OD-C1B-42 preserves an otherwise eligible unconsumed automatic renewal cycle when
 expiry runs before ordinary preparation, including when prerequisites recover between

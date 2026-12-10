@@ -1,6 +1,25 @@
 # Execution state
 
-## WP-04C1B Stage A.9 checkpoint on 10 December 2026
+## WP-04C1B webhook intake scope checkpoint on 11 December 2026
+
+**OD-C1B-43 recorded. Targeted independent confirmation pending. B1 suspended.**
+The owner accepted the renewed B1 HOLD and authorized one additional implementation path,
+`src/finance/services/gateway-webhook.service.ts`, for the existing §G.2 webhook conflict alarm.
+The 33-row allowlist preserves rows 1–32 and uses row 25 for K-17 verification. This checkpoint
+contains documentation changes only.
+[Owner decision](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c1b-webhook-intake-authorization-amendment-on-11-december-2026)
+
+The input checkpoint was HEAD `c5ee40df6502109ed6e6e3e3085fb81c09c2bc4d`, tree
+`2d4a9210af99b0fa082b0666a24a91d6d6a33435` and source
+`06071922f3acbb8566357b78ca82addba6221b66`. All three HOLD packages, the B0 evidence and
+421 build inputs are preserved. B0 remains applicable and its execution remains attributed to
+`5696dcb162ba10948c2fde4e76389005163298a8`.
+[Renewed B1 HOLD](evidence/wp04c1b-20261209/raw/b1-renewed-c5ee40df/HOLD.md)
+
+WP-04C1B and WP-04 remain open. B2 and WP-04C3 remain unauthorized. Gateway expansion remains
+blocked. Pilot and production remain NO-GO.
+
+## Historical WP-04C1B Stage A.9 checkpoint on 10 December 2026
 
 **OD-C1B-42 recorded. Combined independent confirmation pending. B1 suspended.**
 The owner resolved the Stage A.8 expiry recovery finding. Automatic expiry preserves

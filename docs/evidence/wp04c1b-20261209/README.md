@@ -1,7 +1,7 @@
 # WP-04C1B — frozen policy and design checkpoint
 
-Status **STAGE A.9 DEFERRED RENEWAL RECOVERY RECORDED, COMBINED INDEPENDENT CONFIRMATION PENDING**. B1 remains suspended.
-Date 10 December 2026 · Campaign `/home/cyberbeast/Projects/gym-saas-campaign-20261201` ·
+Status **OD-C1B-43 WEBHOOK INTAKE SCOPE RECORDED, TARGETED INDEPENDENT CONFIRMATION PENDING**. B1 remains suspended.
+Date 11 December 2026 · Campaign `/home/cyberbeast/Projects/gym-saas-campaign-20261201` ·
 branch `integration/continuation-20261201` · source `06071922f3acbb8566357b78ca82addba6221b66`.
 
 Historical amendment chain: pre-Stage-A `6e619cea856c33df06fa073258b95119c6b3855e` /
@@ -13,11 +13,12 @@ Historical amendment chain: pre-Stage-A `6e619cea856c33df06fa073258b95119c6b3855
 The separate owner-issued B0 authorization pinned the accepted documentation commit and tree
 for that execution (§U.2, §V.1). §AA identifies that historical checkpoint.
 
-The owner ledger records OD-C1B-01…42 and their precedence. OD-C1B-36 governs initial payment state
+The owner ledger records OD-C1B-01…43 and their precedence. OD-C1B-36 governs initial payment state
 with OD-C1B-37's SQLSTATE clarification. OD-C1B-38 governs K-12 failure-phase invocation
 accounting. OD-C1B-39 through 41 govern new renewal preparation. OD-C1B-42 preserves the
 ordinary preparation opportunity through recovery and expiry. §§F.3–F.4 and AA record the
-policy, bounded inspection and combined review gate.
+policy, bounded inspection and combined review gate. OD-C1B-43 adds §J row 33 for the
+existing §G.2 webhook intake control. §AA.7 records the current scope check and review gate.
 
 WP-04C1A remains **ACCEPTED / BOUNDED LOCAL CLOSURE** and is not reopened by this document.
 
@@ -372,9 +373,11 @@ Deferral leaves a due membership cycle and creates no payment retry item.
 | 15 | **New automatic renewal without an eligible saved default method** (OD-C1B-40) | New-payment branch in memberships.service.ts and the existing scoped method selection | Defer without committed financial preparation. Once a default is eligible, ordinary preparation can freeze its references. A later default change cannot rewrite an existing binding. |
 | 16 | **New automatic renewal with provider-ineligible amount or currency** (OD-C1B-41) | New-payment branch in memberships.service.ts and the existing provider-money.ts validation | Defer without committed financial preparation. Preserve existing invoice and provider money rules. Zero-value commercial fulfilment remains open. |
 | 17 | **Deferred-cycle recovery and automatic expiry** (OD-C1B-42) | Existing renewal and expiry selection and locked expiry recheck | Preserve the ordinary preparation opportunity of the otherwise eligible, unconsumed due cycle through bounded batches, prerequisite recovery, rollback and restart. Existing payment and access rules retain their scope. |
+| 18 | **Authenticated webhook intake content conflicts** (OD-C1B-43) | `gateway-webhook.service.ts`, §J row 33 | Apply the existing §G.2 alarm at sequential repeat receipt and after the existing concurrent uniqueness conflict. Preserve the authoritative event and use row 25 for K-17 verification. |
 
 **Inventory history.** Finding A-3 added row 13. Stage A.7 added row 14, Stage A.8 added rows
-15–16, and Stage A.9 adds row 17. Existing-payment behaviours retain their scope.
+15–16, and Stage A.9 adds row 17. OD-C1B-43 records the existing webhook intake requirement in
+row 18. Existing-payment behaviours retain their scope.
 
 ### F.3 New renewal preparation under OD-C1B-39
 
@@ -496,6 +499,15 @@ observation with the same provider id but different content is a **distinct reta
 from the stored one for the same `provider_event_id` is an **integrity anomaly**: the insert is
 rejected by the existing unique index, the anomaly is alarmed, and the stored payload is **not**
 replaced.
+
+OD-C1B-43 authorizes §J row 33 for this intake requirement. After signature verification, compare
+against the authoritative committed event using the accepted content-equivalence definition. For a
+sequential repeat, that is the event already stored under the existing provider event ID. When the
+existing unique index rejects a concurrent insert, respect the failed write's transaction boundary
+and read the committed winner before comparison. Compare only against a committed record and preserve
+the original payload and its attribution. Retain the public response contract and exact-duplicate
+acknowledgement. The integrity alarm must respect §G.5. K-17 traces these paths to existing test
+row 25.
 
 ### G.3 Unmatched and restored evidence
 
@@ -716,19 +728,20 @@ Semantics:
 
 ---
 
-## J. Frozen implementation allowlist (activated for Stage B)
+## J. Frozen implementation allowlist
 
-**Thirty-two rows**, frozen by owner authority: 15 new files, 16 modified files and 1 authorized
-evidence package. No wildcards, no unnamed files, no "related paths". Every entry is a full path.
-Adding a path requires an owner decision — not an amendment in flight.
+**Thirty-three rows**, frozen by owner authority. There are 15 new files, 17 modified files and one
+authorized evidence package. OD-C1B-43 appends row 33. Rows 1–32 retain their existing paths and
+scope. B1 remains suspended pending targeted independent confirmation and separate renewed authority.
+Every entry is an exact path. Additional paths require owner authorization.
 
 *(Erratum W-3, corrected by Stage A.1: this paragraph previously read "Thirty paths" while the table
 below contains 31 rows, and `docs/EXECUTION-PLAN.md` described it as "the 30-path allowlist (plus the
 authorized `.env.example` row and the evidence-package row)", which arithmetically implies 32. **The
 table is the authoritative instrument.** Both prose statements are withdrawn. **Stage A.2 (OD-C1B-30)
-adds row 32, the invariant detector, on explicit owner authority**, so the instrument is now exactly
-**32 rows**. Any additional path — including REQ-1, REQ-3 and REQ-4 in §J.4 — is **not** in the
-allowlist and is not activated.)*
+adds row 32, the invariant detector, on explicit owner authority**, so the instrument then contained
+**32 rows**. OD-C1B-43 adds row 33. REQ-1, temporary post-change REQ-3 restoration and REQ-4 retain
+their separate authorization boundaries.)*
 
 | # | Path | Nature |
 | --- | --- | --- |
@@ -764,6 +777,7 @@ allowlist and is not activated.)*
 | 30 | `.env.example` | modified — **authorized** by OD-C1B-14: `STRIPE_ACCOUNT_ID`, `STRIPE_ENVIRONMENT`, non-secret placeholders only, no real identifiers |
 | 31 | `docs/evidence/wp04c1b-20261209/` | **authorized evidence package** (OD-C1B-17): new raw artifacts, verification ledgers and the implementation acceptance record **inside this package only**; existing frozen design history and accepted raw artifacts preserved |
 | 32 | `src/finance/services/provider-invariant-detector.service.ts` | **new — added by Stage A.2, OD-C1B-30.** Read-only invariant detector implementing the mandatory §H control 2 and K-8(c): committed-state scan, `missing_evidence` / `inconsistent_provenance` / `invalid_version` signals. **Specified in §Y. No code may be written under this amendment.** Registration reuses row 29 (`finance.module.ts`); no other non-test path is created |
+| 33 | `src/finance/services/gateway-webhook.service.ts` | modified — OD-C1B-43, exclusively for the existing §G.2 integrity alarm on authenticated sequential and concurrent content conflicts. Use existing test row 25 for K-17. |
 
 **Explicitly excluded:** `src/finance/finance.constants.ts` (no `PAYMENT_STATUS` change),
 `packages/contracts/**` (no event change), any DTO, any permission, refunds, and the C1A identity
@@ -790,11 +804,11 @@ created or modified.
 | Option | Procedure | Advantage | Cost / risk |
 | --- | --- | --- | --- |
 | **R3-A — temporary restore, hash-verified, then removed** | copy `docs/evidence/wp04c2p3v2-20261208/raw/p3v2-acceptance.integration.spec.ts.txt` to `src/finance/services/p3v2-acceptance.integration.spec.ts`; `sha256sum` must equal `4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070` **before** execution; run; then delete the file and prove `git status` is clean of it | exact identity, no permanent scope growth | creates a transient source file; must be provably removed; the deletion must be recorded |
-| **R3-B — permanent allowlist row** | add the harness path to §J permanently | reproducible for every future gate | would widen the frozen scope permanently and add a **33rd** row to an instrument now fixed at 32 (§J row 32 is the detector) |
+| **R3-B — permanent allowlist row** | add the harness path to §J permanently | reproducible for every future gate | would widen the frozen implementation scope permanently by adding a harness row |
 | **R3-C — approved equivalent isolated execution** | execute the archived harness from outside `src/` in an isolated verification environment | no source-tree write at all | not specified yet; would itself need an authorization and an equivalence argument |
 
-**SELECTED: R3-A** (OD-C1B-29/REQ-3 disposition; owner ledger, Stage A.2). It preserves the 32-row
-instrument, keeps identity provable by hash, and leaves no permanent scope growth. **R3-B is not
+**SELECTED: R3-A** (OD-C1B-29/REQ-3 disposition; owner ledger, Stage A.2). It preserves the frozen
+allowlist, keeps identity provable by hash, and leaves no permanent scope growth. **R3-B is not
 selected** and R3-C is not specified. R3-A still requires **explicit authorization** because it writes a
 source path. **Nothing is restored during Stage A.2**, and **method selection does not authorize
 restoration or execution** — both fresh 34-case executions (pre-change B0 and post-change acceptance)
@@ -848,6 +862,19 @@ configuration. The earlier "7 / 159" denominator was wrong by the 4 excluded fil
 | K-22 | Mutation controls | ≥3 mutants per guard (capability CAS bypass, equivalence disabled, class ⇒ failed, fence ignored); mutants **compiled**, assertion-killed, restoration proven by sha256; a compilation failure is **not** a kill |
 | K-23 | Evidence attribution | every artifact records source identity, stripe version, API version, configuration identity, command, exit status and environment; provider-double results are labelled non-production |
 | K-24 | **Commit boundary** (OD-C1B-12) | sub-cases A–F below; each asserts both **application dispatch invocations** and **HTTP-client invocations**, never merely the expected row state |
+
+### K-17 verification — authenticated webhook intake (OD-C1B-43)
+
+The rule in §G.2 for an inbound event ID uses the existing unique webhook record. K-17 retains both
+distinct direct observations where §G.2 calls for them. These intake assertions use §J row 25.
+
+| Receipt ordering | Required assertions |
+| --- | --- |
+| A. Sequential duplicate receipt | After signature verification, compare with the stored authoritative event using the accepted content-equivalence definition. For conflicting content, record the existing integrity alarm with approved identifiers only. Verify the original payload and attribution are preserved, the public response contract is unchanged, and the repeat produces no duplicate processing. Exercise an exact duplicate and verify its existing acknowledgement without a conflict alarm. |
+| B. Concurrent receipt through the existing uniqueness conflict | Drive the branch where the first lookup misses and the insert encounters the existing unique constraint. Compare with the committed winner after the failed write's transaction boundary. Verify the same conflict signal, preserved original event and payload, unchanged response contract and absence of duplicate processing. Exercise an exact duplicate through this branch as well. |
+
+Preserve the existing signature rejection and tenant-scoping semantics. Candidate verification is
+pending renewed B1 authority.
 
 ### K-2 verification — renewal preparation and deferral
 
@@ -1733,6 +1760,7 @@ would destroy the very property the evidence exists to provide.
 | **W-21** | Saved default method at the Stage A.7 renewal boundary | The earlier renewal could commit before method lookup, while adding a method later would change the frozen request. OD-C1B-40 defers new preparation until an eligible default exists and preserves an existing B and K-4. |
 | **W-22** | Amount and currency at the Stage A.7 renewal boundary | The earlier renewal could commit before the provider validator refused the invoice inputs. OD-C1B-41 requires no-partial-write deferral using the existing validator. Zero-value commercial fulfilment remains open. |
 | **W-23** | Stage A.8 recovery between bounded renewal and expiry passes | The previous deferral rule could lose a due cycle when prerequisites recovered before expiry but before ordinary renewal selected it. OD-C1B-42 derives expiry protection from the committed eligible, unconsumed cycle through rollback and restart, with the original access window and existing payment lifecycle preserved. |
+| **W-24** | Renewed B1 HOLD, §G.2 and §J | The signed intake service could discard the second payload before the processor saw it. OD-C1B-43 appends only the intake service as row 33 for the existing conflict alarm. Existing row 25 verifies both receipt orderings under K-17. |
 
 **Disclosure of a gap in the Stage A-R review itself.** That review verified that OD-C1B-01…11 were
 unaltered but did **not** verify that all of OD-C1B-01…17 were *present*. W-9 was therefore missed by
@@ -1751,7 +1779,7 @@ overstate the review that produced it.
 | **A-2** | `integrity_anomaly` test omitted the manual qualifier ⇒ every post-migration manual payment would alarm | `P1` removed first; "gateway-capable" **defined** as the existing `isChargeableOperationKind`; manual rows also never transition | OD-C1B-19; §Q.1–Q.2; K-25; K-15(v) | ✅ **CLOSED** |
 | **A-3** | interrupted-renewal reversal unlisted, uncased, unowned | full behaviour specification, complete consequence list, **blocker B-1** reported rather than invented around; F.2 row 13; K-26; L-11 | OD-C1B-20; **§R** | ✅ **CLOSED as a specification; B-1 remains open as a deployment blocker** |
 | **A-4** | K-21 demanded an unsatisfiable equality; the 34-case harness is absent from the tree and off-allowlist | K-21 split into **K-21.A** (B0 equality) and **K-21.B** (delta reconciliation); harness retained as a fresh requirement with hash-verified restoration options | OD-C1B-21, OD-C1B-22; §K; §J.4 **REQ-3**; §J.5; §V.2 | ✅ **CLOSED as a requirement; REQ-3 awaits owner choice** |
-| **A-5** | allowlist cardinality disputed (30 / 31 / 32) | table governs at **31 rows** *at the time of A-5*; both prose statements withdrawn; extra paths moved to §J.4 and marked inert. **Now 32 rows after OD-C1B-30** | §J preamble, erratum W-3 | ✅ **CLOSED** |
+| **A-5** | allowlist cardinality disputed (30 / 31 / 32) | table governs at **31 rows** *at the time of A-5*; both prose statements withdrawn; extra paths moved to §J.4 and marked inert. **Stage A.2 raised the count to 32 under OD-C1B-30** | §J preamble, erratum W-3 | ✅ **CLOSED** |
 | **A-6** | `evidence_created_by_version` named once, never defined | **erased**; single identifier named | §H row 1 erratum W-1; §Q.3 | ✅ **CLOSED** |
 | **A-7** | third provenance population (`version = 1`, no `B`) conflated with a defect | named `P4 unevidenced_post_scaffold`; refuses dispatch **and** local settlement; **detected as `missing_evidence`** *(Stage A.2 — supersedes the earlier "no alarm" disposition)*; O-2 inventory item; **REQ-2 closed** as an attribution solution | OD-C1B-23, **OD-C1B-29**; §Q.1, §Q.4, §Q.6, §Q.8 | ✅ **CLOSED** |
 | **A-8** | trust boundary overstated; old-binary bypass claim imprecise | five levels separated; GUC declared protocol conformance, **not** ownership; default `DB_USERNAME=postgres` disclosed; old binary **fails hard**, which is an availability event | OD-C1B-24, OD-C1B-25; **§H.3**; **§S** | ✅ **CLOSED** |
@@ -2264,4 +2292,43 @@ WP-04C1B and WP-04 remain open. B-1, B-2, REQ-1, REQ-3, R-1, O-2, L-4, L-5, L-9,
 `C1B-RR-02`, F-11, F-22, P0-03B3 and the other accepted deferred obligations retain their standing
 dispositions. REQ-4 remains optional and unauthorized. B1 remains suspended. B2 and WP-04C3
 remain unauthorized.
+Gateway expansion remains blocked. Pilot and production remain NO-GO.
+
+### AA.7 Webhook intake authorization and bounded source-ownership check
+
+The amendment inputs are HEAD `c5ee40df6502109ed6e6e3e3085fb81c09c2bc4d`, tree
+`2d4a9210af99b0fa082b0666a24a91d6d6a33435` and source
+`06071922f3acbb8566357b78ca82addba6221b66`. The owner accepted the combined A.7–A.9 verdict,
+ratified B0 continuity, and subsequently accepted the renewed B1 HOLD. This amendment provides
+only the §J scope correction. The prior HOLD evidence is preserved.
+[Renewed B1 HOLD](raw/b1-renewed-c5ee40df/HOLD.md)
+
+| Mandatory control and acceptance criteria | Authorized ownership and verification |
+| --- | --- |
+| Atomic preparation, cycle reuse, deferral, expiry and historical renewal (K-2, K-26) | Rows 6, 8, 10–11, 15, 20 and 26–29 cover transaction, service and fixture wiring. Membership scans and rechecks already run through row 26. Reuse the existing scoped method lookup, invoice calculation, money validator, attendance checks and worker entry points. |
+| Binding, ownership, request equivalence, transport, restart and commit phases (K-1, K-3–4, K-6–7, K-9–12, K-24) | Rows 3–15, 17–21, 26, 29 and 30 cover frozen facts, transaction and gateway seams and local fixtures. Reuse the locked SDK, current configuration convention and scope of K-12 and K-24. |
+| Migration, provenance, tenant linkage, status guards and evidence lifecycle (K-5, K-15, K-18, K-20, K-25, K-27–28, K-33–34) | Rows 1–7, 10, 15, 24 and 26–29 cover additive DDL, classification, writers and ordinary and defensive fixture lanes. The migration can own the new marker and the authorized services can project it with committed evidence. This does not require changing the existing Payment entity. CLI and runtime already discover migrations, and row 29 can register new entities. Existing migration, refund, accounting and contract paths retain their roles. |
+| Settlement, uncertain-payment exclusions, decline, replacement prevention and evidence minimization (K-13–14, K-16, K-19) | Rows 5–6, 8–11 and 15–28 cover observation, all affected outcome and retry writers, dunning and verification. Reuse the current outbox, invoice and membership lifecycle boundaries and event contracts. |
+| Observation deduplication and the authenticated inbound conflict alarm (K-17) | Rows 1, 5, 8, 10, 24 and 25 cover direct observations and linked webhook processing. Row 33 owns the intake comparison on both branches. Row 25 covers K-17 intake verification. The public controller can retain its existing delegation to the intake service. |
+| Stale-worker fence, database guard and committed-state detector (K-8, K-35) | Rows 1–2, 5–6, 8–10, 18, 24–25, 29 and 32 cover generation checks, tenant-scoped linkage, separate defensive evidence and read-only detection. Row 18 uses the existing scheduled retry entry. External writer exclusion remains a deployment obligation. |
+| Baseline, regression, mutation, attribution and governance (K-21–23, K-29–32) | Row 31 carries candidate evidence and reconciliation. Existing checks may be run under applicable stage authority. The mutation targets reside in the allowlist. Actual REQ-1 impacts require candidate evidence and separate authorization for additional editing. Post-change R3-A and B2 remain separately gated. |
+
+The review covers all 33 rows and K-1–35, including the existing mandatory sub-cases. No further
+excluded source path was identified as necessary for the mandatory bounded-local controls in this
+static check. Candidate outcomes and the exact REQ-1 impact set require runtime verification.
+Open production and deployment obligations, including the ratified renewal limitations, retain
+their standing dispositions.
+
+The amendment preserves the 65 published migrations, all 206 B0 artifact digests, both previous
+B1 HOLD packages, the renewed B1 HOLD package, both original raw ledgers, the recorder and the P3
+archive. The renewed HOLD manifest SHA-256 is
+`deb3426120d085ae5b575d885494cfb3b089632f8d1d32fdbcdb9259ef469ae4`.
+The 421-input fingerprint remains
+`6d1f866dc66d50f0edd366f5f7e1ea6ebc8dc9148a98aa0c4a2eb53ae1a93ecf`.
+B0 remains applicable and attributed to its historical execution at
+`5696dcb162ba10948c2fde4e76389005163298a8`.
+[Accepted historical B0](raw/b0-5696dcb1/README.md)
+
+Independent confirmation of this amendment is pending. B1 remains suspended until that confirmation
+and separate renewed authority. WP-04C1B and WP-04 remain open. B2 and WP-04C3 remain unauthorized.
 Gateway expansion remains blocked. Pilot and production remain NO-GO.

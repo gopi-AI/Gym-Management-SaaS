@@ -655,6 +655,7 @@ precedence from chronology or from a design section.
 | **OD-C1B-40** | **OD-C1B-05 and §§E.3/F.2, only new automatic renewal preparation without an eligible saved default payment method** | Defer before any financial preparation commits. Retain existing method selection and K-4 immutable request equivalence. No fallback method or binding backfill. |
 | **OD-C1B-41** | **OD-C1B-05 and §§E.3/F.2, only new automatic renewal preparation with a provider-ineligible invoice amount or currency** | Defer before any financial preparation commits, using the existing provider request validator and existing money and currency rules. Zero-value fulfilment requires a separate owner decision before relevant production behaviour is accepted. OD-C1B-39 and OD-C1B-40 retain their scope. |
 | **OD-C1B-42** | **§§F.2–F.4, automatic expiry ordering for otherwise eligible, unconsumed automatic renewal cycles only** | Preserve the ordinary renewal preparation opportunity through deferral, recovery, rollback, bounded selection and restart, based on existing committed state. OD-C1B-39 through 41, financial safeguards, existing access checks and expiry outside this boundary retain their scope. |
+| **OD-C1B-43** | **The 32-row limit in §J, solely for the webhook intake service** | Append row 33 for authenticated content-conflict detection already required by §G.2. K-17 uses existing test row 25 for both receipt orderings. OD-C1B-01–42 and the other authorized paths retain their scope. |
 
 ### Additional owner dispositions recorded by Stage A.2
 
@@ -886,3 +887,17 @@ documentation amendment and one local documentation commit. B1 remains suspended
 The decision protects an ordinary preparation opportunity subject to eligibility and execution.
 Zero-value fulfilment remains a separate production business-policy obligation. Stage A.9 joins
 the combined independent review of OD-C1B-39 through 42 and B0 continuity.
+
+## WP-04C1B webhook intake authorization amendment on 11 December 2026
+
+The owner accepts the renewed B1 HOLD and authorizes this four-path documentation amendment and one
+local documentation commit. Independent confirmation and separate renewed implementation authority
+are required before B1 resumes.
+[Renewed B1 HOLD](../wp04c1b-20261209/raw/b1-renewed-c5ee40df/HOLD.md)
+
+| ID | Authoritative decision and verification boundary |
+| --- | --- |
+| OD-C1B-43 | **Webhook intake scope authorization.** Append only `src/finance/services/gateway-webhook.service.ts` as §J row 33 for the existing §G.2 integrity alarm. Compare authenticated repeat deliveries against the authoritative committed event using the accepted content-equivalence definition. A sequential duplicate and a concurrent receipt that reaches the existing uniqueness conflict each require an alarm when the content conflicts. In the concurrent path, respect the failed insertion's transaction and rollback boundary before reading the committed winner. Preserve signature verification, provider event identity and tenant scoping, exact-duplicate acknowledgement, the original stored event and payload, the public response contract, processing and idempotency requirements, and approved sensitive-data restrictions. Verify both receipt orderings and exact-duplicate controls under K-17 in existing row 25. No new canonicalization or identity policy, additional implementation path, migration, dependency, public contract change or unrelated refactoring is authorized. |
+
+Rows 1–32 retain their existing authorization. This decision changes the implementation scope for
+§G.2. It grants documentation authority for the current amendment and leaves B1 suspended.
