@@ -6,6 +6,7 @@ import * as money from './money';
  * Invoice states follow the Invoice state machine in `docs/domain-map.md`:
  *
  *   draft -> sent -> partially_paid -> paid
+ *   sent -> closed_no_charge (fulfilled, fully discounted renewal)
  *   draft | sent | partially_paid -> void
  *   paid -> [*] ; void -> [*]
  *
@@ -20,6 +21,7 @@ export const INVOICE_STATUS = {
   SENT: 'sent',
   PARTIALLY_PAID: 'partially_paid',
   PAID: 'paid',
+  CLOSED_NO_CHARGE: 'closed_no_charge',
   VOID: 'void',
 } as const;
 
@@ -32,8 +34,7 @@ export const PAYABLE_INVOICE_STATUSES: string[] = [
 ];
 
 /**
- * Invoice states that still represent money owed by the member: everything
- * except `paid` and `void`.
+ * Invoice states included in receivables and ageing.
  */
 export const OUTSTANDING_INVOICE_STATUSES: string[] = [
   INVOICE_STATUS.DRAFT,
@@ -44,9 +45,10 @@ export const OUTSTANDING_INVOICE_STATUSES: string[] = [
 /** Legal invoice state transitions (docs/domain-map.md). */
 export const VALID_INVOICE_TRANSITIONS: Record<string, string[]> = {
   [INVOICE_STATUS.DRAFT]: [INVOICE_STATUS.SENT, INVOICE_STATUS.VOID],
-  [INVOICE_STATUS.SENT]: [INVOICE_STATUS.PARTIALLY_PAID, INVOICE_STATUS.PAID, INVOICE_STATUS.VOID],
+  [INVOICE_STATUS.SENT]: [INVOICE_STATUS.PARTIALLY_PAID, INVOICE_STATUS.PAID, INVOICE_STATUS.VOID, INVOICE_STATUS.CLOSED_NO_CHARGE],
   [INVOICE_STATUS.PARTIALLY_PAID]: [INVOICE_STATUS.PAID, INVOICE_STATUS.VOID],
   [INVOICE_STATUS.PAID]: [],
+  [INVOICE_STATUS.CLOSED_NO_CHARGE]: [],
   [INVOICE_STATUS.VOID]: [],
 };
 
@@ -129,6 +131,7 @@ export const INVOICE_STATUS_MESSAGES: Record<string, string> = {
   [INVOICE_STATUS.DRAFT]: 'Invoice is a draft; issue it before recording a payment',
   [INVOICE_STATUS.VOID]: 'Invoice has been voided',
   [INVOICE_STATUS.PAID]: 'Invoice has already been paid',
+  [INVOICE_STATUS.CLOSED_NO_CHARGE]: 'Invoice was closed without a charge',
 };
 
 /** Default retry policy for the payment retry worker. */

@@ -181,6 +181,9 @@ export class CreditNotesService {
 
       await InvoicesService.assertNoUnresolvedProviderIntent(manager, invoice);
 
+      if (invoice.status === INVOICE_STATUS.CLOSED_NO_CHARGE) {
+        throw new BadRequestException('A closed no-charge invoice cannot be credited');
+      }
       if (invoice.status === INVOICE_STATUS.VOID) {
         throw new BadRequestException('A voided invoice cannot be credited');
       }

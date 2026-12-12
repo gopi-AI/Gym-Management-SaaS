@@ -189,9 +189,11 @@ stateDiagram-v2
     Draft → Sent: Invoice sent to customer
     Sent → PartiallyPaid: Partial payment received
     PartiallyPaid → Paid: Full payment received
+    Sent → ClosedNoCharge: Fully discounted renewal fulfilled
     Sent → Void: Invoice cancelled before payment
     PartiallyPaid → Void: Invoice cancelled with refund of partial
     Paid → [*]: Invoice closed
+    ClosedNoCharge → [*]: Invoice closed without payment
     Void → [*]: Invoice closed
 ```
 

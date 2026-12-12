@@ -475,7 +475,7 @@ describeIntegration('MembershipsService renewal applies an active discount (real
   // the key at all is caught as well.
   it('renews at the tie-break winner when one membership has three overlapping in-force rows', async () => {
     const renewal = await service.renew(ids.threeRowMembership);
-    expect(renewal.payment.status).toBe(PAYMENT_STATUS.SUCCEEDED);
+    expect(renewal.payment?.status).toBe(PAYMENT_STATUS.SUCCEEDED);
 
     const invoice = await dataSource.getRepository(Invoice).findOne({
       where: { membership_id: ids.threeRowMembership },
@@ -510,7 +510,7 @@ describeIntegration('MembershipsService renewal applies an active discount (real
 
   it('renews at the lower id when two in-force rows tie on starts_at AND created_at', async () => {
     const renewal = await service.renew(ids.tieIdMembership);
-    expect(renewal.payment.status).toBe(PAYMENT_STATUS.SUCCEEDED);
+    expect(renewal.payment?.status).toBe(PAYMENT_STATUS.SUCCEEDED);
 
     const invoice = await dataSource.getRepository(Invoice).findOne({
       where: { membership_id: ids.tieIdMembership },

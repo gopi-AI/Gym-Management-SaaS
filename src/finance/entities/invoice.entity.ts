@@ -20,6 +20,7 @@ import {
  *
  * `status` follows the Invoice state machine in `docs/domain-map.md`:
  *   draft -> sent -> partially_paid -> paid
+ *   sent -> closed_no_charge (fulfilled, fully discounted renewal)
  *   draft | sent | partially_paid -> void
  *
  * The amount actually paid is NOT denormalised here: it is derived from the

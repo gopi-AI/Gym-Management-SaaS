@@ -357,7 +357,8 @@ integration('WP-04D invoice numbering on PostgreSQL', () => {
     const results = await coldRace([() => renew(scope, ids[0]), () => renew(other, ids[1], manual)]);
     expect(results.map(result => result.error?.message)).toEqual([undefined, undefined]);
     const repeated = await Promise.all([renew(scope, ids[0]), renew(scope, ids[0], manual)]);
-    expect(repeated[0].payment.id).toBe(repeated[1].payment.id);
+    expect(repeated[0].payment).toMatchObject({ id: expect.any(String) });
+    expect(repeated[0].payment?.id).toBe(repeated[1].payment?.id);
     expect((await verifyInvoices(scope, ['INV-000001', 'INV-000002'])).payments).toBe(2);
   });
 
@@ -436,7 +437,7 @@ integration('WP-04D invoice numbering on PostgreSQL', () => {
     expect(attempt.error?.message).toContain('WP-04D synthetic write refused');
     expect(await snapshot(scope.org)).toEqual(before);
     const result = await renew(scope, id);
-    expect(result.payment.amount).toBe('25.00');
+    expect(result.payment?.amount).toBe('25.00');
     expect(await verifyInvoices(scope, ['INV-000001'])).toMatchObject({ payments: 1, discounts: 1 });
   });
 
@@ -504,7 +505,7 @@ integration('WP-04D invoice numbering on PostgreSQL', () => {
     const secondResult = await second!;
     expect(firstResult.error).toBeUndefined();
     expect(secondResult.error).toBeUndefined();
-    expect(secondResult.value).toMatchObject({ payment: { id: firstResult.value!.payment.id } });
+    expect(secondResult.value).toMatchObject({ payment: { id: firstResult.value!.payment!.id } });
     expect((await verifyInvoices(scope, ['INV-000001'])).payments).toBe(1);
   });
 

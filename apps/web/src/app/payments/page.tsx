@@ -29,6 +29,7 @@ const INVOICE_STATUS_COLOR: Record<string, string> = {
   sent: 'blue',
   partially_paid: 'warning',
   paid: 'green',
+  closed_no_charge: 'secondary',
   void: 'secondary',
 };
 
@@ -224,6 +225,7 @@ function PaymentsContent() {
                     <option value="sent">Sent</option>
                     <option value="partially_paid">Partially paid</option>
                     <option value="paid">Paid</option>
+                    <option value="closed_no_charge">Closed without charge</option>
                     <option value="void">Void</option>
                   </select>
                 </div>
@@ -287,7 +289,7 @@ function PaymentsContent() {
                         <Td>{money(invoice.outstanding_amount)}</Td>
                         <Td>
                           <Badge color={INVOICE_STATUS_COLOR[invoice.status] ?? 'secondary'}>
-                            {invoice.status}
+                            {invoice.status === 'closed_no_charge' ? 'Closed without charge' : invoice.status}
                           </Badge>
                         </Td>
                         <Td>

@@ -101,7 +101,11 @@ integration('provider capability and evidence on owned PostgreSQL', () => {
     if (process.env.DB_HOST !== '127.0.0.1') throw new Error('B1 candidate PostgreSQL must be a dedicated local fixture');
     writer = await new DataSource(AppDataSource.options).initialize();
     observer = await new DataSource(AppDataSource.options).initialize();
-    const [{ count }] = await observer.query('SELECT count(*)::int FROM typeorm_migrations');
+    // Keep the 66-migration baseline check when the named WP-04E migration is present.
+    const [{ count }] = await observer.query(
+      'SELECT count(*)::int FROM typeorm_migrations WHERE name <> $1',
+      ['AddRenewalReconciliationAndNoChargeClosure1798000000004'],
+    );
     expect(count).toBe(66);
     stateDirectory = await mkdtemp(join(process.env.B1_OWNED_SCRATCH ?? tmpdir(), 'b1-supervisor-'));
     supervisor = await SyntheticProviderSupervisor.start(observer, stateDirectory);
@@ -272,14 +276,14 @@ integration('provider capability and evidence on owned PostgreSQL', () => {
     await memberships.expireDueMemberships({ today: '2020-02-02' });
     expect(await committed()).toEqual(baseline);
     const result = await memberships.renew(membership.id);
-    const state = await read(result.payment.id, ctx.org);
+    const state = await read(result.payment!.id, ctx.org);
     expect(state.payment).toMatchObject({ status: 'pending', retry_count: 0, amount: '12.34' });
     expect(state.operation).toMatchObject({ state: 'prepared', request_identity: {
       customer: ctx.method.stripe_customer_id, paymentMethod: ctx.method.stripe_payment_method_id, amount: 1234,
     } });
     expect(state.attempts).toBe(0);
     expect((await committed()).member).toEqual(baseline.member);
-    expect((await memberships.renew(membership.id)).payment.id).toBe(result.payment.id);
+    expect((await memberships.renew(membership.id)).payment?.id).toBe(result.payment!.id);
     expect(await observer.getRepository(PaymentProviderOperation).countBy({ organization_id: ctx.org })).toBe(1);
   });
 

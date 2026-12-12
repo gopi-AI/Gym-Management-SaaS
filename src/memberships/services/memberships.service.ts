@@ -28,7 +28,7 @@ import { PaymentsService } from '../../finance/services/payments.service';
 import { Payment } from '../../finance/entities/payment.entity';
 import { Invoice } from '../../finance/entities/invoice.entity';
 import { InvoiceItem } from '../../finance/entities/invoice-item.entity';
-import { PAYMENT_STATUS } from '../../finance/finance.constants';
+import { INVOICE_STATUS, PAYABLE_INVOICE_STATUSES, PAYMENT_STATUS } from '../../finance/finance.constants';
 import {
   PAYMENT_OPERATION_KIND,
   PaymentRequestFacts,
@@ -70,6 +70,9 @@ const MEMBERSHIP_STATUS = {
 type MembershipStatus = (typeof MEMBERSHIP_STATUS)[keyof typeof MEMBERSHIP_STATUS];
 
 const ACTIVE_MEMBERSHIP_CONFLICT = 'Member already has an active membership';
+const NO_CHARGE_RENEWAL_REFERENCE = 'renew_no_charge';
+
+type RenewalResult = { membership: Membership; payment: Payment | null };
 
 function rethrowActiveSlotConflict(error: unknown): never {
   const failure = error as { constraint?: string; driverError?: { constraint?: string } };
@@ -452,15 +455,17 @@ export class MembershipsService {
    * `active` (not expired, not extended) and the `pending` payment is handed to
    * the existing retry/dunning flow by `PaymentRetryService.retryDuePayments()`,
    * which picks it up through `findDueRetries()` (next_retry_at IS NULL OR <=
-   * now). The membership is only extended once a charge actually succeeds.
+   * now). A fully discounted cycle closes its invoice and advances the term in
+   * one transaction, with a null payment result.
    */
-  async renew(id: string): Promise<{ membership: Membership; payment: Payment }> {
+  async renew(id: string): Promise<RenewalResult> {
     const organizationId = await this.resolveAuthorizedOrg();
     const membership = await this.membershipRepository.findOne({
       where: { id, organization_id: organizationId },
     });
     if (!membership) throw new NotFoundException('Membership not found');
-    return this.renewOne(membership, new Date().toISOString().slice(0, 10));
+    const { payment, membership: renewed } = await this.renewOne(membership, new Date().toISOString().slice(0, 10));
+    return { membership: renewed, payment };
   }
 
   /** WORKER-ONLY scan. Each candidate is revalidated under a row lock. */
@@ -486,7 +491,7 @@ export class MembershipsService {
     for (const candidate of candidates) {
       try {
         const result = await this.renewOne(candidate, today);
-        if (result.payment.status === PAYMENT_STATUS.SUCCEEDED) membershipIds.push(candidate.id);
+        if (result.fulfilled) membershipIds.push(candidate.id);
       } catch {
         // Isolate a bad renewal so one member cannot prevent the remainder of
         // the cross-organization batch from being considered.
@@ -498,7 +503,7 @@ export class MembershipsService {
   private async renewOne(
     candidate: Membership,
     today: string,
-  ): Promise<{ membership: Membership; payment: Payment }> {
+  ): Promise<RenewalResult & { fulfilled: boolean }> {
     const created = await this.dataSource.transaction(async (manager) => {
       // WP-04C2-P3 — coordinate with the organization currency (freeze atomicity);
       // acquired before the membership row lock so organization is outermost.
@@ -510,7 +515,8 @@ export class MembershipsService {
         lock: { mode: 'for_no_key_update' },
       });
       if (!membership || membership.status !== MEMBERSHIP_STATUS.ACTIVE ||
-          !membership.end_date || !membership.renewal_date || membership.renewal_date > today) {
+          !membership.end_date || !membership.renewal_date || membership.renewal_date > today ||
+          membership.renewal_date !== candidate.renewal_date) {
         throw new ConflictException('Membership is not due for renewal');
       }
       if (!membership.price_at_signup || Number(membership.price_at_signup) <= 0 || !membership.currency_at_signup) {
@@ -524,7 +530,15 @@ export class MembershipsService {
         : null;
       const durationDays = plan?.duration_days;
       if (!durationDays || durationDays < 1) throw new BadRequestException('Membership plan duration is unavailable');
-      const idempotencyKey = `membership-renewal:${membership.id}:${membership.renewal_date}`;
+      const cycleDate = membership.renewal_date;
+      const completed = await manager.getRepository(MembershipHistory).findOneBy({
+        membership_id: membership.id,
+        organization_id: membership.organization_id,
+        reference_type: NO_CHARGE_RENEWAL_REFERENCE,
+        reference_id: cycleDate,
+      });
+      if (completed) throw new ConflictException('Membership renewal cycle is already fulfilled');
+      const idempotencyKey = `membership-renewal:${membership.id}:${cycleDate}`;
       const existingPayment = await manager.getRepository(Payment).findOne({
         where: { organization_id: membership.organization_id, idempotency_key: idempotencyKey },
       });
@@ -596,6 +610,15 @@ export class MembershipsService {
       let payment = existingPayment ?? await payments.findOne({
         where: { organization_id: membership.organization_id, invoice_id: invoice.id, idempotency_key: idempotencyKey },
       });
+      const invoiceTotal = money.parseMoney(invoice.total_amount, 'invoice total');
+      if (invoiceTotal.isZero()) {
+        if (payment || invoice.membership_id !== membership.id) {
+          throw new ConflictException('Invoice does not match an unfunded zero-value renewal');
+        }
+        await this.invoicesService.closeNoChargeRenewal(manager, invoice, membership.price_at_signup);
+        await this.fulfillRenewal(manager, membership, cycleDate, durationDays, invoice, null);
+        return { membership, payment: null, fulfilled: true } as const;
+      }
       if (payment) {
         // WP-04C1A (PI-12) — verify trusted classification before renewal reuse.
         //
@@ -623,7 +646,7 @@ export class MembershipsService {
           // The authoritative amount is the invoice's own persisted total (a
           // `numeric(15,2)` string); it is canonicalised through the money module so the
           // binding compares like with like and inherits P1's precision rules unchanged.
-          amountCanonical: money.canonical(money.parseMoney(invoice.total_amount, 'invoice total')),
+          amountCanonical: money.canonical(invoiceTotal),
           paymentMethod: 'card',
           reference: undefined,
           paymentDateInput: undefined,
@@ -646,8 +669,9 @@ export class MembershipsService {
           next_retry_at: null,
         }));
       }
-      return { membership, payment, durationDays, cycleDate: membership.renewal_date };
+      return { membership, payment, durationDays, cycleDate };
     });
+    if (created.payment === null) return created;
 
     // The gateway attempt happens OUTSIDE the transaction above: a network call
     // must never hold a row lock. A payment that is still pending after this has
@@ -660,72 +684,71 @@ export class MembershipsService {
       where: { id: created.payment.id, organization_id: created.membership.organization_id },
     });
     if (!payment) throw new NotFoundException('Renewal payment not found');
-    if (payment.status === PAYMENT_STATUS.SUCCEEDED) {
-      const updatedMembership = await this.dataSource.transaction(async (manager) => {
-        const memberships = manager.getRepository(Membership);
-        const membership = await memberships.findOne({
-          where: { id: created.membership.id, organization_id: created.membership.organization_id },
-          lock: { mode: 'pessimistic_write' },
-        });
-        if (!membership) throw new NotFoundException('Membership not found');
-        if (membership.renewal_date === created.membership.renewal_date) {
-          const nextEndDate = addDaysToDate(membership.end_date!, created.durationDays);
-          await memberships.update(
-            { id: membership.id, organization_id: membership.organization_id },
-            { end_date: nextEndDate, renewal_date: nextEndDate },
-          );
-          const history = manager.getRepository(MembershipHistory);
-          await history.save(history.create({
-            membership_id: membership.id,
-            organization_id: membership.organization_id,
-            member_id: membership.member_id,
-            from_status: membership.status,
-            to_status: membership.status,
-            transition: 'renew',
-            reason: 'Membership renewed after successful payment',
-            metadata: { invoice_id: payment.invoice_id, payment_id: payment.id, end_date: nextEndDate },
-          }));
-          // Renewal is a membership state change, so it publishes an event like
-          // every other transition — written on THIS transaction so the event and
-          // the date extension commit or roll back together.
-          //
-          // `MembershipRenewed.v1` rather than the plan §5 suggestion of reusing
-          // `MembershipExpired.v1`: §5 (line 448) assumed both names were net-new
-          // contracts, but `MembershipRenewedPayload` is declared at
-          // packages/contracts/src/events/membership.events.ts:17 and documented at
-          // docs/event-contracts.md:44, both pre-dating Phase 3 — so no new event is
-          // created either way. `MembershipExpired` additionally describes the
-          // terminal expiry state ("transitioned to the terminal `expired` state",
-          // membership.events.ts:46-47), which is the exact state this branch
-          // avoided by extending the membership; emitting it would be false.
-          //
-          // Emitted inside the idempotency guard above, so a second scan of the
-          // same cycle cannot publish it twice.
-          await this.outboxService.saveEventEnvelope(
-            'MembershipRenewed',          // EVENT_TYPES.MEMBERSHIP_RENEWED (membership.events.ts:111)
-            MEMBERSHIP_EVENT_VERSION,     // EVENT_VERSIONS.V1
-            membership.organization_id,   // from the row itself: org-pinned, never client-supplied
-            {
-              membershipId: membership.id,
-              // `cycleDate` is the phase-1 lock's renewal_date, already narrowed to
-              // a non-nullable string by the due-check guard above; re-reading it
-              // here would widen it back to `string | undefined`.
-              renewalDate: created.cycleDate,
-              nextPaymentDate: nextEndDate,
-              renewalFee: payment.amount,
-            } as MembershipRenewedPayloadShape,
-            membership.id,                // correlationId = membership id (existing convention)
-            undefined,                    // causationId: not used for this event
-            manager,                      // transaction-scoped: atomic with the date extension
-          );
-          membership.end_date = nextEndDate;
-          membership.renewal_date = nextEndDate;
-        }
-        return membership;
-      });
-      return { membership: updatedMembership, payment };
+    if (payment.status !== PAYMENT_STATUS.SUCCEEDED) {
+      return { membership: created.membership, payment, fulfilled: false };
     }
-    return { membership: created.membership, payment };
+
+    return this.dataSource.transaction(async (manager) => {
+      const membership = await manager.getRepository(Membership).findOne({
+        where: { id: created.membership.id, organization_id: created.membership.organization_id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!membership) throw new NotFoundException('Membership not found');
+      // A committed cancellation remains terminal even when a real payment settles.
+      if (membership.status === MEMBERSHIP_STATUS.CANCELLED || membership.renewal_date !== created.cycleDate) {
+        return { membership, payment, fulfilled: false };
+      }
+      await this.fulfillRenewal(manager, membership, created.cycleDate, created.durationDays,
+        { id: payment.invoice_id, total_amount: payment.amount }, payment);
+      return { membership, payment, fulfilled: true };
+    });
+  }
+
+  private async fulfillRenewal(
+    manager: EntityManager,
+    membership: Membership,
+    cycleDate: string,
+    durationDays: number,
+    invoice: Pick<Invoice, 'id' | 'total_amount'>,
+    payment: Payment | null,
+  ): Promise<void> {
+    const nextEndDate = addDaysToDate(membership.end_date!, durationDays);
+    await manager.getRepository(Membership).update(
+      { id: membership.id, organization_id: membership.organization_id },
+      { end_date: nextEndDate, renewal_date: nextEndDate },
+    );
+    const history = manager.getRepository(MembershipHistory);
+    await history.save(history.create({
+      membership_id: membership.id,
+      organization_id: membership.organization_id,
+      member_id: membership.member_id,
+      from_status: membership.status,
+      to_status: membership.status,
+      transition: 'renew',
+      reason: payment ? 'Membership renewed after successful payment' : 'Fully discounted membership renewal',
+      ...(payment ? {} : { reference_type: NO_CHARGE_RENEWAL_REFERENCE, reference_id: cycleDate }),
+      metadata: {
+        invoice_id: invoice.id,
+        ...(payment ? { payment_id: payment.id } : {}),
+        end_date: nextEndDate,
+      },
+    }));
+    await this.outboxService.saveEventEnvelope(
+      'MembershipRenewed',
+      MEMBERSHIP_EVENT_VERSION,
+      membership.organization_id,
+      {
+        membershipId: membership.id,
+        renewalDate: cycleDate,
+        nextPaymentDate: nextEndDate,
+        renewalFee: invoice.total_amount,
+      } satisfies MembershipRenewedPayloadShape,
+      membership.id,
+      undefined,
+      manager,
+    );
+    membership.end_date = nextEndDate;
+    membership.renewal_date = nextEndDate;
   }
 
   private findRenewalInvoice(manager: EntityManager, membership: Membership, cycle: string, statuses?: string[]) {
@@ -733,8 +756,18 @@ export class MembershipsService {
       .innerJoin(InvoiceItem, 'item', 'item.invoice_id = invoice.id AND item.organization_id = invoice.organization_id')
       .where('invoice.organization_id = :organizationId', { organizationId: membership.organization_id })
       .andWhere('invoice.membership_id = :membershipId', { membershipId: membership.id })
+      .andWhere('invoice.status <> :closedNoCharge', { closedNoCharge: INVOICE_STATUS.CLOSED_NO_CHARGE })
       .andWhere('item.description LIKE :renewalDescription', { renewalDescription: 'Membership renewal%' })
       .andWhere('invoice.invoice_date >= :cycleStart', { cycleStart: new Date(`${cycle}T00:00:00.000Z`) })
+      // An already fulfilled cycle's late-issued invoice can postdate this cycle.
+      .andWhere(query => {
+        const fulfilled = query.subQuery().select('1').from(MembershipHistory, 'fulfilled')
+          .where('fulfilled.organization_id = invoice.organization_id')
+          .andWhere('fulfilled.membership_id = invoice.membership_id')
+          .andWhere("fulfilled.transition = 'renew'")
+          .andWhere("fulfilled.metadata ->> 'invoice_id' = invoice.id::text");
+        return `NOT EXISTS ${fulfilled.getQuery()}`;
+      })
       .orderBy('invoice.invoice_date', 'DESC').addOrderBy('invoice.id', 'DESC');
     if (statuses) statement.andWhere('invoice.status IN (:...statuses)', { statuses });
     return statement.getOne();
@@ -790,7 +823,7 @@ export class MembershipsService {
 
       // Existing open renewal debt retains its lifecycle protection.
       if (membership.renewal_date && await this.findRenewalInvoice(manager, membership, membership.renewal_date,
-        ['sent', 'partially_paid'])) return false;
+        PAYABLE_INVOICE_STATUSES)) return false;
       if (await this.hasUnconsumedRenewalCycle(manager, membership, today)) return false;
 
       const expiredAt = new Date();
@@ -1068,6 +1101,19 @@ export class MembershipsService {
       }
       if (acquiringSlot) {
         await this.assertActiveSlotAvailable(membershipRepo, organizationId, membership.member_id);
+      }
+      if (targetStatus === MEMBERSHIP_STATUS.CANCELLED) {
+        // Serialize with settlement on any linked invoice that has an in-flight
+        // provider payment. Preparation cannot add one while we hold this membership.
+        await manager.getRepository(Invoice).createQueryBuilder('invoice')
+          .innerJoin(Payment, 'payment', 'payment.invoice_id = invoice.id AND payment.organization_id = invoice.organization_id')
+          .where('invoice.membership_id = :id AND invoice.organization_id = :organizationId', { id, organizationId })
+          .andWhere('payment.status = :pending AND payment.operation_kind <> :manual', {
+            pending: PAYMENT_STATUS.PENDING, manual: PAYMENT_OPERATION_KIND.MANUAL,
+          })
+          .orderBy('invoice.id', 'ASC')
+          .setLock('pessimistic_write', undefined, ['invoice'])
+          .getMany();
       }
       const transitionName = TRANSITION_NAMES[`${currentStatus}->${targetStatus}`] || targetStatus;
       const updates: Partial<Membership> = { status: targetStatus };

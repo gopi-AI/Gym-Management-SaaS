@@ -5,7 +5,7 @@ import { CreditNote } from '../entities/credit-note.entity';
 import { DunningAttempt } from '../entities/dunning-attempt.entity';
 import { Invoice } from '../entities/invoice.entity';
 import { Payment } from '../entities/payment.entity';
-import { FINANCE_EVENT_TYPES, FINANCE_EVENT_VERSION, PAYMENT_RETRY_DEFAULTS, PAYMENT_STATUS } from '../finance.constants';
+import { FINANCE_EVENT_TYPES, FINANCE_EVENT_VERSION, PAYABLE_INVOICE_STATUSES, PAYMENT_RETRY_DEFAULTS, PAYMENT_STATUS } from '../finance.constants';
 import * as money from '../money';
 import { OutboxService } from '../../shared/outbox/outbox.service';
 
@@ -26,7 +26,7 @@ export class DunningService {
   async processOverdueInvoices(options: { limit?: number; now?: Date } = {}): Promise<DunningRunResult> {
     const now = options.now ?? new Date();
     const candidates = await this.dataSource.getRepository(Invoice).createQueryBuilder('invoice')
-      .where('invoice.status IN (:...statuses)', { statuses: ['sent', 'partially_paid'] })
+      .where('invoice.status IN (:...statuses)', { statuses: PAYABLE_INVOICE_STATUSES })
       .andWhere('invoice.due_date < :now', { now })
       .orderBy('invoice.due_date', 'ASC')
       .limit(options.limit ?? 50)
@@ -53,7 +53,7 @@ export class DunningService {
       where: { id: invoiceId, organization_id: organizationId },
       lock: { mode: 'pessimistic_write' },
     });
-    if (!invoice || !['sent', 'partially_paid'].includes(invoice.status) || invoice.due_date >= now) {
+    if (!invoice || !PAYABLE_INVOICE_STATUSES.includes(invoice.status) || invoice.due_date >= now) {
       return { overdue: false, escalated: false };
     }
 

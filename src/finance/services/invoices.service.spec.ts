@@ -223,6 +223,7 @@ describe('InvoicesService', () => {
           // behaviour — and a test opting into an exemption sets
           // `memberTaxExempt = true` before calling.
           createQueryBuilder: transactionQueryBuilder,
+          query: jest.fn().mockResolvedValue([{ blocked: false }]),
         }),
       ),
       createQueryBuilder: jest.fn(invoiceQueryBuilder),
@@ -757,6 +758,17 @@ describe('InvoicesService', () => {
       });
 
       await expect(service.voidInvoice('invoice-1')).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('refuses to void an invoice closed without a charge', async () => {
+      mockInvoiceRepo.findOne.mockResolvedValue({
+        id: 'invoice-1',
+        organization_id: orgId,
+        total_amount: '0.00',
+        status: INVOICE_STATUS.CLOSED_NO_CHARGE,
+      });
+      await expect(service.voidInvoice('invoice-1')).rejects.toThrow('A closed no-charge invoice cannot be voided');
+      expect(mockInvoiceRepo.update).not.toHaveBeenCalled();
     });
 
     it('is idempotent-hostile on purpose: voiding twice is an error, not a silent no-op', async () => {

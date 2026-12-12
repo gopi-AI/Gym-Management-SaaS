@@ -7,12 +7,16 @@ import {
   ConflictException,
   Optional,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { Invoice } from '../entities/invoice.entity';
 import { Payment } from '../entities/payment.entity';
 import { PaymentMethod } from '../entities/payment-method.entity';
+import { RenewalReconciliationObservation } from '../entities/renewal-reconciliation-observation.entity';
+import { Membership } from '../../memberships/entities/membership.entity';
+import { MembershipHistory } from '../../memberships/entities/membership-history.entity';
 import { CreatePaymentDto } from '../dto/create-payment.dto';
 import { QueryPaymentDto } from '../dto/query-payment.dto';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
@@ -88,6 +92,7 @@ export class PaymentsService {
     private readonly paymentMethodsService: PaymentMethodsService,
     @Optional() @Inject(PAYMENT_GATEWAY) _gateway?: PaymentGatewayPort,
     @Optional() private readonly dispatcher?: ProviderDispatchService,
+    @Optional() private readonly config?: ConfigService,
   ) {}
 
   /** Authorized organization, mirroring InvoicesService.resolveAuthorizedOrg. */
@@ -698,6 +703,7 @@ export class PaymentsService {
       if (PAYABLE_INVOICE_STATUSES.includes(invoice.status)) {
         await this.applySuccessfulPaymentToInvoice(manager, invoice, organizationId, 'gateway');
       }
+      await this.recordSettlementAfterCancellation(manager, invoice, payment);
 
       const payload: PaymentSucceededPayloadShape = {
         paymentId: payment.id,
@@ -748,6 +754,35 @@ export class PaymentsService {
     }
     return exhausted ? { status: payment.status, retryCount, exhausted } :
       { status: payment.status, retryCount, exhausted, rescheduled: true };
+  }
+
+  private async recordSettlementAfterCancellation(manager: EntityManager, invoice: Invoice, payment: Payment) {
+    if (!invoice.membership_id) return;
+    // Cancellation serializes against this settlement on the invoice row. A
+    // plain read here sees the winning transition without taking the membership
+    // lock in reverse order.
+    const organizationId = payment.organization_id;
+    const membership = await manager.getRepository(Membership).findOneBy({
+      id: invoice.membership_id, organization_id: organizationId, member_id: payment.member_id,
+    });
+    if (membership?.status !== 'cancelled') return;
+
+    const cancellation = await manager.getRepository(MembershipHistory).findOne({
+      where: { membership_id: membership.id, organization_id: organizationId, transition: 'cancel' },
+      order: { occurred_at: 'DESC', id: 'DESC' },
+    });
+    await manager.getRepository(RenewalReconciliationObservation).createQueryBuilder()
+      .insert()
+      .values({
+        organization_id: organizationId,
+        payment_id: payment.id,
+        invoice_id: invoice.id,
+        membership_id: membership.id,
+        cancellation_history_id: cancellation?.id ?? null,
+        recipient: this.config?.get<string>('WP04E_FINANCE_OPERATIONS_RECIPIENT')?.trim() || 'finance_operations',
+      })
+      .orIgnore()
+      .execute();
   }
 
   private async conflictingHistoricalSuccess(manager: EntityManager, invoice: Invoice, payment: Payment) {

@@ -121,6 +121,8 @@ describe('MembershipsService', () => {
       orderBy: jest.fn().mockReturnThis(),
       addOrderBy: jest.fn().mockReturnThis(),
       getOne: jest.fn().mockResolvedValue(null),
+      getMany: jest.fn().mockResolvedValue([]),
+      setLock: jest.fn().mockReturnThis(),
     };
     mockInvoiceRepo = {
       createQueryBuilder: jest.fn(() => mockInvoiceRenewalQuery),
@@ -144,6 +146,7 @@ describe('MembershipsService', () => {
     mockHistoryRepo = {
       findAndCount: jest.fn(),
       findOne: jest.fn(),
+      findOneBy: jest.fn().mockResolvedValue(null),
       create: jest.fn().mockImplementation((dto) => dto),
       save: jest.fn().mockResolvedValue({}),
       update: jest.fn(),
@@ -381,7 +384,7 @@ describe('MembershipsService', () => {
       prepareRenewal('failed');
       const result = await service.renew(dueMembership.id);
 
-      expect(result.payment.status).toBe('failed');
+      expect(result.payment?.status).toBe('failed');
       expect(mockMembershipRepo.update).not.toHaveBeenCalled();
       expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
     });
@@ -435,7 +438,7 @@ describe('MembershipsService', () => {
 
       expect(mockMembershipRepo.update).not.toHaveBeenCalled();
       expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
-      expect(result.payment.status).toBe('succeeded');
+      expect(result.payment?.status).toBe('succeeded');
     });
   });
 

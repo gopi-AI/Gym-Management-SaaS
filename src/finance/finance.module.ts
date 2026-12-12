@@ -12,6 +12,7 @@ import { Payment } from './entities/payment.entity';
 import { PaymentProviderOperation } from './entities/payment-provider-operation.entity';
 import { PaymentDispatchAttempt } from './entities/payment-dispatch-attempt.entity';
 import { PaymentProviderObservation } from './entities/payment-provider-observation.entity';
+import { RenewalReconciliationObservation } from './entities/renewal-reconciliation-observation.entity';
 import { ProviderInvariantDetectorService } from './services/provider-invariant-detector.service';
 import { ProviderDispatchService } from './services/provider-dispatch.service';
 import { ProviderRestoreAdmissionService } from './services/provider-restore-admission.service';
@@ -69,6 +70,7 @@ import { PaymentMethodsController } from './controllers/payment-methods.controll
       PaymentProviderOperation,
       PaymentDispatchAttempt,
       PaymentProviderObservation,
+      RenewalReconciliationObservation,
       InvoiceNumberCounter,
       TaxRate,
       TaxLine,

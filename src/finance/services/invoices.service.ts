@@ -84,6 +84,11 @@ export interface MembershipSaleInvoiceInput {
   manager: EntityManager;
 }
 
+function appliedMembershipDiscount(price: money.Money, type: string, amount: money.Money): money.Money {
+  const raw = type === 'percentage' ? price.times(amount).dividedBy(money.hundred()) : amount;
+  return money.round2(money.minimum(price, raw));
+}
+
 /** An invoice together with its lines, its applied tax and its derived payment balance. */
 export interface InvoiceWithDetail {
   invoice: Invoice;
@@ -627,14 +632,9 @@ export class InvoicesService {
     // 50% record an applied discount of 0.02 against a net of 0.02 — one cent
     // more than the pre-discount price.
     const price = money.parseMoney(input.amount, 'membership price');
-    let applied = money.parseMoney(0);
-    if (input.discount) {
-      const raw = input.discount.discount_type === 'percentage'
-        ? price.times(money.parseMoney(input.discount.amount, 'discount')).dividedBy(money.hundred())
-        : money.parseMoney(input.discount.amount, 'discount');
-      // Clamped to the price before rounding, preserving fixed-discount clamping.
-      applied = money.round2(money.minimum(price, raw));
-    }
+    const applied = input.discount
+      ? appliedMembershipDiscount(price, input.discount.discount_type, money.parseMoney(input.discount.amount, 'discount'))
+      : money.zero();
     const netAmount = money.canonical(money.subtract(price, applied));
     return this.persistInvoice(input.manager, {
       organizationId: input.organizationId,
@@ -654,6 +654,27 @@ export class InvoicesService {
       causationId: input.membershipId,
       discount: input.discount ? { ...input.discount, applied_amount: money.canonical(applied) } : undefined,
     });
+  }
+
+  /** Close a fully discounted renewal under the caller's invoice and membership locks. */
+  async closeNoChargeRenewal(manager: EntityManager, invoice: Invoice, priceAtSignup: string): Promise<void> {
+    const scope = { organization_id: invoice.organization_id, invoice_id: invoice.id };
+    const snapshot = await manager.getRepository(InvoiceDiscount).findOneBy(scope);
+    const price = money.parseMoney(priceAtSignup, 'membership price');
+    const amount = snapshot ? money.parseMoney(snapshot.amount, 'discount') : money.zero();
+    const validTerms = snapshot && amount.greaterThan(0) &&
+      (snapshot.discount_type === 'fixed' || (snapshot.discount_type === 'percentage' && amount.lessThanOrEqualTo(100)));
+    if (!validTerms || !money.parseMoney(invoice.total_amount, 'invoice total').isZero() ||
+        !money.parseMoney(snapshot.applied_amount, 'applied discount').equals(price) ||
+        !appliedMembershipDiscount(price, snapshot.discount_type, amount).equals(price) ||
+        invoice.paid_at || !await InvoicesService.isEligibleForAutomaticCollection(manager, invoice) ||
+        await manager.getRepository(Payment).existsBy(scope)) {
+      throw new ConflictException('Invoice is ineligible for no-charge renewal');
+    }
+    await manager.getRepository(Invoice).update(
+      { id: invoice.id, organization_id: invoice.organization_id },
+      { status: INVOICE_STATUS.CLOSED_NO_CHARGE },
+    );
   }
 
   /**
@@ -685,6 +706,9 @@ export class InvoicesService {
 
       if (invoice.status === INVOICE_STATUS.VOID) {
         throw new BadRequestException('Invoice is already void');
+      }
+      if (invoice.status === INVOICE_STATUS.CLOSED_NO_CHARGE) {
+        throw new BadRequestException('A closed no-charge invoice cannot be voided');
       }
       if (invoice.status === INVOICE_STATUS.PAID) {
         throw new BadRequestException(
