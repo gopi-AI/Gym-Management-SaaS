@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   BadRequestException,
   ForbiddenException,
@@ -20,7 +21,7 @@ import {
   toMoney,
   toMoneyInput,
 } from '../finance.constants';
-import { canonical, greaterThan, lessThanOrEqual, parseMoney, subtract, zero } from '../money';
+import { canonical, greaterThan, maximum, minimum, MoneyIntegrityError, parseMoney, subtract, zero } from '../money';
 
 /**
  * Structural mirror of `CreditNoteIssuedPayload` in
@@ -58,11 +59,13 @@ interface CreditNoteIssuedPayloadShape extends Record<string, unknown> {
  * `FINANCE_TAX_LINES` is **never written to and never changed** by a credit note.
  * It is the immutable audit record of the tax applied to each invoice line.
  * Instead the credit note stores its own `net_amount` / `tax_amount` /
- * `gross_amount`, computed at creation time from the invoice's own applied tax
- * ratio — see `splitCredit`.
+ * `gross_amount`, targeting the invoice's own applied tax ratio cumulatively
+ * within the net and tax balances still available on that invoice.
  */
 @Injectable()
 export class CreditNotesService {
+  private readonly logger = new Logger(CreditNotesService.name);
+
   constructor(
     @InjectRepository(CreditNote)
     private readonly creditNoteRepository: Repository<CreditNote>,
@@ -87,20 +90,23 @@ export class CreditNotesService {
    * still stand. A `voided` credit note no longer reduces the balance, so it must
    * not consume any of the creditable amount either.
    */
-  private static async creditedTotal(
+  private static async creditedBalances(
     manager: EntityManager,
     organizationId: string,
     invoiceId: string,
-  ): Promise<string> {
-    const row: { credited: string } | undefined = await manager
+  ): Promise<{ gross: string; net: string; tax: string }> {
+    const balances = await manager
       .getRepository(CreditNote)
       .createQueryBuilder('creditNote')
-      .select('COALESCE(SUM(creditNote.gross_amount), 0)', 'credited')
+      .select('COALESCE(SUM(creditNote.gross_amount), 0)', 'gross')
+      .addSelect('COALESCE(SUM(creditNote.net_amount), 0)', 'net')
+      .addSelect('COALESCE(SUM(creditNote.tax_amount), 0)', 'tax')
       .where('creditNote.organization_id = :organizationId', { organizationId })
       .andWhere('creditNote.invoice_id = :invoiceId', { invoiceId })
       .andWhere('creditNote.status = :status', { status: CREDIT_NOTE_STATUS.ISSUED })
-      .getRawOne();
-    return toMoney(row?.credited ?? 0);
+      .getRawOne<{ gross: string; net: string; tax: string }>();
+    if (!balances) throw new MoneyIntegrityError('Issued credit totals unavailable');
+    return balances;
   }
 
   /**
@@ -150,9 +156,9 @@ export class CreditNotesService {
    * One transaction on a row-locked invoice:
    *   1. load the invoice scoped to the authorized org, `FOR UPDATE`;
    *   2. reject a voided invoice — it owes nothing, so there is nothing to credit;
-   *   3. recompute the already-credited total from the credit notes table;
+   *   3. recompute the issued net, tax and gross balances under the invoice lock;
    *   4. reject anything exceeding the un-credited balance;
-   *   5. derive the net/tax split from the invoice's own applied ratio;
+   *   5. bound the cumulative pro-rata target by the remaining net and tax;
    *   6. insert the credit note as `issued`;
    *   7. enqueue `CreditNoteIssued.v1` on the same transaction.
    *
@@ -162,8 +168,11 @@ export class CreditNotesService {
   async create(invoiceId: string, dto: CreateCreditNoteDto): Promise<CreditNote> {
     const organizationId = await this.resolveAuthorizedOrg();
     const amount = toMoneyInput(dto.amount);
+    const grossCredit = parseMoney(amount, 'credit amount');
+    if (grossCredit.lte(0)) throw new BadRequestException('Credit amount must be positive');
 
-    return this.dataSource.transaction(async (manager) => {
+    // A queued writer reads issued notes after acquiring the invoice lock.
+    return this.dataSource.transaction('READ COMMITTED', async (manager) => {
       const invoice = await this.invoicesService.loadInvoiceForUpdate(
         manager,
         invoiceId,
@@ -176,30 +185,49 @@ export class CreditNotesService {
         throw new BadRequestException('A voided invoice cannot be credited');
       }
 
-      const alreadyCredited = await CreditNotesService.creditedTotal(
+      const credited = await CreditNotesService.creditedBalances(
         manager,
         organizationId,
         invoiceId,
       );
-      const creditable = canonical(subtract(
-        parseMoney(invoice.total_amount, 'invoice total'),
-        parseMoney(alreadyCredited, 'credited total'),
-      ));
+      const invoiceGross = parseMoney(invoice.total_amount, 'invoice total');
+      const invoiceTax = parseMoney(invoice.tax_amount, 'invoice tax');
+      const invoiceNet = parseMoney(invoice.subtotal, 'invoice subtotal');
+      const creditedGross = parseMoney(credited.gross, 'credited gross');
+      const creditedNet = parseMoney(credited.net, 'credited net');
+      const creditedTax = parseMoney(credited.tax, 'credited tax');
+      const remainingGross = invoiceGross.minus(creditedGross);
+      const remainingTax = invoiceTax.minus(creditedTax);
+      const remainingNet = invoiceNet.minus(creditedNet);
 
-      if (lessThanOrEqual(parseMoney(creditable, 'creditable'), zero())) {
+      if (creditedGross.isZero() && creditedNet.isZero() && creditedTax.isZero() && invoiceGross.lte(0)) {
         throw new BadRequestException('Invoice has already been fully credited');
       }
-      if (greaterThan(parseMoney(amount, 'credit amount'), parseMoney(creditable, 'creditable'))) {
+      if (!invoiceNet.plus(invoiceTax).eq(invoiceGross) || creditedNet.lt(0) || creditedTax.lt(0) ||
+          !creditedNet.plus(creditedTax).eq(creditedGross) ||
+          remainingGross.lt(0) || remainingNet.lt(0) || remainingTax.lt(0)) {
+        this.logger.error({ code: 'credit_note_reconciliation_required', organizationId, invoiceId: invoice.id });
+        throw new MoneyIntegrityError('Invoice credit balances require reconciliation');
+      }
+      if (remainingGross.isZero()) {
+        throw new BadRequestException('Invoice has already been fully credited');
+      }
+      if (greaterThan(grossCredit, remainingGross)) {
         throw new BadRequestException(
-          `Credit amount ${amount} exceeds the un-credited balance ${creditable}`,
+          `Credit amount ${amount} exceeds the un-credited balance ${canonical(remainingGross)}`,
         );
       }
 
-      const { net, tax } = CreditNotesService.splitCredit(
-        amount,
+      const cumulativeTarget = CreditNotesService.splitCredit(
+        canonical(creditedGross.plus(grossCredit)),
         invoice.tax_amount,
         invoice.total_amount,
       );
+      const desiredTax = parseMoney(cumulativeTarget.tax, 'cumulative credit tax').minus(creditedTax);
+      // Both bounds coincide on the final credit, including after historical rounding.
+      const minimumTax = maximum(zero(), grossCredit.minus(remainingNet));
+      const maximumTax = minimum(grossCredit, remainingTax);
+      const tax = minimum(maximum(minimumTax, desiredTax), maximumTax);
       const issuedDate = dto.issued_date ? new Date(dto.issued_date) : new Date();
       const repository = manager.getRepository(CreditNote);
 
@@ -208,8 +236,8 @@ export class CreditNotesService {
           organization_id: organizationId,
           invoice_id: invoice.id,
           reason: dto.reason,
-          net_amount: net,
-          tax_amount: tax,
+          net_amount: canonical(grossCredit.minus(tax)),
+          tax_amount: canonical(tax),
           // net + tax by construction, so the stored gross is exactly what the
           // invoice's outstanding balance is reduced by.
           gross_amount: amount,

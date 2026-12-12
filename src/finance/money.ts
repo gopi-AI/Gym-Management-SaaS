@@ -127,6 +127,7 @@ export const lessThanOrEqual = (a: Money, b: Money): boolean => a.lessThanOrEqua
 export const lessThan = (a: Money, b: Money): boolean => a.lessThan(b);
 export const greaterThan = (a: Money, b: Money): boolean => a.greaterThan(b);
 export const minimum = (a: Money, b: Money): Money => D.min(a, b);
+export const maximum = (a: Money, b: Money): Money => D.max(a, b);
 export const hundred = (): Money => new D(HUNDRED);
 export const zero = (): Money => new D(0);
 

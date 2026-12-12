@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
@@ -23,6 +24,8 @@ import {
   toMoneyInput,
 } from '../finance.constants';
 import { canonical, greaterThan, lessThanOrEqual, parseMoney, subtract, zero } from '../money';
+
+const REFUND_KEY_INDEX = 'UQ_finance_refunds_org_idempotency';
 
 /**
  * Structural mirror of `RefundIssuedPayload` in
@@ -73,15 +76,8 @@ interface RefundIssuedPayloadShape extends Record<string, unknown> {
  * webhook to report. P3-03's gateway-initiated path adds the transition back;
  * `pending` remains in the value set and the schema for it.
  *
- * ## Known gap: no idempotency key
- *
- * A refund carries no idempotency key, unlike `Payment`. The invariant above is
- * therefore the ONLY protection: a duplicate submission that still fits under the
- * payment's remaining balance is recorded as two legitimate refunds, because
- * nothing distinguishes it from a member genuinely being refunded twice. Accepted
- * for P3-02, where each refund is a deliberate act by a person at a desk, and
- * tracked in `docs/phase3-scoping-plan.md` §3's dependency list as work **P3-03**
- * must close — automated retries make a duplicate indistinguishable from a retry.
+ * A supplied idempotency key is unique within the organization. A replay must
+ * match the recorded payment, amount, reason and any supplied refund date.
  */
 @Injectable()
 export class RefundsService {
@@ -124,6 +120,19 @@ export class RefundsService {
     return toMoney(row?.refunded ?? 0);
   }
 
+  private matchingReplay(refund: Refund, request: {
+    paymentId: string; amount: string; reason: string; refundDate?: Date;
+  }): Refund {
+    // An omitted date uses the first successful write's timestamp. A supplied
+    // date must match the stored instant, regardless of its original offset.
+    if (refund.payment_id !== request.paymentId || refund.amount !== request.amount ||
+        refund.reason !== request.reason || refund.status !== REFUND_STATUS.SUCCEEDED ||
+        (request.refundDate && refund.refund_date.getTime() !== request.refundDate.getTime())) {
+      throw new ConflictException('Refund idempotency key belongs to a different request');
+    }
+    return refund;
+  }
+
   /**
    * Issue a refund against a payment (`POST /v1/payments/{id}/refunds`).
    *
@@ -143,15 +152,20 @@ export class RefundsService {
     const organizationId = await this.resolveAuthorizedOrg();
     const amount = toMoneyInput(dto.amount);
     const idempotencyKey = dto.idempotency_key?.trim() || `refund:${paymentId}:${randomUUID()}`;
+    const refundDate = dto.refund_date ? new Date(dto.refund_date) : undefined;
+    if (refundDate && !Number.isFinite(refundDate.getTime())) throw new BadRequestException('Invalid refund date');
+    const request = { paymentId, amount, reason: dto.reason, refundDate };
+    const keyScope = { organization_id: organizationId, idempotency_key: idempotencyKey };
 
-    return this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction('READ COMMITTED', async (manager) => {
       const payment = await manager.getRepository(Payment).findOne({
         where: { id: paymentId, organization_id: organizationId },
         lock: { mode: 'pessimistic_write' },
       });
       if (!payment) throw new NotFoundException('Payment not found');
-      const existing = await manager.getRepository(Refund).findOne({ where: { organization_id: organizationId, idempotency_key: idempotencyKey } });
-      if (existing) return existing;
+      const repository = manager.getRepository(Refund);
+      const existing = await repository.findOne({ where: keyScope });
+      if (existing) return this.matchingReplay(existing, request);
 
       if (payment.status !== PAYMENT_STATUS.SUCCEEDED) {
         throw new BadRequestException(
@@ -181,26 +195,28 @@ export class RefundsService {
         );
       }
 
-      const refundDate = dto.refund_date ? new Date(dto.refund_date) : new Date();
-      const repository = manager.getRepository(Refund);
-
       let refund: Refund;
       try {
-        refund = await repository.save(
-          repository.create({
-          organization_id: organizationId,
-          payment_id: payment.id,
-          reason: dto.reason,
-          amount,
-          refund_date: refundDate,
-          status: REFUND_STATUS.SUCCEEDED,
-            idempotency_key: idempotencyKey,
-          }),
-        );
+        // TypeORM opens a savepoint on this active manager. A conflict can be
+        // recovered after rolling back the insert while retaining the payment lock.
+        refund = await manager.transaction(async (insertion) => {
+          const refunds = insertion.getRepository(Refund);
+          return refunds.save(refunds.create({
+            ...keyScope,
+            payment_id: payment.id,
+            reason: dto.reason,
+            amount,
+            refund_date: refundDate ?? new Date(),
+            status: REFUND_STATUS.SUCCEEDED,
+          }));
+        });
       } catch (error) {
-        if (!isUniqueViolation(error)) throw error;
-        const replay = await repository.findOne({ where: { organization_id: organizationId, idempotency_key: idempotencyKey } });
-        if (replay) return replay;
+        const failure = error as { constraint?: string; driverError?: { constraint?: string } };
+        if (!isUniqueViolation(error) || (failure.driverError?.constraint ?? failure.constraint) !== REFUND_KEY_INDEX) {
+          throw error;
+        }
+        const replay = await repository.findOne({ where: keyScope });
+        if (replay) return this.matchingReplay(replay, request);
         throw error;
       }
 
