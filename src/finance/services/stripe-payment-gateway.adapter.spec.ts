@@ -24,7 +24,9 @@ describe('StripePaymentGatewayAdapter', () => {
   }
 
   function adapter() {
-    const instance = new StripePaymentGatewayAdapter({ get: jest.fn().mockReturnValue('sk_test_key') } as any);
+    const instance = new StripePaymentGatewayAdapter({ get: jest.fn((name) => ({
+      STRIPE_SECRET_KEY: 'sk_test_key', STRIPE_ACCOUNT_ID: 'acct_fixture', STRIPE_ENVIRONMENT: 'test',
+    } as Record<string, string>)[name]) } as any);
     const stripe = {
       paymentIntents: { create: jest.fn().mockResolvedValue({ id: 'pi_1', status: 'succeeded' }) },
       refunds: { create: jest.fn().mockResolvedValue({ id: 're_1', status: 'succeeded' }) },
@@ -111,7 +113,9 @@ describe('StripePaymentGatewayAdapter — local refusals make no provider reques
   } as any;
 
   function adapter() {
-    const instance = new StripePaymentGatewayAdapter({ get: jest.fn().mockReturnValue('sk_test_key') } as any);
+    const instance = new StripePaymentGatewayAdapter({ get: jest.fn((name) => ({
+      STRIPE_SECRET_KEY: 'sk_test_key', STRIPE_ACCOUNT_ID: 'acct_fixture', STRIPE_ENVIRONMENT: 'test',
+    } as Record<string, string>)[name]) } as any);
     const stripe = {
       paymentIntents: { create: jest.fn().mockResolvedValue({ id: 'pi_1', status: 'succeeded' }) },
       refunds: { create: jest.fn().mockResolvedValue({ id: 're_1', status: 'succeeded' }) },

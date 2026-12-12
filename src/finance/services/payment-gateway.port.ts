@@ -2,6 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { Payment } from '../entities/payment.entity';
 import { Refund } from '../entities/refund.entity';
 import { PaymentMethod } from '../entities/payment-method.entity';
+import type { ProviderEvidence, ProviderOutcomeClass } from '../provider-identity';
+
+export interface ProviderTransmission {
+  readonly number: number;
+  readonly response?: ProviderEvidence;
+}
 
 /**
  * Outcome of a single gateway charge attempt.
@@ -12,6 +18,9 @@ import { PaymentMethod } from '../entities/payment-method.entity';
  */
 export interface PaymentAttemptOutcome {
   succeeded: boolean;
+  readonly classification?: ProviderOutcomeClass;
+  readonly evidence?: ProviderEvidence;
+  readonly transmissions?: readonly ProviderTransmission[];
   /** Provider reference, stored on the payment when the attempt succeeds. */
   transactionId?: string;
   /** Human-readable failure reason (PaymentFailed.failureReason). */

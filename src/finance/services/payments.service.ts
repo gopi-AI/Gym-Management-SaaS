@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -17,9 +18,10 @@ import { QueryPaymentDto } from '../dto/query-payment.dto';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
 import { InvoicesService } from './invoices.service';
-import { PaymentAttemptOutcome } from './payment-gateway.port';
-import { Inject } from '@nestjs/common';
-import { PAYMENT_GATEWAY, PaymentGatewayPort } from './payment-gateway.port';
+import { PAYMENT_GATEWAY, PaymentAttemptOutcome, PaymentGatewayPort } from './payment-gateway.port';
+import { BLOCKED_PREPARED_PAYMENT, ProviderDispatchService, WebhookDisposition } from './provider-dispatch.service';
+import { buildProviderRequestIdentity, ProviderEvidence } from '../provider-identity';
+import { isProviderRequestRefusal } from '../provider-money';
 import { PaymentMethodsService } from './payment-methods.service';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
 import {
@@ -84,9 +86,8 @@ export class PaymentsService {
     private readonly invoicesService: InvoicesService,
     @Optional()
     private readonly paymentMethodsService: PaymentMethodsService,
-    @Optional()
-    @Inject(PAYMENT_GATEWAY)
-    private readonly paymentGateway: PaymentGatewayPort,
+    @Optional() @Inject(PAYMENT_GATEWAY) _gateway?: PaymentGatewayPort,
+    @Optional() private readonly dispatcher?: ProviderDispatchService,
   ) {}
 
   /** Authorized organization, mirroring InvoicesService.resolveAuthorizedOrg. */
@@ -174,6 +175,8 @@ export class PaymentsService {
           // still answer its own replay.
           if (existing) return this.resolveReplay(existing, facts);
         }
+
+        await InvoicesService.assertNoUnresolvedProviderIntent(manager, invoice);
 
         if (!PAYABLE_INVOICE_STATUSES.includes(invoice.status)) {
           throw new BadRequestException(
@@ -456,8 +459,11 @@ export class PaymentsService {
    * never substituted with the organization currency, a branch currency or a
    * provider default.
    */
-  private async resolveAuthoritativePaymentCurrency(payment: Payment): Promise<string | null> {
-    const row: { currency: string | null } | undefined = await this.dataSource
+  private async resolveAuthoritativePaymentCurrency(
+    payment: Payment,
+    source: DataSource | EntityManager = this.dataSource,
+  ): Promise<string | null> {
+    const row: { currency: string | null } | undefined = await source
       .createQueryBuilder()
       .select('invoice.currency', 'currency')
       .from('FINANCE_INVOICES', 'invoice')
@@ -487,56 +493,82 @@ export class PaymentsService {
     if (!savedPaymentMethod) {
       throw new BadRequestException('NO_SAVED_PAYMENT_METHOD');
     }
-    const gateway = this.paymentGateway ?? new (require('./payment-gateway.port').UnavailablePaymentGateway)();
-    // WP-04C2-P4: the currency is the transaction's, resolved here and made
-    // explicit in the request; the adapter refuses if it cannot be established.
-    const currency = await this.resolveAuthoritativePaymentCurrency(payment);
-    const outcome = await gateway.charge({ payment, currency, paymentMethod: savedPaymentMethod });
-    await this.applyRetryOutcome(payment.id, outcome, { maxAttempts: 1 });
+    await this.dispatchPayment(payment, savedPaymentMethod, new Date(), true);
     return this.paymentRepository.findOneOrFail({ where: { id, organization_id: organizationId } });
   }
 
-  /**
-   * WORKER-ONLY gateway attempt for a payment already selected from a globally
-   * scanned batch. The saved method lookup is pinned to the payment's own
-   * organization, and the transition still goes through applyGatewayOutcome().
-   */
+  /** Called inside the same transaction that creates a new ordinary renewal. */
+  async prepareRenewalPayment(manager: EntityManager, payment: Payment): Promise<Payment> {
+    if (payment.status !== PAYMENT_STATUS.PENDING || payment.operation_kind !== PAYMENT_OPERATION_KIND.RENEWAL) {
+      throw new ConflictException('An automatic renewal payment must start pending');
+    }
+    const invoice = await this.invoicesService.loadInvoiceForUpdate(manager, payment.invoice_id, payment.organization_id);
+    if (invoice.member_id !== payment.member_id || invoice.total_amount !== payment.amount ||
+        !await InvoicesService.isEligibleForAutomaticCollection(manager, invoice)) {
+      throw new ConflictException('Renewal deferred: invoice is ineligible for automatic collection');
+    }
+    const namespace = this.dispatcher?.namespace();
+    if (!namespace || !this.dispatcher) throw new ConflictException('Renewal deferred: provider namespace unavailable');
+    const paymentMethod = await manager.getRepository(PaymentMethod).findOneBy({
+      organization_id: payment.organization_id, member_id: payment.member_id, is_default: true,
+    });
+    if (!paymentMethod) throw new ConflictException('Renewal deferred: no eligible default payment method');
+    // The invoice currency is hidden from the public projection. The caller's
+    // manager can read the persisted snapshot even for a newly inserted invoice.
+    const currency = await this.resolveAuthoritativePaymentCurrency(payment, manager);
+    payment.id = randomUUID();
+    let request;
+    try {
+      request = buildProviderRequestIdentity(namespace, { payment, currency, paymentMethod });
+    } catch (error) {
+      if (!isProviderRequestRefusal(error)) throw error;
+      throw new ConflictException('Renewal deferred: invoice amount or currency is not provider eligible', { cause: error });
+    }
+    if (!request) throw new ConflictException('Renewal deferred: no eligible default payment method');
+    const saved = await manager.getRepository(Payment).save(payment);
+    await this.dispatcher.prepare(manager, saved, request);
+    return saved;
+  }
+
+  /** WORKER-ONLY. Select a method in the payment tenant and use the same dispatch capability. */
   async attemptWithSavedMethod(
     payment: Payment,
     now: Date = new Date(),
-    maxAttempts: number = PAYMENT_RETRY_DEFAULTS.MAX_ATTEMPTS,
-  ): Promise<{ status: string; retryCount: number; exhausted: boolean }> {
+    _maxAttempts?: number,
+  ): Promise<{ status: string; retryCount: number; exhausted: boolean; rescheduled?: boolean; applied?: boolean }> {
     const current = await this.paymentRepository.findOne({
       where: { id: payment.id, organization_id: payment.organization_id },
     });
-    if (!current || current.status !== PAYMENT_STATUS.PENDING) {
-      return { status: current?.status ?? PAYMENT_STATUS.FAILED, retryCount: current?.retry_count ?? 0, exhausted: false };
+    const unchanged = {
+      status: current?.status ?? PAYMENT_STATUS.FAILED,
+      retryCount: current?.retry_count ?? 0,
+      exhausted: false,
+    };
+    if (!current || current.status !== PAYMENT_STATUS.PENDING ||
+        !isChargeableOperationKind(current.operation_kind) || (current.next_retry_at && current.next_retry_at > now)) {
+      return unchanged;
     }
-    if (!this.paymentGateway?.isConfigured) {
-      return { status: current.status, retryCount: current.retry_count, exhausted: false };
+    const method = await this.paymentMethodsService.getDefaultPaymentMethodForOrganization(current.member_id, current.organization_id);
+    if (!method) return unchanged;
+    const applied = await this.dispatchPayment(current, method, now);
+    return applied ? { ...applied, applied: true } : unchanged;
+  }
+
+  private async dispatchPayment(payment: Payment, paymentMethod: PaymentMethod, now: Date, refuseBlocked = false) {
+    if (!this.dispatcher) return undefined;
+    const currency = await this.resolveAuthoritativePaymentCurrency(payment);
+    try {
+      const request = { payment, currency, paymentMethod };
+      const settle = (manager: EntityManager, locked: Payment, generation: number,
+        outcome: PaymentAttemptOutcome, dispatched: boolean) =>
+        this.applyGatewayOutcome(manager, locked.id, outcome, { generation, now, dispatched, locked });
+      return await (refuseBlocked
+        ? this.dispatcher.dispatch(request, settle, { refuseBlocked })
+        : this.dispatcher.dispatch(request, settle));
+    } catch (error) {
+      if (!isProviderRequestRefusal(error)) throw error;
+      return undefined;
     }
-    if (current.last_attempt_at && current.next_retry_at && current.next_retry_at > now) {
-      return { status: current.status, retryCount: current.retry_count, exhausted: false };
-    }
-    const savedPaymentMethod = await this.paymentMethodsService.getDefaultPaymentMethodForOrganization(
-      current.member_id,
-      current.organization_id,
-    );
-    if (!savedPaymentMethod) {
-      return this.applyRetryOutcome(current.id, {
-        succeeded: false,
-        failureReason: 'No saved payment method is available for renewal',
-        failureCode: 'NO_SAVED_PAYMENT_METHOD',
-        gatewayStatus: 'not_attempted',
-      }, { maxAttempts, now });
-    }
-    const gateway = this.paymentGateway ?? new (require('./payment-gateway.port').UnavailablePaymentGateway)();
-    // WP-04C2-P4: same authoritative resolution on the worker path. `current` is
-    // the payment re-read from this payment's own organization, so the currency
-    // lookup is scoped by that organization and by nothing client-supplied.
-    const currency = await this.resolveAuthoritativePaymentCurrency(current);
-    const outcome = await gateway.charge({ payment: current, currency, paymentMethod: savedPaymentMethod });
-    return this.applyRetryOutcome(current.id, outcome, { maxAttempts, now });
   }
 
   /**
@@ -547,10 +579,24 @@ export class PaymentsService {
    * follows is scoped by the payment row's own `organization_id`.
    */
   async findDueRetries(now: Date, limit: number): Promise<Payment[]> {
+    const namespace = this.dispatcher?.namespace();
+    if (!namespace) return [];
     return this.paymentRepository
       .createQueryBuilder('payment')
       .where('payment.status = :status', { status: PAYMENT_STATUS.PENDING })
       .andWhere('(payment.next_retry_at IS NULL OR payment.next_retry_at <= :now)', { now })
+      .andWhere("payment.operation_kind <> 'manual' AND payment.interaction_evidence_version = 1")
+      .andWhere(`EXISTS (
+        SELECT 1 FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" b
+        JOIN "FINANCE_INVOICES" i ON i.id = payment.invoice_id AND i.organization_id = payment.organization_id
+        JOIN "FINANCE_PAYMENTS" p ON p.id = payment.id AND p.organization_id = payment.organization_id
+        WHERE b.payment_id = p.id AND b.organization_id = p.organization_id
+          AND b.state = 'prepared' AND (b.lease_expires_at IS NULL OR b.lease_expires_at < now())
+          AND c1b_binding_matches(b, p)
+          AND b.provider_account_id = :accountId AND b.provider_environment = :environment
+          AND (SELECT count(*) FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" all_b WHERE all_b.payment_id = p.id) = 1
+          AND NOT (${BLOCKED_PREPARED_PAYMENT})
+      )`, namespace)
       .orderBy('payment.next_retry_at', 'ASC', 'NULLS FIRST')
       .addOrderBy('payment.created_at', 'ASC')
       .limit(limit)
@@ -569,8 +615,8 @@ export class PaymentsService {
   async applyRetryOutcome(
     paymentId: string,
     outcome: PaymentAttemptOutcome,
-    options: { maxAttempts: number; now?: Date },
-  ): Promise<{ status: string; retryCount: number; exhausted: boolean }> {
+    options: { maxAttempts: number; now?: Date; organizationId: string },
+  ): Promise<{ status: string; retryCount: number; exhausted: boolean; rescheduled?: boolean }> {
     return this.dataSource.transaction(async (manager) =>
       this.applyGatewayOutcome(manager, paymentId, outcome, options),
     );
@@ -581,26 +627,65 @@ export class PaymentsService {
     manager: EntityManager,
     paymentId: string,
     outcome: PaymentAttemptOutcome,
-    options: { maxAttempts?: number; now?: Date } = {},
-  ): Promise<{ status: string; retryCount: number; exhausted: boolean }> {
+    options: { maxAttempts?: number; now?: Date; generation?: number; dispatched?: boolean;
+      locked?: Payment; invoice?: Invoice; organizationId?: string } = {},
+  ): Promise<{ status: string; retryCount: number; exhausted: boolean; rescheduled?: boolean }> {
     const now = options.now ?? new Date();
     const maxAttempts = options.maxAttempts ?? 1;
     const repository = manager.getRepository(Payment);
-    const payment = await repository.findOne({
-      where: { id: paymentId },
+    const scope = options.locked ?? (options.organizationId ? await repository.findOneBy({
+      id: paymentId, organization_id: options.organizationId,
+    }) : null);
+    if (!scope) throw new NotFoundException('Payment not found');
+    // Callers providing a locked payment already entered through its invoice.
+    const invoice = options.invoice ??
+      await this.invoicesService.loadInvoiceForUpdate(manager, scope.invoice_id, scope.organization_id);
+    const payment = options.locked ?? await repository.findOne({
+      where: { id: paymentId, organization_id: scope.organization_id },
       lock: { mode: 'pessimistic_write' },
     });
-    if (!payment) throw new NotFoundException('Payment not found');
+    if (!payment || payment.invoice_id !== invoice.id || payment.member_id !== invoice.member_id) {
+      throw new NotFoundException('Payment not found');
+    }
     if (payment.status !== PAYMENT_STATUS.PENDING) {
       return { status: payment.status, retryCount: payment.retry_count, exhausted: false };
     }
 
-    const retryCount = payment.retry_count + 1;
+    const participation = await this.dispatcher?.participation(manager, payment);
+    const current = { status: payment.status, retryCount: payment.retry_count, exhausted: false };
+    const guarded = participation?.population === 'P3';
+    if (!guarded && participation?.population !== 'P2') return current;
+    if (guarded && options.generation === undefined) return current;
+    if (!guarded && outcome.succeeded && await this.conflictingHistoricalSuccess(manager, invoice, payment)) {
+      throw new ConflictException('Provider success conflicts with committed invoice funding or an unresolved provider payment');
+    }
+    const classification = outcome.classification;
+    const terminal = classification === 'terminal_success' || classification === 'terminal_decline';
+    if (guarded && terminal) {
+      const operation = participation?.operation;
+      if (!operation || operation.ownership_generation !== options.generation ||
+          operation.state !== `observed_${classification}`) return current;
+      const [{ permitted }]: { permitted: boolean }[] = await manager.query(
+        'SELECT c1b_has_definitive_observation(b, $3) AS permitted FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" b WHERE b.id = $1 AND b.organization_id = $2',
+        [operation.id, payment.organization_id, classification],
+      );
+      if (!permitted) return current;
+      await manager.query("SELECT set_config('c1b.ownership_generation', $1, true)", [String(options.generation)]);
+    }
+
+    const counted = options.dispatched ?? !guarded;
+    const retryCount = payment.retry_count + (counted ? 1 : 0);
     const organizationId = payment.organization_id;
     payment.retry_count = retryCount;
-    payment.last_attempt_at = now;
+    if (counted) payment.last_attempt_at = now;
 
-    if (outcome.succeeded) {
+    if (guarded && !terminal) {
+      payment.next_retry_at = null;
+      await repository.save(payment);
+      return { status: payment.status, retryCount, exhausted: false };
+    }
+
+    if (guarded ? classification === 'terminal_success' : outcome.succeeded) {
       payment.status = PAYMENT_STATUS.SUCCEEDED;
       payment.next_retry_at = null;
       payment.last_failure_reason = null;
@@ -610,10 +695,7 @@ export class PaymentsService {
       payment.gateway_response = outcome.gatewayResponse ?? null;
       await repository.save(payment);
 
-      const invoice = await manager.getRepository(Invoice).findOne({
-        where: { id: payment.invoice_id, organization_id: organizationId },
-      });
-      if (invoice && PAYABLE_INVOICE_STATUSES.includes(invoice.status)) {
+      if (PAYABLE_INVOICE_STATUSES.includes(invoice.status)) {
         await this.applySuccessfulPaymentToInvoice(manager, invoice, organizationId, 'gateway');
       }
 
@@ -637,7 +719,7 @@ export class PaymentsService {
       return { status: payment.status, retryCount, exhausted: false };
     }
 
-    const exhausted = retryCount >= maxAttempts;
+    const exhausted = guarded || retryCount >= maxAttempts;
     const failureReason = outcome.failureReason ?? 'Payment attempt failed';
     payment.status = exhausted ? PAYMENT_STATUS.FAILED : PAYMENT_STATUS.PENDING;
     payment.last_failure_reason = failureReason;
@@ -664,7 +746,46 @@ export class PaymentsService {
         manager,
       );
     }
-    return { status: payment.status, retryCount, exhausted };
+    return exhausted ? { status: payment.status, retryCount, exhausted } :
+      { status: payment.status, retryCount, exhausted, rescheduled: true };
   }
 
+  private async conflictingHistoricalSuccess(manager: EntityManager, invoice: Invoice, payment: Payment) {
+    if (!PAYABLE_INVOICE_STATUSES.includes(invoice.status) ||
+        await InvoicesService.hasUnresolvedProviderIntent(manager, invoice, payment.id)) return true;
+    const payments = await this.invoicesService.paymentTotalsByInvoice(invoice.organization_id, [invoice.id], manager);
+    const credits = await this.invoicesService.creditNoteTotalsByInvoice(invoice.organization_id, [invoice.id], manager);
+    const outstanding = InvoicesService.outstanding(
+      invoice.total_amount, payments.get(invoice.id) ?? '0.00', credits.get(invoice.id) ?? '0.00',
+    );
+    return money.greaterThan(money.parseMoney(payment.amount, 'payment amount'), money.parseMoney(outstanding, 'outstanding'));
+  }
+
+  /** Resolve a signed webhook observation without allowing it to mint a binding or attempt. */
+  async applyWebhookOutcome(
+    manager: EntityManager, payment: Payment, outcome: PaymentAttemptOutcome, evidence: ProviderEvidence,
+  ): Promise<WebhookDisposition> {
+    const invoice = await this.invoicesService.loadInvoiceForUpdate(manager, payment.invoice_id, payment.organization_id);
+    const locked = await manager.getRepository(Payment).findOne({
+      where: { id: payment.id, organization_id: payment.organization_id }, lock: { mode: 'pessimistic_write' },
+    });
+    if (!locked || locked.invoice_id !== invoice.id || locked.member_id !== invoice.member_id) return 'unmatched';
+    const participation = await this.dispatcher?.participation(manager, locked);
+    if (participation?.population === 'P2') {
+      if (locked.status === PAYMENT_STATUS.PENDING && outcome.succeeded) {
+        if (outcome.classification !== 'terminal_success' || !evidence.objectId) return 'ambiguous';
+        if (await this.conflictingHistoricalSuccess(manager, invoice, locked)) return 'p2_success_financial_conflict';
+      }
+      await this.applyGatewayOutcome(manager, locked.id, outcome, { locked, invoice, dispatched: !outcome.succeeded });
+      return 'matched';
+    }
+    if (this.dispatcher && participation?.population === 'P3') {
+      if (outcome.classification === 'terminal_success' && locked.status === PAYMENT_STATUS.PENDING &&
+          !await InvoicesService.isEligibleForAutomaticCollection(manager, invoice, locked.id)) return 'ambiguous';
+      return this.dispatcher.observeWebhook(manager, locked, evidence, outcome.classification ?? 'nonterminal', outcome,
+        (unit, row, generation, observed, dispatched) =>
+          this.applyGatewayOutcome(unit, row.id, observed, { generation, locked: row, invoice, dispatched }));
+    }
+    return !participation || participation.population === 'P1' ? 'unmatched' : 'ambiguous';
+  }
 }

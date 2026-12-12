@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
 import { BadRequestException, ConflictException } from '@nestjs/common';
+import { ProviderDispatchService } from './provider-dispatch.service';
 import { PaymentsService } from './payments.service';
 import {
   PAYMENT_OPERATION_KIND,
@@ -30,6 +31,7 @@ import { PaymentMethodsService } from './payment-methods.service';
  * recomputed from the payments that exist rather than incremented.
  */
 describe('PaymentsService', () => {
+  let mockDispatcher: { dispatch: jest.Mock; participation: jest.Mock };
   let service: PaymentsService;
   let mockPaymentRepo: Record<string, jest.Mock>;
   let mockInvoiceRepo: Record<string, jest.Mock>;
@@ -81,6 +83,7 @@ describe('PaymentsService', () => {
     mockDataSource = {
       transaction: jest.fn().mockImplementation(async (cb: Function) =>
         cb({
+          query: jest.fn().mockResolvedValue([{ blocked: false }]),
           getRepository: jest.fn().mockImplementation((entity: unknown) => {
             if (entity === Payment) return mockPaymentRepo;
             if (entity === Invoice) return mockInvoiceRepo;
@@ -127,10 +130,19 @@ describe('PaymentsService', () => {
       }),
     };
     mockPaymentGateway = { charge: jest.fn().mockResolvedValue({ succeeded: true, transactionId: 'renewal-txn' }), isConfigured: true };
+    mockDispatcher = {
+      participation: jest.fn().mockResolvedValue({ population: 'P2' }),
+      dispatch: jest.fn(async (request, settle) => {
+        if (request.currency === null) return undefined;
+        const outcome = await mockPaymentGateway.charge(request);
+        return settle(mockDataSource.manager, request.payment, 1, outcome, true);
+      }),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentsService,
+        { provide: ProviderDispatchService, useValue: mockDispatcher },
         { provide: getRepositoryToken(Payment), useValue: mockPaymentRepo },
         { provide: getRepositoryToken(Invoice), useValue: mockInvoiceRepo },
         { provide: getDataSourceToken(), useValue: mockDataSource },
@@ -174,7 +186,7 @@ describe('PaymentsService', () => {
         retry_count: 0, next_retry_at: null,
       } as Payment;
       mockPaymentRepo.findOne.mockResolvedValue(pendingPayment);
-      const applySpy = jest.spyOn(service, 'applyRetryOutcome').mockResolvedValue({
+      const applySpy = jest.spyOn(service, 'applyGatewayOutcome').mockResolvedValue({
         status: PAYMENT_STATUS.SUCCEEDED, retryCount: 1, exhausted: false,
       });
       const now = new Date('2026-09-24T00:00:00.000Z');
@@ -207,9 +219,10 @@ describe('PaymentsService', () => {
         { invoiceId, organizationId: orgId },
       );
       expect(applySpy).toHaveBeenCalledWith(
+        mockDataSource.manager,
         pendingPayment.id,
         expect.objectContaining({ succeeded: true, transactionId: 'renewal-txn' }),
-        { maxAttempts: 1, now },
+        { generation: 1, now, dispatched: true, locked: pendingPayment },
       );
     });
 
@@ -226,7 +239,7 @@ describe('PaymentsService', () => {
         where: jest.fn().mockReturnThis(),
         getRawOne: jest.fn().mockResolvedValue({ currency: null }),
       }));
-      jest.spyOn(service, 'applyRetryOutcome').mockResolvedValue({
+      jest.spyOn(service, 'applyGatewayOutcome').mockResolvedValue({
         status: PAYMENT_STATUS.FAILED, retryCount: 1, exhausted: true,
       });
 
@@ -235,9 +248,10 @@ describe('PaymentsService', () => {
       // CUR-10: an unestablished historical denomination is reported as unknown
       // and refused by the adapter. `TENANCY_ORGANIZATIONS.currency` (mocked as
       // USD on the tenant context) is never used as a fallback.
-      expect(mockPaymentGateway.charge).toHaveBeenCalledWith(
-        expect.objectContaining({ currency: null }),
+      expect(mockDispatcher.dispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: null }), expect.any(Function),
       );
+      expect(mockPaymentGateway.charge).not.toHaveBeenCalled();
     });
   });
 

@@ -179,13 +179,27 @@ export class WebhookEventProcessor {
             `${who} carries no metadata.organizationId — applied against the payment row alone (payment ${paymentId})`,
           );
         }
-        await this.payments.applyGatewayOutcome(manager, paymentId, outcome);
-        if (payment) event.organization_id = payment.organization_id;
+        if (payment) {
+          const trustworthyObjectId = typeof object.id === 'string' && /^pi_[A-Za-z0-9]+$/.test(object.id);
+          const definitive = handler.succeeded && object.status === 'succeeded';
+          const disposition = await this.payments.applyWebhookOutcome(manager, payment, {
+            ...outcome,
+            classification: definitive ? 'terminal_success' : 'nonterminal',
+          }, {
+            ...(trustworthyObjectId ? { objectId: object.id } : {}),
+            ...(definitive ? { status: 'succeeded' } : {}),
+          });
+          event.organization_id = payment.organization_id;
+          event.error_message = disposition === 'matched' ? null : disposition;
+        } else {
+          event.error_message = 'unmatched';
+        }
       } else {
         // A handled type that cannot be applied: no reference at all, or a
         // reference that is not a UUID (see `referenceId`). Neither is a failure —
         // the event is recorded, consumes no retry, and stays unattributed.
         this.logger.log(`${who} names no usable payment reference (absent or not a UUID) — recorded with no state change`);
+        event.error_message = 'unmatched';
       }
 
       event.status = 'processed'; event.processed_at = new Date(); event.locked_at = null; await manager.getRepository(WebhookEvent).save(event);

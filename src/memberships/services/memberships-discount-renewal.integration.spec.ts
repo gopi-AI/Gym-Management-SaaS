@@ -36,6 +36,18 @@
  */
 import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { PaymentMethod } from '../../finance/entities/payment-method.entity';
+import { PaymentProviderOperation } from '../../finance/entities/payment-provider-operation.entity';
+import { PaymentMethodsService } from '../../finance/services/payment-methods.service';
+import { ProviderDispatchService } from '../../finance/services/provider-dispatch.service';
+import { StripePaymentGatewayAdapter } from '../../finance/services/stripe-payment-gateway.adapter';
+import { recordingHttpClient } from '../../finance/services/__fixtures__/recording-http-client';
+import { SyntheticProviderSupervisor } from '../../finance/services/__fixtures__/provider-crash-child';
+
 import { MembershipsService } from './memberships.service';
 import { Membership } from '../entities/membership.entity';
 import { MembershipPlan } from '../entities/membership-plan.entity';
@@ -111,6 +123,9 @@ const TIE_BREAK_RENEWAL_DATE = '2026-06-01';
 
 describeIntegration('MembershipsService renewal applies an active discount (real Postgres)', () => {
   let dataSource: DataSource;
+  let committed: DataSource;
+  let authorityDirectory: string;
+  const preparedInvoiceStatuses: string[] = [];
   let service: MembershipsService;
   let invoicesService: InvoicesService;
   let attemptWithSavedMethod: jest.Mock;
@@ -150,6 +165,7 @@ describeIntegration('MembershipsService renewal applies an active discount (real
       synchronize: false,
     });
     await dataSource.initialize();
+    committed = await new DataSource(dataSource.options).initialize();
   }, 30000);
 
   beforeAll(async () => {
@@ -266,16 +282,40 @@ describeIntegration('MembershipsService renewal applies an active discount (real
       taxRatesService,
     );
 
-    // A real gateway is out of scope: a successful charge is simulated by marking
-    // the created payment row succeeded, which is all `renewOne` re-reads for.
-    attemptWithSavedMethod = jest.fn(async (payment: Payment) => {
-      await dataSource.getRepository(Payment).update(
-        { id: payment.id },
-        { status: PAYMENT_STATUS.SUCCEEDED, retry_count: 1 },
-      );
-      return { status: PAYMENT_STATUS.SUCCEEDED, retryCount: 1, exhausted: false };
+    for (const memberId of [ids.member, ...Object.values(fixtureMembers)]) {
+      await dataSource.getRepository(PaymentMethod).insert({
+        organization_id: ids.organization, member_id: memberId, is_default: true,
+        stripe_customer_id: 'cus_discount_fixture', stripe_payment_method_id: 'pm_discount_fixture',
+      });
+    }
+    authorityDirectory = await mkdtemp(join(process.env.B1_OWNED_SCRATCH ?? tmpdir(), 'b1-discount-'));
+    const supervisor = await SyntheticProviderSupervisor.start(committed, authorityDirectory);
+    const config = new ConfigService({
+      STRIPE_ACCOUNT_ID: 'acct_discount_fixture', STRIPE_ENVIRONMENT: 'test', STRIPE_SECRET_KEY: 'sk_test_synthetic',
     });
-    const paymentsService = { attemptWithSavedMethod } as unknown as PaymentsService;
+    const transport = recordingHttpClient([1, 2, 3].map(number => ({
+      status: 200, headers: { 'request-id': `req_discount_${number}` },
+      body: { id: `pi_discount_${number}`, status: 'succeeded' },
+    })));
+    const gateway = new StripePaymentGatewayAdapter(config, transport.client);
+    const dispatch = new ProviderDispatchService(dataSource, config, gateway, supervisor.service());
+    const paymentsService = new PaymentsService(dataSource.getRepository(Payment), dataSource.getRepository(Invoice),
+      dataSource, tenantContext, outboxService, invoicesService,
+      new PaymentMethodsService(dataSource.getRepository(PaymentMethod), tenantContext, undefined as never), gateway, dispatch);
+    const attempt = paymentsService.attemptWithSavedMethod.bind(paymentsService);
+    attemptWithSavedMethod = jest.fn(async (...args: Parameters<PaymentsService['attemptWithSavedMethod']>) => {
+      const [payment] = args;
+      const invoice = await committed.getRepository(Invoice).findOneByOrFail({
+        id: payment.invoice_id, organization_id: payment.organization_id,
+      });
+      const binding = await committed.getRepository(PaymentProviderOperation).findOneByOrFail({
+        payment_id: payment.id, organization_id: payment.organization_id,
+      });
+      expect(binding.state).toBe('prepared');
+      preparedInvoiceStatuses.push(invoice.status);
+      return attempt(...args);
+    });
+    paymentsService.attemptWithSavedMethod = attemptWithSavedMethod;
 
     service = new MembershipsService(
       dataSource.getRepository(Membership),
@@ -298,7 +338,14 @@ describeIntegration('MembershipsService renewal applies an active discount (real
     await dataSource.getRepository(InvoiceDiscount).delete(org);
     await dataSource.getRepository(TaxLine).delete(org);
     await dataSource.getRepository(InvoiceItem).delete(org);
-    await dataSource.getRepository(Payment).delete(org);
+    await dataSource.transaction(async manager => {
+      await manager.query('SET CONSTRAINTS ALL DEFERRED');
+      await manager.getRepository(Payment).delete(org);
+      await manager.query('DELETE FROM "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS" WHERE organization_id = $1', [ids.organization]);
+      await manager.query('DELETE FROM "FINANCE_PAYMENT_DISPATCH_ATTEMPTS" WHERE organization_id = $1', [ids.organization]);
+      await manager.getRepository(PaymentProviderOperation).delete(org);
+    });
+    await dataSource.getRepository(PaymentMethod).delete(org);
     await dataSource.getRepository(Invoice).delete(org);
     await dataSource.getRepository(MembershipHistory).delete(org);
     await dataSource.getRepository(MembershipDiscount).delete(org);
@@ -318,7 +365,9 @@ describeIntegration('MembershipsService renewal applies an active discount (real
       await outboxRepository.delete(outboxRows.map((row) => row.id));
     }
     await dataSource.getRepository(Organization).delete({ id: ids.organization });
+    if (committed?.isInitialized) await committed.destroy();
     await dataSource.destroy();
+    if (authorityDirectory) await rm(authorityDirectory, { recursive: true });
   }, 30000);
 
   it('bills the renewal at the discounted total and writes the discount snapshot', async () => {
@@ -334,7 +383,12 @@ describeIntegration('MembershipsService renewal applies an active discount (real
     expect(invoice).not.toBeNull();
     // 100.00 less 20 % = 80.00. No tax rates are configured for this
     // organization, so tax stays 0.00 and the discount shows up in the total.
-    expect(invoice!.status).toBe(INVOICE_STATUS.SENT);
+    expect(preparedInvoiceStatuses[0]).toBe(INVOICE_STATUS.SENT);
+    expect(invoice!.status).toBe(INVOICE_STATUS.PAID);
+    const paid = await committed.getRepository(Payment).findBy({
+      invoice_id: invoice!.id, organization_id: ids.organization, status: PAYMENT_STATUS.SUCCEEDED,
+    });
+    expect(paid.map(payment => payment.amount)).toEqual(['80.00']);
     expect(invoice!.subtotal).toBe('80.00');
     expect(invoice!.tax_amount).toBe('0.00');
     expect(invoice!.total_amount).toBe('80.00');

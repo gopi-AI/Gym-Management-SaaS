@@ -1,4 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import { ConfigService } from '@nestjs/config';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { ProviderDispatchService } from './provider-dispatch.service';
+import { SyntheticProviderSupervisor } from './__fixtures__/provider-crash-child';
 import { DataSource } from 'typeorm';
 import { AppDataSource } from '../../data-source';
 import { IdentityUser } from '../../identity/entities/identity-users.entity';
@@ -48,6 +54,9 @@ const integration = process.env.RUN_DB_INTEGRATION === '1' &&
 
 integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
   let reader: DataSource;
+  let writer: DataSource;
+  let supervisor: SyntheticProviderSupervisor;
+  let authorityDirectory: string;
   let app: ReturnType<typeof services>;
   // One stable array: the double pushes into it and each test clears it.
   const calls: Array<{ body: Record<string, unknown>; options: Record<string, unknown> }> = [];
@@ -81,12 +90,16 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
     const invoice = new InvoicesService(repo(Invoice), repo(InvoiceItem), repo(Payment), repo(TaxLine),
       repo(CreditNote), source, tenant, outbox, allocator, tax);
     const paymentMethods = new PaymentMethodsService(repo(PaymentMethod), tenant, undefined as never);
-    const gateway = new StripePaymentGatewayAdapter({ get: () => 'sk_test_p4_local_double' } as never);
+    const config = new ConfigService({
+      STRIPE_SECRET_KEY: 'sk_test_p4_local_double', STRIPE_ACCOUNT_ID: 'acct_currency_fixture', STRIPE_ENVIRONMENT: 'test',
+    });
+    const gateway = new StripePaymentGatewayAdapter(config);
     (gateway as unknown as { stripe: unknown }).stripe = double();
+    const dispatcher = new ProviderDispatchService(source, config, gateway, supervisor.service());
     const payments = new PaymentsService(repo(Payment), repo(Invoice), source, tenant, outbox, invoice,
-      paymentMethods, gateway);
+      paymentMethods, gateway, dispatcher);
     return {
-      invoice, payments, outbox,
+      invoice, payments, outbox, dispatcher,
       scoped: <T>(org: string, fn: () => Promise<T>) =>
         tenant.runWithContext({ userId: actor, requestedOrganizationId: org }, fn),
     };
@@ -95,7 +108,10 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
   beforeAll(async () => {
     if (process.env.DB_HOST !== '127.0.0.1') throw new Error('WP-04C2-P4 fixtures require loopback PostgreSQL');
     reader = await new DataSource(AppDataSource.options).initialize();
-    app = services(reader);
+    writer = await new DataSource(AppDataSource.options).initialize();
+    authorityDirectory = await mkdtemp(join(process.env.B1_OWNED_SCRATCH ?? tmpdir(), 'b1-currency-'));
+    supervisor = await SyntheticProviderSupervisor.start(reader, authorityDirectory);
+    app = services(writer);
     actor = (await reader.getRepository(IdentityUser).save({
       email: randomUUID() + '@example.test', password_hash: 'fixture',
       first_name: 'Provider', last_name: 'Fixture',
@@ -104,7 +120,9 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
   }, 18000);
 
   afterAll(async () => {
+    if (writer?.isInitialized) await writer.destroy();
     if (reader?.isInitialized) await reader.destroy();
+    if (authorityDirectory) await rm(authorityDirectory, { recursive: true });
   });
 
   type Scope = { org: string; branch: string; member: string; currency: string };
@@ -166,9 +184,9 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
   const setOrganizationCurrency = (org: string, currency: string) =>
     reader.query('UPDATE "TENANCY_ORGANIZATIONS" SET currency = $2 WHERE id = $1', [org, currency]);
 
-  async function pendingPayment(scope: Scope, invoiceId: string, amount: string, organizationId?: string) {
-    return reader.getRepository(Payment).save(reader.getRepository(Payment).create({
-      organization_id: organizationId ?? scope.org,
+  async function pendingPayment(scope: Scope, invoiceId: string, amount: string) {
+    return writer.transaction(manager => app.payments.prepareRenewalPayment(manager, manager.getRepository(Payment).create({
+      organization_id: scope.org,
       branch_id: scope.branch,
       member_id: scope.member,
       invoice_id: invoiceId,
@@ -176,13 +194,26 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
       amount,
       payment_date: new Date(),
       status: 'pending',
+      operation_kind: 'renewal',
       idempotency_key: `p4:${randomUUID()}`,
       retry_count: 0,
       next_retry_at: null,
-    }));
+    })));
   }
 
-  const readPayment = (id: string) => reader.getRepository(Payment).findOneByOrFail({ id });
+  async function snapshot(scopes: Scope[], invoiceId: string) {
+    const organizations = scopes.map(scope => scope.org);
+    const tables = [
+      'FINANCE_PAYMENTS', 'FINANCE_PAYMENT_PROVIDER_OPERATIONS', 'FINANCE_PAYMENT_DISPATCH_ATTEMPTS',
+      'FINANCE_PAYMENT_PROVIDER_OBSERVATIONS', 'FINANCE_INVOICES', 'FINANCE_INVOICE_NUMBER_COUNTERS',
+    ];
+    const rows = await Promise.all(tables.map(table => reader.query(
+      `SELECT to_jsonb(row) AS value FROM "${table}" row WHERE organization_id = ANY($1::uuid[]) ORDER BY to_jsonb(row)`,
+      [organizations],
+    )));
+    return { rows, events: await outboxTypes(invoiceId) };
+  }
+
   const readInvoice = (id: string) => reader.getRepository(Invoice).findOneByOrFail({ id });
   const outboxTypes = async (invoiceId: string): Promise<string[]> => {
     const rows: Array<{ eventType: string }> = await reader.query(
@@ -225,63 +256,61 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
     const scope = await fixture('USD');
     // A pre-P2 row: the currency was never recorded, so it stays unknown.
     const detail = await createInvoice(scope, 40, null);
-    const payment = await pendingPayment(scope, detail.invoice.id, '40.00');
-
+    const before = await snapshot([scope], detail.invoice.id);
     calls.length = 0;
-    const applied = await app.payments.attemptWithSavedMethod(payment, new Date(), 1);
-
+    await expect(pendingPayment(scope, detail.invoice.id, '40.00')).rejects.toMatchObject({
+      cause: { message: expect.stringContaining('cannot be sent to the payment provider') },
+    });
     expect(calls).toHaveLength(0);
-    expect(applied.status).toBe('failed');
-    const stored = await readPayment(payment.id);
-    expect(stored.status).toBe('failed');
-    expect(stored.gateway_status).toBe('not_attempted');
-    expect(stored.last_failure_reason).toContain('cannot be sent to the payment provider');
-    // The invoice must NOT be settled by a refusal.
     expect((await readInvoice(detail.invoice.id)).status).toBe('sent');
-    const events = await outboxTypes(detail.invoice.id);
-    expect(events).toContain('PaymentFailed');
-    expect(events).not.toContain('PaymentSucceeded');
+    expect(await outboxTypes(detail.invoice.id)).not.toContain('PaymentSucceeded');
+    expect(await snapshot([scope], detail.invoice.id)).toEqual(before);
   });
 
   it('refuses a deferred zero-decimal currency instead of sending x100', async () => {
     const scope = await fixture('USD');
     const detail = await createInvoice(scope, 1200, 'JPY');
-    const payment = await pendingPayment(scope, detail.invoice.id, '1200.00');
-
+    const before = await snapshot([scope], detail.invoice.id);
     calls.length = 0;
-    const applied = await app.payments.attemptWithSavedMethod(payment, new Date(), 1);
-
+    await expect(pendingPayment(scope, detail.invoice.id, '1200.00')).rejects.toMatchObject({
+      cause: { code: 'PROVIDER_CURRENCY_UNSUPPORTED' },
+    });
     expect(calls).toHaveLength(0);
-    expect(applied.status).toBe('failed');
+    expect(await snapshot([scope], detail.invoice.id)).toEqual(before);
   });
 
   it('refuses an amount above the documented provider ceiling', async () => {
     const scope = await fixture('USD');
     const detail = await createInvoice(scope, 1000000);
-    const payment = await pendingPayment(scope, detail.invoice.id, '1000000.00');
-
+    const before = await snapshot([scope], detail.invoice.id);
     calls.length = 0;
-    const applied = await app.payments.attemptWithSavedMethod(payment, new Date(), 1);
-
+    await expect(pendingPayment(scope, detail.invoice.id, '1000000.00')).rejects.toMatchObject({
+      cause: { code: 'PROVIDER_AMOUNT_EXCEEDS_MAXIMUM', message: expect.stringContaining('exceeds the provider') },
+    });
     expect(calls).toHaveLength(0);
-    expect(applied.status).toBe('failed');
-    expect((await readPayment(payment.id)).last_failure_reason).toContain('exceeds the provider');
+    expect(await snapshot([scope], detail.invoice.id)).toEqual(before);
   });
 
   it('scopes the currency lookup to the payment organization', async () => {
     const own = await fixture('USD');
     const other = await fixture('EUR');
     const otherInvoice = await createInvoice(other, 25);
-    // A payment row in `own` that names another organization's invoice: the
-    // lookup must not resolve it, so no denomination is established.
-    const payment = await pendingPayment(own, otherInvoice.invoice.id, '25.00');
-
-    calls.length = 0;
-    const applied = await app.payments.attemptWithSavedMethod(payment, new Date(), 1);
-
-    expect(calls).toHaveLength(0);
-    expect(applied.status).toBe('failed');
-    expect((await readInvoice(otherInvoice.invoice.id)).status).toBe('sent');
+    const before = await snapshot([own, other], otherInvoice.invoice.id);
+    const bind = jest.spyOn(app.dispatcher, 'prepare');
+    try {
+      calls.length = 0;
+      await expect(pendingPayment(own, otherInvoice.invoice.id, '25.00')).rejects.toMatchObject({
+        status: 404, message: 'Invoice not found',
+      });
+      expect(calls).toHaveLength(0);
+      expect(bind).not.toHaveBeenCalled();
+      expect((await readInvoice(otherInvoice.invoice.id)).status).toBe('sent');
+      expect(await snapshot([own, other], otherInvoice.invoice.id)).toEqual(before);
+      const allowed = await createInvoice(own, 25);
+      expect(await pendingPayment(own, allowed.invoice.id, '25.00')).toMatchObject({ status: 'pending' });
+    } finally {
+      bind.mockRestore();
+    }
   });
 
   it('charges the supported currency that the organization itself uses', async () => {

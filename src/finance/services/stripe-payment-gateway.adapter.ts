@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import { Refund } from '../entities/refund.entity';
@@ -6,6 +7,7 @@ import {
   PaymentAttemptOutcome,
   PaymentChargeRequest,
   PaymentGatewayPort,
+  ProviderTransmission,
 } from './payment-gateway.port';
 import {
   ProviderRequestRefusal,
@@ -13,6 +15,9 @@ import {
   providerCurrencyCode,
   toProviderMinorUnits,
 } from '../provider-money';
+import { PROVIDER_API_VERSION, ProviderEvidence, providerNamespace } from '../provider-identity';
+
+export const STRIPE_HTTP_CLIENT = Symbol('STRIPE_HTTP_CLIENT');
 
 /**
  * Stripe adapter.
@@ -44,11 +49,46 @@ import {
 export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
   readonly isConfigured: boolean;
   private readonly stripe?: Stripe;
+  private readonly telemetry = new AsyncLocalStorage<ProviderTransmission[]>();
 
-  constructor(config: ConfigService) {
+  constructor(config: ConfigService, @Optional() @Inject(STRIPE_HTTP_CLIENT) httpClient?: Stripe.HttpClient) {
     const key = config.get<string>('STRIPE_SECRET_KEY');
-    this.isConfigured = Boolean(key);
-    if (key) this.stripe = new Stripe(key);
+    const namespace = providerNamespace(config.get('STRIPE_ACCOUNT_ID'), config.get('STRIPE_ENVIRONMENT'));
+    this.isConfigured = Boolean(key && namespace);
+    if (key && namespace) {
+      const underlying = httpClient ?? Stripe.createNodeHttpClient();
+      this.stripe = new Stripe(key, {
+        apiVersion: PROVIDER_API_VERSION,
+        maxNetworkRetries: 0,
+        timeout: 80_000,
+        httpClient: this.recordingClient(underlying),
+      });
+    }
+  }
+
+  private recordingClient(client: Stripe.HttpClient): Stripe.HttpClient {
+    return {
+      getClientName: () => client.getClientName(),
+      makeRequest: async (...args) => {
+        const transmissions = this.telemetry.getStore();
+        const number = transmissions ? transmissions.push({ number: transmissions.length + 1 }) : 0;
+        const response = await client.makeRequest(...args);
+        if (transmissions) {
+          const headers = response.getHeaders();
+          const requestId = headers['request-id'];
+          transmissions[number - 1] = {
+            number,
+            response: {
+              httpStatus: response.getStatusCode(),
+              ...(/^req_[A-Za-z0-9]+$/.test(requestId ?? '') ? { requestId } : {}),
+              ...(typeof headers['idempotent-replayed'] === 'string'
+                ? { replayed: headers['idempotent-replayed'].toLowerCase() === 'true' } : {}),
+            },
+          };
+        }
+        return response;
+      },
+    };
   }
 
   async attempt(request: PaymentChargeRequest): Promise<PaymentAttemptOutcome> {
@@ -71,8 +111,10 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       throw error;
     }
 
+    const stripe = this.stripe;
+    const transmissions: ProviderTransmission[] = [];
     try {
-      const intent = await this.stripe.paymentIntents.create(
+      const intent = await this.telemetry.run(transmissions, () => stripe.paymentIntents.create(
         {
           amount: amountInMinorUnits,
           currency: currencyCode,
@@ -99,14 +141,17 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
           metadata: { paymentId: payment.id, organizationId: payment.organization_id },
         },
         { idempotencyKey: payment.idempotency_key },
-      );
+      ));
+      const succeeded = intent.status === 'succeeded';
       return {
-        succeeded: intent.status === 'succeeded', transactionId: intent.id,
-        gatewayReference: intent.id, gatewayStatus: intent.status, gatewayResponse: JSON.stringify(intent),
-        ...(intent.status === 'succeeded' ? {} : { failureReason: `Stripe payment status: ${intent.status}`, failureCode: 'PAYMENT_NOT_SUCCEEDED' }),
+        succeeded, transactionId: intent.id, gatewayReference: intent.id, gatewayStatus: intent.status,
+        classification: succeeded ? 'terminal_success' : 'nonterminal',
+        evidence: { ...transmissions.at(-1)?.response, objectId: intent.id, status: intent.status },
+        transmissions,
+        ...(succeeded ? {} : { failureReason: `Stripe payment status: ${intent.status}`, failureCode: 'PAYMENT_NOT_SUCCEEDED' }),
       };
     } catch (error) {
-      return this.failure(error);
+      return this.failure(error, transmissions);
     }
   }
 
@@ -139,7 +184,7 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
   }
 
   private unavailable(): PaymentAttemptOutcome {
-    return { succeeded: false, failureReason: 'No payment gateway is configured for this deployment', failureCode: 'GATEWAY_NOT_CONFIGURED' };
+    return { succeeded: false, failureReason: 'No payment gateway is configured for this deployment', failureCode: 'GATEWAY_NOT_CONFIGURED', gatewayStatus: 'not_attempted', classification: 'not_attempted' };
   }
   private refusal(error: ProviderRequestRefusal): PaymentAttemptOutcome {
     return {
@@ -147,10 +192,28 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       failureReason: error.message,
       failureCode: error.code,
       gatewayStatus: 'not_attempted',
+      classification: 'not_attempted',
     };
   }
-  private failure(error: unknown): PaymentAttemptOutcome {
-    const e = error as { message?: string; code?: string; type?: string };
-    return { succeeded: false, failureReason: e.message ?? 'Stripe request failed', failureCode: e.code ?? e.type ?? 'GATEWAY_ERROR', gatewayStatus: 'failed', gatewayResponse: JSON.stringify({ message: e.message, code: e.code, type: e.type }) };
+  private failure(error: unknown, transmissions: ProviderTransmission[]): PaymentAttemptOutcome {
+    const response = transmissions.at(-1)?.response;
+    const candidate = error as Partial<Stripe.errors.StripeError> | null;
+    const intent = candidate?.payment_intent;
+    const decline = candidate?.type === 'StripeCardError' && intent?.status === 'requires_payment_method' &&
+      typeof response?.httpStatus === 'number' && response.httpStatus >= 400 && response.httpStatus < 500 &&
+      response.httpStatus !== 409;
+    const evidence: ProviderEvidence = {
+      ...response,
+      ...(intent?.id && /^pi_[A-Za-z0-9]+$/.test(intent.id) ? { objectId: intent.id } : {}),
+      ...(decline ? { status: 'requires_payment_method', errorCode: 'card_declined' } : {}),
+    };
+    return {
+      succeeded: false,
+      classification: decline ? 'terminal_decline' : 'ambiguous',
+      failureReason: decline ? 'Stripe declined the payment' : 'Stripe outcome is uncertain',
+      failureCode: decline ? 'card_declined' : 'GATEWAY_ERROR',
+      gatewayStatus: decline ? 'requires_payment_method' : 'ambiguous',
+      evidence, transmissions,
+    };
   }
 }

@@ -1,3 +1,4 @@
+import { seedPre66History } from './__fixtures__/provider-crash-child';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { AppDataSource } from '../../data-source';
@@ -52,6 +53,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
   let app: ReturnType<typeof services>;
   let actor: string;
   let owner: string;
+  let historical: Awaited<ReturnType<typeof seedHistoricalReports>>;
 
   function services(source: DataSource) {
     const repo = source.getRepository.bind(source) as DataSource['getRepository'];
@@ -81,6 +83,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
       first_name: 'Reporting', last_name: 'Fixture',
     })).id;
     owner = (await ds.getRepository(IdentityRole).findOneByOrFail({ name: 'owner' })).id;
+    historical = await seedPre66History(ds, seedHistoricalReports);
   }, 18000);
 
   afterAll(async () => {
@@ -183,14 +186,92 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
   const byStatus = (scope: Scope) =>
     app.scoped(scope.org, () => app.reports.outstandingByStatus());
 
+  async function seedHistoricalReports() {
+    const mixed = await (async () => {
+      const scope = await fixture('USD');
+      const usd = await invoice(scope, '100.00', 'USD');
+      const eur = await invoice(scope, '50.00', 'EUR');
+      await invoice(scope, '30.00', null); // historical unknown
+      await payment(scope, usd, '40.00');
+      await payment(scope, eur, '10.00');
+      return { scope };
+    })();
+    const oneCurrency = await (async () => {
+      const scope = await fixture('USD');
+      const first = await invoice(scope, '100.00', 'USD');
+      await invoice(scope, '80.00', 'USD');
+      await payment(scope, first, '40.00');
+      return { scope };
+    })();
+    const refunds = await (async () => {
+      const scope = await fixture('USD');
+      const target = await invoice(scope, '100.00', 'USD');
+      const other = await invoice(scope, '60.00', 'EUR');
+      const usdPayment = await payment(scope, target, '40.00');
+      const eurPayment = await payment(scope, other, '20.00');
+      await creditNote(scope, target, '10.00');   // USD balance effect
+      await creditNote(scope, other, '5.00');     // EUR balance effect
+      await refund(scope, usdPayment, '5.00');    // USD revenue effect
+      await refund(scope, eurPayment, '2.50');    // EUR revenue effect
+      return { scope };
+    })();
+    const overpayment = await (async () => {
+      const scope = await fixture('USD');
+      const usd = await invoice(scope, '100.00', 'USD');
+      await payment(scope, usd, '120.00'); // over-payment: floors at 0.00
+      await invoice(scope, '40.00', 'EUR'); // untouched
+      return { scope };
+    })();
+    const joinFanout = await (async () => {
+      const scope = await fixture('USD');
+      const target = await invoice(scope, '100.00', 'USD');
+      await payment(scope, target, '10.00');
+      await payment(scope, target, '10.00');
+      await creditNote(scope, target, '5.00');
+      await creditNote(scope, target, '5.00');
+      return { scope };
+    })();
+    const branchDates = await (async () => {
+      const scope = await fixture('USD');
+      const secondBranch = (await ds.getRepository(Branch).save({
+        organization_id: scope.org, name: 'P5 second branch', address: 'Elsewhere', phone: '5550101',
+      })).id;
+
+      const main = await invoice(scope, '100.00', 'USD');
+      const other = await invoice(scope, '70.00', 'USD', { branchId: secondBranch });
+      await payment(scope, main, '40.00');
+      const otherPayment = await payment(scope, other, '7.00', 'succeeded', secondBranch);
+      // Move one payment into the past so the date filter is exercised.
+      await ds.query(
+        `UPDATE "FINANCE_PAYMENTS" SET payment_date = '2020-01-15T00:00:00Z' WHERE id = $1`,
+        [otherPayment],
+      );
+      return { scope, secondBranch };
+    })();
+    const status = await (async () => {
+      const scope = await fixture('USD');
+      const live = await invoice(scope, '100.00', 'USD');
+      await creditNote(scope, live, '10.00', 'voided'); // must NOT reduce the balance
+      const failedPayment = await payment(scope, live, '20.00', 'failed');
+      await refund(scope, failedPayment, '5.00', 'failed'); // must NOT net off revenue
+      await invoice(scope, '30.00', 'USD', { status: 'paid' });
+      await invoice(scope, '15.00', 'USD', { status: 'void' });
+      return { scope };
+    })();
+    const unknownRevenue = await (async () => {
+      const scope = await fixture('USD');
+      const known = await invoice(scope, '40.00', 'USD');
+      const unknown = await invoice(scope, '9.00', null);
+      await payment(scope, known, '40.00');
+      await payment(scope, unknown, '9.00');
+      return { scope };
+    })();
+    return { mixed, oneCurrency, refunds, overpayment, joinFanout, branchDates, status, unknownRevenue };
+  }
+
   // ─── Case 1: the exact P5 census fixture, reproduced ────────────────────────
   it('splits the reproduced USD 100 + EUR 50 + unknown 30 population by currency', async () => {
-    const scope = await fixture('USD');
-    const usd = await invoice(scope, '100.00', 'USD');
-    const eur = await invoice(scope, '50.00', 'EUR');
-    await invoice(scope, '30.00', null); // historical unknown
-    await payment(scope, usd, '40.00');
-    await payment(scope, eur, '10.00');
+    const { scope } = historical.mixed;
 
     // The VIEW no longer folds three denominations into one labelled row.
     const rows = await viewRows('V_FINANCE_MEMBER_OUTSTANDING', scope, scope.member);
@@ -239,10 +320,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
 
   // ─── Case 2/12: a single-currency population keeps today's bytes ────────────
   it('keeps the legacy scalars when the population is one known currency', async () => {
-    const scope = await fixture('USD');
-    const first = await invoice(scope, '100.00', 'USD');
-    await invoice(scope, '80.00', 'USD');
-    await payment(scope, first, '40.00');
+    const { scope } = historical.oneCurrency;
 
     const result = await balance(scope);
 
@@ -337,15 +415,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
 
   // ─── Case 8: refunds and credit notes, per currency ───────────────────────
   it('nets refunds off revenue and credit notes off the balance, per currency', async () => {
-    const scope = await fixture('USD');
-    const target = await invoice(scope, '100.00', 'USD');
-    const other = await invoice(scope, '60.00', 'EUR');
-    const usdPayment = await payment(scope, target, '40.00');
-    const eurPayment = await payment(scope, other, '20.00');
-    await creditNote(scope, target, '10.00');   // USD balance effect
-    await creditNote(scope, other, '5.00');     // EUR balance effect
-    await refund(scope, usdPayment, '5.00');    // USD revenue effect
-    await refund(scope, eurPayment, '2.50');    // EUR revenue effect
+    const { scope } = historical.refunds;
 
     const result = await balance(scope);
 
@@ -364,10 +434,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
 
   // ─── Case 9: Model A floor, applied per currency ──────────────────────────
   it('applies the Model A floor per currency, not to a cross-currency sum', async () => {
-    const scope = await fixture('USD');
-    const usd = await invoice(scope, '100.00', 'USD');
-    await payment(scope, usd, '120.00'); // over-payment: floors at 0.00
-    await invoice(scope, '40.00', 'EUR'); // untouched
+    const { scope } = historical.overpayment;
 
     const result = await balance(scope);
 
@@ -379,12 +446,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
 
   // ─── Case 10: no fan-out through the one-to-many joins ────────────────────
   it('does not multiply money through the payments and credit-note joins', async () => {
-    const scope = await fixture('USD');
-    const target = await invoice(scope, '100.00', 'USD');
-    await payment(scope, target, '10.00');
-    await payment(scope, target, '10.00');
-    await creditNote(scope, target, '5.00');
-    await creditNote(scope, target, '5.00');
+    const { scope } = historical.joinFanout;
 
     const result = await balance(scope);
 
@@ -442,20 +504,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
 
   // ─── Case 12/14: filtering and status semantics are preserved ─────────────
   it('preserves branch and date filtering on the revenue path', async () => {
-    const scope = await fixture('USD');
-    const secondBranch = (await ds.getRepository(Branch).save({
-      organization_id: scope.org, name: 'P5 second branch', address: 'Elsewhere', phone: '5550101',
-    })).id;
-
-    const main = await invoice(scope, '100.00', 'USD');
-    const other = await invoice(scope, '70.00', 'USD', { branchId: secondBranch });
-    await payment(scope, main, '40.00');
-    const otherPayment = await payment(scope, other, '7.00', 'succeeded', secondBranch);
-    // Move one payment into the past so the date filter is exercised.
-    await ds.query(
-      `UPDATE "FINANCE_PAYMENTS" SET payment_date = '2020-01-15T00:00:00Z' WHERE id = $1`,
-      [otherPayment],
-    );
+    const { scope, secondBranch } = historical.branchDates;
 
     const all = await revenue(scope);
     expect(all.currency_totals).toEqual([
@@ -475,13 +524,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
   });
 
   it('preserves status semantics: voided credits, failed refunds, settled invoices', async () => {
-    const scope = await fixture('USD');
-    const live = await invoice(scope, '100.00', 'USD');
-    await creditNote(scope, live, '10.00', 'voided'); // must NOT reduce the balance
-    const failedPayment = await payment(scope, live, '20.00', 'failed');
-    await refund(scope, failedPayment, '5.00', 'failed'); // must NOT net off revenue
-    await invoice(scope, '30.00', 'USD', { status: 'paid' });
-    await invoice(scope, '15.00', 'USD', { status: 'void' });
+    const { scope } = historical.status;
 
     const result = await balance(scope);
 
@@ -500,11 +543,7 @@ integration('WP-04C2-P5 currency-aware reporting on PostgreSQL', () => {
 
   // ─── Unknown-currency revenue is disclosed, not denominated ───────────────
   it('discloses unknown-currency revenue instead of folding it into the total', async () => {
-    const scope = await fixture('USD');
-    const known = await invoice(scope, '40.00', 'USD');
-    const unknown = await invoice(scope, '9.00', null);
-    await payment(scope, known, '40.00');
-    await payment(scope, unknown, '9.00');
+    const { scope } = historical.unknownRevenue;
 
     const summary = await revenue(scope);
 

@@ -5,6 +5,7 @@ import { DataSource, QueryRunner } from 'typeorm';
 import { AppDataSource } from '../../data-source';
 import { InvoicesService } from '../../finance/services/invoices.service';
 import { PaymentsService } from '../../finance/services/payments.service';
+import { Payment } from '../../finance/entities/payment.entity';
 import { IdentityUser } from '../../identity/entities/identity-users.entity';
 import { Member } from '../../members/entities/member.entity';
 import { OutboxEntity } from '../../shared/outbox/outbox.entity';
@@ -315,6 +316,36 @@ integration('WP-02C lifecycle using real PostgreSQL', () => {
     await expectTransition(id, [
       ['pause', 'active', 'paused', 'MembershipPaused'], ['expire', 'paused', 'expired', 'MembershipExpired'],
     ]);
+  });
+
+  it('protects an unconsumed due cycle across bounded expiry and restart without extending access (OD-C1B-42)', async () => {
+    const protectedCycle = await seed({ end_date: dayOffset(-5), renewal_date: dayOffset(-5) });
+    const other = await observer.getRepository(Member).save({
+      organization_id: organization.id, branch_id: branch.id, local_id: 40, global_uuid: randomUUID(),
+      first_name: 'Other', last_name: 'Fixture',
+    });
+    const ineligible = await seed({ member_id: other.id, end_date: dayOffset(-4) });
+    const before = await state(protectedCycle.id);
+    await expect(service.expireDueMemberships({ today: batchDay, limit: 1 })).resolves.toMatchObject({
+      scanned: 1, expired: 0,
+    });
+    await expect(service.expireDueMemberships({ today: batchDay, limit: 1 })).resolves.toMatchObject({
+      scanned: 1, membershipIds: [ineligible.id],
+    });
+    const restarted = new MembershipsService(
+      writer.getRepository(Membership), writer.getRepository(MembershipPlan),
+      writer.getRepository(MembershipHistory), writer.getRepository(MembershipDiscount),
+      writer, {} as TenantContextService, outbox, {} as InvoicesService, {} as PaymentsService,
+    );
+    await expect(restarted.expireDueMemberships({ today: batchDay, limit: 1 }))
+      .resolves.toMatchObject({ scanned: 1, expired: 0 });
+    expect(await state(protectedCycle.id)).toEqual(before);
+    await expect(restarted.getCheckInEligibility(member.id, organization.id, new Date(`${batchDay}T12:00:00Z`)))
+      .resolves.toMatchObject({ eligible: false });
+    expect(await observer.getRepository(Payment).countBy({
+      organization_id: organization.id,
+      idempotency_key: `membership-renewal:${protectedCycle.id}:${protectedCycle.renewal_date}`,
+    })).toBe(0);
   });
 
   it('scheduled expiry does not expire a membership ending on the batch UTC day', async () => {

@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PaymentRetryService } from './payment-retry.service';
+import { ProviderInvariantDetectorService } from './provider-invariant-detector.service';
 import { PaymentsService } from './payments.service';
 import { PAYMENT_GATEWAY, PaymentGatewayPort } from './payment-gateway.port';
 import { PAYMENT_RETRY_DEFAULTS } from '../finance.constants';
@@ -15,6 +16,7 @@ import { PAYMENT_RETRY_DEFAULTS } from '../finance.constants';
  */
 describe('PaymentRetryService', () => {
   let service: PaymentRetryService;
+  const scan = jest.fn().mockResolvedValue([]);
   let mockPaymentsService: Record<string, jest.Mock>;
 
   const duePayment = { id: 'payment-1', status: 'pending' } as never;
@@ -31,7 +33,7 @@ describe('PaymentRetryService', () => {
     mockPaymentsService = {
       findDueRetries: jest.fn().mockResolvedValue([duePayment]),
       attemptWithSavedMethod: jest.fn().mockResolvedValue({
-        status: 'succeeded',
+        status: 'succeeded', applied: true,
         retryCount: 1,
         exhausted: false,
       }),
@@ -40,6 +42,7 @@ describe('PaymentRetryService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentRetryService,
+        { provide: ProviderInvariantDetectorService, useValue: { scan } },
         { provide: PaymentsService, useValue: mockPaymentsService },
         { provide: PAYMENT_GATEWAY, useValue: gateway },
       ],
@@ -60,6 +63,7 @@ describe('PaymentRetryService', () => {
       rescheduled: 0,
       skippedReason: 'gateway_not_configured',
     });
+    expect(scan).toHaveBeenCalledWith({ fleetMaintenance: true });
     expect(mockPaymentsService.findDueRetries).not.toHaveBeenCalled();
     expect(mockPaymentsService.attemptWithSavedMethod).not.toHaveBeenCalled();
   });
@@ -67,7 +71,7 @@ describe('PaymentRetryService', () => {
   it('charges every due payment and counts settled attempts', async () => {
     await buildService(buildGateway());
     mockPaymentsService.attemptWithSavedMethod.mockResolvedValue({
-      status: 'succeeded',
+      status: 'succeeded', applied: true,
       retryCount: 1,
       exhausted: false,
     });
@@ -89,9 +93,10 @@ describe('PaymentRetryService', () => {
   it('reports a rescheduled attempt as rescheduled, not as a failure', async () => {
     await buildService(buildGateway());
     mockPaymentsService.attemptWithSavedMethod.mockResolvedValue({
-      status: 'pending',
+      status: 'pending', applied: true,
       retryCount: 1,
       exhausted: false,
+      rescheduled: true,
     });
 
     const result = await service.retryDuePayments();
@@ -102,7 +107,7 @@ describe('PaymentRetryService', () => {
   it('counts an exhausted payment as failed', async () => {
     await buildService(buildGateway());
     mockPaymentsService.attemptWithSavedMethod.mockResolvedValue({
-      status: 'failed',
+      status: 'failed', applied: true,
       retryCount: PAYMENT_RETRY_DEFAULTS.MAX_ATTEMPTS,
       exhausted: true,
     });
@@ -119,7 +124,7 @@ describe('PaymentRetryService', () => {
     mockPaymentsService.findDueRetries.mockResolvedValue([duePayment, second]);
     mockPaymentsService.attemptWithSavedMethod
       .mockRejectedValueOnce(new Error('boom'))
-      .mockResolvedValueOnce({ status: 'succeeded', retryCount: 1, exhausted: false });
+      .mockResolvedValueOnce({ status: 'succeeded', applied: true, retryCount: 1, exhausted: false });
 
     const result = await service.retryDuePayments();
 

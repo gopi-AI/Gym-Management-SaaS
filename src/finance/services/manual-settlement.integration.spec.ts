@@ -1,3 +1,7 @@
+import { ConfigService } from '@nestjs/config';
+import { PAYMENT_GATEWAY, UnavailablePaymentGateway } from './payment-gateway.port';
+import { ProviderDispatchService } from './provider-dispatch.service';
+import { seedPre66History } from './__fixtures__/provider-crash-child';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { ValidationPipe } from '@nestjs/common';
@@ -65,6 +69,7 @@ integration('WP-04B manual payments on PostgreSQL', () => {
   let actor: string;
   let role: IdentityRole;
   let own: Scope;
+  let historical: { scope: Scope; payment: Payment };
 
   beforeAll(async () => {
     if (process.env.DB_HOST !== '127.0.0.1') throw new Error('WP-04B requires loopback PostgreSQL');
@@ -75,7 +80,9 @@ integration('WP-04B manual payments on PostgreSQL', () => {
     module = await Test.createTestingModule({
       providers: [
         InvoicesService, PaymentsService, CreditNotesService, RefundsService, TaxRatesService,
-        InvoiceNumberService, OutboxService, IdentityService, TenantContextService,
+        InvoiceNumberService, OutboxService, IdentityService, TenantContextService, ProviderDispatchService,
+        { provide: ConfigService, useValue: new ConfigService() },
+        { provide: PAYMENT_GATEWAY, useValue: new UnavailablePaymentGateway() },
         { provide: getDataSourceToken(), useValue: writer },
         ...repositories.map(entity => ({
           provide: getRepositoryToken(entity), useValue: writer.getRepository(entity as EntityTarget<ObjectLiteral>),
@@ -92,6 +99,15 @@ integration('WP-04B manual payments on PostgreSQL', () => {
     actor = (await observer.getRepository(IdentityUser).save({
       email: randomUUID() + '@example.test', password_hash: 'fixture', first_name: 'Payment', last_name: 'Fixture',
     })).id;
+    historical = await seedPre66History(observer, async () => {
+      const scope = await fixture();
+      const payment = await observer.getRepository(Payment).save({
+        organization_id: scope.org, branch_id: scope.branch, member_id: scope.member, invoice_id: scope.invoice,
+        payment_method: 'card', amount: '25.00', status: 'pending', payment_date: new Date(paymentDate),
+        idempotency_key: randomUUID(), retry_count: 0,
+      });
+      return { scope, payment };
+    });
   }, 20000);
 
   const scoped = <T>(org: string, fn: () => Promise<T>, userId = actor) =>
@@ -409,14 +425,16 @@ integration('WP-04B manual payments on PostgreSQL', () => {
   });
 
   it('preserves the gateway validator for an unchanged partial outcome using a stored fixture', async () => {
+    own = historical.scope;
+    const pending = historical.payment;
     await pay(20);
-    const pending = await observer.getRepository(Payment).save({
-      organization_id: own.org, branch_id: own.branch, member_id: own.member, invoice_id: own.invoice,
-      payment_method: 'card', amount: '25.00', status: 'pending', payment_date: new Date(paymentDate),
-      idempotency_key: randomUUID(), retry_count: 0,
-    });
+    const [provenance] = await observer.query(
+      'SELECT interaction_evidence_version FROM "FINANCE_PAYMENTS" WHERE id = $1 AND organization_id = $2',
+      [pending.id, own.org],
+    );
+    expect(provenance).toEqual({ interaction_evidence_version: null });
     const before = await snapshot();
-    await expect(payments.applyRetryOutcome(pending.id, { succeeded: true, transactionId: 'fixture-intent' }, { maxAttempts: 1 }))
+    await expect(payments.applyRetryOutcome(pending.id, { succeeded: true, transactionId: 'fixture-intent' }, { maxAttempts: 1, organizationId: own.org }))
       .rejects.toMatchObject({ status: 400, message: "Invalid invoice transition from 'partially_paid' to 'partially_paid'" });
     expect(await snapshot()).toEqual(before);
   });

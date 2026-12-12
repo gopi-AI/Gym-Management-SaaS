@@ -1,3 +1,8 @@
+import { ConfigService } from '@nestjs/config';
+import { PaymentMethod } from '../entities/payment-method.entity';
+import { ProviderDispatchService } from './provider-dispatch.service';
+import { UnavailablePaymentGateway } from './payment-gateway.port';
+import { PaymentMethodsService } from './payment-methods.service';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { DataSource } from 'typeorm';
@@ -68,10 +73,14 @@ integration('WP-04D invoice numbering on PostgreSQL', () => {
     const tax = new TaxRatesService(repo(TaxRate), tenant);
     const invoice = new InvoicesService(repo(Invoice), repo(InvoiceItem), repo(Payment), repo(TaxLine),
       repo(CreditNote), source, tenant, outbox, allocator, tax);
-    const savedMethod = jest.fn();
+    const gateway = new UnavailablePaymentGateway();
+    const dispatcher = new ProviderDispatchService(source,
+      new ConfigService({ STRIPE_ACCOUNT_ID: 'acct_numbering_fixture', STRIPE_ENVIRONMENT: 'test' }), gateway);
+    const payments = new PaymentsService(repo(Payment), repo(Invoice), source, tenant, outbox, invoice,
+      new PaymentMethodsService(repo(PaymentMethod), tenant, undefined as never), gateway, dispatcher);
     const membership = new MembershipsService(repo(Membership), repo(MembershipPlan), repo(MembershipHistory),
-      repo(MembershipDiscount), source, tenant, outbox, invoice, { attemptWithSavedMethod: savedMethod } as unknown as PaymentsService);
-    return { allocator, invoice, membership, savedMethod,
+      repo(MembershipDiscount), source, tenant, outbox, invoice, payments);
+    return { allocator, invoice, membership,
       scoped: <T>(org: string, fn: () => Promise<T>) => tenant.runWithContext({ userId: actor, requestedOrganizationId: org }, fn) };
   }
 
@@ -124,6 +133,14 @@ integration('WP-04D invoice numbering on PostgreSQL', () => {
   }
 
   async function dueMembership(scope: Scope, memberId = scope.member) {
+    if (!await reader.getRepository(PaymentMethod).existsBy({
+      organization_id: scope.org, member_id: memberId, is_default: true,
+    })) {
+      await reader.getRepository(PaymentMethod).insert({
+        organization_id: scope.org, member_id: memberId, is_default: true,
+        stripe_customer_id: 'cus_numbering', stripe_payment_method_id: 'pm_numbering',
+      });
+    }
     return (await reader.getRepository(Membership).save({
       organization_id: scope.org, member_id: memberId, branch_id: scope.branch, plan_id: scope.plan,
       status: 'active', start_date: '2020-01-01', end_date: due, renewal_date: due,
@@ -540,11 +557,26 @@ integration('WP-04D invoice numbering on PostgreSQL', () => {
     'rechecks eligibility when %s commits before renewal', async operation => {
       const scope = await fixture();
       const id = await dueMembership(scope);
-      await manual.scoped(scope.org, () => operation === 'expiry'
-        ? manual.membership['expireOne'](id, scope.org, '2020-02-02').then(() => undefined)
-        : manual.membership[operation](id).then(() => undefined));
+      if (operation === 'expiry') {
+        await reader.getRepository(Membership).update({ id, organization_id: scope.org }, { renewal_date: '2020-02-03' });
+        await expect(manual.scoped(scope.org, () =>
+          manual.membership['expireOne'](id, scope.org, '2020-02-02'))).resolves.toBe(true);
+        expect(await reader.getRepository(Membership).findOneByOrFail({ id, organization_id: scope.org }))
+          .toMatchObject({ status: 'expired', end_date: '2020-02-01', renewal_date: '2020-02-03' });
+        expect(await reader.getRepository(MembershipHistory).countBy({
+          membership_id: id, organization_id: scope.org, transition: 'expire',
+        })).toBe(1);
+      } else {
+        await manual.scoped(scope.org, () => manual.membership[operation](id).then(() => undefined));
+      }
       const before = await snapshot(scope.org);
-      await expect(renew(scope, id)).rejects.toMatchObject({ status: 409 });
+      if (operation === 'expiry') {
+        expect(before.events.filter((event: { type: string; correlation: string }) =>
+          event.type === 'MembershipExpired' && event.correlation === id)).toHaveLength(1);
+      }
+      const refused = renew(scope, id);
+      await expect(refused).rejects.toMatchObject({ status: 409 });
+      if (operation === 'expiry') await expect(refused).rejects.toThrow('Membership is not due for renewal');
       expect(before.counter).toBeNull();
       expect(await snapshot(scope.org)).toEqual(before);
     },

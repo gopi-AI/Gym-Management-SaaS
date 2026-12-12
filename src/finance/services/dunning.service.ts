@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, Not } from 'typeorm';
 import { CreditNote } from '../entities/credit-note.entity';
 import { DunningAttempt } from '../entities/dunning-attempt.entity';
 import { Invoice } from '../entities/invoice.entity';
@@ -56,6 +56,11 @@ export class DunningService {
     if (!invoice || !['sent', 'partially_paid'].includes(invoice.status) || invoice.due_date >= now) {
       return { overdue: false, escalated: false };
     }
+
+    if (await manager.getRepository(Payment).existsBy({
+      organization_id: organizationId, invoice_id: invoiceId,
+      status: PAYMENT_STATUS.PENDING, operation_kind: Not('manual'),
+    })) return { overdue: false, escalated: false };
 
     const paidRows = await manager.getRepository(Payment).createQueryBuilder('payment')
       .select('COALESCE(SUM(payment.amount), 0)', 'amount')
@@ -121,11 +126,22 @@ export class DunningService {
       .where('payment.organization_id = :organizationId', { organizationId })
       .andWhere('payment.invoice_id = :invoiceId', { invoiceId })
       .andWhere('payment.status = :status', { status: PAYMENT_STATUS.FAILED })
+      .andWhere(`(payment.interaction_evidence_version IS NULL OR (payment.interaction_evidence_version = 1 AND EXISTS (
+        SELECT 1 FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" b
+        WHERE b.organization_id = payment.organization_id AND b.payment_id = payment.id
+          AND b.state = 'observed_terminal_decline' AND c1b_binding_matches(b, payment)
+          AND c1b_has_definitive_observation(b, 'terminal_decline')
+          AND (SELECT count(*) FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" all_b WHERE all_b.payment_id = payment.id) = 1
+      )))`)
       .orderBy('payment.last_attempt_at', 'DESC', 'NULLS LAST')
       .addOrderBy('payment.created_at', 'DESC')
       .getOne();
     let escalated = false;
-    if (latestFailedPayment && latestFailedPayment.retry_count >= PAYMENT_RETRY_DEFAULTS.MAX_ATTEMPTS) {
+    const [{ c1b_decline: c1bDecline } = { c1b_decline: false }] = latestFailedPayment ? await manager.query(
+      'SELECT interaction_evidence_version = 1 AS c1b_decline FROM "FINANCE_PAYMENTS" WHERE id = $1 AND organization_id = $2',
+      [latestFailedPayment.id, organizationId],
+    ) : [];
+    if (latestFailedPayment && (c1bDecline || latestFailedPayment.retry_count >= PAYMENT_RETRY_DEFAULTS.MAX_ATTEMPTS)) {
       const existingEscalation = await attemptRepo.findOne({
         where: { organization_id: organizationId, invoice_id: invoiceId, event_type: FINANCE_EVENT_TYPES.DUNNING_ESCALATED },
       });

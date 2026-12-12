@@ -1,3 +1,11 @@
+import { ConfigService } from '@nestjs/config';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { AppDataSource } from '../../data-source';
+import { UnavailablePaymentGateway } from './payment-gateway.port';
+import { ProviderDispatchService } from './provider-dispatch.service';
+import { receiveSyntheticWebhook, seedPre66History, SyntheticProviderSupervisor } from './__fixtures__/provider-crash-child';
 /**
  * DEF-05: the webhook-event lease and retry ceiling, against real Postgres.
  *
@@ -82,23 +90,26 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
   let dataSource: DataSource;
   let applyCalls: string[];
   let failNext: boolean;
-  let payments: Pick<PaymentsService, 'applyGatewayOutcome'>;
+  let payments: Pick<PaymentsService, 'applyWebhookOutcome'>;
+  let historical: {
+    pending: Awaited<ReturnType<typeof seedPaymentGraph>>;
+    terminal: Awaited<ReturnType<typeof seedTerminalReplay>>;
+    conflicting?: Awaited<ReturnType<typeof seedPaymentGraph>>;
+    decline?: Awaited<ReturnType<typeof seedPaymentGraph>>;
+    inert?: Awaited<ReturnType<typeof seedPaymentGraph>>;
+  };
+  const targetedP2 = process.env.B1_TARGETED_P2 === '1';
   const seededIds: string[] = [];
 
   beforeAll(async () => {
-    dataSource = new DataSource({
-      type: 'postgres',
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT || '5432', 10),
-      username: process.env.DB_USERNAME || 'postgres',
-      password: process.env.DB_PASSWORD || 'postgres',
-      database: process.env.DB_DATABASE || 'gym_management',
-      // Same glob as `src/data-source.ts`, so this spec can never drift from the
-      // entities the application actually maps.
-      entities: [__dirname + '/../../**/*.entity{.ts,.js}'],
-      synchronize: false,
-    });
+    dataSource = new DataSource(AppDataSource.options);
     await dataSource.initialize();
+    historical = await seedPre66History(dataSource, async () => ({
+      pending: await seedPaymentGraph('sent'), terminal: await seedTerminalReplay(),
+      ...(targetedP2 ? {
+        conflicting: await seedPaymentGraph('sent'), decline: await seedPaymentGraph('sent'), inert: await seedPaymentGraph('sent'),
+      } : {}),
+    }));
   });
 
   afterAll(async () => {
@@ -113,11 +124,12 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     applyCalls = [];
     failNext = false;
     payments = {
-      applyGatewayOutcome: async (_manager: unknown, paymentId: string) => {
+      applyWebhookOutcome: async (_manager: unknown, { id: paymentId }: Payment) => {
         if (failNext) throw new Error('gateway outcome failed');
         applyCalls.push(paymentId);
+        return 'matched';
       },
-    } as unknown as Pick<PaymentsService, 'applyGatewayOutcome'>;
+    } as unknown as Pick<PaymentsService, 'applyWebhookOutcome'>;
   });
 
   function makeProcessor(): WebhookEventProcessor {
@@ -148,7 +160,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     // column is `uuid`: a `pay_<uuid>` placeholder fails Postgres's cast. The
     // adapter writes `payment.id` here (`stripe-payment-gateway.adapter.ts`), so a
     // UUID is also what Stripe actually delivers.
-    const paymentId = options.paymentId === undefined ? randomUUID() : options.paymentId;
+    const paymentId = options.paymentId === undefined ? (await seedPaymentGraph()).paymentId : options.paymentId;
     const metadata: Record<string, string> = {};
     if (paymentId !== null) metadata.paymentId = paymentId;
     // DEF-13: the adapter writes `payment.organization_id` into the metadata, so a
@@ -210,6 +222,8 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       requireOrganizationAccess: async () => orgId,
     } as unknown as TenantContextService;
     const outboxService = new OutboxService(dataSource.getRepository(OutboxEntity));
+    const gateway = new UnavailablePaymentGateway();
+    const dispatcher = new ProviderDispatchService(dataSource, new ConfigService(), gateway);
     return new PaymentsService(
       dataSource.getRepository(Payment),
       dataSource.getRepository(Invoice),
@@ -229,7 +243,8 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
         new TaxRatesService(dataSource.getRepository(TaxRate), tenant),
       ),
       undefined as unknown as PaymentMethodsService,
-      undefined as unknown as never,
+      gateway,
+      dispatcher,
     );
   }
 
@@ -422,7 +437,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
    * the webhook row was attributed to `orgId` specifically, rather than merely to
    * something non-null.
    */
-  async function seedPaymentGraph(): Promise<{ orgId: string; paymentId: string; invoiceId: string }> {
+  async function seedPaymentGraph(invoiceStatus = 'pending'): Promise<{ orgId: string; paymentId: string; invoiceId: string }> {
     const orgId = randomUUID();
     const branchId = randomUUID();
     const memberId = randomUUID();
@@ -445,7 +460,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       id: invoiceId, organization_id: orgId, member_id: memberId,
       invoice_number: `INV-ATTR-${invoiceId.slice(0, 8)}`,
       invoice_date: new Date(), due_date: new Date(),
-      subtotal: '10.00', total_amount: '10.00', status: 'pending',
+      subtotal: '10.00', total_amount: '10.00', status: invoiceStatus,
     });
     await dataSource.getRepository(Payment).save({
       id: paymentId, organization_id: orgId, member_id: memberId, invoice_id: invoiceId,
@@ -624,11 +639,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     expect(applyCalls).toHaveLength(0);
   });
 
-  it('does not double-apply a payment that is already succeeded', async () => {
-    // Drives the REAL PaymentsService, not the counting stub above: the property
-    // under test is `applyGatewayOutcome`'s own idempotency guard — it returns
-    // early when the payment is no longer PENDING — so a stub would assert the
-    // stub instead of the guard.
+  async function seedTerminalReplay() {
     const orgId = randomUUID();
     const memberId = randomUUID();
     const invoiceId = randomUUID();
@@ -658,6 +669,15 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       payment_method: 'card', amount: '10.00', payment_date: new Date(),
       status: 'succeeded', retry_count: 1, idempotency_key: `idem-${gatewayPaymentId}`,
     });
+    return { orgId, invoiceId, gatewayPaymentId };
+  }
+
+  it('does not double-apply a payment that is already succeeded', async () => {
+    // Drives the REAL PaymentsService, not the counting stub above: the property
+    // under test is `applyGatewayOutcome`'s own idempotency guard — it returns
+    // early when the payment is no longer PENDING — so a stub would assert the
+    // stub instead of the guard.
+    const { orgId, invoiceId, gatewayPaymentId } = historical.terminal;
 
     const { id: eventId } = await seed({ paymentId: gatewayPaymentId });
 
@@ -729,7 +749,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
    * by mutation.
    */
   it('applies a payment exactly once when two claimants run processOne concurrently (DEF-12)', async () => {
-    const paymentId = randomUUID();
+    const { paymentId } = await seedPaymentGraph();
     // Already past its lease: this is the reclaim window DEF-12 describes.
     const { id } = await seed({ status: 'processing', attempts: 1, lockedAgoMs: STALE_MS, paymentId });
 
@@ -737,11 +757,12 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     const gate = new Promise<void>((resolve) => { release = resolve; });
     const applied: string[] = [];
     payments = {
-      applyGatewayOutcome: async (_manager: unknown, appliedTo: string) => {
+      applyWebhookOutcome: async (_manager: unknown, { id: appliedTo }: Payment) => {
         applied.push(appliedTo);
         if (appliedTo === paymentId) await gate; // the first claimant stays inside its transaction
+        return 'matched';
       },
-    } as unknown as Pick<PaymentsService, 'applyGatewayOutcome'>;
+    } as unknown as Pick<PaymentsService, 'applyWebhookOutcome'>;
 
     const processor = makeProcessor();
     const first = (processor as any).processOne(id) as Promise<void>;
@@ -760,18 +781,19 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
   });
 
   it('does not reclaim a row an active claimant still holds, even with the lease lapsed (DEF-12)', async () => {
-    const paymentId = randomUUID();
+    const { paymentId } = await seedPaymentGraph();
     const { id } = await seed({ status: 'processing', attempts: 1, lockedAgoMs: STALE_MS, paymentId });
 
     let release!: () => void;
     const gate = new Promise<void>((resolve) => { release = resolve; });
     const applied: string[] = [];
     payments = {
-      applyGatewayOutcome: async (_manager: unknown, appliedTo: string) => {
+      applyWebhookOutcome: async (_manager: unknown, { id: appliedTo }: Payment) => {
         applied.push(appliedTo);
         if (appliedTo === paymentId) await gate;
+        return 'matched';
       },
-    } as unknown as Pick<PaymentsService, 'applyGatewayOutcome'>;
+    } as unknown as Pick<PaymentsService, 'applyWebhookOutcome'>;
 
     const processor = makeProcessor();
     const first = (processor as any).processOne(id) as Promise<void>;
@@ -829,7 +851,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     // The property under test is `applyGatewayOutcome`'s own guard — the early
     // return once the payment is no longer `pending` — so this drives the REAL
     // service, in two separate transactions, rather than the counting stub.
-    const { orgId, paymentId, invoiceId } = await seedPaymentGraph();
+    const { orgId, paymentId, invoiceId } = historical.pending;
     const realPayments = makeRealPayments(orgId);
     const paymentRepository = dataSource.getRepository(Payment);
     const outboxRepository = dataSource.getRepository(OutboxEntity);
@@ -841,14 +863,14 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       gatewayResponse: '{}',
     };
 
-    await dataSource.transaction((manager) => realPayments.applyGatewayOutcome(manager, paymentId, outcome));
+    await dataSource.transaction((manager) => realPayments.applyGatewayOutcome(manager, paymentId, outcome, { organizationId: orgId }));
     const afterFirst = await paymentRepository.findOneOrFail({ where: { id: paymentId } });
     // Scoped to this payment's own aggregate — its invoice is the `correlationId`
     // its outcome carries. A global count races the other integration suites.
     const outboxAfterFirst = await outboxRepository.count({ where: { correlationId: invoiceId } });
     expect(afterFirst.status).toBe('succeeded');
 
-    await dataSource.transaction((manager) => realPayments.applyGatewayOutcome(manager, paymentId, outcome));
+    await dataSource.transaction((manager) => realPayments.applyGatewayOutcome(manager, paymentId, outcome, { organizationId: orgId }));
     const afterSecond = await paymentRepository.findOneOrFail({ where: { id: paymentId } });
 
     expect({
@@ -866,4 +888,112 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     });
     expect(await outboxRepository.count({ where: { correlationId: invoiceId } })).toBe(outboxAfterFirst);
   });
+
+  if (targetedP2) {
+    it('B1R-01 applies a genuine pre-66 failure once with historical accounting', async () => {
+      const { orgId, invoiceId, paymentId } = historical.decline!;
+      const { id } = await receiveSyntheticWebhook(dataSource, {
+        id: `evt_${randomUUID()}`, type: 'payment_intent.payment_failed',
+        data: { object: { id: 'pi_1', status: 'requires_payment_method',
+          metadata: { paymentId, organizationId: orgId } } },
+      });
+      const reader = await new DataSource(dataSource.options).initialize();
+      try {
+        const processor = new WebhookEventProcessor(dataSource, makeRealPayments(orgId));
+        await processor.processBatch(50);
+        const payment = await reader.getRepository(Payment).findOneByOrFail({ id: paymentId, organization_id: orgId });
+        expect(payment).toMatchObject({ status: 'failed', retry_count: 1, next_retry_at: null, gateway_status: 'requires_payment_method' });
+        expect(payment.last_attempt_at).toBeInstanceOf(Date);
+        expect(await reader.getRepository(Invoice).findOneByOrFail({ id: invoiceId, organization_id: orgId }))
+          .toMatchObject({ status: 'sent' });
+        const [marker] = await reader.query('SELECT interaction_evidence_version FROM "FINANCE_PAYMENTS" WHERE id = $1', [paymentId]);
+        expect(marker.interaction_evidence_version).toBeNull();
+        const [events] = await reader.query(
+          'SELECT count(*)::int AS count FROM shared.outbox WHERE "correlationId" = $1 AND "eventType" = $2',
+          [invoiceId, 'PaymentFailed'],
+        );
+        expect(events.count).toBe(1);
+        await processor.processBatch(50);
+        expect(await reader.getRepository(Payment).findOneByOrFail({ id: paymentId, organization_id: orgId })).toEqual(payment);
+        expect(await read(id)).toMatchObject({ status: 'processed', attempts: 1 });
+      } finally {
+        await reader.destroy();
+      }
+    });
+
+    it('B1R-01 preserves a genuine pending P2 row with unknown currency without first-intent authority', async () => {
+      const { orgId, invoiceId, paymentId } = historical.inert!;
+      const independent = await new DataSource(dataSource.options).initialize();
+      const directory = await mkdtemp(join(process.env.B1_OWNED_SCRATCH ?? tmpdir(), 'b1-p2-'));
+      try {
+        const config = new ConfigService({ STRIPE_ACCOUNT_ID: 'acct_p2_fixture', STRIPE_ENVIRONMENT: 'test' });
+        const charge = jest.fn();
+        const supervisor = await SyntheticProviderSupervisor.start(independent, directory);
+        const dispatcher = new ProviderDispatchService(dataSource, config, {
+          isConfigured: true, charge, attempt: charge, refund: charge,
+        }, supervisor.service());
+        const request = await independent.getRepository(Payment).findOneByOrFail({ id: paymentId, organization_id: orgId });
+        const committed = () => independent.query(`
+          SELECT to_jsonb(p) AS payment, to_jsonb(i) AS invoice,
+            (SELECT count(*)::int FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" b WHERE b.payment_id = p.id) AS operations,
+            (SELECT count(*)::int FROM shared.outbox e WHERE e."correlationId" = i.id::text) AS events
+          FROM "FINANCE_PAYMENTS" p JOIN "FINANCE_INVOICES" i ON i.id = p.invoice_id
+          WHERE p.id = $1 AND p.invoice_id = $2 AND p.organization_id = $3
+        `, [paymentId, invoiceId, orgId]);
+        const before = await committed();
+        expect(before).toEqual([expect.objectContaining({
+          payment: expect.objectContaining({ status: 'pending', interaction_evidence_version: null }),
+          invoice: expect.objectContaining({ status: 'sent', currency: null }), operations: 0, events: 0,
+        })]);
+        await expect(dataSource.transaction(manager => dispatcher.participation(manager, request)))
+          .resolves.toEqual({ population: 'P2' });
+        await expect(dispatcher.dispatch({ payment: request, currency: null }, async () => undefined)).resolves.toBeUndefined();
+        expect(charge).not.toHaveBeenCalled();
+        expect(await committed()).toEqual(before);
+      } finally {
+        await independent.destroy();
+        await rm(directory, { recursive: true });
+      }
+    });
+
+    it('B1R-06 preserves conflicting P2 success on its receipt without changing financial state', async () => {
+      const { orgId, invoiceId, paymentId } = historical.conflicting!;
+      const payments = makeRealPayments(orgId);
+      await payments.recordForInvoice(invoiceId, { amount: '5.00', payment_method: 'cash' } as never);
+      const { id } = await receiveSyntheticWebhook(dataSource, {
+        id: `evt_${randomUUID()}`, type: 'payment_intent.succeeded',
+        data: { object: { id: 'pi_1', status: 'succeeded', metadata: { paymentId, organizationId: orgId } } },
+      });
+      const reader = await new DataSource(dataSource.options).initialize();
+      try {
+        const committed = async () => ({
+          invoice: await reader.getRepository(Invoice).findOneByOrFail({ id: invoiceId, organization_id: orgId }),
+          payments: await reader.getRepository(Payment).find({
+            where: { invoice_id: invoiceId, organization_id: orgId }, order: { id: 'ASC' },
+          }),
+          events: await reader.getRepository(OutboxEntity).findBy({ correlationId: invoiceId }),
+          evidence: await Promise.all([
+            'FINANCE_PAYMENT_PROVIDER_OPERATIONS', 'FINANCE_PAYMENT_DISPATCH_ATTEMPTS', 'FINANCE_PAYMENT_PROVIDER_OBSERVATIONS',
+          ].map(table => reader.query(`SELECT count(*)::int AS count FROM "${table}" WHERE organization_id = $1`, [orgId]))),
+        });
+        const before = await committed();
+        const receipt = await reader.getRepository(WebhookEvent).findOneByOrFail({ id });
+        const processor = new WebhookEventProcessor(dataSource, payments);
+        await processor.processBatch(50);
+        expect(await reader.getRepository(WebhookEvent).findOneByOrFail({ id })).toMatchObject({
+          status: 'processed', error_message: 'p2_success_financial_conflict', organization_id: orgId,
+          payload: receipt.payload, provider_event_id: receipt.provider_event_id, locked_at: null,
+        });
+        expect(await committed()).toEqual(before);
+        await expect(dataSource.transaction(manager => payments.applyGatewayOutcome(manager, paymentId, {
+          succeeded: true, transactionId: 'pi_1', gatewayStatus: 'succeeded',
+        }, { organizationId: orgId }))).rejects.toMatchObject({ status: 409 });
+        expect(await committed()).toEqual(before);
+        expect(await processor.processBatch(50)).toBe(0);
+      } finally {
+        await reader.destroy();
+      }
+    });
+  }
+
 });

@@ -91,6 +91,7 @@ describe('MembershipsService', () => {
       where: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
       getMany: jest.fn().mockResolvedValue([]),
     };
@@ -118,6 +119,7 @@ describe('MembershipsService', () => {
       where: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
       getOne: jest.fn().mockResolvedValue(null),
     };
     mockInvoiceRepo = {
@@ -154,6 +156,7 @@ describe('MembershipsService', () => {
     mockDataSource = {
       transaction: jest.fn().mockImplementation(async (cb: Function) => {
         const manager = {
+          query: jest.fn().mockResolvedValue([{ blocked: false }]),
           getRepository: jest.fn().mockImplementation((repo: any) => {
             if (repo === Member) return mockMemberRepo;
             if (repo === Membership) return mockMembershipRepo;
@@ -195,9 +198,11 @@ describe('MembershipsService', () => {
     };
 
     mockInvoicesService = {
+      loadInvoiceForUpdate: jest.fn(async () => mockInvoiceRepo.findOne()),
       createForMembershipSale: jest.fn().mockResolvedValue({ invoice: {}, items: [] }),
     };
     mockPaymentsService = {
+      prepareRenewalPayment: jest.fn((_manager, payment) => mockPaymentRepo.save(payment)),
       attemptWithSavedMethod: jest.fn().mockResolvedValue({ status: 'pending', retryCount: 1, exhausted: false }),
     };
     mockPaymentRepo.findOne.mockResolvedValue({

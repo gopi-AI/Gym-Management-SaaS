@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
@@ -461,6 +462,60 @@ export class InvoicesService {
     return invoice;
   }
 
+  /** Use under the scoped invoice lock. A spent identity is released only by its terminal evidence. */
+  static async hasUnresolvedProviderIntent(
+    manager: EntityManager, invoice: Invoice, exceptPaymentId?: string,
+  ): Promise<boolean> {
+    const [{ blocked }]: { blocked: boolean }[] = await manager.query(`
+      SELECT EXISTS (
+        SELECT 1 FROM "FINANCE_PAYMENTS" p
+        JOIN "FINANCE_PAYMENT_PROVIDER_OPERATIONS" b ON b.payment_id = p.id
+        WHERE p.organization_id = $1 AND p.invoice_id = $2 AND p.id IS DISTINCT FROM $3::uuid
+          AND b.state <> 'prepared' AND NOT (
+            c1b_binding_matches(b, p)
+            AND (SELECT count(*) FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" all_b WHERE all_b.payment_id = p.id) = 1
+            AND ((p.status = 'succeeded' AND b.state = 'observed_terminal_success')
+              OR (p.status = 'failed' AND b.state = 'observed_terminal_decline'))
+            AND EXISTS (
+              SELECT 1 FROM "FINANCE_PAYMENT_DISPATCH_ATTEMPTS" c
+              JOIN "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS" d
+                ON d.attempt_id = c.id AND d.organization_id = c.organization_id
+                AND d.provider_operation_id = c.provider_operation_id
+              WHERE c.organization_id = b.organization_id AND c.provider_operation_id = b.id
+                AND c.ownership_generation = b.ownership_generation
+                AND d.outcome_class = CASE p.status WHEN 'succeeded' THEN 'terminal_success' ELSE 'terminal_decline' END
+                AND NOT d.evidence_conflict
+            )
+          )
+      ) AS blocked
+    `, [invoice.organization_id, invoice.id, exceptPaymentId ?? null]);
+    return blocked;
+  }
+
+  static async assertNoUnresolvedProviderIntent(manager: EntityManager, invoice: Invoice): Promise<void> {
+    if (await InvoicesService.hasUnresolvedProviderIntent(manager, invoice)) {
+      throw new ConflictException('Invoice has an unresolved provider payment');
+    }
+  }
+
+  /** A full-amount automatic collection is eligible only while completely unfunded. */
+  static async isEligibleForAutomaticCollection(
+    manager: EntityManager, invoice: Invoice, exceptPaymentId?: string,
+  ): Promise<boolean> {
+    if (invoice.status !== INVOICE_STATUS.SENT) return false;
+    const [{ blocked }]: { blocked: boolean }[] = await manager.query(`
+      SELECT EXISTS (
+        SELECT 1 FROM "FINANCE_PAYMENTS" p
+        WHERE p.organization_id = $1 AND p.invoice_id = $2 AND p.id IS DISTINCT FROM $3::uuid
+          AND (p.status = 'succeeded' OR (p.status = 'pending' AND p.operation_kind <> 'manual'))
+      ) OR EXISTS (
+        SELECT 1 FROM "FINANCE_CREDIT_NOTES" c
+        WHERE c.organization_id = $1 AND c.invoice_id = $2 AND c.status = 'issued'
+      ) AS blocked
+    `, [invoice.organization_id, invoice.id, exceptPaymentId ?? null]);
+    return !blocked && !await InvoicesService.hasUnresolvedProviderIntent(manager, invoice, exceptPaymentId);
+  }
+
   /**
    * Create an invoice explicitly (`POST /v1/invoices`).
    *
@@ -626,6 +681,7 @@ export class InvoicesService {
 
     return this.dataSource.transaction(async (manager) => {
       const invoice = await this.loadInvoiceForUpdate(manager, id, organizationId);
+      await InvoicesService.assertNoUnresolvedProviderIntent(manager, invoice);
 
       if (invoice.status === INVOICE_STATUS.VOID) {
         throw new BadRequestException('Invoice is already void');

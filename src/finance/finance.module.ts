@@ -9,6 +9,12 @@ import { TaxRate } from './entities/tax-rate.entity';
 import { TaxLine } from './entities/tax-line.entity';
 import { InvoiceDiscount } from './entities/invoice-discount.entity';
 import { Payment } from './entities/payment.entity';
+import { PaymentProviderOperation } from './entities/payment-provider-operation.entity';
+import { PaymentDispatchAttempt } from './entities/payment-dispatch-attempt.entity';
+import { PaymentProviderObservation } from './entities/payment-provider-observation.entity';
+import { ProviderInvariantDetectorService } from './services/provider-invariant-detector.service';
+import { ProviderDispatchService } from './services/provider-dispatch.service';
+import { ProviderRestoreAdmissionService } from './services/provider-restore-admission.service';
 import { Refund } from './entities/refund.entity';
 import { WebhookEvent } from './entities/webhook-event.entity';
 import { PaymentMethod } from './entities/payment-method.entity';
@@ -60,6 +66,9 @@ import { PaymentMethodsController } from './controllers/payment-methods.controll
       Invoice,
       InvoiceItem,
       Payment,
+      PaymentProviderOperation,
+      PaymentDispatchAttempt,
+      PaymentProviderObservation,
       InvoiceNumberCounter,
       TaxRate,
       TaxLine,
@@ -100,6 +109,9 @@ import { PaymentMethodsController } from './controllers/payment-methods.controll
     InvoicesService,
     TaxRatesService,
     PaymentsService,
+    ProviderDispatchService,
+    ProviderRestoreAdmissionService,
+    ProviderInvariantDetectorService,
     RefundsService,
     CreditNotesService,
     PaymentRetryService,

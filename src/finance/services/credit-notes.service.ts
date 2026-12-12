@@ -170,6 +170,8 @@ export class CreditNotesService {
         organizationId,
       );
 
+      await InvoicesService.assertNoUnresolvedProviderIntent(manager, invoice);
+
       if (invoice.status === INVOICE_STATUS.VOID) {
         throw new BadRequestException('A voided invoice cannot be credited');
       }
