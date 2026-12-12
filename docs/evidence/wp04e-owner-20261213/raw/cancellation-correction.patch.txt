@@ -1,0 +1,23 @@
+--- a/src/memberships/services/memberships.service.ts
++++ b/src/memberships/services/memberships.service.ts
+@@ -486,7 +486,9 @@
+     for (const candidate of candidates) {
+       try {
+         const result = await this.renewOne(candidate, today);
+-        if (result.payment.status === PAYMENT_STATUS.SUCCEEDED) membershipIds.push(candidate.id);
++        if (result.payment.status === PAYMENT_STATUS.SUCCEEDED && result.membership.status !== MEMBERSHIP_STATUS.CANCELLED) {
++          membershipIds.push(candidate.id);
++        }
+       } catch {
+         // Isolate a bad renewal so one member cannot prevent the remainder of
+         // the cross-organization batch from being considered.
+@@ -668,6 +670,9 @@
+           lock: { mode: 'pessimistic_write' },
+         });
+         if (!membership) throw new NotFoundException('Membership not found');
++        // Settlement may have completed after cancellation committed. Keep the
++        // payment outcome, but do not complete a renewal for a cancelled term.
++        if (membership.status === MEMBERSHIP_STATUS.CANCELLED) return membership;
+         if (membership.renewal_date === created.membership.renewal_date) {
+           const nextEndDate = addDaysToDate(membership.end_date!, created.durationDays);
+           await memberships.update(

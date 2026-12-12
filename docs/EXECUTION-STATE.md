@@ -1,5 +1,24 @@
 # Execution state
 
+## WP-04E bounded local closure on 13 December 2026
+
+**OD-E01 and OD-E02 closed for the bounded local scope.** The accepted
+implementation is `53bf2b38cf48aed81fe225d5cf4db584832cfceb`, tree
+`1d81e97c0e12907a62e9a866038ae7325dbfd4dd`, on the
+`integration/continuation-20261201` delivery line.
+
+Late provider settlement preserves cancellation and creates one attributable
+Finance Operations observation. An eligible fully discounted renewal closes its
+invoice without charge and fulfills the membership cycle atomically. The invoice
+status is `closed_no_charge` with null `paid_at`. Positive-value settlement
+continues through its existing evidence-backed path.
+
+Focused local verification passed 25 synthetic PostgreSQL checks, 198 backend
+tests and the frontend status test. The 66 published migration hashes and the
+prior cancellation evidence are preserved. Actual Finance Operations ownership,
+O-2 and IN-10 remain operationally gated. Pilot and production remain **NO-GO**.
+[Closure and independent acceptance](evidence/wp04e-owner-20261213/README.md)
+
 ## WP-04C1B webhook intake scope checkpoint on 11 December 2026
 
 **OD-C1B-43 recorded. Targeted independent confirmation pending. B1 suspended.**

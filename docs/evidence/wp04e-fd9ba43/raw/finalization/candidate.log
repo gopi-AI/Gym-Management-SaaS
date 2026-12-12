@@ -1,0 +1,14 @@
+PASS src/memberships/services/renewal-cancellation.integration.spec.ts (17.133 s)
+  WP-04E ML-08 renewal and cancellation on owned PostgreSQL
+    ✓ keeps a cancellation terminal after a successful in-flight manual renewal (677 ms)
+    ✓ keeps a cancellation terminal after a successful in-flight worker renewal (268 ms)
+    ✓ allows ordinary renewal to complete when it wins before cancellation (250 ms)
+    ✓ refuses renewal after cancellation before preparation without financial or provider writes (60 ms)
+    ✓ preserves cancellation and financial uncertainty when the in-flight renewal times out (195 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        17.548 s, estimated 25 s
+Ran all test suites within paths "src/memberships/services/renewal-cancellation.integration.spec.ts".
+Test results written to: docs/evidence/wp04e-fd9ba43/raw/finalization/candidate.json

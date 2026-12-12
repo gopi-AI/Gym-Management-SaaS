@@ -1,0 +1,113 @@
+import hashlib,json,os,pathlib,re,secrets,shutil,subprocess,tempfile,time
+root=pathlib.Path.cwd()
+assert root==pathlib.Path('/home/cyberbeast/Projects/gym-saas-wp04e-fd9ba43')
+archive=root/'docs/evidence/wp04e-fd9ba43/raw'
+raw=archive/'finalization'
+f3=root.parent/'gym-saas-wp04f3-33051d6/docs/evidence/wp04f3-33051d6/raw'
+b1=root.parent/'gym-saas-wp04c1b-b1-correction-02db9f6/docs/evidence/wp04c1b-20261209/raw/b1-remediation-6a8787dd'
+guard=root.parent/'gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/b2-b094cdc-six-gap-verification/loopback-only.cjs.txt'
+reference=json.loads((f3/'synthetic-postgres-receipt.json').read_text())
+pin=b1/'preflight-integrity.json'
+def sha(p): return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+def read(*args): return subprocess.check_output(args,text=True).strip()
+base=read('git','rev-parse','HEAD')
+tree=read('git','rev-parse','HEAD^{tree}')
+assert base=='fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8' and tree=='eecdd048b654272864b78d000fd42858b0a67ba4'
+assert sha(pin)==reference['migration_manifest_sha256'] and sha(guard)==reference['loopback_guard_sha256']
+hashes=json.loads(pin.read_text())['migration_sha256']
+assert len(hashes)==66 and all(sha(p)==digest for p,digest in hashes.items())
+order=(f3/'committed-migration-order.txt').read_text().splitlines()
+assert len(order)==66
+fixture='src/memberships/services/renewal-cancellation.integration.spec.ts'
+service='src/memberships/services/memberships.service.ts'
+lifecycle='src/memberships/services/memberships-lifecycle.integration.spec.ts'
+label='label=wp04e.owner=wp04e-fd9ba43'
+assert not read('docker','ps','-aq','--filter',label)
+assert not any((root/file).exists() for file in ('.env','.env.local'))
+password=secrets.token_hex(16)
+scratch=pathlib.Path(tempfile.mkdtemp(prefix='wp04e-owned-',dir=root))
+env={k:v for k,v in os.environ.items() if not k.startswith(('DB_','STRIPE_','PAYMENT_','RUN_DB_','REDIS_','NODE_OPTIONS','JWT_','SENTRY_','AI_','WORKERS_','WP04E_'))}
+env.update(NODE_ENV='test',DB_HOST='127.0.0.1',DB_USERNAME='postgres',DB_PASSWORD=password,
+           RUN_DB_INTEGRATION='1',NODE_OPTIONS=f'--require={guard}',WP04_B2_DENIED_CONNECTIONS=str(raw/'denied-egress.jsonl'),
+           WP04E_SCRATCH=str(scratch),WORKERS_ENABLED='false')
+packet=dict(baseline=base,tree=tree,fixture_sha256=sha(fixture),baseline_service_sha256=hashlib.sha256(subprocess.check_output(['git','show','HEAD:'+service])).hexdigest(),
+            runner_sha256=sha(__file__),migration_hashes_verified=len(hashes),migration_manifest_sha256=sha(pin),
+            loopback_guard_sha256=sha(guard),image=reference['image'],owner_filter=label,commands=[],stages={})
+container=None
+exit_code=1
+def pg(db,statement):
+    return read('docker','exec',container,'psql','-v','ON_ERROR_STOP=1','-XAt','-U','postgres','-d',db,'-c',statement)
+def run(stage,argv,database,seconds=120):
+    log=raw/(stage+'.log')
+    with log.open('w') as out:
+        code=subprocess.run(argv,env={**env,'DB_DATABASE':database},stdout=out,stderr=subprocess.STDOUT,timeout=seconds).returncode
+    packet['commands'].append(dict(stage=stage,database=database,argv=argv,exit=code,log_sha256=sha(log)))
+    print(stage,code,flush=True)
+    if code: print(log.read_text()[-9000:],flush=True)
+    return code
+def jest(stage,db,path,pattern=None):
+    result=raw/(stage+'.json')
+    argv=['node','node_modules/jest/bin/jest.js','--runInBand','--runTestsByPath',path,'--json','--outputFile',str(result)]
+    if pattern: argv.extend(['--testNamePattern',pattern])
+    result_code=run(stage,argv,db)
+    data=json.loads(result.read_text())
+    counts={key:data[key] for key in ('numTotalTests','numPassedTests','numFailedTests','numPendingTests')}
+    names=pg(db,'SELECT name FROM typeorm_migrations ORDER BY id').splitlines()
+    assert names==order
+    packet['stages'][stage]=dict(counts=counts,exit=result_code,result_sha256=sha(result),migration_order_matches=names==order)
+    return result_code,counts,data
+try:
+    template='gym_test_wp04e_template'
+    testdb='gym_test_wp04e'
+    regress='gym_test_wp02c_regress'
+    container=read('docker','run','-d','--pull','never','--name','wp04e-fd9ba43-postgres','--label',label.removeprefix('label='),
+        '--tmpfs','/var/lib/postgresql/data','-e','POSTGRES_PASSWORD='+password,'-e','POSTGRES_DB='+template,
+        '-p','127.0.0.1::5432',packet['image'])
+    address=read('docker','port',container,'5432/tcp')
+    assert re.fullmatch(r'127\.0\.0\.1:\d+',address)
+    packet.update(container_id=container,host_port=address)
+    env['DB_PORT']=address.split(':')[1]
+    for _ in range(60):
+        if not subprocess.run(['docker','exec',container,'pg_isready','-h','127.0.0.1','-U','postgres','-d',template],
+                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode: break
+        time.sleep(.5)
+    else: raise RuntimeError('Owned PostgreSQL did not start')
+    assert run('migrations',['npm','run','migration:run'],template)==0
+    assert pg(template,'SELECT name FROM typeorm_migrations ORDER BY id').splitlines()==order
+    baseline_receipt=json.loads((archive/'postgres-receipt.json').read_text())
+    assert baseline_receipt['baseline']==base and baseline_receipt['tree']==tree and all(baseline_receipt['cleanup'].values())
+    assert baseline_receipt['fixture_sha256']==packet['fixture_sha256']
+    baseline_result=baseline_receipt['stages']['delivered-baseline']
+    assert sha(archive/'delivered-baseline.json')==baseline_result['result_sha256']
+    assert list(baseline_result['counts'].values())==[5,3,2,0] and baseline_result['exit']==1
+    packet['baseline_result_carried']=baseline_result
+    candidate=json.loads((raw/'candidate-input.json').read_text())
+    assert list(candidate)==[service] and all(sha(p)==digest for p,digest in candidate.items())
+    assert read('git','diff','--name-only')==service
+    packet['candidate_source_sha256']=candidate
+    for db in (testdb,regress):
+        assert pg('postgres','CREATE DATABASE '+db+' TEMPLATE '+template)=='CREATE DATABASE'
+    code,counts,_=jest('candidate',testdb,fixture)
+    assert not code and list(counts.values())==[5,5,0,0]
+    types='keeps .* terminal|allows .* then cancellation|cancellation first rejects'
+    code,counts,_=jest('lifecycle-regression',regress,lifecycle,types)
+    assert not code and counts['numPassedTests']==10 and counts['numFailedTests']==0
+    assert sha(fixture)==packet['fixture_sha256'] and all(sha(p)==digest for p,digest in candidate.items())
+    packet['denied_nonloopback_connections']=int((raw/'denied-egress.jsonl').exists())
+    assert not packet['denied_nonloopback_connections']
+    exit_code=0
+except Exception as exc:
+    packet['runner_error']=repr(exc)
+finally:
+    if container:
+        subprocess.run(['docker','stop','-t','3',container],capture_output=True,timeout=25)
+        subprocess.run(['docker','rm',container],capture_output=True,timeout=20)
+    shutil.rmtree(scratch)
+    packet['cleanup']={name:not read('docker',*args,'--filter',label) for name,args in
+        [('containers_absent',['ps','-aq']),('volumes_absent',['volume','ls','-q']),('networks_absent',['network','ls','-q'])]}
+    packet['cleanup']['scratch_absent']=not scratch.exists()
+    if not all(packet['cleanup'].values()): exit_code=1
+    packet['exit']=exit_code
+    (raw/'postgres-receipt.json').write_text(json.dumps(packet,indent=2)+'\n')
+    print(json.dumps({key:packet[key] for key in ('exit','cleanup','runner_error') if key in packet}))
+    raise SystemExit(exit_code)

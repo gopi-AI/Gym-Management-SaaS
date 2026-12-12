@@ -1,0 +1,227 @@
+{
+  "baseline": "fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8",
+  "published_migrations_verified": 66,
+  "new_migration": "AddRenewalReconciliationAndNoChargeClosure1798000000004",
+  "image": "sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c",
+  "owner_filter": "label=wp04e.owner=od-e01-e02-local",
+  "candidate_sha256": {
+    "apps/web/src/app/payments/page.test.tsx": "c7b94ebb72bc893e4ec5596b033bcbde238cb9f9746fcd4dfbf03842b621ead2",
+    "apps/web/src/app/payments/page.tsx": "747c8418168fe0823f9f75222718dee334048b8f2d62f75668ea7fdb2503aa4d",
+    "apps/web/src/lib/types.ts": "2249ff5053ed7c323cf4af1c1521ee4445eca215147a784d8109bed5e2adde55",
+    "src/finance/dto/query-invoice.dto.ts": "567eaa94d53192338aa3861c1c0adf73695d88ea5da988c407206290b54554e3",
+    "src/finance/entities/invoice.entity.ts": "765107fda8be5ef23f2682f52ca2ff987aedf815e72e99d05128742f2cc1598f",
+    "src/finance/entities/renewal-reconciliation-observation.entity.ts": "66a12221ef725b5e8d9869ba7289f6b55df32487a27f1b36bd8338a798e9714a",
+    "src/finance/finance.constants.ts": "37ab02aed34659829f78751d2299ef1546fb1cacd2377832b06f9c7f3a84a8ae",
+    "src/finance/finance.module.ts": "cb8c4004550d9af4c87ab7c60524f7f7fcf269ef81680c2bf2edc821ed422c39",
+    "src/finance/ledger.constants.spec.ts": "94aa2f3abf51b137665c40f841ad3272b0f62562715d0262166a4a6d48f5e547",
+    "src/finance/ledger.constants.ts": "cf8d615dd71f6609d4087d16bfa2d8fdaed7f4d27fe07b0350e8a02c55bdc42a",
+    "src/finance/services/credit-notes.service.ts": "e935fdcf4d83aa5c997f45ded90359f6fccedbf1518b3ced21d0a1b4072c5ac6",
+    "src/finance/services/dunning.service.ts": "cdf9f9c7c8f8a0912e82b82d1c250c1075a65d33826d804edec3da9a3ed98446",
+    "src/finance/services/invoice-numbering.integration.spec.ts": "c6d8fd04690bef7d2cf58444870f1b44fdf0874130da1cdbdbe1df0a94ed36f6",
+    "src/finance/services/invoices.service.ts": "aac314db55961868c35c9e42f23ed3dfe9b0429752f9d5d1ea4c0262cfdfb9d2",
+    "src/finance/services/payments.service.ts": "33137e2d68fe596972c09b1a3091458e28bf36c59f8ef2fd338bb57ba6f39d48",
+    "src/finance/services/provider-dispatch.integration.spec.ts": "c8ac4c7fbb6b81c046a611069a4324acfde0d9e892597d40babc5838be4b7743",
+    "src/memberships/services/memberships-discount-renewal.integration.spec.ts": "b19120eb0d09ebd2730630a3f60ebc20cc3723fabee75ce6bd78ec5e8acb05f8",
+    "src/memberships/services/memberships.service.spec.ts": "6dee46880386ac6b62b31503de8446a9ae5ab87af9b80000b58499d690336b69",
+    "src/memberships/services/memberships.service.ts": "7648b2a113c6f2b8276556bb36e567caf65c7d6c86a6092aee1584c9ee2ba6b3",
+    "src/memberships/services/renewal-cancellation.integration.spec.ts": "01e401d7d961ffa04068931ed85f8355f2a1ef3e24d28168d1ca7f320ff64f67",
+    "src/migrations/1798000000004-AddRenewalReconciliationAndNoChargeClosure.ts": "9e09b1edb584e5b75378607a7644771aac947e46ad131736f1f3c0a53dbf5b6d"
+  },
+  "stages": [
+    {
+      "stage": "migrate",
+      "argv": [
+        "npm",
+        "run",
+        "migration:run"
+      ],
+      "database": "gym_test_wp04e_template",
+      "exit": 0,
+      "log_sha256": "198b1290e786897cd89c4e4dd0edf7a87efea269f382a69e1a14c6de8a84cfbc"
+    },
+    {
+      "stage": "revert-new-migration",
+      "argv": [
+        "npm",
+        "run",
+        "migration:revert"
+      ],
+      "database": "gym_test_wp04e_template",
+      "exit": 0,
+      "log_sha256": "ef81dc07080e5dc8059da74a49a220236625f4c487ff962ebff8cac2bf2fc0ed"
+    },
+    {
+      "stage": "reapply-new-migration",
+      "argv": [
+        "npm",
+        "run",
+        "migration:run"
+      ],
+      "database": "gym_test_wp04e_template",
+      "exit": 0,
+      "log_sha256": "f368378359059a0dd35aa883a55b3c3545b40722774807f16b2faf65cc1b3087"
+    },
+    {
+      "stage": "wp04e",
+      "argv": [
+        "node",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "src/memberships/services/renewal-cancellation.integration.spec.ts",
+        "--json",
+        "--outputFile",
+        "<owned scratch>/wp04e.json"
+      ],
+      "database": "gym_test_wp04e",
+      "exit": 0,
+      "log_sha256": "b25bb9455e555746d9f1202c1a905c0bcd4eff1e916cb106e9171198557edb35",
+      "passed": 17,
+      "failed": 0,
+      "pending": 0,
+      "cases": [
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL keeps a cancellation terminal after a successful in-flight manual renewal",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL keeps a cancellation terminal after a successful in-flight worker renewal",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL allows ordinary renewal to complete when it wins before cancellation",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL refuses renewal after cancellation before preparation without financial or provider writes",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL preserves cancellation and financial uncertainty when the in-flight renewal times out",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL keeps a committed settlement when cancellation wins before membership finalization",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL rolls back and retries a late settlement webhook after restart, without duplicate reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL fulfills a fixed-discount manual renewal and shows the closed invoice only in history",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL counts one concurrent worker fulfillment even when the next billing cycle is already due",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL keeps a closed zero-charge invoice when a waiting cancellation follows fulfillment",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL rolls back all no-charge writes and uses committed cycle state after restart",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL refuses a fully discounted cancelled membership",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL refuses a fully discounted paused membership",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL refuses a fully discounted expired membership",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL fulfills a subsequent fully discounted cycle after a late-issued paid invoice",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL refuses a zero-value invoice without an authoritative discount snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "WP-04E ML-08 renewal and cancellation on owned PostgreSQL does not fulfill an invoice with a positive total under an expired discount",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "positive-discounts",
+      "argv": [
+        "node",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "src/memberships/services/memberships-discount-renewal.integration.spec.ts",
+        "--json",
+        "--outputFile",
+        "<owned scratch>/positive-discounts.json"
+      ],
+      "database": "gym_test_wp04e_discount",
+      "exit": 0,
+      "log_sha256": "a4304db0e15e97b59dd048d27c941f8e9b708853cb3f847b30dd5742362c27da",
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "cases": [
+        {
+          "name": "MembershipsService renewal applies an active discount (real Postgres) bills the renewal at the discounted total and writes the discount snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "MembershipsService renewal applies an active discount (real Postgres) renews at the tie-break winner when one membership has three overlapping in-force rows",
+          "status": "passed"
+        },
+        {
+          "name": "MembershipsService renewal applies an active discount (real Postgres) renews at the lower id when two in-force rows tie on starts_at AND created_at",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "positive-renewal-recovery",
+      "argv": [
+        "node",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "src/finance/services/provider-dispatch.integration.spec.ts",
+        "--testNamePattern",
+        "defers invalid provider money|retains a deferred cycle",
+        "--json",
+        "--outputFile",
+        "<owned scratch>/positive-renewal-recovery.json"
+      ],
+      "database": "wp04c1b_b1",
+      "exit": 1,
+      "log_sha256": "82d68acd27ae2f02c3b158fb0b26ec2541a0a93fc1bb55efec25c6fbb14adf72",
+      "passed": 0,
+      "failed": 2,
+      "pending": 31,
+      "cases": [
+        {
+          "name": "provider capability and evidence on owned PostgreSQL defers invalid provider money and rolls back an interrupted atomic preparation",
+          "status": "failed"
+        },
+        {
+          "name": "provider capability and evidence on owned PostgreSQL retains a deferred cycle and atomically prepares it after namespace and default-method recovery (K-2)",
+          "status": "failed"
+        }
+      ]
+    }
+  ],
+  "migration_order_matches": true,
+  "error": "Failed stage positive-renewal-recovery",
+  "cleanup": {
+    "containers": true,
+    "volumes": true,
+    "networks": true,
+    "scratch": true
+  },
+  "exit": 1
+}

@@ -1,0 +1,107 @@
+{
+  "baseline": "fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8",
+  "tree": "eecdd048b654272864b78d000fd42858b0a67ba4",
+  "fixture_sha256": "b1e8dd757ff72984193d482ad18da333803f0cc88d1a1b78eb8b5b0182b174e1",
+  "baseline_service_sha256": "b5f53e6159128a0727f2b3938450b517e63b0d021d5d40d48e142f3e2dde9b94",
+  "runner_sha256": "0f56c204624d464188245f25726b654d74be6ae4497c5cd340948f55e10d9839",
+  "migration_hashes_verified": 66,
+  "migration_manifest_sha256": "3891f019e546ca36d154e1a5487acd003da3c68656fdd9e68b93456dbf399a67",
+  "loopback_guard_sha256": "40565711b4df7269c4a300e31734905a12dd1d0ad01665609245d1765b049ee3",
+  "image": "sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c",
+  "owner_filter": "label=wp04e.owner=wp04e-fd9ba43",
+  "commands": [
+    {
+      "stage": "migrations",
+      "database": "gym_test_wp04e_template",
+      "argv": [
+        "npm",
+        "run",
+        "migration:run"
+      ],
+      "exit": 0,
+      "log_sha256": "70ebf58d32960a1e2d4025a66a1901a05ed85091d9c260e6aa06be6eb78b6f15"
+    },
+    {
+      "stage": "candidate",
+      "database": "gym_test_wp04e",
+      "argv": [
+        "node",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "src/memberships/services/renewal-cancellation.integration.spec.ts",
+        "--json",
+        "--outputFile",
+        "/home/cyberbeast/Projects/gym-saas-wp04e-fd9ba43/docs/evidence/wp04e-fd9ba43/raw/finalization/candidate.json"
+      ],
+      "exit": 0,
+      "log_sha256": "dfa5ea313400ca372c1445c4c24da649977903ca7fd78fd484ed94730ddd3809"
+    },
+    {
+      "stage": "lifecycle-regression",
+      "database": "gym_test_wp02c_regress",
+      "argv": [
+        "node",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "src/memberships/services/memberships-lifecycle.integration.spec.ts",
+        "--json",
+        "--outputFile",
+        "/home/cyberbeast/Projects/gym-saas-wp04e-fd9ba43/docs/evidence/wp04e-fd9ba43/raw/finalization/lifecycle-regression.json",
+        "--testNamePattern",
+        "keeps .* terminal|allows .* then cancellation|cancellation first rejects"
+      ],
+      "exit": 0,
+      "log_sha256": "8cd8645523dfcff5637aa20e5700c69178c284c0b902b998fe1595c2376bef43"
+    }
+  ],
+  "stages": {
+    "candidate": {
+      "counts": {
+        "numTotalTests": 5,
+        "numPassedTests": 5,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      },
+      "exit": 0,
+      "result_sha256": "c74df472813705edfaccec77733ef8a2199db620fc47094b7accc1ff0ac6f0b4",
+      "migration_order_matches": true
+    },
+    "lifecycle-regression": {
+      "counts": {
+        "numTotalTests": 38,
+        "numPassedTests": 10,
+        "numFailedTests": 0,
+        "numPendingTests": 28
+      },
+      "exit": 0,
+      "result_sha256": "49f40fedda9cc0ebdf1a3441dc960251ae0dedefeb52abb957f7fac0b347a4e4",
+      "migration_order_matches": true
+    }
+  },
+  "container_id": "5f9a03b7d475940eed03c70275a6ef03e03c45184fad21848d2081405cb8cbc7",
+  "host_port": "127.0.0.1:32771",
+  "baseline_result_carried": {
+    "counts": {
+      "numTotalTests": 5,
+      "numPassedTests": 3,
+      "numFailedTests": 2,
+      "numPendingTests": 0
+    },
+    "exit": 1,
+    "result_sha256": "dc8dd6882d13a3b09c02cc9e368922b9836bf4ce3eda0aa035ba6ce9a0710195",
+    "migration_order_matches": true
+  },
+  "candidate_source_sha256": {
+    "src/memberships/services/memberships.service.ts": "9edbd820fed1297fb8ffec4a8096dc04692ab0e3b0a27ae709cdc0b123661240"
+  },
+  "denied_nonloopback_connections": 0,
+  "cleanup": {
+    "containers_absent": true,
+    "volumes_absent": true,
+    "networks_absent": true,
+    "scratch_absent": true
+  },
+  "exit": 0
+}
