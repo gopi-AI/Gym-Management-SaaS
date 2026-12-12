@@ -1,5 +1,22 @@
 # Execution state
 
+## WP-04C3 offline evidence comparison on 13 December 2026
+
+**Bounded local comparison accepted. Runtime and external reconciliation open.**
+The offline CUR-14 check compares normalized success evidence with the frozen
+request and immutable financial facts from delivered baseline `801cab0a`. Its
+34 synthetic cases passed in implementation and independent review. Provider
+evidence attribution and retrieval, runtime convergence, durable discrepancy
+storage and operator resolution remain open. O-2, IN-10 and Finance Operations
+ownership remain gated. F-11 stays PARTIAL and F-22 stays OPEN. Pilot and
+production remain **NO-GO**. [Scope, evidence and dependencies](evidence/wp04c3-20261213/README.md)
+
+**WP-02D is closed locally.** Its active-slot migration and accepted Model A
+evidence carry forward. Production duplicate inventory and writer coordination
+remain gated. The next independently executable candidate is real PostgreSQL
+coverage for PT commission clawback and payout under P3-11/P3-12. The WP-05
+roadmap mapping is unverified.
+
 ## WP-04E bounded local closure on 13 December 2026
 
 **OD-E01 and OD-E02 closed for the bounded local scope.** The accepted
