@@ -1,0 +1,29 @@
+Initial isolated worktree and integration ref at accepted baseline
+8b745d0985526d3ba8770292c406b17b39b6d5eb
+160c47657e290baea6c8adda4b48a00987e55c58
+8b745d0985526d3ba8770292c406b17b39b6d5eb
+All 67 published migrations matched the accepted SHA-256 manifest before and after.
+Historical tracked evidence, application source, contracts and npm manifests matched baseline.
+All 35 original local PT evidence files matched the prior accepted SHA-256 manifest.
+Five protected worktree snapshots match each other and the accepted PT-OD-01A exit snapshot.
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/p3-11-p3-12-http-20261213/raw/protected-before.json
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/p3-11-p3-12-http-20261213/raw/protected-after.json
+Default gate selections compare byte-for-byte (147 definitions each).
+aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255  .pt-http-runtime/accepted-checks.tsv
+aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255  .pt-http-runtime/default-checks.tsv
+Application source fingerprint matches the compiled build stamp.
+{
+  "version": "unknown",
+  "git_revision": "8b745d098552",
+  "source_fingerprint": "sha256:426601a8a68c18d9b491fc659e2a5da812fee43dabf7d86de3049aef9368a680",
+  "source_files": 434,
+  "built_at": "2026-12-13T10:57:18.872Z"
+}
+
+Node v24.20.0. Offline locked dependencies, contracts build, backend build, root typecheck, root lint, helper syntax and Git whitespace checks passed.
+Primary frozen report lists all 39 opt-in cases with 39 PASS, 0 FAIL, 0 SKIP and exit 0.
+Existing container identities, image names and port bindings matched entry after both verifications.
+Primary and independent disposable containers absent. Removed candidate-local install, compile and gate scratch paths.
+551feeee4c15a1ac97e5d25e08a7414ea5a69c2db28a5661c91bf3060999f779  docs/evidence/p3-11-p3-12-http-20261213/raw/primary.json
+4c6dc687ee90c1e6ad1e9ce944d4afee1b323cce887afb240eadbe71ec3b31ac  docs/evidence/p3-11-p3-12-http-20261213/raw/independent.json
+789cd51e87bcb6d144aee3868c488cb0317ddef29e8e8c407c034d5c4585d6fa  docs/evidence/p3-11-p3-12-http-20261213/raw/independent-cleanup.txt

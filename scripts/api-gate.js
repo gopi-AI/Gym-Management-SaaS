@@ -89,7 +89,7 @@ const WORKER_NAMES = [
   'CRM_SLA_MONITOR',
 ];
 
-const GROUPS = ['seed', 'boot', 'auth', 'auth-lifecycle', 'tenancy', 'inventory', 'finance', 'crm', 'pt', 'loyalty', 'membership', 'webhook'];
+const GROUPS = ['seed', 'boot', 'auth', 'auth-lifecycle', 'tenancy', 'inventory', 'finance', 'crm', 'pt', 'pt-acceptance', 'loyalty', 'membership', 'webhook'];
 
 const EXIT = { OK: 0, CHECK_FAILED: 1, REFUSED: 2, CANT_RUN: 3, INTERNAL: 4, USAGE: 64 };
 
@@ -2545,6 +2545,8 @@ check({
   },
 });
 
+require('./api-gate-pt-acceptance')({ check, call, verdict });
+
 // ── loyalty (P2-08 route layer + its `loyalty:read` provisioning) ───────────
 // The route is guarded by `@RequirePermissions({ resource: 'loyalty', action:
 // 'read' })` and the guard fails closed, so before the provisioning migration
@@ -4532,7 +4534,8 @@ check({
 function selectChecks(all, opts) {
   let wanted = new Set(
     all
-      .filter((c) => (opts.only.length ? opts.only.includes(c.group) : true))
+      // The new PT acceptance corpus is opt-in, preserving the historical default gate.
+      .filter((c) => (opts.only.length ? opts.only.includes(c.group) : c.group !== 'pt-acceptance'))
       .filter((c) => !opts.skip.includes(c.group))
       .map((c) => c.id),
   );

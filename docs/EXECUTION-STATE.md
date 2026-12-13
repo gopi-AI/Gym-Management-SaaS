@@ -1,5 +1,22 @@
 # Execution state
 
+## P3-11/P3-12 bounded HTTP acceptance on 13 December 2026
+
+**Local HTTP acceptance verified at application baseline `8b745d09`.**
+The opt-in compiled gate passed 39 checks with zero failures or skips on
+synthetic PostgreSQL 16.15 and Redis. An independent reviewer replayed the
+same 39 checks on separate disposable services and returned PASS.
+
+The accepted evidence covers end-to-end cancellation, populated payout
+create/process/detail, authentication, membership, permission separation,
+foreign-resource refusal and zero persisted side effects on denied requests.
+PT-OD-01A and earlier gate receipts carry forward. Credit this evidence to
+P3-11, P3-12 and R03. Formal WP-05 assignment remains unverified.
+[HTTP matrix, evidence and disposition](evidence/p3-11-p3-12-http-20261213/README.md)
+
+WP-04 remains OPEN, F-11 PARTIAL and F-22 OPEN. O-2, IN-10 and operational
+ownership remain gated. Pilot and production remain **NO-GO**.
+
 ## P3-11/P3-12 bounded PT commission arithmetic on 13 December 2026
 
 **Bounded local correction accepted under PT-OD-01A.** New commission accrual
