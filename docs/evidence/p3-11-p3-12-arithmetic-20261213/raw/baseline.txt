@@ -1,0 +1,19 @@
+7a5bdb88e84be1446f71ff776881c56dd1481577
+1e6ca6e6657b806689046b9217e112eab30ddfa4
+7a5bdb88e84be1446f71ff776881c56dd1481577 refs/heads/integration/continuation-20261201
+7a5bdb88 fast-forward independently accepted WP-04C3 offline comparison
+801cab0a Fast-forward accepted WP-04E closure
+fd9ba437 Deliver independently accepted WP-04F1
+33051d64 Deliver independently accepted WP-04F2
+64b8e76e fast-forward campaign ref to exact accepted WP-04C1B overlay
+Node v24.20.0
+decimal.js 10.6.0 10.6.0
+typeorm 0.3.31 0.3.31
+pg 8.23.0 8.23.0
+ts-node 10.9.2 10.9.2
+typescript 5.9.3 5.9.3
+@nestjs/common 10.4.22 10.4.22
+@nestjs/typeorm 10.0.2 10.0.2
+040000 tree 53abf719352f4f4cddf244d21f9a722c7a551bd2	docs/evidence
+040000 tree 2bd8cbf76bb99ee8dd7239be228747777c0fc3b3	packages/contracts
+040000 tree 106500d45ac54afdc2e994d90f72b640008dd7e8	src/migrations

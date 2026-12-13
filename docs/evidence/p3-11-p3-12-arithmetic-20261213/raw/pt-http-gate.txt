@@ -1,0 +1,37 @@
+Expected check count: 14, eleven synthetic seed and three PT. Redis db 15 before: 0.
+[dev-db] host target     : 127.0.0.1:34655/pt_migration_seed (user pt_verify)
+[dev-db] container target: gym-postgres:5432 (published on host port 34655)
+[dev-db] exec: /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/scripts/api-gate.js --only=seed,pt --env-path=/home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/gate.env --scratch-name=gym_gate_pt_arithmetic --redis-db=15 --log=/home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/app.log
+[api-gate] run 2c32c6c7  2026-12-13T10:14:37.510Z
+[api-gate] guard      127.0.0.1:34655 -> scratch gym_gate_pt_arithmetic
+[api-gate] dev db     pt_migration_seed (never opened by this run)
+[api-gate] redis      127.0.0.1:48617 db15
+[api-gate] app log    /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/app.log
+[api-gate] created    gym_gate_pt_arithmetic
+[api-gate] app        /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/node_modules/.bin/ts-node --transpile-only src/main.ts (pid 121271)
+[api-gate] boot       healthy after 10.1s
+PASS  seed-01   register user A                                                POST /v1/auth/register -> 201
+PASS  seed-02   bootstrap:dev seeds permissions, owner role, org, membership   bootstrap:dev exit 0
+PASS  seed-03   login user A                                                   POST /v1/auth/login -> 200
+PASS  seed-04   organization A is reachable                                    GET /v1/organizations -> 200, Development Gym found
+PASS  seed-05   create branch A                                                POST /v1/branches -> 201
+PASS  seed-06   register user B                                                POST /v1/auth/register (B) -> 201
+PASS  seed-07   create organization B (a real second tenant)                   POST /v1/organizations -> 201
+PASS  seed-08   create organization C (non-member org for the 403 path)        POST /v1/organizations -> 201
+PASS  seed-09   seed user B's owner role and org-B membership (no HTTP route exists) granted owner role + membership to gate-b-2c32c6c7@example.com
+PASS  seed-10   login user B                                                   POST /v1/auth/login (B) -> 200
+PASS  seed-11   create branch B as user B (proves the membership is genuine)   POST /v1/branches (B) -> 201
+PASS  pt-01     create a commission payout run (pt:payout)                     POST /v1/pt/commission-payouts -> 201
+PASS  pt-02     payout run by id (pt:read)                                     GET /v1/pt/commission-payouts/:id -> 200
+PASS  pt-03     cancelling an unknown enrollment is a scoped 404               POST /v1/pt/enrollments/<random>/cancel -> 404 (PTEnrollment not found)
+
+--- SUMMARY ---
+group      seed         pass  11  fail   0  skip   0
+group      pt           pass   3  fail   0  skip   0
+TOTAL      pass 14  fail 0  skip 0
+log: /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/app.log
+RESULT: PASS (0 failed)
+[api-gate] cleanup: removed local storage /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/gym-api-gate-storage-IxyRPC
+[api-gate] cleanup: dropped gym_gate_pt_arithmetic
+Gate process exit: 0
+Redis db 15 after: 0

@@ -1,5 +1,26 @@
 # Execution state
 
+## P3-11/P3-12 bounded PT commission arithmetic on 13 December 2026
+
+**Bounded local correction accepted under PT-OD-01A.** New commission accrual
+uses exact decimal arithmetic and a single half-up rounding step for INR, USD,
+EUR, GBP, CAD, AUD and AED. Other package currencies are refused before
+enrollment or any financial write. Payouts aggregate booked values exactly
+and retain historical commission amounts.
+
+PostgreSQL 16.15 verified the corrected INR 0.64 payout, all seven approved
+currencies, atomic currency rejection, historical payout and clawback, and the
+ten prior concurrency, rollback, retry and scope checks. An independent review
+replayed the cases on a separate synthetic database.
+[Verification and disposition](evidence/p3-11-p3-12-arithmetic-20261213/README.md)
+
+This closes the bounded arithmetic correction only. The R03 verification
+evidence expands for PT and formal WP-05 assignment remains unverified.
+Package currency validation and the remaining payout, cancellation and Finance
+integration decisions stay open. WP-04 remains OPEN, F-11 PARTIAL and F-22
+OPEN. O-2, IN-10 and operational ownership remain gated. Pilot and production
+remain **NO-GO**.
+
 ## WP-04C3 offline evidence comparison on 13 December 2026
 
 **Bounded local comparison accepted. Runtime and external reconciliation open.**

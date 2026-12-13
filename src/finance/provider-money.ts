@@ -1,4 +1,5 @@
 import { MoneyIntegrityError, parseMoney } from './money';
+import { RELEASE_CURRENCY_MINOR_UNIT_EXPONENTS } from '../shared/currency/release-currencies';
 
 /**
  * WP-04C2-P4 — provider-facing currency capability and exact amount conversion.
@@ -30,30 +31,8 @@ import { MoneyIntegrityError, parseMoney } from './money';
  * currency whose capability is not established, is REFUSED.
  */
 
-/**
- * Minor-unit exponent per currency this deployment may send to the provider.
- *
- * The scope is CUR-11's approved target list — INR, USD, EUR, GBP, CAD, AUD and
- * AED — and all seven are two-decimal under ISO 4217. Stripe documents the same
- * rule generally: "Currencies are two-decimal currencies unless otherwise
- * specified", with an exception list for zero- and three-decimal currencies.
- *
- * JPY is deliberately ABSENT even though the plan DTO allowlist still admits it:
- * CUR-11 defers JPY financial acceptance until zero-decimal precision is
- * separately verified, and P4 adds no zero-decimal expansion. Being absent means
- * a JPY payment is refused rather than charged with a x100 amount, which is what
- * the pre-P4 code did. Any other code is likewise absent, so an unestablished
- * capability is a refusal and never a guessed exponent.
- */
-export const PROVIDER_MINOR_UNIT_EXPONENTS: Readonly<Record<string, number>> = Object.freeze({
-  INR: 2,
-  USD: 2,
-  EUR: 2,
-  GBP: 2,
-  CAD: 2,
-  AUD: 2,
-  AED: 2,
-});
+/** Minor-unit exponents for the currencies this deployment may send to the provider. */
+export const PROVIDER_MINOR_UNIT_EXPONENTS = RELEASE_CURRENCY_MINOR_UNIT_EXPONENTS;
 
 /**
  * Highest amount, in minor units, this module will hand to the provider.

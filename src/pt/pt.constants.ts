@@ -1,10 +1,10 @@
+import Decimal from 'decimal.js';
+import { parseMoney } from '../finance/money';
+
 /**
  * PT module constants (Phase 2, Module 4 of 8).
  *
- * Event names mirror the §1 event-contract table verbatim. The money helpers are
- * deliberately local: `finance.constants.toMoney` is finance-internal and is not
- * exported across domain boundaries, so PT keeps its own 2-decimal rounding
- * rather than coupling the PT domain to the finance module.
+ * Event names mirror the §1 event-contract table verbatim.
  */
 
 /** Contract version for every PT event (§1 event contracts). */
@@ -45,10 +45,12 @@ export function toMoney(value: number | string): string {
  * never recalculated afterwards.
  */
 export function computeCommissionAmount(
-  price: number | string,
+  price: string,
   commissionPercent: number | string | null | undefined,
+  currencyScale: number,
 ): string {
-  const percent = Number(commissionPercent ?? 0);
-  if (!Number.isFinite(percent)) return '0.00';
-  return toMoney((Number(price) * percent) / 100);
+  return parseMoney(price, 'PT package price')
+    .times(parseMoney(commissionPercent ?? '0', 'PT commission percent'))
+    .dividedBy('100')
+    .toFixed(currencyScale, Decimal.ROUND_HALF_UP);
 }

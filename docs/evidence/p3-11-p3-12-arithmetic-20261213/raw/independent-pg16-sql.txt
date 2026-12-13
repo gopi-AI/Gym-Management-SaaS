@@ -1,0 +1,78 @@
+BEGIN READ ONLY;
+BEGIN
+SELECT current_database(), current_setting('server_version'), inet_server_addr(),
+       (SELECT count(*) FROM typeorm_migrations) AS migration_count;
+        current_database        | current_setting | inet_server_addr | migration_count
+--------------------------------+-----------------+------------------+-----------------
+ pt_commission_synthetic_review | 16.15           |                  |              67
+(1 row)
+
+SELECT p.price, p.commission_percent,
+       (p.price * p.commission_percent / 100)::numeric(18,6) AS exact_product,
+       round(p.price * p.commission_percent / 100, 2) AS expected,
+       c.amount AS booked, i.paid_amount, r.total_amount AS run_total
+FROM "PT_TRAINER_COMMISSIONS" c
+JOIN "TENANCY_ORGANIZATIONS" o ON o.id = c.organization_id
+JOIN "PT_PT_ENROLLMENTS" e ON (e.id,e.organization_id) = (c.pt_enrollment_id,c.organization_id)
+JOIN "PT_PACKAGES" p ON (p.id,p.organization_id) = (e.package_id,e.organization_id)
+JOIN "PT_COMMISSION_PAYOUT_ITEMS" i ON (i.trainer_commission_id,i.organization_id) = (c.id,c.organization_id)
+JOIN "PT_COMMISSION_PAYOUT_RUNS" r ON (r.id,r.organization_id) = (i.payout_run_id,i.organization_id)
+WHERE o.name = 'PT verify precision-comparison'
+ORDER BY p.price;
+ price | commission_percent | exact_product | expected | booked | paid_amount | run_total
+-------+--------------------+---------------+----------+--------+-------------+-----------
+  0.35 |              90.00 |      0.315000 |     0.32 |   0.32 |        0.32 |      0.64
+  0.36 |              87.50 |      0.315000 |     0.32 |   0.32 |        0.32 |      0.64
+(2 rows)
+
+SELECT c.currency, c.amount, c.status,
+       ob.payload::jsonb->'payload'->>'amount' AS earned_event_amount
+FROM "PT_TRAINER_COMMISSIONS" c
+JOIN "TENANCY_ORGANIZATIONS" o ON o.id = c.organization_id
+JOIN shared.outbox ob ON ob.payload::jsonb->'payload'->>'commissionId' = c.id::text
+  AND ob."eventType" = 'TrainerCommissionEarned.v1'
+WHERE o.name = 'PT verify approved currencies'
+ORDER BY c.currency;
+ currency | amount | status | earned_event_amount
+----------+--------+--------+---------------------
+ AED      |   0.01 | earned | 0.01
+ AUD      |   0.01 | earned | 0.01
+ CAD      |   0.01 | earned | 0.01
+ EUR      |   0.01 | earned | 0.01
+ GBP      |   0.01 | earned | 0.01
+ INR      |   0.01 | earned | 0.01
+ USD      |   0.01 | earned | 0.01
+(7 rows)
+
+SELECT o.name AS rejected_fixture,
+       (SELECT array_agg(p.currency ORDER BY p.currency) FROM "PT_PACKAGES" p WHERE p.organization_id=o.id) AS packages,
+       (SELECT count(*) FROM "PT_PT_ENROLLMENTS" e WHERE e.organization_id=o.id) AS enrollments,
+       (SELECT count(*) FROM "PT_TRAINER_COMMISSIONS" c WHERE c.organization_id=o.id) AS commissions,
+       (SELECT count(*) FROM shared.outbox ob WHERE ob.payload::jsonb->>'organizationId'=o.id::text) AS outbox_events
+FROM "TENANCY_ORGANIZATIONS" o
+WHERE o.name='PT verify unsupported currencies';
+         rejected_fixture         |     packages      | enrollments | commissions | outbox_events
+----------------------------------+-------------------+-------------+-------------+---------------
+ PT verify unsupported currencies | {1X?,CHF,JPY,KWD} |           0 |           0 |             0
+(1 row)
+
+SELECT c.currency, c.amount AS booked, c.status, i.paid_amount, r.total_amount AS run_total,
+       ob.payload::jsonb->'payload'->>'amount' AS earned_event_amount
+FROM "PT_TRAINER_COMMISSIONS" c
+JOIN "TENANCY_ORGANIZATIONS" o ON o.id = c.organization_id
+JOIN shared.outbox ob ON ob.payload::jsonb->'payload'->>'commissionId' = c.id::text
+  AND ob."eventType" = 'TrainerCommissionEarned.v1'
+LEFT JOIN "PT_COMMISSION_PAYOUT_ITEMS" i ON (i.trainer_commission_id,i.organization_id) = (c.id,c.organization_id)
+LEFT JOIN "PT_COMMISSION_PAYOUT_RUNS" r ON (r.id,r.organization_id) = (i.payout_run_id,i.organization_id)
+WHERE o.name = 'PT verify historical booked commissions'
+ORDER BY c.currency,c.amount;
+ currency |   booked    |   status    | paid_amount |  run_total   | earned_event_amount
+----------+-------------+-------------+-------------+--------------+---------------------
+ CHF      |        7.45 | clawed_back |             |              | 7.45
+ JPY      |        0.02 | paid        |        0.02 | 100000000.32 | 0.02
+ JPY      |        0.31 | paid        |        0.31 | 100000000.32 | 0.31
+ JPY      | 99999999.99 | paid        | 99999999.99 | 100000000.32 | 99999999.99
+(4 rows)
+
+COMMIT;
+COMMIT
