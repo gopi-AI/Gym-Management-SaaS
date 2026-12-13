@@ -11,6 +11,7 @@ import { toMoney } from '../pt.constants';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OrganizationsService } from '../../tenancy/services/organizations.service';
 import { lockOrganizationBillingCurrencyForWrite } from '../../shared/currency/organization-currency';
+import { RELEASE_CURRENCY_MINOR_UNIT_EXPONENTS } from '../../shared/currency/release-currencies';
 
 /**
  * Single legal write path for `PTPackage` rows.
@@ -68,9 +69,19 @@ export class PtPackagesService {
     // stale pre-lock read.
     return this.dataSource.transaction(async (manager) => {
       const lockedCurrency = await lockOrganizationBillingCurrencyForWrite(manager, organizationId);
-      const currency = dto.currency
-        ? dto.currency.toUpperCase()
-        : lockedCurrency ?? (await this.resolveOrganizationCurrency(organizationId));
+      const suppliedCurrency = dto.currency;
+      const effectiveCurrency = suppliedCurrency === undefined
+        ? lockedCurrency ?? (await this.resolveOrganizationCurrency(organizationId))
+        : suppliedCurrency;
+      if (typeof effectiveCurrency !== 'string' || effectiveCurrency.length !== 3 || /[^A-Za-z]/.test(effectiveCurrency)) {
+        throw new BadRequestException('currency must be a 3-letter ISO code');
+      }
+
+      // Preserve explicit ASCII case normalization and the authoritative stored default.
+      const currency = suppliedCurrency === undefined ? effectiveCurrency : effectiveCurrency.toUpperCase();
+      if (!Object.prototype.hasOwnProperty.call(RELEASE_CURRENCY_MINOR_UNIT_EXPONENTS, currency)) {
+        throw new BadRequestException('The PT package currency is unsupported for package creation');
+      }
 
       const repository = manager.getRepository(PTPackage);
       const pkg = repository.create({

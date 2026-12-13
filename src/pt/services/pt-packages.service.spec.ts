@@ -11,6 +11,7 @@ describe('PtPackagesService', () => {
   let mockPackageRepo!: Record<string, jest.Mock>;
   let mockTenantContext!: Record<string, jest.Mock>;
   let mockOrganizationsService!: Record<string, jest.Mock>;
+  let mockOrganizationLock!: jest.Mock;
 
   const orgId = 'org-123';
   const otherOrgId = 'org-999';
@@ -47,12 +48,13 @@ describe('PtPackagesService', () => {
       findOne: jest.fn().mockResolvedValue({ id: orgId, currency: 'EUR' }),
     };
 
-    // WP-04C2-P3: `create` now runs on a transaction and takes the organization
-    // currency lock. The manager resolves the same `mockPackageRepo`; no `query`
-    // means the coordination lock is a no-op here (enforcement on real PostgreSQL).
+    // No rows exercise the existing fallback. Specific cases supply the
+    // authoritative value read by the coordination lock.
+    mockOrganizationLock = jest.fn().mockResolvedValue([]);
     const mockDataSource = {
       transaction: jest.fn(async (cb: Function) =>
         cb({
+          query: mockOrganizationLock,
           getRepository: (entity: unknown) => (entity === PTPackage ? mockPackageRepo : {}),
         }),
       ),
@@ -102,6 +104,57 @@ describe('PtPackagesService', () => {
 
       expect(mockPackageRepo.create.mock.calls[0][0].currency).toBe('GBP');
       expect(mockOrganizationsService.findOne).not.toHaveBeenCalled();
+    });
+
+    it.each(['INR', 'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'AED'])(
+      'persists %s when explicit or inherited under the organization lock',
+      async (currency) => {
+        mockOrganizationLock.mockResolvedValue([{ currency }]);
+        await expect(service.create({ ...createDto, currency })).resolves.toMatchObject({ currency });
+        await expect(service.create(createDto)).resolves.toMatchObject({ currency });
+        expect(mockOrganizationsService.findOne).not.toHaveBeenCalled();
+        expect(mockPackageRepo.save).toHaveBeenCalledTimes(2);
+      },
+    );
+
+    it('accepts an approved explicit currency when the locked default is unsupported', async () => {
+      mockOrganizationLock.mockResolvedValue([{ currency: 'KWD' }]);
+
+      await expect(service.create({ ...createDto, currency: 'USD' })).resolves.toMatchObject({ currency: 'USD' });
+      expect(mockOrganizationsService.findOne).not.toHaveBeenCalled();
+    });
+
+    it.each(['KWD', 'JPY', 'CHF'])('refuses explicit and locked default %s before package writes', async (currency) => {
+      mockOrganizationLock.mockResolvedValue([{ currency }]);
+
+      await expect(service.create({ ...createDto, currency })).rejects.toThrow(
+        'The PT package currency is unsupported for package creation',
+      );
+      await expect(service.create(createDto)).rejects.toThrow(
+        'The PT package currency is unsupported for package creation',
+      );
+      expect(mockOrganizationsService.findOne).not.toHaveBeenCalled();
+      expect(mockPackageRepo.create).not.toHaveBeenCalled();
+      expect(mockPackageRepo.save).not.toHaveBeenCalled();
+    });
+
+    it.each(['1X?', 'UſD', 'USD\n', '', null, 123])('refuses malformed explicit currency %p before package writes', async (input) => {
+      mockOrganizationLock.mockResolvedValue([{ currency: 'USD' }]);
+
+      await expect(service.create({ ...createDto, currency: input as unknown as string })).rejects.toThrow(
+        'currency must be a 3-letter ISO code',
+      );
+      expect(mockPackageRepo.create).not.toHaveBeenCalled();
+      expect(mockPackageRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('refuses a malformed historical default returned by the lock without falling back', async () => {
+      mockOrganizationLock.mockResolvedValue([{ currency: '1X?' }]);
+
+      await expect(service.create(createDto)).rejects.toThrow('currency must be a 3-letter ISO code');
+      expect(mockOrganizationsService.findOne).not.toHaveBeenCalled();
+      expect(mockPackageRepo.create).not.toHaveBeenCalled();
+      expect(mockPackageRepo.save).not.toHaveBeenCalled();
     });
 
     it('stores commission_percent as a 2-decimal value, or null when not configured', async () => {
@@ -160,6 +213,16 @@ describe('PtPackagesService', () => {
       expect(mockPackageRepo.findOne).toHaveBeenCalledWith({
         where: { id: 'package-1', organization_id: orgId },
       });
+    });
+
+    it('returns historical unsupported snapshots verbatim on existing reads', async () => {
+      const historical = { ...packageFixture, currency: 'KWD' };
+      mockPackageRepo.find.mockResolvedValue([historical]);
+      mockPackageRepo.findOne.mockResolvedValue(historical);
+
+      await expect(service.findAll()).resolves.toEqual([historical]);
+      await expect(service.findOne(historical.id)).resolves.toEqual(historical);
+      expect(mockPackageRepo.save).not.toHaveBeenCalled();
     });
 
     it('rejects a package id from another organization', async () => {

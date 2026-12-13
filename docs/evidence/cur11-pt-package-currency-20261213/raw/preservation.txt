@@ -1,0 +1,18 @@
+Continuation and isolated verification baseline
+ce7e18759f8c4a015615c9a40b8602261370168a
+d9a714f374ecd148369a4261fd0cb7975764df81
+ce7e18759f8c4a015615c9a40b8602261370168a
+The isolated worktree started clean.
+All 67 migration hashes and the 35 original PT evidence hashes matched the accepted manifests.
+Source diff is limited to the package creation service and its unit spec. No contract, dependency manifest, published migration or prior evidence changed.
+Five protected worktree fingerprints match the entry and prior accepted HTTP receipts.
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/cur11-pt-package-currency-20261213/raw/protected-before.json
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/cur11-pt-package-currency-20261213/raw/protected-after.json
+Independent and primary verification inventories match, 33 PASS, 0 FAIL, 0 SKIP each.
+66131bb4d26a89f3177c431878873155f6d110bc0f15d02ad0ed2f73b9023910  docs/evidence/cur11-pt-package-currency-20261213/raw/primary.json
+1401793b3bed529da59abef6cdcfeaebd1adc4cec055ab0e6f611f135b5e0f4b  docs/evidence/cur11-pt-package-currency-20261213/raw/independent.json
+53b17573c41934a1122cfd1d87bd0dfb8240e2df5bebb755f753643a3159b903  docs/evidence/cur11-pt-package-currency-20261213/raw/backend-regression.txt
+0c9c626ecfa3a239704b6447781cdf1288e5057fe0cc68d95bff14ac437d4e31  docs/evidence/cur11-pt-package-currency-20261213/raw/independent-cleanup.txt
+Both independent and primary disposable containers and the reviewer scratch directory were removed.
+Candidate-local dependencies, build outputs and verification scratch paths were removed.
+36970572652c3b223d403ae577c8e44150238b0d2dbe21931e014dba5a6b7bf7  docs/evidence/cur11-pt-package-currency-20261213/raw/primary-cleanup.txt

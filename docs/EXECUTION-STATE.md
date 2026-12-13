@@ -1,5 +1,25 @@
 # Execution state
 
+## CUR-11 bounded PT package currency compatibility on 13 December 2026
+
+**New PT package creation is verified against the shared CUR-11 registry.**
+The package service validates an explicit or inherited effective currency
+under the existing organization lock and rejects malformed or unsupported
+values before package persistence. Existing package snapshots, booked
+commissions and financial events carry forward. The production route and
+writer census identified a package creation service and no shipped package
+create or update endpoint. The verification-only Nest route exercised the
+production DTO, guards and service while the historical cases used shipped
+cancellation and payout routes.
+
+The primary and independent PostgreSQL 16.15 HTTP probes each passed all
+33 cases with zero failures or skips. The work credits this bounded closure
+to CUR-11 and preserves the accepted prior arithmetic and HTTP evidence.
+Global CUR-11, F-22 and WP-04 remain open. Formal WP-05 assignment remains
+unverified. F-11 remains PARTIAL. O-2, IN-10 and operational ownership remain
+gated. Pilot and production remain **NO-GO**.
+[Verification and independent acceptance](evidence/cur11-pt-package-currency-20261213/README.md)
+
 ## P3-11/P3-12 bounded HTTP acceptance on 13 December 2026
 
 **Local HTTP acceptance verified at application baseline `8b745d09`.**
