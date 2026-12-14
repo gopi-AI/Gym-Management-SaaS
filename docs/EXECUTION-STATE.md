@@ -1,5 +1,32 @@
 # Execution state
 
+## WP-04C3 synthetic cutover verification on 15 December 2026
+
+**Bounded local verification accepted and locally integrated. WP-04C3 remains OPEN.**
+The sealed WP-04C3 synthetic writer cutover, drain and reversion candidate against baseline `3dc5a387` (tree `7b3304f102b00359558702b4be322753d4c77712`) passed 3 of 3 cases in primary and independent replay on separate disposable loopback PostgreSQL 16.15 environments with zero failures or skips. The non-authoring reviewer verified manifest `7473d6dc425495dd44d2264a3c6604ed592c50b8206e84ab9a9d43b0185c4cfa` before and after its own replay and returned PASS. The manifest seals the verification script, integration spec and two fixtures plus `package.json`, `package-lock.json`, `jest.config.js` and `tsconfig.spec.json`; tracked fixture `provider-crash-child.ts` is pinned by the unchanged baseline. A preliminary pre-fix harness failure (`No observed PostgreSQL wait from cutover_worker_old`) is preserved at `raw/preliminary-failed/`; the harness was corrected to cooperative polling and re-sealed. Root typecheck and lint passed. Five protected-worktree snapshots matched `a12ca5a08bffd4aec3d847e75491a47ce06165f7bd0e4e07206650cfe8efe63f` before and after. The candidate and evidence were committed locally as `13c2e1cca0b1e395b152ca5b00ad792828322a14` (tree `f1031ba4198b5a1f3cfb8721d0d466b18b8b0e3a`) and integrated locally on `integration/continuation-20261201`; the owner ratified that integration by current-dated decision on 15 December 2026 without altering reflogs. No production or provider contact occurred. Synthetic evidence does not establish L-4/L-5/L-6/L-9/L-11, O-2, IN-10, external provider evidence, retention/ownership or re-drive authority; those remain gated. [Evidence](evidence/wp04c3-cutover-20261215/README.md)
+
+## WP-04C3 settlement reconciliation acceptance record on 15 December 2026
+
+**Current-dated reconciliation record for accepted checkpoint `3dc5a387` (14 December 2026).**
+No original 14 December register section exists for this accepted checkpoint; this entry is recorded on 15 December and does not backdate an approval. Accepted checkpoint `3dc5a3875088a3ea175c7c57ffc8964148998050` (tree `7b3304f102b00359558702b4be322753d4c77712`, commit message “Checkpoint accepted WP-04C3 settlement reconciliation”) passed 12 of 12 cases in primary and independent verification on separate PostgreSQL 16.15 and Redis environments. The 22 reviewed inputs matched manifest `b655c372038b739725c4f5bf836b4bda5019c7cfe29851ba35ab65f6f62b958b`; the prior 48-case runtime evidence and manifest `466f75c6a90112e1445cfd2f9cf2e018bdf63e604ac96d1c14dcc48b2ae75409` were verified by hash and preserved. Migration 68 (`1798000000005-AddSettlementDiscrepancies.ts`) adds the tenant/provider-operation-scoped discrepancy case and append-only journal while preserving the 67 prior migrations. The operator list, detail and audit-only resolution routes require local permission-check names `finance:reconciliation-read` and `finance:reconciliation-resolve`; verification supplies synthetic grants only, no migration provisions production grants, and the local candidate includes no automated expiry or deletion. Owner decisions of 15 December 2026 ratify the implemented durable storage and audit-only operator workflow for bounded local scope and ratify local integration of `3dc5a387`. External provider evidence (CUR-14/L-9), O-2, L-4/L-5/L-6/L-11, Finance Operations ownership, production access and retention/deletion approval, IN-10 rollout/recovery, migration operation and re-drive/compensation authority remain open. [Evidence](evidence/wp04c3-reconciliation-20261214/README.md)
+
+## WP-02D bounded local closure confirmation on 15 December 2026
+
+**WP-02D remains closed for bounded local Model A delivery; disposition unchanged.**
+The recorded accepted source `4949b74ed1aca20872819384fe59214fbfa91dcf` (tree `1eb35320616ccb8bab859ea00c1a1d55f7023939`) and the sole forward migration `1796515200000-EnforceActiveMembershipSlot.ts` are unchanged in `13c2e1cc`; the migration bytes are `77fe7f447cbcc2bc3840e324e92c669aa6ef829b6a6eab7c1278c3a45082d573` and the 15 raw evidence files remain present. F-07 remains remediated in that scope and F-06 remediation carries forward. Production duplicate-active inventory, historical disposition, writer coordination and rollback remain owner/operational gates. [Evidence](evidence/wp02d-membership-creation-20261206/README.md)
+
+## Reconciled remaining engineering, owner and operational gates on 15 December 2026
+
+**Owner dispositions recorded on 15 December 2026.** WP-04C2-P2 bounded local closure is confirmed with R-04 PARTIAL carried forward. WP-04C2-P4 and WP-04C2-P5 bounded local closure are accepted on their recorded measured evidence, carrying all deployment prerequisites and the P5 J.1/J.2/J.3 limitations; no independent acceptance evidence is manufactured. CUR-14's implemented durable storage and audit-only operator workflow are ratified for bounded local scope; `finance:reconciliation-read` and `finance:reconciliation-resolve` are approved as local permission-check names with synthetic grants only; no production provisioning, retention/deletion policy or re-drive authority is granted. Local integration of `3dc5a387` and `13c2e1cc` is ratified by current-dated decision; the historical authorization gap is preserved and no reflog or approval is altered. The F2 untracked digest remains UNVERIFIED; the F3 reviewer-attribution/independence uncertainty and the three missing intermediate register states are recorded as declared historical evidence gaps; corrected v2 recovery pointers are operative with originals retained.
+
+**Preservation.** The 15 December 2026 refreshed encrypted archive and manifests cover the current committed, uncommitted and exclusive evidence, including `13c2e1cc` and this documentation reconciliation, while the existing `20261214` archive and historical manifests remain unchanged. The D3 owner-held public-key model is adopted with a recorded public-key fingerprint; private key and passphrase custody remain owner-held. Independent off-device storage and independent restoration verification using the corrected pointer-neutralization procedure remain pending; recoverability acceptance is not claimed. Existing recovery credentials are retained until every retained archive has independently verified recovery access.
+
+**SEC-02B.** SEC-02B is designated the next engineering priority. Its bounded kickoff scope, current dependency facts, protected HTTP baseline, platform/artifact evidence requirements, regression criteria, rollback/withholding conditions and worktree/reviewer prerequisites are recorded in [the SEC-02B kickoff](evidence/sec02b-kickoff-20261215/README.md). Source and dependency modifications remain unauthorized until separate implementation authorization after preservation and kickoff prerequisites are satisfied.
+
+**Remaining engineering:** WP-04C3 provider evidence and operational gates above; WP-04C1B O-2 gate 2 and gate 4; WP-04C2-P5 `NOT VALID` validation/data hygiene and P4 O-2/R-1 drain; F-11 PARTIAL, F-22 OPEN, F-21d, F-32, F-38, F-46, F-13, F-25; SEC-02B lifecycle work; remaining SEC-03 through SEC-08 dependency packages; WP-03B token storage; R23/R24, F-17/F-21, DEF-23, DEF-26, P0-07; audit logging, observability, backup/DR, performance and deployment/rollback readiness.
+
+**Remaining owner/operational gates:** production provider evidence (CUR-14/L-9), O-2 inventory, L-4/L-5/L-6/L-11, IN-10, Finance Operations ownership and retention/deletion approval, re-drive/compensation authority; PI-14 and OD-C1A-04 obligations; C1B-RR-02; OD-02/OD-03 and all 63 grants; P0-03B3; explicit WP-05 mapping and P3-11/P3-12 policy decisions; preservation off-device storage, private-key/passphrase custody and independent restoration verification; no remote push, merge to main, production access or deployment. WP-04C3, CUR-14 and WP-04 remain OPEN; F-11 remains PARTIAL; F-22 remains OPEN; pilot and production remain NO-GO.
+
 ## CUR-11 bounded PT package currency compatibility on 13 December 2026
 
 **New PT package creation is verified against the shared CUR-11 registry.**
@@ -93,6 +120,153 @@ tests and the frontend status test. The 66 published migration hashes and the
 prior cancellation evidence are preserved. Actual Finance Operations ownership,
 O-2 and IN-10 remain operationally gated. Pilot and production remain **NO-GO**.
 [Closure and independent acceptance](evidence/wp04e-owner-20261213/README.md)
+
+## WP-04F1 bounded local closure on 12 December 2026
+
+**WP-04F1 CLOSED for bounded local delivery.** The independent reviewer accepted the cumulative
+credit-allocation and refund-idempotency corrections against `33051d6427eef4071e8fcc3f32c18917635319e3`.
+The campaign ref `integration/continuation-20261201` advanced directly to
+`fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8`, tree `eecdd048b654272864b78d000fd42858b0a67ba4`.
+All seven committed paths and 431 compiled inputs match the reviewed candidate.
+
+The credit-note writer applies the approved CUR-12 cumulative target within the invoice's
+remaining component balances. Refund replay checks the authorized tenant, payment, canonical
+amount, reason and any supplied date. A savepoint contains insert conflicts, and equivalent
+requests commit one refund and one event. The previously failing cross-payment case now passes.
+
+The final gate passed 17 targeted and nine existing synthetic PostgreSQL cases, 88 historical
+hermetic identities, and the original compiled `fin-05`, `fin-06` and `fin-08` assertions.
+Typecheck, lint and build passed. All 66 migration hashes and five protected worktree snapshots
+matched. Scratch resources were cleaned up, and the earlier HOLD receipt remains available.
+
+- [Independent acceptance](/home/cyberbeast/Projects/gym-saas-wp04f1-33051d6/docs/evidence/wp04f1-33051d6/raw/resolution/independent-acceptance.json)
+- [Final verification](/home/cyberbeast/Projects/gym-saas-wp04f1-33051d6/docs/evidence/wp04f1-33051d6/raw/resolution/review-submission.json)
+- [Delivery and committed-input equivalence](/home/cyberbeast/Projects/gym-saas-wp04f1-33051d6/docs/evidence/wp04f1-33051d6/raw/resolution/delivery.json)
+- [Preservation and cleanup](/home/cyberbeast/Projects/gym-saas-wp04f1-33051d6/docs/evidence/wp04f1-33051d6/raw/resolution/preservation-and-cleanup.json)
+
+O-2 remains open as an operational deployment gate. ML-08 remains separately scoped to WP-04E.
+WP-04C1B and WP-04 remain open. Pilot and production remain **NO-GO**.
+
+## WP-04F3 bounded local closure on 12 December 2026
+
+**WP-04F3 CLOSED for bounded local verification.** An independent read-only reviewer accepted
+delivered commit `33051d6427eef4071e8fcc3f32c18917635319e3` and tree
+`78cf30ed55e5abef1a8e3a02a837867907bb69c5` on `integration/continuation-20261201`.
+
+Six focused synthetic PostgreSQL cases passed with zero skips under OD-C1B-05 and OD-C1B-13.
+Uncertain obligations stayed excluded from dunning and repeat or replacement collection.
+An attributable decline produced one failure, one overdue event and one escalation under
+competing sweeps. A concurrent successful settlement produced no dunning. Tenant-scoped debt
+eligibility, historical exhaustion and financial evidence were verified. All 66 migration hashes
+and their committed order matched. Five protected worktree snapshots matched and synthetic
+resources were cleaned up.
+
+- [Independent acceptance](/home/cyberbeast/Projects/gym-saas-wp04f3-33051d6/docs/evidence/wp04f3-33051d6/raw/independent-acceptance.json)
+- [Verification and evidence attribution](/home/cyberbeast/Projects/gym-saas-wp04f3-33051d6/docs/evidence/wp04f3-33051d6/raw/review-submission.json)
+- [Synthetic PostgreSQL results](/home/cyberbeast/Projects/gym-saas-wp04f3-33051d6/docs/evidence/wp04f3-33051d6/raw/synthetic-postgres-receipt.json)
+- [Preservation and cleanup](/home/cyberbeast/Projects/gym-saas-wp04f3-33051d6/docs/evidence/wp04f3-33051d6/raw/preservation-and-cleanup.json)
+
+**Next eligible engineering task.** Separately authorize a read-only WP-04F1 assessment of R-07
+cumulative credit allocation against the recorded counterexample and CUR-12. Implementation
+requires an owner decision. ML-08 remains separately scoped to WP-04E. O-2 remains open as an
+operational deployment gate. WP-04C1B and WP-04 remain open. Pilot and production remain **NO-GO**.
+
+## WP-04F2 bounded local closure on 12 December 2026
+
+**WP-04F2 CLOSED for bounded local delivery.** A read-only reviewer independent of implementation
+accepted the three reviewed source and test paths against baseline `64b8e76e9c3caaf5a984c6fa804325da6fccc9f3`.
+The campaign branch `integration/continuation-20261201` advanced locally to
+`33051d6427eef4071e8fcc3f32c18917635319e3`, tree `78cf30ed55e5abef1a8e3a02a837867907bb69c5`.
+Committed input hashes and modes match the reviewed inputs, all 431 compiled inputs match the
+verified build fingerprint, and all 66 migration hashes and five protected worktree snapshots match.
+
+Tenant-scoped default replacement takes one member lock in one transaction. Five synthetic
+PostgreSQL cases passed for concurrency, rollback, tenant isolation and frozen binding protection.
+All 29 scoped hermetic cases passed. The original compiled `fin-09` and `fin-10` assertions passed
+using synthetic PostgreSQL and a fixture-only in-process blacklist. Typecheck and lint passed.
+
+- [Independent acceptance](/home/cyberbeast/Projects/gym-saas-wp04f2-64b8e76/docs/evidence/wp04f2-atomic-defaults/raw/review/independent-acceptance.json)
+- [Targeted PostgreSQL, typecheck, lint and preservation](/home/cyberbeast/Projects/gym-saas-wp04f2-64b8e76/docs/evidence/wp04f2-atomic-defaults/raw/verification-summary.json)
+- [Supplemental hermetic receipt](/home/cyberbeast/Projects/gym-saas-wp04f2-64b8e76/docs/evidence/wp04f2-atomic-defaults/raw/review/hermetic-receipt.json)
+- [Compiled HTTP receipt](/home/cyberbeast/Projects/gym-saas-wp04f2-64b8e76/docs/evidence/wp04f2-atomic-defaults/raw/review/compiled-attach-receipt.json)
+- [Delivery and committed-input equivalence](/home/cyberbeast/Projects/gym-saas-wp04f2-64b8e76/docs/evidence/wp04f2-atomic-defaults/raw/review/delivery.json)
+- [Verification cleanup](/home/cyberbeast/Projects/gym-saas-wp04f2-64b8e76/docs/evidence/wp04f2-atomic-defaults/raw/review/verification-cleanup.json)
+
+**Next eligible engineering task.** Separately authorize bounded WP-04F3 dunning and collection
+eligibility verification on the delivered baseline using synthetic PostgreSQL. Verify that uncertain
+obligations remain excluded and definitive declines follow the existing evidence and eligibility
+checks under OD-C1B-05 and OD-C1B-13. O-2 remains an open operational deployment gate. WP-04C1B
+and WP-04 remain open. Pilot and production remain **NO-GO**.
+
+## WP-04C1B O-2 intake preparation complete on 12 December 2026
+
+**O-2 intake preparation COMPLETE. O-2 gate 2 remains OPEN and deployment-blocking.** The
+restricted, tenant-scoped intake template is ready for an owner-supplied authoritative inventory.
+Closure requires classification and disposition under the frozen gate, or an independently
+accepted zero-exposure disposition for the agreed scope. Gate 1 remains CLOSED and gate 3 remains
+ACCEPTED against the delivered implementation. WP-04C1B and WP-04 remain OPEN. Pilot and
+production remain NO-GO.
+[Custodian export template](/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/o2-export.template.json)
+· [Approved closure register](evidence/wp04c1b-20261209/README.md#m-closure-gates--od-c1b-11)
+
+## WP-04C1B R-1 gate 1 closure on 12 December 2026
+
+**R-1 gate 1 CLOSED.** The independent read-only reviewer accepted the local delivery of
+sealed candidate `b094cdc91619`, and the owner authorized recording closure against
+`integration/continuation-20261201` at commit `64b8e76e9c3caaf5a984c6fa804325da6fccc9f3`,
+tree `ec518dff968dcde745b4f400f9d3c4d67352c9e0`. The delivered overlay matches all 41 sealed paths
+and file modes, all 66 migration hashes, and all 431 compiled inputs. The reviewer confirmed
+that the previously accepted request-equivalence, stable-key and confirmed single-use dispatch
+evidence applies to this delivery.
+
+- [Delivery identity and evidence packet](/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/wp04c1b-delivery-b094cdc/review-submission.json)
+- [Seal equivalence](/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/wp04c1b-delivery-b094cdc/delivery-prepared.json)
+- [Committed path and migration hashes](/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/wp04c1b-delivery-b094cdc/committed-path-verification.json)
+- [Preservation and campaign ref verification](/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/wp04c1b-delivery-b094cdc/preservation-and-ref-verification.json)
+
+**Gate 3 remains ACCEPTED. O-2 (gate 2) remains OPEN.** Deployment authorization remains a
+separate gate. WP-04C1B and WP-04 remain OPEN. Pilot and production remain NO-GO.
+[Approved closure register](evidence/wp04c1b-20261209/README.md#m-closure-gates--od-c1b-11)
+
+## WP-04C1B bounded local acceptance under gate 3 on 12 December 2026
+
+**Gate 3 ACCEPTED.** The owner acknowledged independent B1-R and B2 acceptance of sealed
+candidate `b094cdc916191b0aabc23fbae0346366db7b34461c6f994096a1ed2adaf72249` and authorized
+this entry. The supplemental independent review closed all six B2 evidence findings.
+The accepted candidate, the frozen §K criteria and the passing verification evidence retain
+their existing identities.
+
+- [B1-R evidence](/home/cyberbeast/Projects/gym-saas-wp04c1b-b1-correction-02db9f6/docs/evidence/wp04c1b-20261209/raw/b1-remediation-6a8787dd/review-submission.json)
+- [Candidate seal](/home/cyberbeast/Projects/gym-saas-wp04c1b-b1-correction-02db9f6/docs/evidence/wp04c1b-20261209/raw/b1-remediation-6a8787dd/remediation-candidate.json)
+- [B2 verification and preserved regression evidence](/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/b2-b094cdc-wh06-accepted-input/review-submission.json)
+- [Six-gap supplemental verification and preservation receipts](/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/b2-b094cdc-six-gap-verification/review-submission.json)
+
+**R-1 (gate 1) remains OPEN.** OD-C1B-11 requires an identified delivered implementation
+of capability-based dispatch and independent acceptance of proof that a changed request body
+cannot reach the provider, the same operation retains one provider-visible key, and each dispatch
+requires a valid capability. Under OD-C1B-02–04 and OD-C1B-12, the prerequisites are atomic payment
+and provider-binding preparation, a consistent P3 binding in the prepared state, equivalence to
+the frozen request in the validated provider namespace, a successful CAS and positively confirmed
+commit of the durable intent, and consumption by the original holder of its process-local
+single-use capability. Failed, rolled-back or
+unconfirmed commits confer zero dispatch authority. A committed uncertain intent remains
+non-dispatchable across retry, lease expiry and restart.
+[Approved closure register](evidence/wp04c1b-20261209/README.md#m-closure-gates--od-c1b-11)
+· [Owner decisions OD-C1B-02–04 and OD-C1B-11–12](evidence/p003b1-permission-provisioning-20261204/owner-decisions.md#wp-04c1b-owner-policy-ratification-and-frozen-design-checkpoint-on-9-december-2026)
+
+**Next owner action.** Authorize a focused, read-only gate-1 disposition. Have an independent
+reviewer correlate the delivered implementation identity with the accepted K-1, K-3, K-4, K-12
+and K-24 receipts for the sealed candidate. If the delivery identity cannot be established,
+leave R-1 open and identify the exact delivery step requiring separate authority. Reuse accepted
+verification unless a material discrepancy calls for a focused check.
+
+**Separate work.** O-2 (gate 2) requires an authoritative inventory and disposition of historical
+and in-flight exposure. WP-04C3 owns external settlement reconciliation and requires separate
+authorization. WP-04E and WP-04F1–F3 retain their existing financial scopes. F-11 remains PARTIAL
+and F-22 remains OPEN. Gate 4 requires gates 1–3, OD-C1A-04, effective production writer
+exclusion and monitoring. WP-04C1B and WP-04 remain OPEN. Live provider contact, production data
+changes, gateway expansion and deployment remain outside this authorization. **Pilot and production
+remain NO-GO.**
 
 ## WP-04C1B webhook intake scope checkpoint on 11 December 2026
 

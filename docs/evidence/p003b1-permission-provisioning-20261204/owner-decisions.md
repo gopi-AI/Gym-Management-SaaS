@@ -901,3 +901,50 @@ are required before B1 resumes.
 
 Rows 1–32 retain their existing authorization. This decision changes the implementation scope for
 §G.2. It grants documentation authority for the current amendment and leaves B1 suspended.
+
+## Preservation, governance and SEC-02B owner decisions on 15 December 2026
+
+The owner accepted the consolidated governance reconciliation report as the planning basis for
+campaign baseline `13c2e1cca0b1e395b152ca5b00ad792828322a14`. These entries are current-dated
+records. Historical entries, archives, manifests, evidence and reflogs above are not rewritten,
+backdated or replaced.
+
+### Preservation and recoverability
+
+| Decision | Recorded disposition |
+| --- | --- |
+| Preservation refresh | Authorized bounded execution: refresh encrypted preservation coverage through `13c2e1cc`, including current committed, uncommitted and exclusive evidence. The existing `Gym-Management-SaaS-preservation-20261214` archive and historical manifests are preserved unchanged. The refreshed package is recorded under `Gym-Management-SaaS-preservation-20261215` with its own archive, manifests, metadata and verification records. |
+| Encryption model | Owner D3 adopted: GPG public-key encryption, RSA-4096 key pair, passphrase-protected private key, primary key offline under owner custody, second offline recovery copy in a separate secure location, passphrase separate. Public key fingerprint recorded for the new archive: `7C6267DAB9C9A83B0AE0FA803A670C973F4F5921`; owner-custody handoff files are held under the preservation owner-custody area and are not copied into the archive. Key expiry, revocation-certificate custody, rotation cadence and hardware-token use remain owner decisions under D3 §3.5; the preparation key has no expiry and a revocation certificate is present in owner custody. |
+| Off-device storage and custody | The owner will control independent off-device storage and private-key/passphrase custody. No secret values are recorded here or requested in chat. Existing recovery credentials remain in place until every retained archive has independently verified recovery access. Preparations for off-device storage do not constitute off-device storage. |
+| Independent restoration | Independent restoration verification is required using the corrected pointer-neutralization procedure. It must use encrypted disposable restoration storage and must not rely on file shredding alone on copy-on-write filesystems. Recoverability acceptance is not claimed until off-device storage and independent restoration evidence actually exist. |
+| Recovery pointers | Corrected v2 recovery-pointer manifests are adopted as operative while the historical originals and their hashes are retained unchanged: operative `recovery-manifests-v2-20261215/disposition-manifest.v2.tsv` SHA-256 `8b90f8365c16a8e9b6734e5d674dcaf97b4f4307b435a0921c7e211caf6cd0d4` and `evidence-files-sha256.v2.tsv` SHA-256 `6dcc5ab9ea1b995b4f2d868a16f305046c8fb5186652d355eb2248e00abdfdfa`; historical originals `reports/disposition-manifest.tsv` SHA-256 `39a5089e211d05533b1551184313f4d2d754c0a76f824911bdec423c117d51b9` and `reports/evidence-files-sha256.tsv` SHA-256 `f65109d157e669294587e0933a0a2a6d9e8c622cbf5e2af3e31584547014ca9f` remain unchanged. |
+| Retirement restrictions | No branch deletion, worktree retirement, forced cleanup or historical evidence removal is authorized. |
+| Evidence limitations | WP-04F2 `untracked_path_mode_content_sha256` `78e8d452…` remains **UNVERIFIED** (the documented recorder currently computes `248d74a0…`; method undocumented). WP-04F3 reviewer attribution/independence uncertainty is recorded (reviewer string `independent_wp04f2`; hashes match; no material verification defect found). The missing intermediate register states `630c333c…`, `2f0752d7…`, `dd3a66b8…` are recorded as declared historical evidence gaps. No technical package is reopened solely to repair these documentary omissions, and no missing record is fabricated or backdated. |
+
+### Register and integration chronology
+
+| Decision | Recorded disposition |
+| --- | --- |
+| Register merge | Approved the existing 54-section merge candidate `f56f15df5f108d9e854c7c7cacbb6a9a19091ca9ec7dc9ac6bbda1a2f3a34832` plus the four proposed current-dated sections, subject to preflight verification. All 54 historical section bodies are preserved byte-for-byte. The resulting authoritative register has **58 sections** and file SHA-256 **`15b597ceb34ce83578e13f3216a69f6605846bbc587e581a0d9cbf24db6aa786`**. Historical artifacts and existing dirty work are not overwritten or discarded. |
+| Local integration ratification | The existing local integrations of `3dc5a3875088a3ea175c7c57ffc8964148998050` and `13c2e1cca0b1e395b152ca5b00ad792828322a14` on `integration/continuation-20261201` are ratified by this current-dated decision. The historical authorization gap is preserved; historical reflogs are not altered and no approval is backdated. No remote push, merge to main, deployment or production access is authorized. |
+
+### Closure, CUR-14 and reconciliation permission dispositions
+
+| Package / item | Recorded disposition |
+| --- | --- |
+| WP-04C2-P2 | The existing bounded local closure is confirmed, carrying **R-04 PARTIAL**. This confirms the recorded closure; it does not create independent acceptance evidence. No re-execution is required for this documentary confirmation. |
+| WP-04C2-P4 | Applicable bounded local closure requirements are satisfied on the recorded measured evidence: P4 authorization of 8 December 2026, verified P4 implementation and P4-V1 acceptance evidence, and the closure disposition in `wp04c2p4v1-20261208/README.md` §J.3. Bounded local closure is accepted. No separate independent acceptance artifact is manufactured; the existing deployment prerequisites are carried forward, including O-2/R-1 drain, blocked provider refunds and gateway expansion, open payment identity/external reconciliation, historical currency/reporting/P5 boundaries and per-account capability facts D-1/D-2/D-3. |
+| WP-04C2-P5 | Applicable bounded local closure requirements are satisfied on the recorded measured evidence: P5-D1…P5-D5 policy ratification in `wp04c2p5b/README.md` §A, P5/P5b implementation and verification evidence, and the closure recommendation in `wp04c2p5v1/README.md` §K. Bounded local closure is accepted. No separate independent acceptance artifact is manufactured. The J.1 permission-catalog baseline-equality limitation, J.2 no-consumer nullable-contract hazard and J.3 historical `NOT VALID` constraint validation gap are carried forward; J.3 validation or repair requires separate data-hygiene authorization. |
+| CUR-14 storage and operator workflow | The implemented durable discrepancy storage and audit-only operator resolution workflow (migration 68, list/detail/resolve routes, append-only journal, no automated expiry/deletion) are ratified for **bounded local scope only**. External provider evidence (CUR-14/L-9), O-2, L-4/L-5/L-6/L-11, Finance Operations ownership, production access/retention/deletion approval, IN-10 rollout/recovery, migration operation and re-drive/compensation authority are not granted and remain open. |
+| Reconciliation permissions | `finance:reconciliation-read` and `finance:reconciliation-resolve` are approved as **local permission-check names with synthetic grants only**. No production permission provisioning, retention/deletion policy or re-drive authority is granted; production grants remain with F-38/P0-03B3 or separate authorization. |
+| Integration chronology | The historical gap between the `3dc5a387` checkpoint's “integration HOLD” wording and its subsequent local fast-forward is preserved as a historical record. The local integrations of `3dc5a387` and `13c2e1cc` are ratified by the current-dated register/integration decision above. No reflog, commit or historical document is altered. |
+| F2 / F3 / register gaps / pointers | Recorded as stated in the Preservation and recoverability table: F2 untracked digest UNVERIFIED; F3 reviewer attribution and independence uncertainty recorded; missing intermediate register states declared historical evidence gaps; corrected v2 recovery pointers operative with historical originals retained. |
+
+### SEC-02B and deferred scope
+
+| Decision | Recorded disposition |
+| --- | --- |
+| SEC-02B next priority | SEC-02B is designated the next engineering priority. Its bounded kickoff is prepared in `docs/evidence/sec02b-kickoff-20261215/README.md` using the existing approved acceptance criteria. |
+| SEC-02B authorization boundary | The kickoff establishes scope, current dependency facts, protected HTTP baseline, platform/artifact evidence requirements, regression criteria, rollback/withholding conditions and worktree/reviewer prerequisites. SEC-02B source and dependency modifications require separate implementation authorization after preservation and kickoff prerequisites are satisfied. No platform or production artifact evidence is invented. |
+| Deferred scope | WP-05 remains formally undefined; the previous repository-wide definition search is not repeated. The remaining P3-11/P3-12 financial policies, WP-03B, F-46 dependency packages, production grants and all other owner-gated requirements remain explicitly pending. These deferrals are not waivers. |
+| Standing status | WP-04C3, CUR-14 and WP-04 remain **OPEN**; F-11 remains **PARTIAL**; F-22 remains **OPEN**; pilot and production remain **NO-GO**. No remote push, merge to main, live provider contact, production access or deployment is authorized. |
