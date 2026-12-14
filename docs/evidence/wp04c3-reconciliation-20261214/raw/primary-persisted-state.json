@@ -1,0 +1,4390 @@
+[
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL immediate waits for committed conflict and refuses settlement",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "9ec93370-f2c8-403d-b73f-71746e339f25",
+            "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+            "branch_id": "ab5e1ef5-46cd-4044-b447-840b99046456",
+            "member_id": "12950cec-82aa-45fd-922f-43f44bd3a1d2",
+            "invoice_id": "6da042b6-cfd9-4e12-a416-400f2aa925d5",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:52.366Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:49dbf966-2079-4eb9-b43a-a3409725564b:2020-02-01",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:52.366Z"
+          },
+          "invoice": {
+            "id": "6da042b6-cfd9-4e12-a416-400f2aa925d5",
+            "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+            "branch_id": "ab5e1ef5-46cd-4044-b447-840b99046456",
+            "member_id": "12950cec-82aa-45fd-922f-43f44bd3a1d2",
+            "membership_id": "49dbf966-2079-4eb9-b43a-a3409725564b",
+            "invoice_number": "f31b476e-1a77-4a4f-8350-28d6f3f6fc50",
+            "invoice_date": "2026-12-14T13:07:52.170Z",
+            "due_date": "2026-12-14T13:07:52.170Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:07:52.170Z",
+            "updated_at": "2026-12-14T13:07:52.170Z",
+            "currency": "EUR"
+          },
+          "membership": {
+            "id": "49dbf966-2079-4eb9-b43a-a3409725564b",
+            "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+            "member_id": "12950cec-82aa-45fd-922f-43f44bd3a1d2",
+            "plan_id": "335b2b9c-2c66-4309-991a-fc2015e4da80",
+            "branch_id": "ab5e1ef5-46cd-4044-b447-840b99046456",
+            "status": "active",
+            "start_date": "2020-01-01",
+            "end_date": "2020-02-01",
+            "renewal_date": "2020-02-01",
+            "cancelled_at": null,
+            "cancellation_reason": null,
+            "paused_at": null,
+            "pause_end_at": null,
+            "frozen_at": null,
+            "price_at_signup": "12.34",
+            "currency_at_signup": "EUR",
+            "created_at": "2026-12-14T13:07:52.036Z",
+            "updated_at": "2026-12-14T13:07:52.036Z"
+          },
+          "bindings": [
+            {
+              "id": "89118feb-b9a0-4d3c-8696-b9a85c363ccc",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "payment_id": "9ec93370-f2c8-403d-b73f-71746e339f25",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "membership-renewal:49dbf966-2079-4eb9-b43a-a3409725564b:2020-02-01",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "9ec93370-f2c8-403d-b73f-71746e339f25",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "df46a625-1d5c-4dd5-8d9d-808562a74776"
+              },
+              "equivalence_sha256": "bf55c0200ed4ba9f4e487d72b91042823e0683f7e98ce630546a8106d15863f7",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:52.366Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "9ec93370-f2c8-403d-b73f-71746e339f25",
+            "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+            "branch_id": "ab5e1ef5-46cd-4044-b447-840b99046456",
+            "member_id": "12950cec-82aa-45fd-922f-43f44bd3a1d2",
+            "invoice_id": "6da042b6-cfd9-4e12-a416-400f2aa925d5",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:52.366Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:49dbf966-2079-4eb9-b43a-a3409725564b:2020-02-01",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:07:52.893Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:52.366Z"
+          },
+          "invoice": {
+            "id": "6da042b6-cfd9-4e12-a416-400f2aa925d5",
+            "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+            "branch_id": "ab5e1ef5-46cd-4044-b447-840b99046456",
+            "member_id": "12950cec-82aa-45fd-922f-43f44bd3a1d2",
+            "membership_id": "49dbf966-2079-4eb9-b43a-a3409725564b",
+            "invoice_number": "f31b476e-1a77-4a4f-8350-28d6f3f6fc50",
+            "invoice_date": "2026-12-14T13:07:52.170Z",
+            "due_date": "2026-12-14T13:07:52.170Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:07:52.170Z",
+            "updated_at": "2026-12-14T13:07:52.170Z",
+            "currency": "EUR"
+          },
+          "membership": {
+            "id": "49dbf966-2079-4eb9-b43a-a3409725564b",
+            "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+            "member_id": "12950cec-82aa-45fd-922f-43f44bd3a1d2",
+            "plan_id": "335b2b9c-2c66-4309-991a-fc2015e4da80",
+            "branch_id": "ab5e1ef5-46cd-4044-b447-840b99046456",
+            "status": "active",
+            "start_date": "2020-01-01",
+            "end_date": "2020-02-01",
+            "renewal_date": "2020-02-01",
+            "cancelled_at": null,
+            "cancellation_reason": null,
+            "paused_at": null,
+            "pause_end_at": null,
+            "frozen_at": null,
+            "price_at_signup": "12.34",
+            "currency_at_signup": "EUR",
+            "created_at": "2026-12-14T13:07:52.036Z",
+            "updated_at": "2026-12-14T13:07:52.036Z"
+          },
+          "bindings": [
+            {
+              "id": "89118feb-b9a0-4d3c-8696-b9a85c363ccc",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "payment_id": "9ec93370-f2c8-403d-b73f-71746e339f25",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "membership-renewal:49dbf966-2079-4eb9-b43a-a3409725564b:2020-02-01",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "9ec93370-f2c8-403d-b73f-71746e339f25",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "df46a625-1d5c-4dd5-8d9d-808562a74776"
+              },
+              "equivalence_sha256": "bf55c0200ed4ba9f4e487d72b91042823e0683f7e98ce630546a8106d15863f7",
+              "state": "observed_ambiguous",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:52.366Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "69af2189-906e-4b52-aed3-cce726ea15c9",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "provider_operation_id": "89118feb-b9a0-4d3c-8696-b9a85c363ccc",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:07:52.899Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "a20f2f92-46d7-4aa3-816e-28701516dcf2",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "provider_operation_id": "89118feb-b9a0-4d3c-8696-b9a85c363ccc",
+              "attempt_id": "69af2189-906e-4b52-aed3-cce726ea15c9",
+              "observation_kind": "response",
+              "outcome_class": "ambiguous",
+              "transmission_no": 1,
+              "provider_request_id": "req_7d0ac762c1f7477fa2cd207cdddc4687",
+              "content_sha256": "e4e55e3e29cca9e3fb63b2517eb13773e3009581ef1ea0f720780eba5cd579e4",
+              "evidence_conflict": true,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_6968a0b8ccd4469fb29b4b0b2c1beb73",
+                "accountId": "acct_local_fixture",
+                "paymentId": "9ec93370-f2c8-403d-b73f-71746e339f25",
+                "requestId": "req_7d0ac762c1f7477fa2cd207cdddc4687",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "df46a625-1d5c-4dd5-8d9d-808562a74776"
+              },
+              "created_at": "2026-12-14T13:07:53.219Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "b080fe28-c4e3-422d-9c97-8c6f58f92be3",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "provider_operation_id": "89118feb-b9a0-4d3c-8696-b9a85c363ccc",
+              "status": "open",
+              "revision": 2,
+              "created_at": "2026-12-14T13:07:52.809Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "f4905099-cba1-4a0c-8461-f084a262ce31",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "discrepancy_id": "b080fe28-c4e3-422d-9c97-8c6f58f92be3",
+              "kind": "evidence",
+              "entry_key": "e51ede909dc7fae34743657d8a2f62193ca9b867cfee06711424203a8ae7b521",
+              "evidence_id": null,
+              "facts": {
+                "hash": "b371e61e153e495fbd221714c362f5d0b0a26ef89bf60f3d2818d138470e0749",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_6968a0b8ccd4469fb29b4b0b2c1beb73",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "9ec93370-f2c8-403d-b73f-71746e339f25",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "df46a625-1d5c-4dd5-8d9d-808562a74776"
+                },
+                "sourceId": "evt_8d01723c-0012-4f8f-9d66-f9e46703f458"
+              },
+              "created_at": "2026-12-14T13:07:52.834Z"
+            },
+            {
+              "id": "18a8ae18-9ec4-43c1-bae3-436a97080b90",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "discrepancy_id": "b080fe28-c4e3-422d-9c97-8c6f58f92be3",
+              "kind": "confirmation",
+              "entry_key": "5e4010938494b2128497ec52d99734f1dec7466deca92926c631f37aaa16a860",
+              "evidence_id": "f4905099-cba1-4a0c-8461-f084a262ce31",
+              "facts": {
+                "hash": "b371e61e153e495fbd221714c362f5d0b0a26ef89bf60f3d2818d138470e0749",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:07:53.352Z"
+            },
+            {
+              "id": "3d2ab12b-918a-4563-985c-2d1cb4368f27",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "discrepancy_id": "b080fe28-c4e3-422d-9c97-8c6f58f92be3",
+              "kind": "evidence",
+              "entry_key": "858075bbce0af070efab10198b17ce97c59c78edecadcd7965b20e60036c5e29",
+              "evidence_id": null,
+              "facts": {
+                "hash": "47560f241d7ba553a1eb155b79d4507fc8e2d832422f5de86ca989c695857939",
+                "reason": "response_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "response",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_6968a0b8ccd4469fb29b4b0b2c1beb73",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "9ec93370-f2c8-403d-b73f-71746e339f25",
+                  "environment": "test",
+                  "capturedAmount": 1234,
+                  "organizationId": "df46a625-1d5c-4dd5-8d9d-808562a74776"
+                },
+                "sourceId": "req_7d0ac762c1f7477fa2cd207cdddc4687"
+              },
+              "created_at": "2026-12-14T13:07:53.365Z"
+            },
+            {
+              "id": "b225ebac-1be6-4645-b2dc-82bd95b90a69",
+              "organization_id": "df46a625-1d5c-4dd5-8d9d-808562a74776",
+              "discrepancy_id": "b080fe28-c4e3-422d-9c97-8c6f58f92be3",
+              "kind": "confirmation",
+              "entry_key": "b1cc7f5e40ef40c6f0ce32b080a9b93a7c52e215c833ae8b49cddeb8c5fa4c18",
+              "evidence_id": "3d2ab12b-918a-4563-985c-2d1cb4368f27",
+              "facts": {
+                "hash": "47560f241d7ba553a1eb155b79d4507fc8e2d832422f5de86ca989c695857939",
+                "reason": "response_conflict"
+              },
+              "created_at": "2026-12-14T13:07:53.371Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "membership-renewal:49dbf966-2079-4eb9-b43a-a3409725564b:2020-02-01"
+        ],
+        "receipts": []
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL retry waits for committed conflict and refuses settlement",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+            "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+            "branch_id": "e2f8c065-3865-44d1-96c0-ac5afaae6276",
+            "member_id": "73f90a09-3778-494a-9ab9-f2217d263566",
+            "invoice_id": "b275611b-a8f5-41cd-8371-e6bf217a1ce8",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:54.082Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:cee18cd1-9f57-4a62-b214-0b1c13bf4d62:2020-02-01",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:54.083Z"
+          },
+          "invoice": {
+            "id": "b275611b-a8f5-41cd-8371-e6bf217a1ce8",
+            "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+            "branch_id": "e2f8c065-3865-44d1-96c0-ac5afaae6276",
+            "member_id": "73f90a09-3778-494a-9ab9-f2217d263566",
+            "membership_id": "cee18cd1-9f57-4a62-b214-0b1c13bf4d62",
+            "invoice_number": "ff8d2459-bf3d-4ebe-b78a-e1cc624778c7",
+            "invoice_date": "2026-12-14T13:07:53.994Z",
+            "due_date": "2026-12-14T13:07:53.994Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:07:53.995Z",
+            "updated_at": "2026-12-14T13:07:53.995Z",
+            "currency": "EUR"
+          },
+          "membership": {
+            "id": "cee18cd1-9f57-4a62-b214-0b1c13bf4d62",
+            "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+            "member_id": "73f90a09-3778-494a-9ab9-f2217d263566",
+            "plan_id": "40f378e7-9a77-4bc5-9c2e-67c21c90fa72",
+            "branch_id": "e2f8c065-3865-44d1-96c0-ac5afaae6276",
+            "status": "active",
+            "start_date": "2020-01-01",
+            "end_date": "2020-02-01",
+            "renewal_date": "2020-02-01",
+            "cancelled_at": null,
+            "cancellation_reason": null,
+            "paused_at": null,
+            "pause_end_at": null,
+            "frozen_at": null,
+            "price_at_signup": "12.34",
+            "currency_at_signup": "EUR",
+            "created_at": "2026-12-14T13:07:53.691Z",
+            "updated_at": "2026-12-14T13:07:53.691Z"
+          },
+          "bindings": [
+            {
+              "id": "e15d7095-d543-4a70-8149-9b82837542a5",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "payment_id": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "membership-renewal:cee18cd1-9f57-4a62-b214-0b1c13bf4d62:2020-02-01",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "e5024454-30f9-43ad-9f58-f0a4c4de52be"
+              },
+              "equivalence_sha256": "6e33e816c13d622466cd49280cc57c2dc9ba0965f4b8e6aa35a413b382a3d840",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:54.083Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+            "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+            "branch_id": "e2f8c065-3865-44d1-96c0-ac5afaae6276",
+            "member_id": "73f90a09-3778-494a-9ab9-f2217d263566",
+            "invoice_id": "b275611b-a8f5-41cd-8371-e6bf217a1ce8",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:54.082Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:cee18cd1-9f57-4a62-b214-0b1c13bf4d62:2020-02-01",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:07:54.177Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:54.083Z"
+          },
+          "invoice": {
+            "id": "b275611b-a8f5-41cd-8371-e6bf217a1ce8",
+            "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+            "branch_id": "e2f8c065-3865-44d1-96c0-ac5afaae6276",
+            "member_id": "73f90a09-3778-494a-9ab9-f2217d263566",
+            "membership_id": "cee18cd1-9f57-4a62-b214-0b1c13bf4d62",
+            "invoice_number": "ff8d2459-bf3d-4ebe-b78a-e1cc624778c7",
+            "invoice_date": "2026-12-14T13:07:53.994Z",
+            "due_date": "2026-12-14T13:07:53.994Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:07:53.995Z",
+            "updated_at": "2026-12-14T13:07:53.995Z",
+            "currency": "EUR"
+          },
+          "membership": {
+            "id": "cee18cd1-9f57-4a62-b214-0b1c13bf4d62",
+            "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+            "member_id": "73f90a09-3778-494a-9ab9-f2217d263566",
+            "plan_id": "40f378e7-9a77-4bc5-9c2e-67c21c90fa72",
+            "branch_id": "e2f8c065-3865-44d1-96c0-ac5afaae6276",
+            "status": "active",
+            "start_date": "2020-01-01",
+            "end_date": "2020-02-01",
+            "renewal_date": "2020-02-01",
+            "cancelled_at": null,
+            "cancellation_reason": null,
+            "paused_at": null,
+            "pause_end_at": null,
+            "frozen_at": null,
+            "price_at_signup": "12.34",
+            "currency_at_signup": "EUR",
+            "created_at": "2026-12-14T13:07:53.691Z",
+            "updated_at": "2026-12-14T13:07:53.691Z"
+          },
+          "bindings": [
+            {
+              "id": "e15d7095-d543-4a70-8149-9b82837542a5",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "payment_id": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "membership-renewal:cee18cd1-9f57-4a62-b214-0b1c13bf4d62:2020-02-01",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "e5024454-30f9-43ad-9f58-f0a4c4de52be"
+              },
+              "equivalence_sha256": "6e33e816c13d622466cd49280cc57c2dc9ba0965f4b8e6aa35a413b382a3d840",
+              "state": "observed_ambiguous",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:54.083Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "857dd7f4-129b-4d7b-815f-d48c65cf147a",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "provider_operation_id": "e15d7095-d543-4a70-8149-9b82837542a5",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:07:54.213Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "198b6c44-1ed9-41b6-a813-e7a2542bceb1",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "provider_operation_id": "e15d7095-d543-4a70-8149-9b82837542a5",
+              "attempt_id": "857dd7f4-129b-4d7b-815f-d48c65cf147a",
+              "observation_kind": "response",
+              "outcome_class": "ambiguous",
+              "transmission_no": 1,
+              "provider_request_id": "req_ba261cd4d4e549eb887c4ee650be3872",
+              "content_sha256": "4bfb8a480ddc685e612ec19234624c3f4afa249dfe6a6b4ef9e8f9cfcaad0cb6",
+              "evidence_conflict": true,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_f75f0a82001d4d8398b9b91421143ebc",
+                "accountId": "acct_local_fixture",
+                "paymentId": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+                "requestId": "req_ba261cd4d4e549eb887c4ee650be3872",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "e5024454-30f9-43ad-9f58-f0a4c4de52be"
+              },
+              "created_at": "2026-12-14T13:07:54.413Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "534f3f09-e118-4cf7-beef-eeadffb6234c",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "provider_operation_id": "e15d7095-d543-4a70-8149-9b82837542a5",
+              "status": "open",
+              "revision": 2,
+              "created_at": "2026-12-14T13:07:54.171Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "916cebb8-422a-496e-9521-01b03a05fa74",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "discrepancy_id": "534f3f09-e118-4cf7-beef-eeadffb6234c",
+              "kind": "evidence",
+              "entry_key": "fd1f73837998839165c2ed9594fb69109f55a908334bf7604a5e1d485d4b2054",
+              "evidence_id": null,
+              "facts": {
+                "hash": "f18f43220144cc9367e3425afd137edd36ad6108494556a829be89cda5a25453",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_f75f0a82001d4d8398b9b91421143ebc",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "e5024454-30f9-43ad-9f58-f0a4c4de52be"
+                },
+                "sourceId": "evt_b2b1bbd7-dc45-4fd7-81f5-0b4848d5ce31"
+              },
+              "created_at": "2026-12-14T13:07:54.173Z"
+            },
+            {
+              "id": "44010b0c-e202-467a-92c6-f76556e72b6b",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "discrepancy_id": "534f3f09-e118-4cf7-beef-eeadffb6234c",
+              "kind": "confirmation",
+              "entry_key": "ddbf5e7b75bc47887eec7bc097e71e8dfb8f5aa692a6965e0df0bc28a4334f8a",
+              "evidence_id": "916cebb8-422a-496e-9521-01b03a05fa74",
+              "facts": {
+                "hash": "f18f43220144cc9367e3425afd137edd36ad6108494556a829be89cda5a25453",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:07:54.506Z"
+            },
+            {
+              "id": "7cf44398-5078-4a94-bac1-697c80e0c621",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "discrepancy_id": "534f3f09-e118-4cf7-beef-eeadffb6234c",
+              "kind": "evidence",
+              "entry_key": "60616715ea69de245fd9fbaa742d8fd14bd15710bdc179943abe35119a5fe67a",
+              "evidence_id": null,
+              "facts": {
+                "hash": "042dbb35d9075a1920ac63248d934ff5edfda818f3342ee93c8abbe93edbfe16",
+                "reason": "response_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "response",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_f75f0a82001d4d8398b9b91421143ebc",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "53cb6ba4-72a3-41b3-8684-172ce09ae506",
+                  "environment": "test",
+                  "capturedAmount": 1234,
+                  "organizationId": "e5024454-30f9-43ad-9f58-f0a4c4de52be"
+                },
+                "sourceId": "req_ba261cd4d4e549eb887c4ee650be3872"
+              },
+              "created_at": "2026-12-14T13:07:54.513Z"
+            },
+            {
+              "id": "df6e32c4-7342-479e-a118-000f60eee6af",
+              "organization_id": "e5024454-30f9-43ad-9f58-f0a4c4de52be",
+              "discrepancy_id": "534f3f09-e118-4cf7-beef-eeadffb6234c",
+              "kind": "confirmation",
+              "entry_key": "e39b333427100426b7b20bb0e28cc01db1e88a6e6e07d11403660ae078d87842",
+              "evidence_id": "7cf44398-5078-4a94-bac1-697c80e0c621",
+              "facts": {
+                "hash": "042dbb35d9075a1920ac63248d934ff5edfda818f3342ee93c8abbe93edbfe16",
+                "reason": "response_conflict"
+              },
+              "created_at": "2026-12-14T13:07:54.518Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "membership-renewal:cee18cd1-9f57-4a62-b214-0b1c13bf4d62:2020-02-01"
+        ],
+        "receipts": []
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL immediate settlement commits before intake and stays settled",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "7246f455-f1ab-4e37-b59d-311b0f216435",
+            "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+            "branch_id": "443c8b90-50b3-48b9-97ec-f237043021bc",
+            "member_id": "93cf9604-0694-4936-ba10-07c4f19a796b",
+            "invoice_id": "e19262b4-aff5-4ce8-8005-0419d440b5d6",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:54.950Z",
+            "status": "pending",
+            "idempotency_key": "5517acfc-8228-40e8-ad09-894bddf5b180",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:54.951Z"
+          },
+          "invoice": {
+            "id": "e19262b4-aff5-4ce8-8005-0419d440b5d6",
+            "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+            "branch_id": "443c8b90-50b3-48b9-97ec-f237043021bc",
+            "member_id": "93cf9604-0694-4936-ba10-07c4f19a796b",
+            "membership_id": null,
+            "invoice_number": "7e33e7de-8285-45f1-813d-7ade16aeef50",
+            "invoice_date": "2026-12-14T13:07:54.822Z",
+            "due_date": "2026-12-14T13:07:54.822Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:07:54.823Z",
+            "updated_at": "2026-12-14T13:07:54.823Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "640e9187-4729-4d5e-8b3f-795aafaf8db4",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "payment_id": "7246f455-f1ab-4e37-b59d-311b0f216435",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "5517acfc-8228-40e8-ad09-894bddf5b180",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "7246f455-f1ab-4e37-b59d-311b0f216435",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774"
+              },
+              "equivalence_sha256": "bd871afa6e6562c988b505c8690dde61e5a58576a9b4fe782281b2cbf97e1caf",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:54.951Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "7246f455-f1ab-4e37-b59d-311b0f216435",
+            "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+            "branch_id": "443c8b90-50b3-48b9-97ec-f237043021bc",
+            "member_id": "93cf9604-0694-4936-ba10-07c4f19a796b",
+            "invoice_id": "e19262b4-aff5-4ce8-8005-0419d440b5d6",
+            "payment_method": "card",
+            "transaction_id": "pi_92951de2e4894d48937652102445f127",
+            "gateway_reference": "pi_92951de2e4894d48937652102445f127",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:54.950Z",
+            "status": "succeeded",
+            "idempotency_key": "5517acfc-8228-40e8-ad09-894bddf5b180",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:07:55.115Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:54.951Z"
+          },
+          "invoice": {
+            "id": "e19262b4-aff5-4ce8-8005-0419d440b5d6",
+            "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+            "branch_id": "443c8b90-50b3-48b9-97ec-f237043021bc",
+            "member_id": "93cf9604-0694-4936-ba10-07c4f19a796b",
+            "membership_id": null,
+            "invoice_number": "7e33e7de-8285-45f1-813d-7ade16aeef50",
+            "invoice_date": "2026-12-14T13:07:54.822Z",
+            "due_date": "2026-12-14T13:07:54.822Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T13:07:55.311Z",
+            "created_at": "2026-12-14T13:07:54.823Z",
+            "updated_at": "2026-12-14T13:07:55.243Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "640e9187-4729-4d5e-8b3f-795aafaf8db4",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "payment_id": "7246f455-f1ab-4e37-b59d-311b0f216435",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "5517acfc-8228-40e8-ad09-894bddf5b180",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "7246f455-f1ab-4e37-b59d-311b0f216435",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774"
+              },
+              "equivalence_sha256": "bd871afa6e6562c988b505c8690dde61e5a58576a9b4fe782281b2cbf97e1caf",
+              "state": "observed_terminal_success",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:54.951Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "be2cb499-c6a6-4212-be65-947acad87d6f",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "provider_operation_id": "640e9187-4729-4d5e-8b3f-795aafaf8db4",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:07:55.118Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "1a4d93e4-b4ae-4361-a505-93151cf65a94",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "provider_operation_id": "640e9187-4729-4d5e-8b3f-795aafaf8db4",
+              "attempt_id": "be2cb499-c6a6-4212-be65-947acad87d6f",
+              "observation_kind": "response",
+              "outcome_class": "terminal_success",
+              "transmission_no": 1,
+              "provider_request_id": "req_a80596e601684ed3aed41cda38c1cc4b",
+              "content_sha256": "e435690ee61960cae815efdb2da7d8a92dc0bfe2aca05484872f84da50967ea0",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_92951de2e4894d48937652102445f127",
+                "accountId": "acct_local_fixture",
+                "paymentId": "7246f455-f1ab-4e37-b59d-311b0f216435",
+                "requestId": "req_a80596e601684ed3aed41cda38c1cc4b",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774"
+              },
+              "created_at": "2026-12-14T13:07:55.243Z"
+            },
+            {
+              "id": "259d4d7c-b358-41b6-a70b-4b6bbe8bae2b",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "provider_operation_id": "640e9187-4729-4d5e-8b3f-795aafaf8db4",
+              "attempt_id": "be2cb499-c6a6-4212-be65-947acad87d6f",
+              "observation_kind": "webhook",
+              "outcome_class": "ambiguous",
+              "transmission_no": null,
+              "provider_request_id": null,
+              "content_sha256": "cca8c4fa6e2c036c16111941d99b76fe82f5c4acf7c7ec77714d2c41f67f1455",
+              "evidence_conflict": true,
+              "evidence": {
+                "amount": 1000,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_92951de2e4894d48937652102445f127",
+                "accountId": "acct_local_fixture",
+                "paymentId": "7246f455-f1ab-4e37-b59d-311b0f216435",
+                "environment": "test",
+                "capturedAmount": 1000,
+                "organizationId": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774"
+              },
+              "created_at": "2026-12-14T13:07:55.812Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [
+            {
+              "id": "1c19f605-9ead-462e-8525-782e2f62394f",
+              "eventType": "PaymentSucceeded",
+              "payload": "{\"eventId\":\"3cd2926a-2dd5-472d-bc6d-c71dc6c2d852\",\"eventType\":\"PaymentSucceeded\",\"eventVersion\":\"v1\",\"organizationId\":\"4e6bbca4-cff9-430a-b8b8-b52c77c3d774\",\"occurredAt\":\"2026-12-14T13:07:55.314Z\",\"correlationId\":\"e19262b4-aff5-4ce8-8005-0419d440b5d6\",\"payload\":{\"paymentId\":\"7246f455-f1ab-4e37-b59d-311b0f216435\",\"invoiceId\":\"e19262b4-aff5-4ce8-8005-0419d440b5d6\",\"amount\":\"12.34\",\"paymentMethod\":\"card\",\"paymentDate\":\"2026-12-14T13:07:55.115Z\",\"transactionId\":\"pi_92951de2e4894d48937652102445f127\"}}",
+              "correlationId": "e19262b4-aff5-4ce8-8005-0419d440b5d6",
+              "createdAt": "2026-12-14T07:37:55.243Z",
+              "processed": false,
+              "attempts": 0,
+              "lockedAt": null,
+              "lockedBy": null,
+              "deadLettered": false
+            }
+          ],
+          "paid": "12.34"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "105215ab-f711-4ed1-b9d7-2998eda3716d",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "provider_operation_id": "640e9187-4729-4d5e-8b3f-795aafaf8db4",
+              "status": "open",
+              "revision": 1,
+              "created_at": "2026-12-14T13:07:55.472Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "fdb080b4-1eb8-4883-bbb8-6e3c02bc7145",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "discrepancy_id": "105215ab-f711-4ed1-b9d7-2998eda3716d",
+              "kind": "evidence",
+              "entry_key": "d6a74dd9929054bac545538279b480414863248a5f7ed8c514962a7512e92ce0",
+              "evidence_id": null,
+              "facts": {
+                "hash": "cca8c4fa6e2c036c16111941d99b76fe82f5c4acf7c7ec77714d2c41f67f1455",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1000,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_92951de2e4894d48937652102445f127",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "7246f455-f1ab-4e37-b59d-311b0f216435",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774"
+                },
+                "sourceId": "evt_c86c12de-be04-43ab-9380-5606173a4d1f"
+              },
+              "created_at": "2026-12-14T13:07:55.475Z"
+            },
+            {
+              "id": "cc378dd1-1596-4ce7-ab86-27d5469480dc",
+              "organization_id": "4e6bbca4-cff9-430a-b8b8-b52c77c3d774",
+              "discrepancy_id": "105215ab-f711-4ed1-b9d7-2998eda3716d",
+              "kind": "confirmation",
+              "entry_key": "2ab1b952af42e332375e8fb477f5b751af8bfc2ab19b7d27b03ad18fea617a23",
+              "evidence_id": "fdb080b4-1eb8-4883-bbb8-6e3c02bc7145",
+              "facts": {
+                "hash": "cca8c4fa6e2c036c16111941d99b76fe82f5c4acf7c7ec77714d2c41f67f1455",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:07:55.488Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "5517acfc-8228-40e8-ad09-894bddf5b180"
+        ],
+        "receipts": [
+          {
+            "id": "b3a68555-af19-4846-ac12-1856c75117e3",
+            "status": "processed",
+            "error_message": "settlement_evidence_conflict"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL retry settlement commits before intake and stays settled",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "12b563d7-f803-471d-90b1-74c40a4129c2",
+            "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+            "branch_id": "c9905fda-e3fe-42ad-95c4-c78ce88a1288",
+            "member_id": "c2c1c992-0acb-48e4-b205-19a6b04a45f7",
+            "invoice_id": "5d31cb33-79ae-41f8-a114-7c9e1d6b3a20",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:56.280Z",
+            "status": "pending",
+            "idempotency_key": "2788cf8b-2095-4f6a-849e-fb04b9708e36",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:56.281Z"
+          },
+          "invoice": {
+            "id": "5d31cb33-79ae-41f8-a114-7c9e1d6b3a20",
+            "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+            "branch_id": "c9905fda-e3fe-42ad-95c4-c78ce88a1288",
+            "member_id": "c2c1c992-0acb-48e4-b205-19a6b04a45f7",
+            "membership_id": null,
+            "invoice_number": "4005679c-4da8-4492-b05f-84bcfb7144b9",
+            "invoice_date": "2026-12-14T13:07:56.157Z",
+            "due_date": "2026-12-14T13:07:56.157Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:07:56.157Z",
+            "updated_at": "2026-12-14T13:07:56.157Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "0a824c2c-e484-4675-9e39-d46600b83b97",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "payment_id": "12b563d7-f803-471d-90b1-74c40a4129c2",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "2788cf8b-2095-4f6a-849e-fb04b9708e36",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "12b563d7-f803-471d-90b1-74c40a4129c2",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "c4cb0c26-455e-4843-859c-fe248c14d5ab"
+              },
+              "equivalence_sha256": "9774bed68e267da8a9d07a55fda502c150ed3588d066c8db2be2cf29f4124be2",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:56.281Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "12b563d7-f803-471d-90b1-74c40a4129c2",
+            "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+            "branch_id": "c9905fda-e3fe-42ad-95c4-c78ce88a1288",
+            "member_id": "c2c1c992-0acb-48e4-b205-19a6b04a45f7",
+            "invoice_id": "5d31cb33-79ae-41f8-a114-7c9e1d6b3a20",
+            "payment_method": "card",
+            "transaction_id": "pi_a09e7209b6614ed5b8da535a741f102d",
+            "gateway_reference": "pi_a09e7209b6614ed5b8da535a741f102d",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:56.280Z",
+            "status": "succeeded",
+            "idempotency_key": "2788cf8b-2095-4f6a-849e-fb04b9708e36",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:07:56.392Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:56.281Z"
+          },
+          "invoice": {
+            "id": "5d31cb33-79ae-41f8-a114-7c9e1d6b3a20",
+            "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+            "branch_id": "c9905fda-e3fe-42ad-95c4-c78ce88a1288",
+            "member_id": "c2c1c992-0acb-48e4-b205-19a6b04a45f7",
+            "membership_id": null,
+            "invoice_number": "4005679c-4da8-4492-b05f-84bcfb7144b9",
+            "invoice_date": "2026-12-14T13:07:56.157Z",
+            "due_date": "2026-12-14T13:07:56.157Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T13:07:56.594Z",
+            "created_at": "2026-12-14T13:07:56.157Z",
+            "updated_at": "2026-12-14T13:07:56.548Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "0a824c2c-e484-4675-9e39-d46600b83b97",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "payment_id": "12b563d7-f803-471d-90b1-74c40a4129c2",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "2788cf8b-2095-4f6a-849e-fb04b9708e36",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "12b563d7-f803-471d-90b1-74c40a4129c2",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "c4cb0c26-455e-4843-859c-fe248c14d5ab"
+              },
+              "equivalence_sha256": "9774bed68e267da8a9d07a55fda502c150ed3588d066c8db2be2cf29f4124be2",
+              "state": "observed_terminal_success",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:56.281Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "e2999141-3616-4987-b1a4-d975d0d50ca4",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "provider_operation_id": "0a824c2c-e484-4675-9e39-d46600b83b97",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:07:56.409Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "e6d5fb53-dc39-435b-b2ae-363a1ce79352",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "provider_operation_id": "0a824c2c-e484-4675-9e39-d46600b83b97",
+              "attempt_id": "e2999141-3616-4987-b1a4-d975d0d50ca4",
+              "observation_kind": "response",
+              "outcome_class": "terminal_success",
+              "transmission_no": 1,
+              "provider_request_id": "req_67ea315051f64d84821ec31a4189bfa2",
+              "content_sha256": "f232fd7765d128c7fa2d68cb183e7c84bea831f5df5ae9be60419df075852351",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_a09e7209b6614ed5b8da535a741f102d",
+                "accountId": "acct_local_fixture",
+                "paymentId": "12b563d7-f803-471d-90b1-74c40a4129c2",
+                "requestId": "req_67ea315051f64d84821ec31a4189bfa2",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "c4cb0c26-455e-4843-859c-fe248c14d5ab"
+              },
+              "created_at": "2026-12-14T13:07:56.548Z"
+            },
+            {
+              "id": "1312f502-92ce-427f-b47a-118eea1a77e5",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "provider_operation_id": "0a824c2c-e484-4675-9e39-d46600b83b97",
+              "attempt_id": "e2999141-3616-4987-b1a4-d975d0d50ca4",
+              "observation_kind": "webhook",
+              "outcome_class": "ambiguous",
+              "transmission_no": null,
+              "provider_request_id": null,
+              "content_sha256": "694a6da885f605f4963ced49b64e2cf67c0ed2046ea7438e1d3d89a266fccdad",
+              "evidence_conflict": true,
+              "evidence": {
+                "amount": 1000,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_a09e7209b6614ed5b8da535a741f102d",
+                "accountId": "acct_local_fixture",
+                "paymentId": "12b563d7-f803-471d-90b1-74c40a4129c2",
+                "environment": "test",
+                "capturedAmount": 1000,
+                "organizationId": "c4cb0c26-455e-4843-859c-fe248c14d5ab"
+              },
+              "created_at": "2026-12-14T13:07:56.770Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [
+            {
+              "id": "8edcbed9-cadb-4aa2-98be-9ac7aaff3788",
+              "eventType": "PaymentSucceeded",
+              "payload": "{\"eventId\":\"c7a5ca16-5302-47de-bd43-c2596ede717c\",\"eventType\":\"PaymentSucceeded\",\"eventVersion\":\"v1\",\"organizationId\":\"c4cb0c26-455e-4843-859c-fe248c14d5ab\",\"occurredAt\":\"2026-12-14T13:07:56.595Z\",\"correlationId\":\"5d31cb33-79ae-41f8-a114-7c9e1d6b3a20\",\"payload\":{\"paymentId\":\"12b563d7-f803-471d-90b1-74c40a4129c2\",\"invoiceId\":\"5d31cb33-79ae-41f8-a114-7c9e1d6b3a20\",\"amount\":\"12.34\",\"paymentMethod\":\"card\",\"paymentDate\":\"2026-12-14T13:07:56.392Z\",\"transactionId\":\"pi_a09e7209b6614ed5b8da535a741f102d\"}}",
+              "correlationId": "5d31cb33-79ae-41f8-a114-7c9e1d6b3a20",
+              "createdAt": "2026-12-14T07:37:56.548Z",
+              "processed": false,
+              "attempts": 0,
+              "lockedAt": null,
+              "lockedBy": null,
+              "deadLettered": false
+            }
+          ],
+          "paid": "12.34"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "b80bf97a-e651-4c60-8f52-f267c84aa8ab",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "provider_operation_id": "0a824c2c-e484-4675-9e39-d46600b83b97",
+              "status": "open",
+              "revision": 1,
+              "created_at": "2026-12-14T13:07:56.669Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "a4c8f876-1505-49a5-8817-db716c78b1d5",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "discrepancy_id": "b80bf97a-e651-4c60-8f52-f267c84aa8ab",
+              "kind": "evidence",
+              "entry_key": "bab188a7452241105c04a9bf3633fb25686979855b8b6b4934a9b8fb9a8175aa",
+              "evidence_id": null,
+              "facts": {
+                "hash": "694a6da885f605f4963ced49b64e2cf67c0ed2046ea7438e1d3d89a266fccdad",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1000,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_a09e7209b6614ed5b8da535a741f102d",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "12b563d7-f803-471d-90b1-74c40a4129c2",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "c4cb0c26-455e-4843-859c-fe248c14d5ab"
+                },
+                "sourceId": "evt_47c7350c-da89-4197-9cf6-49c4eca4ddd0"
+              },
+              "created_at": "2026-12-14T13:07:56.671Z"
+            },
+            {
+              "id": "18b98ac3-fa6a-422e-bf28-15e05126c6ac",
+              "organization_id": "c4cb0c26-455e-4843-859c-fe248c14d5ab",
+              "discrepancy_id": "b80bf97a-e651-4c60-8f52-f267c84aa8ab",
+              "kind": "confirmation",
+              "entry_key": "fcbb11a84a53a6b24d886c296b4ed169e6eb8849b6ff95977046f029954a88f0",
+              "evidence_id": "a4c8f876-1505-49a5-8817-db716c78b1d5",
+              "facts": {
+                "hash": "694a6da885f605f4963ced49b64e2cf67c0ed2046ea7438e1d3d89a266fccdad",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:07:56.675Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "2788cf8b-2095-4f6a-849e-fb04b9708e36"
+        ],
+        "receipts": [
+          {
+            "id": "54a2aeaa-b8aa-426d-8bc5-8444a6e13010",
+            "status": "processed",
+            "error_message": "settlement_evidence_conflict"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL webhook settlement commits before intake and stays settled",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+            "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+            "branch_id": "4bfd4c9e-a075-4067-9b6f-373fd03eb027",
+            "member_id": "f6270af7-33a0-4260-b87a-9d977fd042bc",
+            "invoice_id": "e9cf317f-b71f-4262-a5f2-1fd1f87c298c",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:57.447Z",
+            "status": "pending",
+            "idempotency_key": "437a0008-b73d-4e3b-85de-b0de923c08e4",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:57.447Z"
+          },
+          "invoice": {
+            "id": "e9cf317f-b71f-4262-a5f2-1fd1f87c298c",
+            "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+            "branch_id": "4bfd4c9e-a075-4067-9b6f-373fd03eb027",
+            "member_id": "f6270af7-33a0-4260-b87a-9d977fd042bc",
+            "membership_id": null,
+            "invoice_number": "4c509d37-8556-49a4-aa74-f12ea369eccd",
+            "invoice_date": "2026-12-14T13:07:57.157Z",
+            "due_date": "2026-12-14T13:07:57.157Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:07:57.158Z",
+            "updated_at": "2026-12-14T13:07:57.158Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "9ba0ac76-32be-4628-a6de-fad7ac3a8897",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "payment_id": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "437a0008-b73d-4e3b-85de-b0de923c08e4",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "9bc2fa2e-c18b-4239-8386-ee56ebb47295"
+              },
+              "equivalence_sha256": "564828ab4fc2c510a3949beb3390803f8cdd1090df478ca0b21aed6dbef68062",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:57.447Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+            "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+            "branch_id": "4bfd4c9e-a075-4067-9b6f-373fd03eb027",
+            "member_id": "f6270af7-33a0-4260-b87a-9d977fd042bc",
+            "invoice_id": "e9cf317f-b71f-4262-a5f2-1fd1f87c298c",
+            "payment_method": "card",
+            "transaction_id": "pi_1f7b6c818d344d6db5fded2587fe62c9",
+            "gateway_reference": "pi_1f7b6c818d344d6db5fded2587fe62c9",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:07:57.447Z",
+            "status": "succeeded",
+            "idempotency_key": "437a0008-b73d-4e3b-85de-b0de923c08e4",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:07:57.535Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:07:57.447Z"
+          },
+          "invoice": {
+            "id": "e9cf317f-b71f-4262-a5f2-1fd1f87c298c",
+            "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+            "branch_id": "4bfd4c9e-a075-4067-9b6f-373fd03eb027",
+            "member_id": "f6270af7-33a0-4260-b87a-9d977fd042bc",
+            "membership_id": null,
+            "invoice_number": "4c509d37-8556-49a4-aa74-f12ea369eccd",
+            "invoice_date": "2026-12-14T13:07:57.157Z",
+            "due_date": "2026-12-14T13:07:57.157Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T13:07:58.820Z",
+            "created_at": "2026-12-14T13:07:57.158Z",
+            "updated_at": "2026-12-14T13:07:58.761Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "9ba0ac76-32be-4628-a6de-fad7ac3a8897",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "payment_id": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "437a0008-b73d-4e3b-85de-b0de923c08e4",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "9bc2fa2e-c18b-4239-8386-ee56ebb47295"
+              },
+              "equivalence_sha256": "564828ab4fc2c510a3949beb3390803f8cdd1090df478ca0b21aed6dbef68062",
+              "state": "observed_terminal_success",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:07:57.447Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "208c8c7d-eb31-4206-a251-116acaec3b19",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "provider_operation_id": "9ba0ac76-32be-4628-a6de-fad7ac3a8897",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:07:57.538Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "652ba9e5-dfb2-4018-aa76-4bba397a68cc",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "provider_operation_id": "9ba0ac76-32be-4628-a6de-fad7ac3a8897",
+              "attempt_id": "208c8c7d-eb31-4206-a251-116acaec3b19",
+              "observation_kind": "response",
+              "outcome_class": "nonterminal",
+              "transmission_no": 1,
+              "provider_request_id": "req_fedcef86c2824ddabf328682265b2d6e",
+              "content_sha256": "9605338e2c79cf32a4c5b3b20f4c662cb051015a9fb01a0902720b85697216ba",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "processing",
+                "currency": "eur",
+                "objectId": "pi_1f7b6c818d344d6db5fded2587fe62c9",
+                "accountId": "acct_local_fixture",
+                "paymentId": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+                "requestId": "req_fedcef86c2824ddabf328682265b2d6e",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 0,
+                "organizationId": "9bc2fa2e-c18b-4239-8386-ee56ebb47295"
+              },
+              "created_at": "2026-12-14T13:07:57.952Z"
+            },
+            {
+              "id": "c5790861-4e8e-40db-a2bd-baa7657d6be0",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "provider_operation_id": "9ba0ac76-32be-4628-a6de-fad7ac3a8897",
+              "attempt_id": "208c8c7d-eb31-4206-a251-116acaec3b19",
+              "observation_kind": "webhook",
+              "outcome_class": "terminal_success",
+              "transmission_no": null,
+              "provider_request_id": null,
+              "content_sha256": "ddf69db759b7ffcaae7a44b1f40af5aa95941b33257530f1d7d4712779c1897a",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_1f7b6c818d344d6db5fded2587fe62c9",
+                "accountId": "acct_local_fixture",
+                "paymentId": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "9bc2fa2e-c18b-4239-8386-ee56ebb47295"
+              },
+              "created_at": "2026-12-14T13:07:58.761Z"
+            },
+            {
+              "id": "d9356f51-7a07-4e21-9ca6-dcfdc9fdac66",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "provider_operation_id": "9ba0ac76-32be-4628-a6de-fad7ac3a8897",
+              "attempt_id": "208c8c7d-eb31-4206-a251-116acaec3b19",
+              "observation_kind": "webhook",
+              "outcome_class": "ambiguous",
+              "transmission_no": null,
+              "provider_request_id": null,
+              "content_sha256": "87197b7b3231a1c006186779b57dbf6d14f5474a56a3c54a79c36b9dc41ae4e3",
+              "evidence_conflict": true,
+              "evidence": {
+                "amount": 1000,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_1f7b6c818d344d6db5fded2587fe62c9",
+                "accountId": "acct_local_fixture",
+                "paymentId": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+                "environment": "test",
+                "capturedAmount": 1000,
+                "organizationId": "9bc2fa2e-c18b-4239-8386-ee56ebb47295"
+              },
+              "created_at": "2026-12-14T13:07:59.696Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [
+            {
+              "id": "b07555f9-e005-4be1-a543-a1029900de56",
+              "eventType": "PaymentSucceeded",
+              "payload": "{\"eventId\":\"c1b8c6b9-73de-45a2-9a9a-f874193746e6\",\"eventType\":\"PaymentSucceeded\",\"eventVersion\":\"v1\",\"organizationId\":\"9bc2fa2e-c18b-4239-8386-ee56ebb47295\",\"occurredAt\":\"2026-12-14T13:07:58.822Z\",\"correlationId\":\"e9cf317f-b71f-4262-a5f2-1fd1f87c298c\",\"payload\":{\"paymentId\":\"075e6503-7cc3-4ebc-a1ec-a7908dced779\",\"invoiceId\":\"e9cf317f-b71f-4262-a5f2-1fd1f87c298c\",\"amount\":\"12.34\",\"paymentMethod\":\"card\",\"paymentDate\":\"2026-12-14T13:07:58.806Z\",\"transactionId\":\"pi_1f7b6c818d344d6db5fded2587fe62c9\"}}",
+              "correlationId": "e9cf317f-b71f-4262-a5f2-1fd1f87c298c",
+              "createdAt": "2026-12-14T07:37:58.761Z",
+              "processed": false,
+              "attempts": 0,
+              "lockedAt": null,
+              "lockedBy": null,
+              "deadLettered": false
+            }
+          ],
+          "paid": "12.34"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "f440d12e-5a35-4006-961a-2b59f3c6b35b",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "provider_operation_id": "9ba0ac76-32be-4628-a6de-fad7ac3a8897",
+              "status": "open",
+              "revision": 1,
+              "created_at": "2026-12-14T13:07:59.461Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "2df8796a-36f4-411a-bc8a-bacb927f8e1d",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "discrepancy_id": "f440d12e-5a35-4006-961a-2b59f3c6b35b",
+              "kind": "evidence",
+              "entry_key": "4ce1952ca472432e639a0cc77bea4fd9a9e09f84f6869dc24cf19a919250b8e9",
+              "evidence_id": null,
+              "facts": {
+                "hash": "87197b7b3231a1c006186779b57dbf6d14f5474a56a3c54a79c36b9dc41ae4e3",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1000,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_1f7b6c818d344d6db5fded2587fe62c9",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "075e6503-7cc3-4ebc-a1ec-a7908dced779",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "9bc2fa2e-c18b-4239-8386-ee56ebb47295"
+                },
+                "sourceId": "evt_a36d0fbf-68b1-4cfe-8672-6a7a385d2ba3"
+              },
+              "created_at": "2026-12-14T13:07:59.463Z"
+            },
+            {
+              "id": "3e7389cb-a88c-4e7e-a612-45162f925c65",
+              "organization_id": "9bc2fa2e-c18b-4239-8386-ee56ebb47295",
+              "discrepancy_id": "f440d12e-5a35-4006-961a-2b59f3c6b35b",
+              "kind": "confirmation",
+              "entry_key": "fca87f4b3620f9b125f211c70f4228acdb0ee1ac350f9bd123376df7a7646c4b",
+              "evidence_id": "2df8796a-36f4-411a-bc8a-bacb927f8e1d",
+              "facts": {
+                "hash": "87197b7b3231a1c006186779b57dbf6d14f5474a56a3c54a79c36b9dc41ae4e3",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:07:59.470Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "437a0008-b73d-4e3b-85de-b0de923c08e4"
+        ],
+        "receipts": [
+          {
+            "id": "0415252a-37e1-48b1-90e9-61238d28381f",
+            "status": "processed",
+            "error_message": null
+          },
+          {
+            "id": "438b7bac-0ba6-422c-8684-c6c524e299d9",
+            "status": "processed",
+            "error_message": "settlement_evidence_conflict"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL conflict-first webhook settlement refuses the same-ID variants across restart",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+            "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+            "branch_id": "e5117f04-169e-461c-b1f3-74bece181e25",
+            "member_id": "24b0a3ee-31f2-4c61-9780-b69378951fb6",
+            "invoice_id": "f3a72d7a-a617-4a34-be73-1a17ddbefb59",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:00.762Z",
+            "status": "pending",
+            "idempotency_key": "56e67caf-92b5-42f5-80f5-ead5804155ef",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:00.762Z"
+          },
+          "invoice": {
+            "id": "f3a72d7a-a617-4a34-be73-1a17ddbefb59",
+            "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+            "branch_id": "e5117f04-169e-461c-b1f3-74bece181e25",
+            "member_id": "24b0a3ee-31f2-4c61-9780-b69378951fb6",
+            "membership_id": null,
+            "invoice_number": "d03b068f-63fe-4b57-9a9f-fcd23887b968",
+            "invoice_date": "2026-12-14T13:08:00.504Z",
+            "due_date": "2026-12-14T13:08:00.504Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:00.505Z",
+            "updated_at": "2026-12-14T13:08:00.505Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "96b04972-ca15-49bc-b341-98032a63b0a8",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "payment_id": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "56e67caf-92b5-42f5-80f5-ead5804155ef",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88"
+              },
+              "equivalence_sha256": "65c38e720c09f2e3cb9e22f604c8ffbe27f1c45bc29bba77238334d911838f7b",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:00.762Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+            "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+            "branch_id": "e5117f04-169e-461c-b1f3-74bece181e25",
+            "member_id": "24b0a3ee-31f2-4c61-9780-b69378951fb6",
+            "invoice_id": "f3a72d7a-a617-4a34-be73-1a17ddbefb59",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:00.762Z",
+            "status": "pending",
+            "idempotency_key": "56e67caf-92b5-42f5-80f5-ead5804155ef",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:08:00.885Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:00.762Z"
+          },
+          "invoice": {
+            "id": "f3a72d7a-a617-4a34-be73-1a17ddbefb59",
+            "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+            "branch_id": "e5117f04-169e-461c-b1f3-74bece181e25",
+            "member_id": "24b0a3ee-31f2-4c61-9780-b69378951fb6",
+            "membership_id": null,
+            "invoice_number": "d03b068f-63fe-4b57-9a9f-fcd23887b968",
+            "invoice_date": "2026-12-14T13:08:00.504Z",
+            "due_date": "2026-12-14T13:08:00.504Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:00.505Z",
+            "updated_at": "2026-12-14T13:08:00.505Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "96b04972-ca15-49bc-b341-98032a63b0a8",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "payment_id": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "56e67caf-92b5-42f5-80f5-ead5804155ef",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88"
+              },
+              "equivalence_sha256": "65c38e720c09f2e3cb9e22f604c8ffbe27f1c45bc29bba77238334d911838f7b",
+              "state": "observed_nonterminal",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:00.762Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "82448e0e-e659-4c22-90e5-01147a4a5281",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "provider_operation_id": "96b04972-ca15-49bc-b341-98032a63b0a8",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:00.887Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "354a2030-78d3-436f-bc6b-2f81f8477d7b",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "provider_operation_id": "96b04972-ca15-49bc-b341-98032a63b0a8",
+              "attempt_id": "82448e0e-e659-4c22-90e5-01147a4a5281",
+              "observation_kind": "response",
+              "outcome_class": "nonterminal",
+              "transmission_no": 1,
+              "provider_request_id": "req_cdd75489f510435dbe97c9a18dd885db",
+              "content_sha256": "732f659b17ce137d95d848863231f788ff50737e5fb57c5b745df9b3a7c2f050",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "processing",
+                "currency": "eur",
+                "objectId": "pi_fdb5676f680b48afa0ef515041b4a96d",
+                "accountId": "acct_local_fixture",
+                "paymentId": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+                "requestId": "req_cdd75489f510435dbe97c9a18dd885db",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 0,
+                "organizationId": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88"
+              },
+              "created_at": "2026-12-14T13:08:01.081Z"
+            },
+            {
+              "id": "409707bf-1038-40ac-a37f-d6a25c07d60e",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "provider_operation_id": "96b04972-ca15-49bc-b341-98032a63b0a8",
+              "attempt_id": "82448e0e-e659-4c22-90e5-01147a4a5281",
+              "observation_kind": "webhook",
+              "outcome_class": "ambiguous",
+              "transmission_no": null,
+              "provider_request_id": null,
+              "content_sha256": "119ef6ced9b5d9ffbeee43b9cc613ccdf98287d7df917fbc4855c9356dde5f69",
+              "evidence_conflict": true,
+              "evidence": {
+                "amount": 1234,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_fdb5676f680b48afa0ef515041b4a96d",
+                "accountId": "acct_local_fixture",
+                "paymentId": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88"
+              },
+              "created_at": "2026-12-14T13:08:01.527Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "c52801f2-4602-4aba-b4b6-cc148d480786",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "provider_operation_id": "96b04972-ca15-49bc-b341-98032a63b0a8",
+              "status": "open",
+              "revision": 2,
+              "created_at": "2026-12-14T13:08:01.500Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "bc543ce7-85ed-43bb-8961-de3adc340627",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "discrepancy_id": "c52801f2-4602-4aba-b4b6-cc148d480786",
+              "kind": "evidence",
+              "entry_key": "6bcda129f015c8e9ad4d5dfe95dd73bcaacc8e3a2686d57effe0c55bf215bb9f",
+              "evidence_id": null,
+              "facts": {
+                "hash": "119ef6ced9b5d9ffbeee43b9cc613ccdf98287d7df917fbc4855c9356dde5f69",
+                "reason": "webhook_content_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_fdb5676f680b48afa0ef515041b4a96d",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+                  "environment": "test",
+                  "capturedAmount": 1234,
+                  "organizationId": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88"
+                },
+                "sourceId": "evt_7bbf09eb-660d-4f31-9c7e-5411a4fd8731"
+              },
+              "created_at": "2026-12-14T13:08:01.502Z"
+            },
+            {
+              "id": "2220eb4b-2c1c-4ede-ac9b-92df16425086",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "discrepancy_id": "c52801f2-4602-4aba-b4b6-cc148d480786",
+              "kind": "evidence",
+              "entry_key": "f473bc684cc26019b1cf7c84abf62d20a7edc16706f521222acfb47a609f5637",
+              "evidence_id": null,
+              "facts": {
+                "hash": "fbe11b376e071e3814f798271027ce0cb7fb2e2b164ac40407d8c804b8463b4b",
+                "reason": "webhook_content_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_fdb5676f680b48afa0ef515041b4a96d",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "1278c9c0-8db1-40c2-9345-b382d00a592d",
+                  "environment": "test",
+                  "capturedAmount": 999,
+                  "organizationId": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88"
+                },
+                "sourceId": "evt_7bbf09eb-660d-4f31-9c7e-5411a4fd8731"
+              },
+              "created_at": "2026-12-14T13:08:01.505Z"
+            },
+            {
+              "id": "ed8fc1f8-75e0-4b1f-a15d-f588227252c2",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "discrepancy_id": "c52801f2-4602-4aba-b4b6-cc148d480786",
+              "kind": "confirmation",
+              "entry_key": "f95444fa3b1e737a976dec6de87d8871bfe83f0ed3a55e45746f2f4c25ae5399",
+              "evidence_id": "2220eb4b-2c1c-4ede-ac9b-92df16425086",
+              "facts": {
+                "hash": "fbe11b376e071e3814f798271027ce0cb7fb2e2b164ac40407d8c804b8463b4b",
+                "reason": "webhook_content_conflict"
+              },
+              "created_at": "2026-12-14T13:08:01.514Z"
+            },
+            {
+              "id": "43b3a186-4665-437d-9b73-0bf45f135db7",
+              "organization_id": "13db1d0f-3dc6-4734-bb3c-72fb8b30cc88",
+              "discrepancy_id": "c52801f2-4602-4aba-b4b6-cc148d480786",
+              "kind": "confirmation",
+              "entry_key": "3cffd8edd70175b1e601e30726e8c7c4e8840593102013bd89c0f497ebf1d3be",
+              "evidence_id": "bc543ce7-85ed-43bb-8961-de3adc340627",
+              "facts": {
+                "hash": "119ef6ced9b5d9ffbeee43b9cc613ccdf98287d7df917fbc4855c9356dde5f69",
+                "reason": "webhook_content_conflict"
+              },
+              "created_at": "2026-12-14T13:08:01.518Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "56e67caf-92b5-42f5-80f5-ead5804155ef"
+        ],
+        "receipts": [
+          {
+            "id": "f429a968-9fc0-477e-842a-338d47bae5be",
+            "status": "processed",
+            "error_message": "provider_event_content_conflict"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL rolls back intake and settles once after the uncommitted conflict disappears",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+            "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+            "branch_id": "d55492cc-efb8-42ce-9f5c-15118da5e266",
+            "member_id": "6728e337-cc14-49b0-a422-f7b70a775613",
+            "invoice_id": "2162fd7c-bab9-4408-abdc-0c40b644790c",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:03.053Z",
+            "status": "pending",
+            "idempotency_key": "22174434-0653-4072-a71d-e33396ab0639",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:03.053Z"
+          },
+          "invoice": {
+            "id": "2162fd7c-bab9-4408-abdc-0c40b644790c",
+            "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+            "branch_id": "d55492cc-efb8-42ce-9f5c-15118da5e266",
+            "member_id": "6728e337-cc14-49b0-a422-f7b70a775613",
+            "membership_id": null,
+            "invoice_number": "999240df-b940-4de9-bf47-caf00329a4c1",
+            "invoice_date": "2026-12-14T13:08:02.831Z",
+            "due_date": "2026-12-14T13:08:02.831Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:02.831Z",
+            "updated_at": "2026-12-14T13:08:02.831Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "0758e34a-545c-4923-97db-377e8caf2f56",
+              "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+              "payment_id": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "22174434-0653-4072-a71d-e33396ab0639",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa"
+              },
+              "equivalence_sha256": "dcbcb4ff1818ba7430fa33b656b6b1b967af4c8bfdae70645bd3c91dfac3e534",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:03.053Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+            "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+            "branch_id": "d55492cc-efb8-42ce-9f5c-15118da5e266",
+            "member_id": "6728e337-cc14-49b0-a422-f7b70a775613",
+            "invoice_id": "2162fd7c-bab9-4408-abdc-0c40b644790c",
+            "payment_method": "card",
+            "transaction_id": "pi_884389fede0e4fc7857311f9b5beb035",
+            "gateway_reference": "pi_884389fede0e4fc7857311f9b5beb035",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:03.053Z",
+            "status": "succeeded",
+            "idempotency_key": "22174434-0653-4072-a71d-e33396ab0639",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:08:03.248Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:03.053Z"
+          },
+          "invoice": {
+            "id": "2162fd7c-bab9-4408-abdc-0c40b644790c",
+            "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+            "branch_id": "d55492cc-efb8-42ce-9f5c-15118da5e266",
+            "member_id": "6728e337-cc14-49b0-a422-f7b70a775613",
+            "membership_id": null,
+            "invoice_number": "999240df-b940-4de9-bf47-caf00329a4c1",
+            "invoice_date": "2026-12-14T13:08:02.831Z",
+            "due_date": "2026-12-14T13:08:02.831Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T13:08:03.881Z",
+            "created_at": "2026-12-14T13:08:02.831Z",
+            "updated_at": "2026-12-14T13:08:03.832Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "0758e34a-545c-4923-97db-377e8caf2f56",
+              "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+              "payment_id": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "22174434-0653-4072-a71d-e33396ab0639",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa"
+              },
+              "equivalence_sha256": "dcbcb4ff1818ba7430fa33b656b6b1b967af4c8bfdae70645bd3c91dfac3e534",
+              "state": "observed_terminal_success",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:03.053Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "da3256a2-be13-44cb-ad08-b6dc381cf87c",
+              "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+              "provider_operation_id": "0758e34a-545c-4923-97db-377e8caf2f56",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:03.253Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "f9778ed3-4d11-49a8-a9c3-db13c4898522",
+              "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+              "provider_operation_id": "0758e34a-545c-4923-97db-377e8caf2f56",
+              "attempt_id": "da3256a2-be13-44cb-ad08-b6dc381cf87c",
+              "observation_kind": "response",
+              "outcome_class": "terminal_success",
+              "transmission_no": 1,
+              "provider_request_id": "req_5b103ac282aa4c9aa652f644ceb6aa27",
+              "content_sha256": "afe4a5e39498a06732a197068d478fbd42fcede1b682add2f996268c996409ef",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_884389fede0e4fc7857311f9b5beb035",
+                "accountId": "acct_local_fixture",
+                "paymentId": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+                "requestId": "req_5b103ac282aa4c9aa652f644ceb6aa27",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa"
+              },
+              "created_at": "2026-12-14T13:08:03.832Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [
+            {
+              "id": "cce34562-37dd-49fd-8626-02b9cb833203",
+              "eventType": "PaymentSucceeded",
+              "payload": "{\"eventId\":\"de11f8ea-87ba-47c4-bad8-0b1a06bc36a8\",\"eventType\":\"PaymentSucceeded\",\"eventVersion\":\"v1\",\"organizationId\":\"adce53ee-7eba-450c-bbf0-2f9c97c2c8fa\",\"occurredAt\":\"2026-12-14T13:08:03.883Z\",\"correlationId\":\"2162fd7c-bab9-4408-abdc-0c40b644790c\",\"payload\":{\"paymentId\":\"26d23566-1bfa-4fe3-b9fe-aedb68b8946b\",\"invoiceId\":\"2162fd7c-bab9-4408-abdc-0c40b644790c\",\"amount\":\"12.34\",\"paymentMethod\":\"card\",\"paymentDate\":\"2026-12-14T13:08:03.248Z\",\"transactionId\":\"pi_884389fede0e4fc7857311f9b5beb035\"}}",
+              "correlationId": "2162fd7c-bab9-4408-abdc-0c40b644790c",
+              "createdAt": "2026-12-14T07:38:03.832Z",
+              "processed": false,
+              "attempts": 0,
+              "lockedAt": null,
+              "lockedBy": null,
+              "deadLettered": false
+            }
+          ],
+          "paid": "12.34"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "f2fa41d0-4d97-423f-82ce-3ea581567c71",
+              "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+              "provider_operation_id": "0758e34a-545c-4923-97db-377e8caf2f56",
+              "status": "open",
+              "revision": 1,
+              "created_at": "2026-12-14T13:08:04.025Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "eae01bbd-3559-4a1d-af8c-ed0e24d516a9",
+              "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+              "discrepancy_id": "f2fa41d0-4d97-423f-82ce-3ea581567c71",
+              "kind": "evidence",
+              "entry_key": "3dcd0627b3009801cb66f58b75f5122d84ff248a987a8b7c9a4c5b3e9722d2e5",
+              "evidence_id": null,
+              "facts": {
+                "hash": "7cc85f6f9b622ca44e540cfe4b62b8f076943f7c5c21514237efa77d40c6be89",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_884389fede0e4fc7857311f9b5beb035",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "26d23566-1bfa-4fe3-b9fe-aedb68b8946b",
+                  "environment": "test",
+                  "capturedAmount": 777,
+                  "organizationId": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa"
+                },
+                "sourceId": "evt_facebd8d-9641-4415-9bfd-22d33fc6eeca"
+              },
+              "created_at": "2026-12-14T13:08:04.027Z"
+            },
+            {
+              "id": "a5b44426-e655-4656-846e-9de89510c23b",
+              "organization_id": "adce53ee-7eba-450c-bbf0-2f9c97c2c8fa",
+              "discrepancy_id": "f2fa41d0-4d97-423f-82ce-3ea581567c71",
+              "kind": "confirmation",
+              "entry_key": "bef4dc1db3acdbaaf1f36ba1c463612abe6c52c7b4c912aa624fbf5d19f7fd58",
+              "evidence_id": "eae01bbd-3559-4a1d-af8c-ed0e24d516a9",
+              "facts": {
+                "hash": "7cc85f6f9b622ca44e540cfe4b62b8f076943f7c5c21514237efa77d40c6be89",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:08:04.032Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "22174434-0653-4072-a71d-e33396ab0639"
+        ],
+        "receipts": [
+          {
+            "id": "2a3077ca-110c-430d-92d0-007264c4a330",
+            "status": "received",
+            "error_message": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL rolls back settlement and retains provisional evidence across a fresh worker",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "d55c8bf7-7311-46cb-b54e-be111483ae4f",
+            "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+            "branch_id": "e6a56d65-bb13-4daf-84f8-ff15878df76a",
+            "member_id": "79b65bae-89a9-4cca-8b58-fe909c094775",
+            "invoice_id": "5e48e8f6-502a-4d7d-a05a-4a2d3fd75990",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:04.551Z",
+            "status": "pending",
+            "idempotency_key": "05afd952-e4be-48ba-bc9f-a2f294f6d9b4",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:04.555Z"
+          },
+          "invoice": {
+            "id": "5e48e8f6-502a-4d7d-a05a-4a2d3fd75990",
+            "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+            "branch_id": "e6a56d65-bb13-4daf-84f8-ff15878df76a",
+            "member_id": "79b65bae-89a9-4cca-8b58-fe909c094775",
+            "membership_id": null,
+            "invoice_number": "0c49b5bd-a819-4d40-b436-4e5033bb22a1",
+            "invoice_date": "2026-12-14T13:08:04.356Z",
+            "due_date": "2026-12-14T13:08:04.356Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:04.359Z",
+            "updated_at": "2026-12-14T13:08:04.359Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "7c008ab3-3851-4f56-9585-80a4feecebc1",
+              "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+              "payment_id": "d55c8bf7-7311-46cb-b54e-be111483ae4f",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "05afd952-e4be-48ba-bc9f-a2f294f6d9b4",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "d55c8bf7-7311-46cb-b54e-be111483ae4f",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9"
+              },
+              "equivalence_sha256": "8c1efb23659a2ad9aae283d27d9e895a74e0f0af26384798bc7ab2d611e13af6",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:04.555Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "d55c8bf7-7311-46cb-b54e-be111483ae4f",
+            "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+            "branch_id": "e6a56d65-bb13-4daf-84f8-ff15878df76a",
+            "member_id": "79b65bae-89a9-4cca-8b58-fe909c094775",
+            "invoice_id": "5e48e8f6-502a-4d7d-a05a-4a2d3fd75990",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:04.551Z",
+            "status": "pending",
+            "idempotency_key": "05afd952-e4be-48ba-bc9f-a2f294f6d9b4",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:04.555Z"
+          },
+          "invoice": {
+            "id": "5e48e8f6-502a-4d7d-a05a-4a2d3fd75990",
+            "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+            "branch_id": "e6a56d65-bb13-4daf-84f8-ff15878df76a",
+            "member_id": "79b65bae-89a9-4cca-8b58-fe909c094775",
+            "membership_id": null,
+            "invoice_number": "0c49b5bd-a819-4d40-b436-4e5033bb22a1",
+            "invoice_date": "2026-12-14T13:08:04.356Z",
+            "due_date": "2026-12-14T13:08:04.356Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:04.359Z",
+            "updated_at": "2026-12-14T13:08:04.359Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "7c008ab3-3851-4f56-9585-80a4feecebc1",
+              "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+              "payment_id": "d55c8bf7-7311-46cb-b54e-be111483ae4f",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "05afd952-e4be-48ba-bc9f-a2f294f6d9b4",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "d55c8bf7-7311-46cb-b54e-be111483ae4f",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9"
+              },
+              "equivalence_sha256": "8c1efb23659a2ad9aae283d27d9e895a74e0f0af26384798bc7ab2d611e13af6",
+              "state": "intent_recorded",
+              "ownership_generation": 1,
+              "lease_expires_at": "2026-12-14T13:11:24.745Z",
+              "created_at": "2026-12-14T13:08:04.555Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "80f4edd6-6f58-4798-b104-978d21f0d51e",
+              "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+              "provider_operation_id": "7c008ab3-3851-4f56-9585-80a4feecebc1",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:04.745Z"
+            }
+          ],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "c30ef4d6-304c-4e99-87f8-7b8baacbbe42",
+              "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+              "provider_operation_id": "7c008ab3-3851-4f56-9585-80a4feecebc1",
+              "status": "provisional",
+              "revision": 0,
+              "created_at": "2026-12-14T13:08:05.193Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "a55a2aad-dacd-4513-b0ad-fd9d9db625ba",
+              "organization_id": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9",
+              "discrepancy_id": "c30ef4d6-304c-4e99-87f8-7b8baacbbe42",
+              "kind": "evidence",
+              "entry_key": "4cd7a6da633bd98420e5d0f0cb09be865c590452968c8a28c529e889e7ec48f3",
+              "evidence_id": null,
+              "facts": {
+                "hash": "afc572d23afa5b1d1dbc555a3d4091a8c2f13a9af16863c41830bdf7bd027c0d",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_7132d60d708b4abf8870252c9a57412e",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "d55c8bf7-7311-46cb-b54e-be111483ae4f",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "d7aad69b-0fa1-42b8-a6ef-be89153cdff9"
+                },
+                "sourceId": "evt_a6257b14-61b3-4d70-a330-2569106069d3"
+              },
+              "created_at": "2026-12-14T13:08:05.194Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "05afd952-e4be-48ba-bc9f-a2f294f6d9b4"
+        ],
+        "receipts": [
+          {
+            "id": "ddb165f3-c51e-4c25-8d51-a2ad59813e0a",
+            "status": "processed",
+            "error_message": "unmatched"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL confirms provisional signed evidence when a linked nonterminal response arrives later",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "26ebd531-c219-4fb2-a22f-209906623a0f",
+            "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+            "branch_id": "a360f97d-fa8e-47ce-9b66-aeeb98c10d8b",
+            "member_id": "24e96ba6-e8a4-4eb3-a90c-724620035ae4",
+            "invoice_id": "cbaa88e4-e54f-4505-9aa6-b042c0fe640c",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:05.962Z",
+            "status": "pending",
+            "idempotency_key": "fd2c7da6-3929-4a01-87e6-73c522e54b26",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:05.962Z"
+          },
+          "invoice": {
+            "id": "cbaa88e4-e54f-4505-9aa6-b042c0fe640c",
+            "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+            "branch_id": "a360f97d-fa8e-47ce-9b66-aeeb98c10d8b",
+            "member_id": "24e96ba6-e8a4-4eb3-a90c-724620035ae4",
+            "membership_id": null,
+            "invoice_number": "f60725d2-da5a-40f9-927e-da913081ec6f",
+            "invoice_date": "2026-12-14T13:08:05.881Z",
+            "due_date": "2026-12-14T13:08:05.881Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:05.881Z",
+            "updated_at": "2026-12-14T13:08:05.881Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "00eeb671-662c-454a-949c-05551a985de9",
+              "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+              "payment_id": "26ebd531-c219-4fb2-a22f-209906623a0f",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "fd2c7da6-3929-4a01-87e6-73c522e54b26",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "26ebd531-c219-4fb2-a22f-209906623a0f",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "c19ed1d9-f35e-44b0-8128-97231de4e663"
+              },
+              "equivalence_sha256": "dfe0cbd903344164cb2fe3c630202e42b9c5b64fc70ae2a45f2056de5c11207c",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:05.962Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "26ebd531-c219-4fb2-a22f-209906623a0f",
+            "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+            "branch_id": "a360f97d-fa8e-47ce-9b66-aeeb98c10d8b",
+            "member_id": "24e96ba6-e8a4-4eb3-a90c-724620035ae4",
+            "invoice_id": "cbaa88e4-e54f-4505-9aa6-b042c0fe640c",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:05.962Z",
+            "status": "pending",
+            "idempotency_key": "fd2c7da6-3929-4a01-87e6-73c522e54b26",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:08:06.243Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:05.962Z"
+          },
+          "invoice": {
+            "id": "cbaa88e4-e54f-4505-9aa6-b042c0fe640c",
+            "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+            "branch_id": "a360f97d-fa8e-47ce-9b66-aeeb98c10d8b",
+            "member_id": "24e96ba6-e8a4-4eb3-a90c-724620035ae4",
+            "membership_id": null,
+            "invoice_number": "f60725d2-da5a-40f9-927e-da913081ec6f",
+            "invoice_date": "2026-12-14T13:08:05.881Z",
+            "due_date": "2026-12-14T13:08:05.881Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:05.881Z",
+            "updated_at": "2026-12-14T13:08:05.881Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "00eeb671-662c-454a-949c-05551a985de9",
+              "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+              "payment_id": "26ebd531-c219-4fb2-a22f-209906623a0f",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "fd2c7da6-3929-4a01-87e6-73c522e54b26",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "26ebd531-c219-4fb2-a22f-209906623a0f",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "c19ed1d9-f35e-44b0-8128-97231de4e663"
+              },
+              "equivalence_sha256": "dfe0cbd903344164cb2fe3c630202e42b9c5b64fc70ae2a45f2056de5c11207c",
+              "state": "observed_nonterminal",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:05.962Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "87dd1734-d8dc-463d-a799-7ee92a92a9d1",
+              "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+              "provider_operation_id": "00eeb671-662c-454a-949c-05551a985de9",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:06.246Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "a1063206-b942-46f4-81d3-7826db6aab63",
+              "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+              "provider_operation_id": "00eeb671-662c-454a-949c-05551a985de9",
+              "attempt_id": "87dd1734-d8dc-463d-a799-7ee92a92a9d1",
+              "observation_kind": "response",
+              "outcome_class": "nonterminal",
+              "transmission_no": 1,
+              "provider_request_id": "req_9ecae0d9606b4fc781d24838daa65622",
+              "content_sha256": "72581ab84a660d4f9f63a504a412742f5f0fb8a82ade0986a7379b89ec43e2d8",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "processing",
+                "currency": "eur",
+                "objectId": "pi_4b46cfdaa2cc430294512a32527c07f4",
+                "accountId": "acct_local_fixture",
+                "paymentId": "26ebd531-c219-4fb2-a22f-209906623a0f",
+                "requestId": "req_9ecae0d9606b4fc781d24838daa65622",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 0,
+                "organizationId": "c19ed1d9-f35e-44b0-8128-97231de4e663"
+              },
+              "created_at": "2026-12-14T13:08:06.497Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "36c5b05b-58e4-41c0-a5f8-7efe97072163",
+              "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+              "provider_operation_id": "00eeb671-662c-454a-949c-05551a985de9",
+              "status": "open",
+              "revision": 1,
+              "created_at": "2026-12-14T13:08:06.042Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "77485066-a8bc-47a7-9f32-e555a36bdb2f",
+              "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+              "discrepancy_id": "36c5b05b-58e4-41c0-a5f8-7efe97072163",
+              "kind": "evidence",
+              "entry_key": "ca3f36cfa53791b451f30edc6b5222f437a97231c40aa4153a12b21572ed7712",
+              "evidence_id": null,
+              "facts": {
+                "hash": "88a15e6d57fb307140288c9fa029112a9adfe9ae811207a9ad7cd028eff32dbf",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_4b46cfdaa2cc430294512a32527c07f4",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "26ebd531-c219-4fb2-a22f-209906623a0f",
+                  "environment": "test",
+                  "capturedAmount": 999,
+                  "organizationId": "c19ed1d9-f35e-44b0-8128-97231de4e663"
+                },
+                "sourceId": "evt_740d74c3-77d3-4e4d-a0a2-cdf7c8c57c74"
+              },
+              "created_at": "2026-12-14T13:08:06.043Z"
+            },
+            {
+              "id": "c540458e-3038-4ecf-8d35-8a6d727ddaa8",
+              "organization_id": "c19ed1d9-f35e-44b0-8128-97231de4e663",
+              "discrepancy_id": "36c5b05b-58e4-41c0-a5f8-7efe97072163",
+              "kind": "confirmation",
+              "entry_key": "405afdab1cf9613738103528ef35832e62be8e73d3f084b9d1694b9df8e6ff76",
+              "evidence_id": "77485066-a8bc-47a7-9f32-e555a36bdb2f",
+              "facts": {
+                "hash": "88a15e6d57fb307140288c9fa029112a9adfe9ae811207a9ad7cd028eff32dbf",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:08:06.530Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "fd2c7da6-3929-4a01-87e6-73c522e54b26"
+        ],
+        "receipts": [
+          {
+            "id": "dd40a386-0aa0-4abd-88d9-3cd4ba1dcf4d",
+            "status": "processed",
+            "error_message": "unmatched"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL keeps unrelated tenants moving and preserves the cross-scope event ID winner",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "64d08308-a022-4428-aabe-226d56dd3c43",
+            "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+            "branch_id": "7c426fcd-7f9d-4f86-949e-95b3cd78afcc",
+            "member_id": "70e0a440-21c3-4dde-93f2-097cbfd768d9",
+            "invoice_id": "351cfd66-25b5-4063-a0b4-f2a039fe0a98",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:07.102Z",
+            "status": "pending",
+            "idempotency_key": "a61fedf2-00e2-4eba-8111-6df922b9f534",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:07.103Z"
+          },
+          "invoice": {
+            "id": "351cfd66-25b5-4063-a0b4-f2a039fe0a98",
+            "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+            "branch_id": "7c426fcd-7f9d-4f86-949e-95b3cd78afcc",
+            "member_id": "70e0a440-21c3-4dde-93f2-097cbfd768d9",
+            "membership_id": null,
+            "invoice_number": "10af4b18-2096-45e4-9f4a-71d48c6ea687",
+            "invoice_date": "2026-12-14T13:08:06.979Z",
+            "due_date": "2026-12-14T13:08:06.979Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:06.980Z",
+            "updated_at": "2026-12-14T13:08:06.980Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "a2494a35-855d-4500-8187-70fe2de1c487",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "payment_id": "64d08308-a022-4428-aabe-226d56dd3c43",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "a61fedf2-00e2-4eba-8111-6df922b9f534",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "64d08308-a022-4428-aabe-226d56dd3c43",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "0c4b465f-d4c7-4736-bf35-0900a9a59b11"
+              },
+              "equivalence_sha256": "0e699c9e67e4e5a552317b978a9fce4743463a3420910b1c88b625e7a9327de4",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:07.103Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "64d08308-a022-4428-aabe-226d56dd3c43",
+            "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+            "branch_id": "7c426fcd-7f9d-4f86-949e-95b3cd78afcc",
+            "member_id": "70e0a440-21c3-4dde-93f2-097cbfd768d9",
+            "invoice_id": "351cfd66-25b5-4063-a0b4-f2a039fe0a98",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:07.102Z",
+            "status": "pending",
+            "idempotency_key": "a61fedf2-00e2-4eba-8111-6df922b9f534",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:08:11.603Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:07.103Z"
+          },
+          "invoice": {
+            "id": "351cfd66-25b5-4063-a0b4-f2a039fe0a98",
+            "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+            "branch_id": "7c426fcd-7f9d-4f86-949e-95b3cd78afcc",
+            "member_id": "70e0a440-21c3-4dde-93f2-097cbfd768d9",
+            "membership_id": null,
+            "invoice_number": "10af4b18-2096-45e4-9f4a-71d48c6ea687",
+            "invoice_date": "2026-12-14T13:08:06.979Z",
+            "due_date": "2026-12-14T13:08:06.979Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:06.980Z",
+            "updated_at": "2026-12-14T13:08:06.980Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "a2494a35-855d-4500-8187-70fe2de1c487",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "payment_id": "64d08308-a022-4428-aabe-226d56dd3c43",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "a61fedf2-00e2-4eba-8111-6df922b9f534",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "64d08308-a022-4428-aabe-226d56dd3c43",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "0c4b465f-d4c7-4736-bf35-0900a9a59b11"
+              },
+              "equivalence_sha256": "0e699c9e67e4e5a552317b978a9fce4743463a3420910b1c88b625e7a9327de4",
+              "state": "observed_ambiguous",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:07.103Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "be226018-2790-4441-a290-f2ea8c1291b4",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "provider_operation_id": "a2494a35-855d-4500-8187-70fe2de1c487",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:11.607Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "9f0377de-7b28-4d83-8371-54801d81ca92",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "provider_operation_id": "a2494a35-855d-4500-8187-70fe2de1c487",
+              "attempt_id": "be226018-2790-4441-a290-f2ea8c1291b4",
+              "observation_kind": "response",
+              "outcome_class": "ambiguous",
+              "transmission_no": 1,
+              "provider_request_id": "req_dcdac31daa184e848a27425839c8aa73",
+              "content_sha256": "d114ced234b2d93702d34fc4587c17687c53e67f10443b65ab99378fb7a4cdd9",
+              "evidence_conflict": true,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_72617f2a5a974d81bdb9e6982c43c5b3",
+                "accountId": "acct_local_fixture",
+                "paymentId": "64d08308-a022-4428-aabe-226d56dd3c43",
+                "requestId": "req_dcdac31daa184e848a27425839c8aa73",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "0c4b465f-d4c7-4736-bf35-0900a9a59b11"
+              },
+              "created_at": "2026-12-14T13:08:12.169Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "111f89fe-1d51-4998-98ce-819e3e34a799",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "provider_operation_id": "a2494a35-855d-4500-8187-70fe2de1c487",
+              "status": "open",
+              "revision": 2,
+              "created_at": "2026-12-14T13:08:10.498Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "e8320d76-df02-4b05-8236-1cbaa650ff9f",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "discrepancy_id": "111f89fe-1d51-4998-98ce-819e3e34a799",
+              "kind": "evidence",
+              "entry_key": "012a181112d463be3a67d48f1a8dd3e3fd2a1bfd09be0288a88782bc906eb5eb",
+              "evidence_id": null,
+              "facts": {
+                "hash": "0832057633b3a633affb0442df5890cbcec1cdd67188979de0988d9a371f3912",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_72617f2a5a974d81bdb9e6982c43c5b3",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "64d08308-a022-4428-aabe-226d56dd3c43",
+                  "environment": "test",
+                  "capturedAmount": 1111,
+                  "organizationId": "0c4b465f-d4c7-4736-bf35-0900a9a59b11"
+                },
+                "sourceId": "evt_9ce2de57-e503-4f48-8edc-517fd8c9003d"
+              },
+              "created_at": "2026-12-14T13:08:10.499Z"
+            },
+            {
+              "id": "56e55185-0b0d-4b12-bdc5-e45beb8503d2",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "discrepancy_id": "111f89fe-1d51-4998-98ce-819e3e34a799",
+              "kind": "confirmation",
+              "entry_key": "c62315211eaac3fbbf4e90baface2947db716591a927bce2edda30d4939c95dc",
+              "evidence_id": "e8320d76-df02-4b05-8236-1cbaa650ff9f",
+              "facts": {
+                "hash": "0832057633b3a633affb0442df5890cbcec1cdd67188979de0988d9a371f3912",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:08:12.199Z"
+            },
+            {
+              "id": "02c6ad68-93f0-4606-9d68-bc5295dd03ad",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "discrepancy_id": "111f89fe-1d51-4998-98ce-819e3e34a799",
+              "kind": "evidence",
+              "entry_key": "abac43124fae810742bbc674da607dce8aceba43afb83096e6adce3330eff787",
+              "evidence_id": null,
+              "facts": {
+                "hash": "089c52f640961eb22eff4dc1e5519a0dc85380daf50f536928fc16d652860929",
+                "reason": "response_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "response",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_72617f2a5a974d81bdb9e6982c43c5b3",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "64d08308-a022-4428-aabe-226d56dd3c43",
+                  "environment": "test",
+                  "capturedAmount": 1234,
+                  "organizationId": "0c4b465f-d4c7-4736-bf35-0900a9a59b11"
+                },
+                "sourceId": "req_dcdac31daa184e848a27425839c8aa73"
+              },
+              "created_at": "2026-12-14T13:08:12.206Z"
+            },
+            {
+              "id": "50ecf9fd-b21f-4192-afd0-bf8a1cede633",
+              "organization_id": "0c4b465f-d4c7-4736-bf35-0900a9a59b11",
+              "discrepancy_id": "111f89fe-1d51-4998-98ce-819e3e34a799",
+              "kind": "confirmation",
+              "entry_key": "a1a8bfb180828ffaa04b777c64ca44633df8357b3aeef8bef16ac04a9382bd93",
+              "evidence_id": "02c6ad68-93f0-4606-9d68-bc5295dd03ad",
+              "facts": {
+                "hash": "089c52f640961eb22eff4dc1e5519a0dc85380daf50f536928fc16d652860929",
+                "reason": "response_conflict"
+              },
+              "created_at": "2026-12-14T13:08:12.210Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "a61fedf2-00e2-4eba-8111-6df922b9f534"
+        ],
+        "receipts": []
+      },
+      {
+        "before": {
+          "payment": {
+            "id": "019d341e-7a1f-407e-8776-2a5f65eb304a",
+            "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+            "branch_id": "c03775de-60ec-4245-af5e-3127100be581",
+            "member_id": "655088b6-428b-495a-b1d2-ba25480227b5",
+            "invoice_id": "239cebfd-178a-43f1-972d-7ce02fd3f071",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:10.313Z",
+            "status": "pending",
+            "idempotency_key": "0da9d01e-ba1a-44f2-9b08-9f8a12a574a7",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:10.314Z"
+          },
+          "invoice": {
+            "id": "239cebfd-178a-43f1-972d-7ce02fd3f071",
+            "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+            "branch_id": "c03775de-60ec-4245-af5e-3127100be581",
+            "member_id": "655088b6-428b-495a-b1d2-ba25480227b5",
+            "membership_id": null,
+            "invoice_number": "4b12d648-33c0-48c7-bfea-bc424d845fc3",
+            "invoice_date": "2026-12-14T13:08:07.912Z",
+            "due_date": "2026-12-14T13:08:07.912Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:07.912Z",
+            "updated_at": "2026-12-14T13:08:07.912Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "c2fdd115-9531-41dc-9a7c-b3ed2dc3d0cd",
+              "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+              "payment_id": "019d341e-7a1f-407e-8776-2a5f65eb304a",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "0da9d01e-ba1a-44f2-9b08-9f8a12a574a7",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "019d341e-7a1f-407e-8776-2a5f65eb304a",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "2a1477b4-f96d-40ca-8d10-3fb53c427121"
+              },
+              "equivalence_sha256": "a71f1915a8f947143c3cb9eed8d23bb8c844fd51cc5fd41ae641d4a5e6536ad5",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:10.314Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "019d341e-7a1f-407e-8776-2a5f65eb304a",
+            "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+            "branch_id": "c03775de-60ec-4245-af5e-3127100be581",
+            "member_id": "655088b6-428b-495a-b1d2-ba25480227b5",
+            "invoice_id": "239cebfd-178a-43f1-972d-7ce02fd3f071",
+            "payment_method": "card",
+            "transaction_id": "pi_1686b55e26ad42718c579cd45ca689c8",
+            "gateway_reference": "pi_1686b55e26ad42718c579cd45ca689c8",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:10.313Z",
+            "status": "succeeded",
+            "idempotency_key": "0da9d01e-ba1a-44f2-9b08-9f8a12a574a7",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:08:10.508Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:10.314Z"
+          },
+          "invoice": {
+            "id": "239cebfd-178a-43f1-972d-7ce02fd3f071",
+            "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+            "branch_id": "c03775de-60ec-4245-af5e-3127100be581",
+            "member_id": "655088b6-428b-495a-b1d2-ba25480227b5",
+            "membership_id": null,
+            "invoice_number": "4b12d648-33c0-48c7-bfea-bc424d845fc3",
+            "invoice_date": "2026-12-14T13:08:07.912Z",
+            "due_date": "2026-12-14T13:08:07.912Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T13:08:11.110Z",
+            "created_at": "2026-12-14T13:08:07.912Z",
+            "updated_at": "2026-12-14T13:08:11.055Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "c2fdd115-9531-41dc-9a7c-b3ed2dc3d0cd",
+              "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+              "payment_id": "019d341e-7a1f-407e-8776-2a5f65eb304a",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "0da9d01e-ba1a-44f2-9b08-9f8a12a574a7",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "019d341e-7a1f-407e-8776-2a5f65eb304a",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "2a1477b4-f96d-40ca-8d10-3fb53c427121"
+              },
+              "equivalence_sha256": "a71f1915a8f947143c3cb9eed8d23bb8c844fd51cc5fd41ae641d4a5e6536ad5",
+              "state": "observed_terminal_success",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:10.314Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "3550ed2a-36d5-4d7c-a060-7eda10e4953d",
+              "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+              "provider_operation_id": "c2fdd115-9531-41dc-9a7c-b3ed2dc3d0cd",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:10.511Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "48096023-a01c-4d99-bbb6-ad07c14e37bb",
+              "organization_id": "2a1477b4-f96d-40ca-8d10-3fb53c427121",
+              "provider_operation_id": "c2fdd115-9531-41dc-9a7c-b3ed2dc3d0cd",
+              "attempt_id": "3550ed2a-36d5-4d7c-a060-7eda10e4953d",
+              "observation_kind": "response",
+              "outcome_class": "terminal_success",
+              "transmission_no": 1,
+              "provider_request_id": "req_99abd00b1d974caaaf941d40eeb23eb3",
+              "content_sha256": "fbc870e3fee150fc28b9231696a305cee6856bc5d6ed76be2704c8d8f9e965ea",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_1686b55e26ad42718c579cd45ca689c8",
+                "accountId": "acct_local_fixture",
+                "paymentId": "019d341e-7a1f-407e-8776-2a5f65eb304a",
+                "requestId": "req_99abd00b1d974caaaf941d40eeb23eb3",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "2a1477b4-f96d-40ca-8d10-3fb53c427121"
+              },
+              "created_at": "2026-12-14T13:08:11.055Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [
+            {
+              "id": "10a5eee4-5e0e-4155-92b1-2f537584b071",
+              "eventType": "PaymentSucceeded",
+              "payload": "{\"eventId\":\"772b450d-3d39-4539-ba6b-c74a96caa6ae\",\"eventType\":\"PaymentSucceeded\",\"eventVersion\":\"v1\",\"organizationId\":\"2a1477b4-f96d-40ca-8d10-3fb53c427121\",\"occurredAt\":\"2026-12-14T13:08:11.112Z\",\"correlationId\":\"239cebfd-178a-43f1-972d-7ce02fd3f071\",\"payload\":{\"paymentId\":\"019d341e-7a1f-407e-8776-2a5f65eb304a\",\"invoiceId\":\"239cebfd-178a-43f1-972d-7ce02fd3f071\",\"amount\":\"12.34\",\"paymentMethod\":\"card\",\"paymentDate\":\"2026-12-14T13:08:10.508Z\",\"transactionId\":\"pi_1686b55e26ad42718c579cd45ca689c8\"}}",
+              "correlationId": "239cebfd-178a-43f1-972d-7ce02fd3f071",
+              "createdAt": "2026-12-14T07:38:11.055Z",
+              "processed": false,
+              "attempts": 0,
+              "lockedAt": null,
+              "lockedBy": null,
+              "deadLettered": false
+            }
+          ],
+          "paid": "12.34"
+        },
+        "discrepancies": {
+          "cases": [],
+          "journal": []
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "0da9d01e-ba1a-44f2-9b08-9f8a12a574a7"
+        ],
+        "receipts": [
+          {
+            "id": "057a51d2-403f-41ab-ae14-9f4056ccb8ba",
+            "status": "received",
+            "error_message": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL uses real operator HTTP authentication, membership, permissions and scoped reads and resolution",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+            "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+            "branch_id": "2bcec745-fbb0-4d8d-aaff-b7aa4c598065",
+            "member_id": "1105f062-3ee1-4703-87fa-87399978c99f",
+            "invoice_id": "b41e0d38-c138-4e8d-84dd-cb94790277cd",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:13.070Z",
+            "status": "pending",
+            "idempotency_key": "4ea00630-c6e9-4edd-8ad0-5378f48f1f0c",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:13.070Z"
+          },
+          "invoice": {
+            "id": "b41e0d38-c138-4e8d-84dd-cb94790277cd",
+            "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+            "branch_id": "2bcec745-fbb0-4d8d-aaff-b7aa4c598065",
+            "member_id": "1105f062-3ee1-4703-87fa-87399978c99f",
+            "membership_id": null,
+            "invoice_number": "b0077b25-655b-46fb-8aa4-7df876a6ffa1",
+            "invoice_date": "2026-12-14T13:08:12.834Z",
+            "due_date": "2026-12-14T13:08:12.834Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:12.834Z",
+            "updated_at": "2026-12-14T13:08:12.834Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "50686148-b25d-4fe1-8e9d-7cd8d929e959",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "payment_id": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "4ea00630-c6e9-4edd-8ad0-5378f48f1f0c",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc"
+              },
+              "equivalence_sha256": "28b03ccc09920f9c02dd5edae913737a155aa4da3191d47eb7cafa3d2c34452f",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:13.070Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+            "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+            "branch_id": "2bcec745-fbb0-4d8d-aaff-b7aa4c598065",
+            "member_id": "1105f062-3ee1-4703-87fa-87399978c99f",
+            "invoice_id": "b41e0d38-c138-4e8d-84dd-cb94790277cd",
+            "payment_method": "card",
+            "transaction_id": "pi_e3fc9492430f4c0490c25d758db79d79",
+            "gateway_reference": "pi_e3fc9492430f4c0490c25d758db79d79",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:13.070Z",
+            "status": "succeeded",
+            "idempotency_key": "4ea00630-c6e9-4edd-8ad0-5378f48f1f0c",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:08:15.565Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:13.070Z"
+          },
+          "invoice": {
+            "id": "b41e0d38-c138-4e8d-84dd-cb94790277cd",
+            "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+            "branch_id": "2bcec745-fbb0-4d8d-aaff-b7aa4c598065",
+            "member_id": "1105f062-3ee1-4703-87fa-87399978c99f",
+            "membership_id": null,
+            "invoice_number": "b0077b25-655b-46fb-8aa4-7df876a6ffa1",
+            "invoice_date": "2026-12-14T13:08:12.834Z",
+            "due_date": "2026-12-14T13:08:12.834Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T13:08:15.961Z",
+            "created_at": "2026-12-14T13:08:12.834Z",
+            "updated_at": "2026-12-14T13:08:15.906Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "50686148-b25d-4fe1-8e9d-7cd8d929e959",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "payment_id": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "4ea00630-c6e9-4edd-8ad0-5378f48f1f0c",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc"
+              },
+              "equivalence_sha256": "28b03ccc09920f9c02dd5edae913737a155aa4da3191d47eb7cafa3d2c34452f",
+              "state": "observed_terminal_success",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:13.070Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "92edd10c-74e6-4fc4-82fc-e771aa8f7f9a",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "provider_operation_id": "50686148-b25d-4fe1-8e9d-7cd8d929e959",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:15.568Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "949e2fdc-5600-448a-ad3b-0303ea3997b2",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "provider_operation_id": "50686148-b25d-4fe1-8e9d-7cd8d929e959",
+              "attempt_id": "92edd10c-74e6-4fc4-82fc-e771aa8f7f9a",
+              "observation_kind": "response",
+              "outcome_class": "terminal_success",
+              "transmission_no": 1,
+              "provider_request_id": "req_64db503141044efb8021f0f5f6664dee",
+              "content_sha256": "331543ef8b49d6282710307a3c40d32da0bc6ece60fbee7936afa422b99f8c8a",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_e3fc9492430f4c0490c25d758db79d79",
+                "accountId": "acct_local_fixture",
+                "paymentId": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+                "requestId": "req_64db503141044efb8021f0f5f6664dee",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc"
+              },
+              "created_at": "2026-12-14T13:08:15.906Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [
+            {
+              "id": "62c3e5da-18c3-48d0-b2f7-5acf28946eed",
+              "eventType": "PaymentSucceeded",
+              "payload": "{\"eventId\":\"c662ef16-448c-45bf-9553-fc27535b2da2\",\"eventType\":\"PaymentSucceeded\",\"eventVersion\":\"v1\",\"organizationId\":\"85870f7a-e6a6-41db-9bb0-e941dc31e8bc\",\"occurredAt\":\"2026-12-14T13:08:15.963Z\",\"correlationId\":\"b41e0d38-c138-4e8d-84dd-cb94790277cd\",\"payload\":{\"paymentId\":\"c0fe1898-fdbe-4792-bb0c-3d56874e438a\",\"invoiceId\":\"b41e0d38-c138-4e8d-84dd-cb94790277cd\",\"amount\":\"12.34\",\"paymentMethod\":\"card\",\"paymentDate\":\"2026-12-14T13:08:15.565Z\",\"transactionId\":\"pi_e3fc9492430f4c0490c25d758db79d79\"}}",
+              "correlationId": "b41e0d38-c138-4e8d-84dd-cb94790277cd",
+              "createdAt": "2026-12-14T07:38:15.906Z",
+              "processed": false,
+              "attempts": 0,
+              "lockedAt": null,
+              "lockedBy": null,
+              "deadLettered": false
+            }
+          ],
+          "paid": "12.34"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "307498c7-41f9-4ac0-ae37-6a1f82833740",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "provider_operation_id": "50686148-b25d-4fe1-8e9d-7cd8d929e959",
+              "status": "resolved",
+              "revision": 2,
+              "created_at": "2026-12-14T13:08:16.395Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "814da700-d3d9-4bb0-a880-89aa2204d147",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "discrepancy_id": "307498c7-41f9-4ac0-ae37-6a1f82833740",
+              "kind": "evidence",
+              "entry_key": "7ade0529c1f46b275d171dcec3ce95d5b6ae1497a6f5e3ac2dd1e5a3d6977009",
+              "evidence_id": null,
+              "facts": {
+                "hash": "2fcb61d56795c0dae1a94015543f15c6e04210b6ad80b71f8b8a815474ca08ed",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_e3fc9492430f4c0490c25d758db79d79",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "c0fe1898-fdbe-4792-bb0c-3d56874e438a",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc"
+                },
+                "sourceId": "evt_fe6a6d18-c106-43b6-a1c0-fecdb0085015"
+              },
+              "created_at": "2026-12-14T13:08:16.397Z"
+            },
+            {
+              "id": "683f6fbf-2888-492d-b180-11cda13c6a42",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "discrepancy_id": "307498c7-41f9-4ac0-ae37-6a1f82833740",
+              "kind": "confirmation",
+              "entry_key": "5c58f1ef45b0a6c5cc6c7abe26b28a99a4d118d1435d8b002ac801bcfab6779a",
+              "evidence_id": "814da700-d3d9-4bb0-a880-89aa2204d147",
+              "facts": {
+                "hash": "2fcb61d56795c0dae1a94015543f15c6e04210b6ad80b71f8b8a815474ca08ed",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:08:16.403Z"
+            },
+            {
+              "id": "fd3ee5e7-5dd6-4e98-b5b9-2bb44e6c18cc",
+              "organization_id": "85870f7a-e6a6-41db-9bb0-e941dc31e8bc",
+              "discrepancy_id": "307498c7-41f9-4ac0-ae37-6a1f82833740",
+              "kind": "resolution",
+              "entry_key": "a8c1b2942f68beffff51a9a85bb32aa569398dfee41f27014761a84074442c01",
+              "evidence_id": null,
+              "facts": {
+                "reason": "Reviewed evidence",
+                "status": "resolved",
+                "actorId": "6cd4e487-e7e5-468a-93a9-17a29fbb01c2",
+                "revision": 2,
+                "evidenceIds": [
+                  "814da700-d3d9-4bb0-a880-89aa2204d147"
+                ],
+                "fingerprint": "6fd6450c87f02ddf93d4156221e3345268d0f45de409d8e25efb4d0e85b1c68e",
+                "expectedRevision": 1
+              },
+              "created_at": "2026-12-14T13:08:18.935Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "4ea00630-c6e9-4edd-8ad0-5378f48f1f0c"
+        ],
+        "receipts": [
+          {
+            "id": "21e6d725-f3c2-43d7-b59b-626223eb2fbc",
+            "status": "received",
+            "error_message": null
+          }
+        ]
+      },
+      {
+        "before": {
+          "payment": {
+            "id": "1aeda1c9-c4b8-4fc7-8f77-c4da636061cc",
+            "organization_id": "9e2b4d54-9c83-454e-b1a6-8f88aae70071",
+            "branch_id": "7392c222-5295-4df0-bab1-c76e74fd2f5d",
+            "member_id": "9431c07c-e3fe-476b-afcd-e8ab2da76d80",
+            "invoice_id": "93a9fec3-9181-4275-a0cb-41ed7483e3b2",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:15.294Z",
+            "status": "pending",
+            "idempotency_key": "8ebc154a-7b7e-4069-acea-a0bf73fa7cda",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:15.294Z"
+          },
+          "invoice": {
+            "id": "93a9fec3-9181-4275-a0cb-41ed7483e3b2",
+            "organization_id": "9e2b4d54-9c83-454e-b1a6-8f88aae70071",
+            "branch_id": "7392c222-5295-4df0-bab1-c76e74fd2f5d",
+            "member_id": "9431c07c-e3fe-476b-afcd-e8ab2da76d80",
+            "membership_id": null,
+            "invoice_number": "9f8fda1e-2ff0-4033-865f-c88c45777968",
+            "invoice_date": "2026-12-14T13:08:14.416Z",
+            "due_date": "2026-12-14T13:08:14.416Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:14.417Z",
+            "updated_at": "2026-12-14T13:08:14.417Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "74c48d2a-6a86-43c8-99c9-a12bc595f4b7",
+              "organization_id": "9e2b4d54-9c83-454e-b1a6-8f88aae70071",
+              "payment_id": "1aeda1c9-c4b8-4fc7-8f77-c4da636061cc",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "8ebc154a-7b7e-4069-acea-a0bf73fa7cda",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "1aeda1c9-c4b8-4fc7-8f77-c4da636061cc",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "9e2b4d54-9c83-454e-b1a6-8f88aae70071"
+              },
+              "equivalence_sha256": "c25e2d799f29ad777a26442341994fdb4567cbd9b0d290b1a1d4d69643b59a01",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:15.294Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "1aeda1c9-c4b8-4fc7-8f77-c4da636061cc",
+            "organization_id": "9e2b4d54-9c83-454e-b1a6-8f88aae70071",
+            "branch_id": "7392c222-5295-4df0-bab1-c76e74fd2f5d",
+            "member_id": "9431c07c-e3fe-476b-afcd-e8ab2da76d80",
+            "invoice_id": "93a9fec3-9181-4275-a0cb-41ed7483e3b2",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:15.294Z",
+            "status": "pending",
+            "idempotency_key": "8ebc154a-7b7e-4069-acea-a0bf73fa7cda",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:15.294Z"
+          },
+          "invoice": {
+            "id": "93a9fec3-9181-4275-a0cb-41ed7483e3b2",
+            "organization_id": "9e2b4d54-9c83-454e-b1a6-8f88aae70071",
+            "branch_id": "7392c222-5295-4df0-bab1-c76e74fd2f5d",
+            "member_id": "9431c07c-e3fe-476b-afcd-e8ab2da76d80",
+            "membership_id": null,
+            "invoice_number": "9f8fda1e-2ff0-4033-865f-c88c45777968",
+            "invoice_date": "2026-12-14T13:08:14.416Z",
+            "due_date": "2026-12-14T13:08:14.416Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:14.417Z",
+            "updated_at": "2026-12-14T13:08:14.417Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "74c48d2a-6a86-43c8-99c9-a12bc595f4b7",
+              "organization_id": "9e2b4d54-9c83-454e-b1a6-8f88aae70071",
+              "payment_id": "1aeda1c9-c4b8-4fc7-8f77-c4da636061cc",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "8ebc154a-7b7e-4069-acea-a0bf73fa7cda",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "1aeda1c9-c4b8-4fc7-8f77-c4da636061cc",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "9e2b4d54-9c83-454e-b1a6-8f88aae70071"
+              },
+              "equivalence_sha256": "c25e2d799f29ad777a26442341994fdb4567cbd9b0d290b1a1d4d69643b59a01",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:15.294Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [],
+          "journal": []
+        },
+        "gatewayCalls": 0,
+        "httpClientCalls": 0,
+        "idempotencyKeys": [],
+        "receipts": []
+      }
+    ]
+  },
+  {
+    "name": "WP-04C3 runtime evidence gate on owned PostgreSQL resolves concurrently exactly once and reopens only for distinct confirmed evidence",
+    "fixtures": [
+      {
+        "before": {
+          "payment": {
+            "id": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+            "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+            "branch_id": "f53cf03d-b619-4b62-899e-47551d2ca481",
+            "member_id": "05bab119-ef0b-42f8-852e-cd9efab273cb",
+            "invoice_id": "051ae718-f6cf-4f14-accf-774b0100b6ec",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:20.716Z",
+            "status": "pending",
+            "idempotency_key": "70b17677-0819-4e67-bea4-6a002c24dd2d",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:20.717Z"
+          },
+          "invoice": {
+            "id": "051ae718-f6cf-4f14-accf-774b0100b6ec",
+            "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+            "branch_id": "f53cf03d-b619-4b62-899e-47551d2ca481",
+            "member_id": "05bab119-ef0b-42f8-852e-cd9efab273cb",
+            "membership_id": null,
+            "invoice_number": "187578c9-3bc8-4c1a-8539-2b7979d82f72",
+            "invoice_date": "2026-12-14T13:08:20.507Z",
+            "due_date": "2026-12-14T13:08:20.507Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:20.508Z",
+            "updated_at": "2026-12-14T13:08:20.508Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "f47fee1b-41e4-444b-b335-0d6beb14740e",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "payment_id": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "70b17677-0819-4e67-bea4-6a002c24dd2d",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3"
+              },
+              "equivalence_sha256": "b8e3c032b943f441ccd86ce584e7f94f3b2f4c5be5e52bd01e0b6588fab3a4ce",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:20.717Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+            "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+            "branch_id": "f53cf03d-b619-4b62-899e-47551d2ca481",
+            "member_id": "05bab119-ef0b-42f8-852e-cd9efab273cb",
+            "invoice_id": "051ae718-f6cf-4f14-accf-774b0100b6ec",
+            "payment_method": "card",
+            "transaction_id": "pi_ed0b13db295d47c2a3e380ddc4a66acb",
+            "gateway_reference": "pi_ed0b13db295d47c2a3e380ddc4a66acb",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:20.716Z",
+            "status": "succeeded",
+            "idempotency_key": "70b17677-0819-4e67-bea4-6a002c24dd2d",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T13:08:21.948Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:20.717Z"
+          },
+          "invoice": {
+            "id": "051ae718-f6cf-4f14-accf-774b0100b6ec",
+            "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+            "branch_id": "f53cf03d-b619-4b62-899e-47551d2ca481",
+            "member_id": "05bab119-ef0b-42f8-852e-cd9efab273cb",
+            "membership_id": null,
+            "invoice_number": "187578c9-3bc8-4c1a-8539-2b7979d82f72",
+            "invoice_date": "2026-12-14T13:08:20.507Z",
+            "due_date": "2026-12-14T13:08:20.507Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T13:08:22.758Z",
+            "created_at": "2026-12-14T13:08:20.508Z",
+            "updated_at": "2026-12-14T13:08:22.692Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "f47fee1b-41e4-444b-b335-0d6beb14740e",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "payment_id": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "70b17677-0819-4e67-bea4-6a002c24dd2d",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3"
+              },
+              "equivalence_sha256": "b8e3c032b943f441ccd86ce584e7f94f3b2f4c5be5e52bd01e0b6588fab3a4ce",
+              "state": "observed_terminal_success",
+              "ownership_generation": 1,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:20.717Z"
+            }
+          ],
+          "attempts": [
+            {
+              "id": "c1ef0ec2-3698-438d-b457-44fbb8c66947",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "provider_operation_id": "f47fee1b-41e4-444b-b335-0d6beb14740e",
+              "ownership_generation": 1,
+              "created_at": "2026-12-14T13:08:21.951Z"
+            }
+          ],
+          "observations": [
+            {
+              "id": "6daad350-346c-4629-9261-030cb2cca5d0",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "provider_operation_id": "f47fee1b-41e4-444b-b335-0d6beb14740e",
+              "attempt_id": "c1ef0ec2-3698-438d-b457-44fbb8c66947",
+              "observation_kind": "response",
+              "outcome_class": "terminal_success",
+              "transmission_no": 1,
+              "provider_request_id": "req_93a7d0d8964e4934986519f653825d70",
+              "content_sha256": "ce5c5f48b6d94178d98ff90d7d82bf49e5bd7273c9cb8258b51838829bde7987",
+              "evidence_conflict": false,
+              "evidence": {
+                "amount": 1234,
+                "source": "response",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_ed0b13db295d47c2a3e380ddc4a66acb",
+                "accountId": "acct_local_fixture",
+                "paymentId": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+                "requestId": "req_93a7d0d8964e4934986519f653825d70",
+                "httpStatus": 200,
+                "environment": "test",
+                "capturedAmount": 1234,
+                "organizationId": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3"
+              },
+              "created_at": "2026-12-14T13:08:22.692Z"
+            }
+          ],
+          "reconciliation": [],
+          "events": [
+            {
+              "id": "27f63aab-9c51-4f3a-b0ce-cdaf2fcaba51",
+              "eventType": "PaymentSucceeded",
+              "payload": "{\"eventId\":\"957ed498-7df5-41a6-a554-d23cddae6a8f\",\"eventType\":\"PaymentSucceeded\",\"eventVersion\":\"v1\",\"organizationId\":\"56a72022-1a9e-4b16-8fed-ef69e00b1bc3\",\"occurredAt\":\"2026-12-14T13:08:22.759Z\",\"correlationId\":\"051ae718-f6cf-4f14-accf-774b0100b6ec\",\"payload\":{\"paymentId\":\"f4bba321-f6d3-4f9b-9f26-11b740f43eee\",\"invoiceId\":\"051ae718-f6cf-4f14-accf-774b0100b6ec\",\"amount\":\"12.34\",\"paymentMethod\":\"card\",\"paymentDate\":\"2026-12-14T13:08:21.948Z\",\"transactionId\":\"pi_ed0b13db295d47c2a3e380ddc4a66acb\"}}",
+              "correlationId": "051ae718-f6cf-4f14-accf-774b0100b6ec",
+              "createdAt": "2026-12-14T07:38:22.692Z",
+              "processed": false,
+              "attempts": 0,
+              "lockedAt": null,
+              "lockedBy": null,
+              "deadLettered": false
+            }
+          ],
+          "paid": "12.34"
+        },
+        "discrepancies": {
+          "cases": [
+            {
+              "id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "provider_operation_id": "f47fee1b-41e4-444b-b335-0d6beb14740e",
+              "status": "open",
+              "revision": 4,
+              "created_at": "2026-12-14T13:08:23.056Z"
+            }
+          ],
+          "journal": [
+            {
+              "id": "56d36abb-b951-4467-a3fe-0ec083b98196",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "discrepancy_id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "kind": "evidence",
+              "entry_key": "3323443ca86ff9784c87df6a7cc812a7d88ae536e2d9d563501908bb5fb51e41",
+              "evidence_id": null,
+              "facts": {
+                "hash": "1885431466dc8c8c3cd4da23e751533cf2e544c79d482fe0ae1a7ea24d3bf81b",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_ed0b13db295d47c2a3e380ddc4a66acb",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3"
+                },
+                "sourceId": "evt_785d95b9-42d6-4565-ac20-1861c8d45d35"
+              },
+              "created_at": "2026-12-14T13:08:23.058Z"
+            },
+            {
+              "id": "aa415d7a-db1c-471c-af7e-92cafde288e8",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "discrepancy_id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "kind": "confirmation",
+              "entry_key": "0ba2d98a877e83233da74cae95fc0ba13629d45f3b4d4b61f77f6f687a2a44b2",
+              "evidence_id": "56d36abb-b951-4467-a3fe-0ec083b98196",
+              "facts": {
+                "hash": "1885431466dc8c8c3cd4da23e751533cf2e544c79d482fe0ae1a7ea24d3bf81b",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:08:23.065Z"
+            },
+            {
+              "id": "177197f7-204d-425a-977b-816dbac3cd27",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "discrepancy_id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "kind": "resolution",
+              "entry_key": "114dde50ef7b86181dee00a9026cec191cb7063fec403f7d18cce7fad3814391",
+              "evidence_id": null,
+              "facts": {
+                "reason": "Reviewed provider evidence",
+                "status": "resolved",
+                "actorId": "474e88aa-7b8f-457c-b694-eb631435d221",
+                "revision": 2,
+                "evidenceIds": [
+                  "56d36abb-b951-4467-a3fe-0ec083b98196"
+                ],
+                "fingerprint": "92121cbbaa89b6f104e7d8de8bdc52cb141ebb6b7f6b64a61d2bf7f9cf1ce1ad",
+                "expectedRevision": 1
+              },
+              "created_at": "2026-12-14T13:08:23.398Z"
+            },
+            {
+              "id": "4b0e1c73-88a2-496c-a402-ae3c81667ac9",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "discrepancy_id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "kind": "evidence",
+              "entry_key": "103d92cbc02e690dcc07b8fd5f3c976848ae98162c3844a81e0ca6c3bf4d048d",
+              "evidence_id": null,
+              "facts": {
+                "hash": "1885431466dc8c8c3cd4da23e751533cf2e544c79d482fe0ae1a7ea24d3bf81b",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_ed0b13db295d47c2a3e380ddc4a66acb",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+                  "environment": "test",
+                  "capturedAmount": 1000,
+                  "organizationId": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3"
+                },
+                "sourceId": "evt_177cd24e-f196-4467-bc54-106791ce66c2"
+              },
+              "created_at": "2026-12-14T13:08:24.611Z"
+            },
+            {
+              "id": "128fcd1c-898a-4f8d-8d27-271c33056dc2",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "discrepancy_id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "kind": "confirmation",
+              "entry_key": "3724130e09ddef56b0927c2aa6d5416722e5ea2cb2d4b4762c2ab70dc68b8c11",
+              "evidence_id": "4b0e1c73-88a2-496c-a402-ae3c81667ac9",
+              "facts": {
+                "hash": "1885431466dc8c8c3cd4da23e751533cf2e544c79d482fe0ae1a7ea24d3bf81b",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:08:24.619Z"
+            },
+            {
+              "id": "c8a92a9c-87bc-4f10-92fe-5df0e2798a37",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "discrepancy_id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "kind": "evidence",
+              "entry_key": "2cb1c5703b679f6321f76d482da8a1090cd95b5e7bda8354bef96c10f84aada8",
+              "evidence_id": null,
+              "facts": {
+                "hash": "5727163f49ed4c719bc6b013bea479550e23a5810bc34c3720f345403559fc4e",
+                "reason": "webhook_amount_conflict",
+                "expected": {
+                  "amount": 1234,
+                  "currency": "eur",
+                  "accountId": "acct_local_fixture",
+                  "environment": "test",
+                  "capturedAmount": 1234
+                },
+                "observed": {
+                  "amount": 1234,
+                  "source": "webhook",
+                  "status": "succeeded",
+                  "currency": "eur",
+                  "objectId": "pi_ed0b13db295d47c2a3e380ddc4a66acb",
+                  "accountId": "acct_local_fixture",
+                  "paymentId": "f4bba321-f6d3-4f9b-9f26-11b740f43eee",
+                  "environment": "test",
+                  "capturedAmount": 901,
+                  "organizationId": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3"
+                },
+                "sourceId": "evt_31102919-71bd-49c8-b7fa-9be5caf877a6"
+              },
+              "created_at": "2026-12-14T13:08:25.108Z"
+            },
+            {
+              "id": "4e43838c-3a49-4abd-8cc9-127a1f2d0abb",
+              "organization_id": "56a72022-1a9e-4b16-8fed-ef69e00b1bc3",
+              "discrepancy_id": "dd815566-fff3-406a-b1fb-0b780848e299",
+              "kind": "confirmation",
+              "entry_key": "74accaa1dd6c70ef98028777e0e332da913c82ab48d94e0397684244194ab99a",
+              "evidence_id": "c8a92a9c-87bc-4f10-92fe-5df0e2798a37",
+              "facts": {
+                "hash": "5727163f49ed4c719bc6b013bea479550e23a5810bc34c3720f345403559fc4e",
+                "reason": "webhook_amount_conflict"
+              },
+              "created_at": "2026-12-14T13:08:25.118Z"
+            }
+          ]
+        },
+        "gatewayCalls": 1,
+        "httpClientCalls": 1,
+        "idempotencyKeys": [
+          "70b17677-0819-4e67-bea4-6a002c24dd2d"
+        ],
+        "receipts": [
+          {
+            "id": "1ab50a41-bb20-410a-a7d8-41e96656670c",
+            "status": "received",
+            "error_message": null
+          },
+          {
+            "id": "90a8cc1f-341a-45e2-8b99-30ee1edabe94",
+            "status": "received",
+            "error_message": null
+          },
+          {
+            "id": "b7c5e512-8319-4b30-90dd-57c696578cee",
+            "status": "received",
+            "error_message": null
+          }
+        ]
+      },
+      {
+        "before": {
+          "payment": {
+            "id": "c7f95919-9654-4e90-962f-4db6763790d0",
+            "organization_id": "84770090-a6f0-4e9d-9944-cdb3a9352688",
+            "branch_id": "47c89d6d-261f-485a-8e68-3ebb6fbfee8d",
+            "member_id": "45505e2d-8078-4a61-b5ac-4b40cda5931e",
+            "invoice_id": "d614c933-ee8a-44fb-a9a1-239ad028d638",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:21.725Z",
+            "status": "pending",
+            "idempotency_key": "3fdaec0c-3a49-4161-8b2d-9504b61293e6",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:21.725Z"
+          },
+          "invoice": {
+            "id": "d614c933-ee8a-44fb-a9a1-239ad028d638",
+            "organization_id": "84770090-a6f0-4e9d-9944-cdb3a9352688",
+            "branch_id": "47c89d6d-261f-485a-8e68-3ebb6fbfee8d",
+            "member_id": "45505e2d-8078-4a61-b5ac-4b40cda5931e",
+            "membership_id": null,
+            "invoice_number": "c4750238-2a93-4650-a1dc-b017256d3072",
+            "invoice_date": "2026-12-14T13:08:21.612Z",
+            "due_date": "2026-12-14T13:08:21.612Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:21.612Z",
+            "updated_at": "2026-12-14T13:08:21.612Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "6cfb0600-ccee-4078-b83d-dee532213e33",
+              "organization_id": "84770090-a6f0-4e9d-9944-cdb3a9352688",
+              "payment_id": "c7f95919-9654-4e90-962f-4db6763790d0",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "3fdaec0c-3a49-4161-8b2d-9504b61293e6",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "c7f95919-9654-4e90-962f-4db6763790d0",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "84770090-a6f0-4e9d-9944-cdb3a9352688"
+              },
+              "equivalence_sha256": "6a3a481b7dbbdbd3408b751f1c15f5f25b1eb9225249a9a59fb9fe8c2ed8386b",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:21.725Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "after": {
+          "payment": {
+            "id": "c7f95919-9654-4e90-962f-4db6763790d0",
+            "organization_id": "84770090-a6f0-4e9d-9944-cdb3a9352688",
+            "branch_id": "47c89d6d-261f-485a-8e68-3ebb6fbfee8d",
+            "member_id": "45505e2d-8078-4a61-b5ac-4b40cda5931e",
+            "invoice_id": "d614c933-ee8a-44fb-a9a1-239ad028d638",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T13:08:21.725Z",
+            "status": "pending",
+            "idempotency_key": "3fdaec0c-3a49-4161-8b2d-9504b61293e6",
+            "operation_kind": "renewal",
+            "request_binding": null,
+            "request_binding_version": null,
+            "retry_count": 0,
+            "last_attempt_at": null,
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T13:08:21.725Z"
+          },
+          "invoice": {
+            "id": "d614c933-ee8a-44fb-a9a1-239ad028d638",
+            "organization_id": "84770090-a6f0-4e9d-9944-cdb3a9352688",
+            "branch_id": "47c89d6d-261f-485a-8e68-3ebb6fbfee8d",
+            "member_id": "45505e2d-8078-4a61-b5ac-4b40cda5931e",
+            "membership_id": null,
+            "invoice_number": "c4750238-2a93-4650-a1dc-b017256d3072",
+            "invoice_date": "2026-12-14T13:08:21.612Z",
+            "due_date": "2026-12-14T13:08:21.612Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T13:08:21.612Z",
+            "updated_at": "2026-12-14T13:08:21.612Z",
+            "currency": "EUR"
+          },
+          "membership": null,
+          "bindings": [
+            {
+              "id": "6cfb0600-ccee-4078-b83d-dee532213e33",
+              "organization_id": "84770090-a6f0-4e9d-9944-cdb3a9352688",
+              "payment_id": "c7f95919-9654-4e90-962f-4db6763790d0",
+              "provider_account_id": "acct_local_fixture",
+              "provider_environment": "test",
+              "provider_key": "3fdaec0c-3a49-4161-8b2d-9504b61293e6",
+              "request_identity": {
+                "amount": 1234,
+                "confirm": true,
+                "currency": "eur",
+                "customer": "cus_fixture",
+                "accountId": "acct_local_fixture",
+                "operation": "payment_intents.create",
+                "paymentId": "c7f95919-9654-4e90-962f-4db6763790d0",
+                "apiVersion": "2025-08-27.basil",
+                "offSession": true,
+                "environment": "test",
+                "paymentMethod": "pm_fixture",
+                "organizationId": "84770090-a6f0-4e9d-9944-cdb3a9352688"
+              },
+              "equivalence_sha256": "6a3a481b7dbbdbd3408b751f1c15f5f25b1eb9225249a9a59fb9fe8c2ed8386b",
+              "state": "prepared",
+              "ownership_generation": 0,
+              "lease_expires_at": null,
+              "created_at": "2026-12-14T13:08:21.725Z"
+            }
+          ],
+          "attempts": [],
+          "observations": [],
+          "reconciliation": [],
+          "events": [],
+          "paid": "0"
+        },
+        "discrepancies": {
+          "cases": [],
+          "journal": []
+        },
+        "gatewayCalls": 0,
+        "httpClientCalls": 0,
+        "idempotencyKeys": [],
+        "receipts": []
+      }
+    ]
+  }
+]

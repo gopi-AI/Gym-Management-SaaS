@@ -31,6 +31,10 @@ describe('authenticated webhook receipt integrity (K-17)', () => {
     };
     if (concurrent) repository.findOne.mockResolvedValueOnce(null);
     const config = { get: jest.fn().mockReturnValue('test-local') };
+    Object.assign(repository, { manager: {
+      transaction: async (_level: string, work: (manager: object) => Promise<unknown>) =>
+        work({ getRepository: () => repository }),
+    } });
     const service = new GatewayWebhookService(config as unknown as ConfigService, repository as unknown as Repository<WebhookEvent>);
     const verify = jest.fn((bytes: Buffer) => JSON.parse(bytes.toString('utf8')));
     Object.assign(service, { stripe: { webhooks: { constructEvent: verify } } });
@@ -119,6 +123,7 @@ describe('WebhookEventProcessor', () => {
     };
     eventRepo = {
       findOne: jest.fn().mockResolvedValue(event),
+      findOneBy: jest.fn().mockResolvedValue(event),
       save: jest.fn().mockImplementation(async (value: WebhookEvent) => {
         event = value;
         return value;
@@ -128,12 +133,18 @@ describe('WebhookEventProcessor', () => {
     // attribute the event. A blanket `mockReturnValue(eventRepo)` would hand it
     // the webhook row instead and the attribution assertion below would pass
     // against the wrong object.
-    paymentRepo = { findOne: jest.fn().mockResolvedValue({ id: paymentId, organization_id: ORG }) };
+    paymentRepo = {
+      findOneBy: jest.fn().mockResolvedValue({ id: paymentId, organization_id: ORG }),
+      existsBy: jest.fn().mockResolvedValue(true),
+    };
     manager = {
+      queryRunner: { isTransactionActive: true },
+      query: jest.fn(),
       getRepository: jest.fn((entity: unknown) => (entity === Payment ? paymentRepo : eventRepo)),
     };
     dataSource = {
-      transaction: jest.fn().mockImplementation(async (callback: Function) => callback(manager)),
+      getRepository: manager.getRepository,
+      transaction: jest.fn().mockImplementation(async (_level: string, callback: Function) => callback(manager)),
     };
   });
 
@@ -178,7 +189,7 @@ describe('WebhookEventProcessor', () => {
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
     expect(paymentOutbox).not.toHaveBeenCalled();
-    expect(paymentRepo.findOne).not.toHaveBeenCalled();
+    expect(paymentRepo.findOneBy).not.toHaveBeenCalled();
     expect(event.status).toBe('processed');
     expect(event.organization_id).toBeUndefined();
   });
@@ -188,7 +199,7 @@ describe('WebhookEventProcessor', () => {
 
     await (processor as any).processOne(eventId);
 
-    expect(paymentRepo.findOne).toHaveBeenCalled();
+    expect(paymentRepo.findOneBy).toHaveBeenCalled();
     expect(event.organization_id).toBe(ORG);
   });
 
@@ -254,7 +265,7 @@ describe('WebhookEventProcessor', () => {
     await (processor as any).processOne(eventId);
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
-    expect(paymentRepo.findOne).not.toHaveBeenCalled();
+    expect(paymentRepo.findOneBy).not.toHaveBeenCalled();
     expect(event.status).toBe('processed');
   });
 });

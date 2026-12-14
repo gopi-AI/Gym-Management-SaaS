@@ -1,3 +1,4 @@
+import { lockSettlement } from '../settlement-serialization';
 import {
   Inject,
   Injectable,
@@ -13,6 +14,7 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { Invoice } from '../entities/invoice.entity';
 import { Payment } from '../entities/payment.entity';
+import { WebhookEvent } from '../entities/webhook-event.entity';
 import { PaymentMethod } from '../entities/payment-method.entity';
 import { RenewalReconciliationObservation } from '../entities/renewal-reconciliation-observation.entity';
 import { Membership } from '../../memberships/entities/membership.entity';
@@ -666,6 +668,8 @@ export class PaymentsService {
     }
     const classification = outcome.classification;
     const terminal = classification === 'terminal_success' || classification === 'terminal_decline';
+    if (guarded && classification === 'terminal_success' &&
+        !this.dispatcher?.consumeSuccessPermit(manager, payment, options.generation!, outcome)) return current;
     if (guarded && terminal) {
       const operation = participation?.operation;
       if (!operation || operation.ownership_generation !== options.generation ||
@@ -798,8 +802,13 @@ export class PaymentsService {
 
   /** Resolve a signed webhook observation without allowing it to mint a binding or attempt. */
   async applyWebhookOutcome(
-    manager: EntityManager, payment: Payment, outcome: PaymentAttemptOutcome, evidence: ProviderEvidence,
+    manager: EntityManager, payment: Payment, outcome: PaymentAttemptOutcome, evidence: ProviderEvidence, receiptId?: string,
   ): Promise<WebhookDisposition> {
+    // The worker already owns this key. Direct transactional callers enter here first.
+    await lockSettlement(manager, payment.organization_id, payment.id);
+    const receipt = receiptId ? await manager.getRepository(WebhookEvent).findOne({
+      where: { id: receiptId, provider: 'stripe', status: 'processing' }, lock: { mode: 'pessimistic_write' },
+    }) : null;
     const invoice = await this.invoicesService.loadInvoiceForUpdate(manager, payment.invoice_id, payment.organization_id);
     const locked = await manager.getRepository(Payment).findOne({
       where: { id: payment.id, organization_id: payment.organization_id }, lock: { mode: 'pessimistic_write' },
@@ -815,9 +824,8 @@ export class PaymentsService {
       return 'matched';
     }
     if (this.dispatcher && participation?.population === 'P3') {
-      if (outcome.classification === 'terminal_success' && locked.status === PAYMENT_STATUS.PENDING &&
-          !await InvoicesService.isEligibleForAutomaticCollection(manager, invoice, locked.id)) return 'ambiguous';
-      return this.dispatcher.observeWebhook(manager, locked, evidence, outcome.classification ?? 'nonterminal', outcome,
+      if (!receipt) return 'unmatched';
+      return this.dispatcher.observeWebhook(manager, locked, receipt.id,
         (unit, row, generation, observed, dispatched) =>
           this.applyGatewayOutcome(unit, row.id, observed, { generation, locked: row, invoice, dispatched }));
     }

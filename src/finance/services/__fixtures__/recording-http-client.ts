@@ -23,3 +23,29 @@ export function recordingHttpClient(replies: Reply[]) {
   };
   return { client, invocations };
 }
+
+/** Supply the fields an existing successful-response fixture's synthetic provider echoes. */
+export function completeSyntheticSuccess(
+  recording: ReturnType<typeof recordingHttpClient>, account: string,
+): void {
+  const send = recording.client.makeRequest.bind(recording.client);
+  recording.client.makeRequest = async (...args) => {
+    const response = await send(...args);
+    if (response.getStatusCode() !== 200) return response;
+    const intent = await response.toJSON() as { status?: string };
+    if (intent.status !== 'succeeded') return response;
+    const request = new URLSearchParams(args[5] ?? '');
+    const amount = Number(request.get('amount'));
+    return {
+      ...response,
+      getHeaders: () => ({ ...response.getHeaders(), 'stripe-account': account }),
+      toJSON: async () => ({
+        ...intent, livemode: false, amount, currency: request.get('currency'), amount_received: amount,
+        metadata: {
+          organizationId: request.get('metadata[organizationId]'),
+          paymentId: request.get('metadata[paymentId]'),
+        },
+      }),
+    };
+  };
+}

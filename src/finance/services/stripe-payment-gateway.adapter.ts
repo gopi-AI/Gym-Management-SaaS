@@ -17,6 +17,8 @@ import {
 } from '../provider-money';
 import { PROVIDER_API_VERSION, ProviderEvidence, providerNamespace } from '../provider-identity';
 
+import { observedPaymentIntent } from '../settlement-evidence';
+
 export const STRIPE_HTTP_CLIENT = Symbol('STRIPE_HTTP_CLIENT');
 
 /**
@@ -80,6 +82,10 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
             number,
             response: {
               httpStatus: response.getStatusCode(),
+              // This receipt header belongs to the authenticated response.
+              // Configuration supplies the expected account, never this observation.
+              ...(/^acct_[A-Za-z0-9_]+$/.test(headers['stripe-account'] ?? '')
+                ? { accountId: headers['stripe-account'] } : {}),
               ...(/^req_[A-Za-z0-9]+$/.test(requestId ?? '') ? { requestId } : {}),
               ...(typeof headers['idempotent-replayed'] === 'string'
                 ? { replayed: headers['idempotent-replayed'].toLowerCase() === 'true' } : {}),
@@ -143,10 +149,12 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
         { idempotencyKey: payment.idempotency_key },
       ));
       const succeeded = intent.status === 'succeeded';
+      const response = transmissions.at(-1)?.response;
+      const observation = observedPaymentIntent(intent, response?.accountId, intent.livemode, 'response');
       return {
         succeeded, transactionId: intent.id, gatewayReference: intent.id, gatewayStatus: intent.status,
         classification: succeeded ? 'terminal_success' : 'nonterminal',
-        evidence: { ...transmissions.at(-1)?.response, objectId: intent.id, status: intent.status },
+        evidence: { ...response, ...observation },
         transmissions,
         ...(succeeded ? {} : { failureReason: `Stripe payment status: ${intent.status}`, failureCode: 'PAYMENT_NOT_SUCCEEDED' }),
       };
@@ -204,6 +212,7 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       response.httpStatus !== 409;
     const evidence: ProviderEvidence = {
       ...response,
+      ...(intent && decline ? observedPaymentIntent(intent, response?.accountId, intent.livemode, 'response') : {}),
       ...(intent?.id && /^pi_[A-Za-z0-9]+$/.test(intent.id) ? { objectId: intent.id } : {}),
       ...(decline ? { status: 'requires_payment_method', errorCode: 'card_declined' } : {}),
     };

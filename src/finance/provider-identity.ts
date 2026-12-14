@@ -41,6 +41,14 @@ export interface ProviderEvidence {
   readonly httpStatus?: number;
   readonly errorCode?: string;
   readonly replayed?: boolean;
+  readonly source?: 'response' | 'webhook';
+  readonly organizationId?: string;
+  readonly paymentId?: string;
+  readonly accountId?: string;
+  readonly environment?: 'live' | 'test';
+  readonly amount?: number;
+  readonly currency?: string;
+  readonly capturedAmount?: number;
 }
 
 export function providerNamespace(accountId: unknown, environment: unknown): ProviderNamespace | null {
@@ -89,6 +97,19 @@ export function projectProviderEvidence(value: ProviderEvidence): ProviderEviden
       value.httpStatus >= 100 && value.httpStatus <= 599 ? { httpStatus: value.httpStatus } : {}),
     ...(value.errorCode === 'card_declined' ? { errorCode: value.errorCode } : {}),
     ...(typeof value.replayed === 'boolean' ? { replayed: value.replayed } : {}),
+    ...(value.source === 'response' || value.source === 'webhook' ? { source: value.source } : {}),
+    ...(value.organizationId && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(value.organizationId)
+      ? { organizationId: value.organizationId } : {}),
+    ...(value.paymentId && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(value.paymentId)
+      ? { paymentId: value.paymentId } : {}),
+    ...(value.accountId && /^acct_[A-Za-z0-9_]+$/.test(value.accountId) && value.accountId.length <= 255
+      ? { accountId: value.accountId } : {}),
+    ...(value.environment === 'live' || value.environment === 'test' ? { environment: value.environment } : {}),
+    ...(typeof value.amount === 'number' && Number.isSafeInteger(value.amount) && value.amount >= 0
+      ? { amount: value.amount } : {}),
+    ...(value.currency && /^[a-z]{3}$/.test(value.currency) ? { currency: value.currency } : {}),
+    ...(typeof value.capturedAmount === 'number' && Number.isSafeInteger(value.capturedAmount) && value.capturedAmount >= 0
+      ? { capturedAmount: value.capturedAmount } : {}),
   };
 }
 

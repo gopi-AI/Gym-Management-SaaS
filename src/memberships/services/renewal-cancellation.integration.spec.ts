@@ -22,7 +22,7 @@ import { Refund } from '../../finance/entities/refund.entity';
 import { TaxLine } from '../../finance/entities/tax-line.entity';
 import { TaxRate } from '../../finance/entities/tax-rate.entity';
 import { receiveSyntheticWebhook, SyntheticProviderSupervisor } from '../../finance/services/__fixtures__/provider-crash-child';
-import { recordingHttpClient } from '../../finance/services/__fixtures__/recording-http-client';
+import { completeSyntheticSuccess, recordingHttpClient } from '../../finance/services/__fixtures__/recording-http-client';
 import { CreditNotesService } from '../../finance/services/credit-notes.service';
 import { DunningService } from '../../finance/services/dunning.service';
 import { InvoicesController } from '../../finance/controllers/invoices.controller';
@@ -62,7 +62,7 @@ const cycleDate = '2020-02-01';
 
 function heldResponse(outcome: 'success' | 'timeout') {
   const recording = recordingHttpClient([outcome === 'success'
-    ? { status: 200, body: { id: `pi_${randomUUID()}`, status: 'succeeded' } }
+    ? { status: 200, body: { id: `pi_${randomUUID().replace(/-/g, '')}`, status: 'succeeded' } }
     : Object.assign(new Error('Synthetic timeout'), { code: 'ETIMEDOUT' })]);
   const request = recording.client.makeRequest.bind(recording.client);
   let announce!: () => void;
@@ -132,6 +132,7 @@ integration('WP-04E ML-08 renewal and cancellation on owned PostgreSQL', () => {
     });
     const tenant = (org: string) => ({ getCurrentOrganizationId: async () => org,
       getCurrentUserId: async () => actor.id }) as TenantContextService;
+    completeSyntheticSuccess(recording, 'acct_wp04e_synthetic');
     const gateway = new StripePaymentGatewayAdapter(config, recording.client);
     const charge = jest.spyOn(gateway, 'charge');
     const services = (writer: DataSource, org = organization_id) => {
@@ -347,11 +348,13 @@ integration('WP-04E ML-08 renewal and cancellation on owned PostgreSQL', () => {
     expect(cancelled.reconciliations).toEqual([]);
 
     function receive(organizationId: string) {
-      return receiveSyntheticWebhook(observer, {
+      const event = {
         id: `evt_${randomUUID()}`, type: 'payment_intent.succeeded',
-        data: { object: { id: objectId, status: 'succeeded',
+        account: 'acct_wp04e_synthetic', livemode: false,
+        data: { object: { id: objectId, status: 'succeeded', amount: 1234, currency: 'usd', amount_received: 1234,
           metadata: { paymentId: cancelled.payments[0].id, organizationId } } },
-      });
+      };
+      return receiveSyntheticWebhook(observer, event);
     }
     const webhooks = observer.getRepository(WebhookEvent);
     const processor = new WebhookEventProcessor(a, f.main.payments);

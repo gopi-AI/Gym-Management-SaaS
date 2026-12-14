@@ -3,16 +3,18 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { isDeepStrictEqual } from 'node:util';
 import Stripe from 'stripe';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { WebhookEvent } from '../entities/webhook-event.entity';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
+import { lockSettlement, terminalReceipt } from '../settlement-serialization';
+import { confirmDiscrepancyEvidence, contradictsFrozenAmounts, linkedResponseAttempts,
+  recordDiscrepancyEvidence, scopedOperation, webhookEvidenceId } from '../settlement-discrepancy';
+
+export const WEBHOOK_CONTENT_CONFLICT = 'provider_event_content_conflict';
 
 @Injectable()
 export class GatewayWebhookService {
   private readonly logger = new Logger(GatewayWebhookService.name);
-  // Stripe is constructed lazily, and only when a key is configured: an empty
-  // key makes the SDK throw during DI, which would take down the whole app for
-  // a missing *optional* credential. Same rule as `StripePaymentGatewayAdapter`.
   private readonly stripe?: Stripe;
   private readonly secret: string;
 
@@ -31,32 +33,66 @@ export class GatewayWebhookService {
     try { event = this.stripe.webhooks.constructEvent(rawBody, signature, this.secret); }
     catch { throw new BadRequestException('Invalid webhook signature'); }
     const payload = JSON.parse(rawBody.toString('utf8')) as Record<string, unknown>;
-    const where = { provider_event_id: event.id };
-    const existing = await this.repository.findOne({ where });
-    if (existing) {
-      this.checkCommittedPayload(existing, payload);
-      return { received: true };
-    }
     try {
-      await this.repository.save(this.repository.create({
-        provider: 'stripe', provider_event_id: event.id, event_type: event.type,
-        payload, status: 'received',
-      }));
+      await this.persist(event, payload, true);
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
-      // The repository's standalone save has rolled back before it rejects.
-      // Use a fresh read to see the row committed by the winning receipt.
-      const winner = await this.repository.findOne({ where });
-      if (winner) this.checkCommittedPayload(winner, payload);
+      // The uniqueness winner can belong to another scope. Resolve it on a fresh
+      // transaction after releasing the original transaction's locks.
+      await this.persist(event, payload, false);
     }
     return { received: true };
   }
 
-  private checkCommittedPayload(stored: WebhookEvent, incoming: Record<string, unknown>): void {
-    // Both sides are JSON content. JSONB does not preserve object member order
-    // or the formatting used on the wire for signature verification.
-    if (stored.payload && !isDeepStrictEqual(stored.payload, incoming)) {
-      this.logger.error({ code: 'webhook_content_conflict', webhookEventId: stored.id });
+  private async persist(event: Stripe.Event, payload: Record<string, unknown>, mayInsert: boolean): Promise<void> {
+    const incoming = terminalReceipt(event);
+    await this.repository.manager.transaction('READ COMMITTED', async manager => {
+      if (incoming) await lockSettlement(manager, incoming.organizationId, incoming.paymentId);
+      const repo = manager.getRepository(WebhookEvent);
+      const existing = await repo.findOne({ where: { provider_event_id: event.id } });
+      if (existing) {
+        await this.checkCommittedPayload(manager, existing, payload, incoming);
+        return;
+      }
+      if (!mayInsert) throw new Error('Webhook uniqueness winner is unavailable');
+      await repo.save(repo.create({
+        provider: 'stripe', provider_event_id: event.id, event_type: event.type, payload, status: 'received',
+      }));
+      if (!incoming) return;
+      const operation = await scopedOperation(manager, incoming);
+      if (!operation) return;
+      const declined = operation.state === 'observed_terminal_decline';
+      if (!declined && !contradictsFrozenAmounts(operation, incoming)) return;
+      await recordDiscrepancyEvidence(manager, operation, incoming, webhookEvidenceId(event.id),
+        declined ? 'terminal_outcome_conflict' : 'webhook_amount_conflict');
+      if ((await linkedResponseAttempts(manager, operation, incoming.objectId)).length === 1) {
+        await confirmDiscrepancyEvidence(manager, operation, incoming.objectId);
+      }
+    });
+  }
+
+  private async checkCommittedPayload(manager: EntityManager, stored: WebhookEvent, payload: Record<string, unknown>,
+    incoming: ReturnType<typeof terminalReceipt>): Promise<void> {
+    if (!stored.payload || isDeepStrictEqual(stored.payload, payload)) return;
+    this.logger.error({ code: 'webhook_content_conflict', webhookEventId: stored.id });
+    const first = terminalReceipt(stored.payload as unknown as Stripe.Event);
+    if (!first || !incoming || first.organizationId !== incoming.organizationId || first.paymentId !== incoming.paymentId ||
+        first.objectId !== incoming.objectId || first.accountId !== incoming.accountId ||
+        first.environment !== incoming.environment || isDeepStrictEqual(first, incoming)) return;
+
+    const repo = manager.getRepository(WebhookEvent);
+    const locked = await repo.findOne({ where: { id: stored.id }, lock: { mode: 'pessimistic_write' } });
+    if (!locked || !isDeepStrictEqual(locked.payload, stored.payload)) {
+      throw new Error('Webhook uniqueness winner changed before conflict recording');
     }
+    const operation = await scopedOperation(manager, incoming);
+    if (!operation) return;
+    const sourceId = webhookEvidenceId(stored.provider_event_id);
+    await recordDiscrepancyEvidence(manager, operation, first, sourceId, 'webhook_content_conflict');
+    await recordDiscrepancyEvidence(manager, operation, incoming, sourceId, 'webhook_content_conflict');
+    if ((await linkedResponseAttempts(manager, operation, incoming.objectId)).length === 1) {
+      await confirmDiscrepancyEvidence(manager, operation, incoming.objectId);
+    }
+    await repo.update(stored.id, { error_message: WEBHOOK_CONTENT_CONFLICT });
   }
 }

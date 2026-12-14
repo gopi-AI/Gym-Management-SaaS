@@ -1,3 +1,4 @@
+import { lockSettlement } from '../settlement-serialization';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import Stripe from 'stripe';
@@ -8,6 +9,7 @@ import { PAYMENT_STATUS } from '../finance.constants';
 import { WEBHOOK_LOCK_DURATION_MS } from '../../shared/workers/worker-config';
 import { PaymentsService } from './payments.service';
 import { PaymentAttemptOutcome } from './payment-gateway.port';
+import { WEBHOOK_CONTENT_CONFLICT } from './gateway-webhook.service';
 
 /**
  * DEF-06: the event types that change state, and the outcome each one applies.
@@ -120,24 +122,40 @@ export class WebhookEventProcessor {
   private async markFailed(id: string, providerEventId: string, error: unknown): Promise<void> {
     const message = error instanceof Error ? error.message : String(error);
     this.logger.error(`Webhook event ${providerEventId} failed: ${message}`);
-    await this.dataSource.getRepository(WebhookEvent).update(id, {
-      status: 'failed', error_message: message, locked_at: null,
-    });
+    await this.dataSource.query(`
+      UPDATE "FINANCE_WEBHOOK_EVENTS"
+      SET status = 'failed', locked_at = NULL,
+          error_message = CASE WHEN error_message = $2 THEN error_message ELSE $3 END
+      WHERE id = $1
+    `, [id, WEBHOOK_CONTENT_CONFLICT, message]);
   }
 
   private async processOne(id: string): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    const hint = await this.dataSource.getRepository(WebhookEvent).findOneBy({ id });
+    if (!hint || hint.status === 'processed') return;
+    const hintedEvent = hint.payload as unknown as Stripe.Event;
+    const body = hintedEvent.data?.object as { metadata?: Record<string, unknown> } | undefined;
+    const hintedId = referenceId(body?.metadata?.paymentId);
+    await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+      // The receipt payload is immutable through intake. Resolve the payee from
+      // local data so historical webhooks without tenant metadata use the same order.
+      const payment = HANDLED_EVENT_TYPES[hintedEvent.type] && hintedId
+        ? await manager.getRepository(Payment).findOneBy({ id: hintedId }) : null;
+      if (payment) await lockSettlement(manager, payment.organization_id, payment.id);
       const event = await manager.getRepository(WebhookEvent).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!event || event.status === 'processed') return;
+      if (event.provider_event_id !== hint.provider_event_id || event.event_type !== hint.event_type) {
+        throw new Error('Webhook receipt identity changed before processing');
+      }
       const stripeEvent = event.payload as unknown as Stripe.Event;
       const object = stripeEvent.data?.object as unknown as { id?: string; status?: string; metadata?: Record<string, unknown> };
-      const paymentId = referenceId(object.metadata?.paymentId);
+      const paymentId = referenceId(object?.metadata?.paymentId);
       const handler = HANDLED_EVENT_TYPES[stripeEvent.type];
       const who = `Webhook event ${event.provider_event_id} (${stripeEvent.type})`;
 
       if (!handler) {
         this.logger.log(`${who} is not a handled event type — recorded with no state change`);
-      } else if (paymentId) {
+      } else if (paymentId && object) {
         const outcome: PaymentAttemptOutcome = {
           succeeded: handler.succeeded,
           transactionId: object.id,
@@ -160,7 +178,10 @@ export class WebhookEventProcessor {
         // metadata is tolerated permanently: payments created before DEF-13 carry
         // none. A non-string or empty value reads as absent, because Stripe's
         // metadata is a string map and the adapter only ever writes a UUID.
-        const payment = await manager.getRepository(Payment).findOne({ where: { id: paymentId } });
+        if (paymentId !== hintedId) throw new Error('Webhook payment identity changed before processing');
+        if (payment && !await manager.getRepository(Payment).existsBy({
+          id: payment.id, organization_id: payment.organization_id,
+        })) throw new Error('Webhook payment scope changed before processing');
         const metadataOrganizationId = object.metadata?.organizationId;
         const hasMetadataOrganizationId =
           typeof metadataOrganizationId === 'string' && metadataOrganizationId.length > 0;
@@ -182,15 +203,16 @@ export class WebhookEventProcessor {
         if (payment) {
           const trustworthyObjectId = typeof object.id === 'string' && /^pi_[A-Za-z0-9]+$/.test(object.id);
           const definitive = handler.succeeded && object.status === 'succeeded';
+          const contentConflict = event.error_message === WEBHOOK_CONTENT_CONFLICT;
           const disposition = await this.payments.applyWebhookOutcome(manager, payment, {
             ...outcome,
             classification: definitive ? 'terminal_success' : 'nonterminal',
           }, {
             ...(trustworthyObjectId ? { objectId: object.id } : {}),
             ...(definitive ? { status: 'succeeded' } : {}),
-          });
+          }, event.id);
           event.organization_id = payment.organization_id;
-          event.error_message = disposition === 'matched' ? null : disposition;
+          event.error_message = contentConflict ? WEBHOOK_CONTENT_CONFLICT : disposition === 'matched' ? null : disposition;
         } else {
           event.error_message = 'unmatched';
         }

@@ -44,6 +44,8 @@ import { CreditNotesController } from './controllers/credit-notes.controller';
 import { MemberOutstandingBalanceController } from './controllers/member-outstanding-balance.controller';
 import { FinancialReportsController } from './controllers/financial-reports.controller';
 import { GatewayWebhookController } from './controllers/gateway-webhook.controller';
+import { SettlementDiscrepanciesController } from './controllers/settlement-discrepancies.controller';
+import { SettlementDiscrepanciesService } from './services/settlement-discrepancies.service';
 import { PaymentMethodsController } from './controllers/payment-methods.controller';
 
 /**
@@ -105,6 +107,7 @@ import { PaymentMethodsController } from './controllers/payment-methods.controll
     FinancialReportsController,
     GatewayWebhookController,
     PaymentMethodsController,
+    SettlementDiscrepanciesController,
   ],
   providers: [
     InvoiceNumberService,
@@ -112,6 +115,7 @@ import { PaymentMethodsController } from './controllers/payment-methods.controll
     TaxRatesService,
     PaymentsService,
     ProviderDispatchService,
+    SettlementDiscrepanciesService,
     ProviderRestoreAdmissionService,
     ProviderInvariantDetectorService,
     RefundsService,

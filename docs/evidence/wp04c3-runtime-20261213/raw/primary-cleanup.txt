@@ -1,0 +1,10 @@
+Primary disposable PostgreSQL
+gym-c3-gate-primary-resume-pg postgres:16-alpine 127.0.0.1:32768->5432/tcp
+gym_test_wp04e
+postgres
+wp04c1b_b1
+wp04c3_runtime_primary
+wp04c3_runtime_seed
+Verification database sessions before removal: 0
+e7dc43e6debaec463386764a64e7da8e9a643a95e623362234e557900bbc83b4
+Primary and reviewer containers absent. Existing service identities and bindings match entry.

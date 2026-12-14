@@ -1,0 +1,14 @@
+
+> typecheck
+> tsc --noEmit -p tsconfig.spec.json
+
+
+> lint
+> eslint . --ext .ts
+
+
+Both checks exited 0 on the final candidate.
+.c3-recon-scratch/affected-pg.log:Test Suites: 1 passed, 1 total
+.c3-recon-scratch/affected-pg.log:Tests:       40 skipped, 8 passed, 48 total
+.c3-recon-scratch/affected-unit-retry.log:Test Suites: 3 passed, 3 total
+.c3-recon-scratch/affected-unit-retry.log:Tests:       27 passed, 27 total

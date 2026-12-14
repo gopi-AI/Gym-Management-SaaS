@@ -1,3 +1,5 @@
+import { confirmDiscrepancyEvidence, linkedResponseAttempts, recordDiscrepancyEvidence, webhookEvidenceId } from '../settlement-discrepancy';
+import { lockSettlement } from '../settlement-serialization';
 import { ConflictException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -14,11 +16,14 @@ import { Payment } from '../entities/payment.entity';
 import { PaymentDispatchAttempt } from '../entities/payment-dispatch-attempt.entity';
 import { PaymentProviderObservation } from '../entities/payment-provider-observation.entity';
 import { PaymentProviderOperation } from '../entities/payment-provider-operation.entity';
+import { WebhookEvent } from '../entities/webhook-event.entity';
 import { PAYMENT_STATUS } from '../finance.constants';
 import {
   buildProviderRequestIdentity, projectProviderEvidence, providerContentHash, providerNamespace,
   ProviderEvidence, ProviderOperationState, ProviderOutcomeClass, ProviderPopulation, ProviderRequestIdentity, requestEquivalent,
 } from '../provider-identity';
+import { compareSettlementEvidence, observedPaymentIntent } from '../settlement-evidence';
+import { WEBHOOK_CONTENT_CONFLICT } from './gateway-webhook.service';
 import { PAYMENT_GATEWAY, PaymentAttemptOutcome, PaymentChargeRequest, PaymentGatewayPort } from './payment-gateway.port';
 
 export const PROVIDER_DISPATCH_DEFAULTS = { leaseMs: 200_000, transportTimeoutMs: 80_000 };
@@ -72,7 +77,17 @@ type Settlement<T> = (
   manager: EntityManager, payment: Payment, generation: number, outcome: PaymentAttemptOutcome, dispatched: boolean,
 ) => Promise<T>;
 
-export type WebhookDisposition = 'matched' | 'unmatched' | 'ambiguous' | 'p2_success_financial_conflict';
+export type WebhookDisposition = 'matched' | 'unmatched' | 'ambiguous' | 'p2_success_financial_conflict' |
+  'settlement_evidence_conflict' | 'settlement_evidence_unverifiable';
+
+type SuccessCheck = 'matched' | 'settlement_evidence_conflict' | 'settlement_evidence_unverifiable';
+
+interface SuccessPermit {
+  readonly paymentId: string;
+  readonly organizationId: string;
+  readonly generation: number;
+  readonly outcome: PaymentAttemptOutcome;
+}
 
 class AdmissionRevoked extends Error {
   constructor(readonly code: ProviderHealthSignal['code']) { super(code); }
@@ -82,6 +97,30 @@ class AdmissionRevoked extends Error {
 export class ProviderDispatchService {
   private readonly logger = new Logger(ProviderDispatchService.name);
   private readonly capabilities = new WeakSet<Capability>();
+  private readonly successPermits = new WeakMap<EntityManager, SuccessPermit>();
+
+  consumeSuccessPermit(manager: EntityManager, payment: Payment, generation: number, outcome: PaymentAttemptOutcome) {
+    const permit = this.successPermits.get(manager);
+    if (!permit || permit.paymentId !== payment.id || permit.organizationId !== payment.organization_id ||
+        permit.generation !== generation || permit.outcome !== outcome) return false;
+    return this.successPermits.delete(manager);
+  }
+
+  private async settleVerified<T>(
+    manager: EntityManager, payment: Payment, generation: number, evidence: ProviderEvidence,
+    dispatched: boolean, settle: Settlement<T>,
+  ) {
+    const outcome: PaymentAttemptOutcome = {
+      succeeded: true, classification: 'terminal_success', transactionId: evidence.objectId,
+      gatewayReference: evidence.objectId, gatewayStatus: 'succeeded',
+    };
+    this.successPermits.set(manager, { paymentId: payment.id, organizationId: payment.organization_id, generation, outcome });
+    try {
+      return await settle(manager, payment, generation, outcome, dispatched);
+    } finally {
+      this.successPermits.delete(manager);
+    }
+  }
 
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
@@ -117,7 +156,7 @@ export class ProviderDispatchService {
   }
 
   protected runSettlement<T>(work: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.dataSource.transaction(work);
+    return this.dataSource.transaction('READ COMMITTED', work);
   }
 
   protected leaseMs(): number {
@@ -153,19 +192,52 @@ export class ProviderDispatchService {
     }
     return this.runSettlement(async (manager) => {
       if (!await this.admission.bound(capability.admission.claim, manager)) return undefined;
+      await lockSettlement(manager, capability.request.payment.organization_id, capability.request.payment.id);
       const invoice = await this.lockInvoice(manager, capability.request.payment);
       if (!invoice) return undefined;
       const payment = await this.lockPayment(manager, capability.request.payment);
       if (!payment || payment.invoice_id !== invoice.id) return undefined;
       const operation = await this.lockOperation(manager, capability.operation);
-      if (!operation) return undefined;
+      const participating = await this.participatingOperation(manager, payment);
+      if (!operation || participating?.id !== operation.id ||
+          !requestEquivalent(operation, capability.operation.request_identity)) return undefined;
+      const current = operation.ownership_generation === capability.attempt.ownership_generation;
       const classification = outcome.classification ?? 'ambiguous';
-      const conflict = await this.recordTransmissions(manager, operation, capability.attempt, outcome, classification);
-      if (operation.ownership_generation !== capability.attempt.ownership_generation ||
-          operation.state !== 'intent_recorded' || payment.status !== PAYMENT_STATUS.PENDING ||
+      const evidence = outcome.evidence ?? {};
+      const check = classification === 'terminal_success' && current
+        ? await this.checkSuccess(manager, invoice, payment, operation, capability.attempt, evidence, 'response')
+        : undefined;
+      const lateDecline = current && classification === 'terminal_decline' && payment.status === PAYMENT_STATUS.SUCCEEDED &&
+        evidence.source === 'response' && evidence.status === 'requires_payment_method' &&
+        evidence.organizationId === payment.organization_id && evidence.paymentId === payment.id &&
+        evidence.accountId === operation.provider_account_id && evidence.environment === operation.provider_environment &&
+        evidence.objectId && evidence.objectId === payment.gateway_reference;
+      const priorWebhookSuccess = current && classification === 'terminal_decline' && evidence.source === 'response' &&
+        evidence.organizationId === payment.organization_id && evidence.paymentId === payment.id &&
+        evidence.accountId === operation.provider_account_id && evidence.environment === operation.provider_environment &&
+        evidence.objectId && await this.recordConflictingWebhooks(manager, operation, evidence, true);
+      const materialConflict = check === 'settlement_evidence_conflict' || Boolean(lateDecline || priorWebhookSuccess);
+      const recordedClass = classification === 'terminal_success' && check !== 'matched' ? 'ambiguous' : classification;
+      const conflict = await this.recordTransmissions(manager, operation, capability.attempt, outcome, recordedClass, materialConflict);
+      if (materialConflict || conflict) this.reportSettlementConflict(operation);
+      if (current && evidence.objectId && evidence.source === 'response' &&
+          evidence.organizationId === payment.organization_id && evidence.paymentId === payment.id &&
+          evidence.accountId === operation.provider_account_id && evidence.environment === operation.provider_environment) {
+        if (materialConflict || conflict) {
+          await recordDiscrepancyEvidence(manager, operation, evidence, evidence.requestId ?? capability.attempt.id, 'response_conflict');
+          await confirmDiscrepancyEvidence(manager, operation, evidence.objectId);
+        } else if (classification !== 'terminal_success' &&
+            (await linkedResponseAttempts(manager, operation, evidence.objectId)).length === 1) {
+          await confirmDiscrepancyEvidence(manager, operation, evidence.objectId);
+        }
+      }
+      if (!current || operation.state !== 'intent_recorded' || payment.status !== PAYMENT_STATUS.PENDING ||
           !await this.admission.admitted(capability.admission, namespace)) return undefined;
-      const resultClass = conflict || classification === 'not_attempted' ? 'ambiguous' : classification;
+      const resultClass = conflict || recordedClass === 'not_attempted' ? 'ambiguous' : recordedClass;
       await this.setOperationState(manager, operation, `observed_${resultClass}`);
+      if (resultClass === 'terminal_success') {
+        return this.settleVerified(manager, payment, capability.attempt.ownership_generation, evidence, true, settle);
+      }
       return settle(manager, payment, capability.attempt.ownership_generation,
         { ...outcome, classification: resultClass }, classification !== 'not_attempted');
     });
@@ -429,9 +501,26 @@ export class ProviderDispatchService {
   }
 
   async observeWebhook(
-    manager: EntityManager, payment: Payment, evidence: ProviderEvidence,
-    classification: ProviderOutcomeClass, outcome: PaymentAttemptOutcome, settle: Settlement<unknown>,
+    manager: EntityManager, scope: Payment, receiptId: string, settle: Settlement<unknown>,
   ): Promise<WebhookDisposition> {
+    await lockSettlement(manager, scope.organization_id, scope.id);
+    const receipt = await manager.getRepository(WebhookEvent).findOne({
+      where: { id: receiptId, provider: 'stripe', status: 'processing' }, lock: { mode: 'pessimistic_write' },
+    });
+    if (!receipt || (receipt.organization_id && receipt.organization_id !== scope.organization_id)) return 'unmatched';
+    const event = receipt.payload;
+    if (event.id !== receipt.provider_event_id || event.type !== receipt.event_type ||
+        (event.type !== 'payment_intent.succeeded' && event.type !== 'payment_intent.payment_failed')) return 'unmatched';
+    const body = (event.data as { object?: unknown } | undefined)?.object;
+    const evidence = observedPaymentIntent(body, event.account, event.livemode, 'webhook');
+    if (evidence.paymentId !== scope.id || evidence.organizationId !== scope.organization_id) return 'unmatched';
+    const invoice = await this.lockInvoice(manager, scope);
+    if (!invoice) return 'unmatched';
+    const payment = await this.lockPayment(manager, scope);
+    if (!payment || payment.invoice_id !== invoice.id || payment.member_id !== invoice.member_id) return 'unmatched';
+    const classification = event.type === 'payment_intent.succeeded' && evidence.status === 'succeeded'
+      ? 'terminal_success' : 'nonterminal';
+    const webhookContentConflict = receipt.error_message === WEBHOOK_CONTENT_CONFLICT;
     const candidate = await this.participatingOperation(manager, payment);
     if (!candidate || candidate.state === 'prepared') return 'unmatched';
     const operation = await this.lockOperation(manager, candidate);
@@ -440,23 +529,136 @@ export class ProviderDispatchService {
       `SELECT DISTINCT d.attempt_id FROM "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS" d
         WHERE d.organization_id = $1 AND d.provider_operation_id = $2
           AND d.attempt_id IS NOT NULL AND d.observation_kind = 'response'
-          AND d.evidence ->> 'objectId' = $3 AND d.evidence_conflict = false`,
-      [operation.organization_id, operation.id, evidence.objectId],
+          AND d.evidence ->> 'objectId' = $3 AND d.evidence_conflict = false
+          AND (d.evidence ->> 'organizationId' IS NULL OR d.evidence ->> 'organizationId' = $1::text)
+          AND (d.evidence ->> 'paymentId' IS NULL OR d.evidence ->> 'paymentId' = $4)
+          AND (d.evidence ->> 'accountId' IS NULL OR d.evidence ->> 'accountId' = $5)
+          AND (d.evidence ->> 'environment' IS NULL OR d.evidence ->> 'environment' = $6)`,
+      [operation.organization_id, operation.id, evidence.objectId, payment.id,
+        operation.provider_account_id, operation.provider_environment],
     ) : [];
     const attempts = manager.getRepository(PaymentDispatchAttempt);
     const attempt = links.length === 1 ? await attempts.findOneBy({
       id: links[0].attempt_id, organization_id: operation.organization_id, provider_operation_id: operation.id,
     }) : null;
     if (!attempt) return links.length ? 'ambiguous' : 'unmatched';
-    if (attempt.ownership_generation !== operation.ownership_generation ||
-        operation.state === 'observed_terminal_decline' || operation.state === 'observed_ambiguous' ||
-        classification === 'ambiguous') return 'ambiguous';
+    if (attempt.ownership_generation !== operation.ownership_generation) return 'ambiguous';
+
+    if (classification === 'terminal_success') {
+      const check = await this.checkSuccess(manager, invoice, payment, operation, attempt, evidence, 'webhook',
+        webhookContentConflict);
+      const conflict = check === 'settlement_evidence_conflict';
+      const existingTransition = operation.state !== 'observed_terminal_decline' && operation.state !== 'observed_ambiguous';
+      // Preserve the C1B inbox-only disposition when no existing transition is
+      // available. A proven conflict still needs to be surfaced.
+      if (!existingTransition && !conflict) return 'ambiguous';
+      const accepted = check === 'matched';
+      await this.appendObservation(manager, operation, attempt.id, 'webhook', accepted ? classification : 'ambiguous',
+        evidence, null, conflict);
+      if (conflict && evidence.objectId) {
+        await recordDiscrepancyEvidence(manager, operation, evidence, webhookEvidenceId(receipt.provider_event_id),
+          'terminal_outcome_conflict');
+        await confirmDiscrepancyEvidence(manager, operation, evidence.objectId);
+        this.reportSettlementConflict(operation);
+      }
+      if (!accepted) return check;
+      if (payment.status === PAYMENT_STATUS.PENDING) {
+        await this.setOperationState(manager, operation, 'observed_terminal_success');
+        await this.settleVerified(manager, payment, attempt.ownership_generation, evidence, false, settle);
+      }
+      return 'matched';
+    }
+
+    if (operation.state === 'observed_terminal_decline' || operation.state === 'observed_ambiguous') return 'ambiguous';
     await this.appendObservation(manager, operation, attempt.id, 'webhook', classification, evidence, null);
-    if (payment.status === PAYMENT_STATUS.PENDING && classification === 'terminal_success') {
-      await this.setOperationState(manager, operation, 'observed_terminal_success');
-      await settle(manager, payment, attempt.ownership_generation, outcome, false);
+    return 'matched';
+  }
+
+  private async checkSuccess(
+    manager: EntityManager, invoice: Invoice, payment: Payment, operation: PaymentProviderOperation,
+    attempt: PaymentDispatchAttempt, supplied: ProviderEvidence, source: 'response' | 'webhook',
+    webhookContentConflict = false,
+  ): Promise<SuccessCheck> {
+    const evidence = projectProviderEvidence(supplied);
+    const frozen = operation.request_identity;
+    if (invoice.id !== payment.invoice_id || invoice.organization_id !== payment.organization_id ||
+        invoice.member_id !== payment.member_id || !requestEquivalent(operation, frozen) ||
+        evidence.source !== source || !evidence.objectId || evidence.status !== 'succeeded' ||
+        evidence.organizationId !== payment.organization_id || evidence.paymentId !== payment.id ||
+        evidence.accountId !== operation.provider_account_id || evidence.environment !== operation.provider_environment) {
+      return 'settlement_evidence_unverifiable';
+    }
+
+    const prior = await manager.getRepository(PaymentProviderObservation).findBy({
+      organization_id: operation.organization_id, provider_operation_id: operation.id, attempt_id: attempt.id,
+    });
+    const objects = new Set(prior.filter(row => row.observation_kind === 'response' && !row.evidence_conflict)
+      .flatMap(row => row.evidence.objectId ? [row.evidence.objectId] : []));
+    // A first authenticated direct response is linked by its committed attempt.
+    // A webhook has already proved its object linkage before reaching this check.
+    const objectId = objects.values().next().value ?? evidence.objectId;
+    const verdict = compareSettlementEvidence({
+      local: { organizationId: payment.organization_id, paymentId: payment.id,
+        amount: payment.amount, currency: invoice.currency, objectId },
+      request: frozen, observation: evidence,
+    });
+    if (verdict.status === 'mismatch') return 'settlement_evidence_conflict';
+    const conflictInInbox = verdict.status === 'facts_match' && await this.recordConflictingWebhooks(manager, operation, evidence);
+    if (objects.size > 1 || objectId !== evidence.objectId || webhookContentConflict || conflictInInbox ||
+        prior.some(row => row.evidence_conflict || row.outcome_class === 'terminal_decline') ||
+        operation.state === 'observed_terminal_decline') {
+      return 'settlement_evidence_conflict';
+    }
+
+    if (verdict.status !== 'facts_match') return 'settlement_evidence_unverifiable';
+
+    if (payment.status === PAYMENT_STATUS.PENDING &&
+        (invoice.total_amount !== payment.amount ||
+          !await InvoicesService.isEligibleForAutomaticCollection(manager, invoice, payment.id))) {
+      return 'settlement_evidence_unverifiable';
     }
     return 'matched';
+  }
+
+  private async recordConflictingWebhooks(
+    manager: EntityManager, operation: PaymentProviderOperation, evidence: ProviderEvidence, responseDeclined = false,
+  ): Promise<boolean> {
+    if (!evidence.objectId) return false;
+    // The payment gate is held. Intake cannot add a receipt or conflict marker
+    // between this committed read and the outcome transaction's commit.
+    const rows = await manager.query<{
+      payload: { data?: { object?: unknown }; account?: unknown; livemode?: unknown };
+      error_message: string | null; provider_event_id: string;
+    }[]>(`SELECT e.payload, e.error_message, e.provider_event_id
+      FROM "FINANCE_WEBHOOK_EVENTS" e
+      WHERE e.provider = 'stripe' AND e.event_type = 'payment_intent.succeeded'
+        AND e.payload ->> 'account' = $1 AND e.payload -> 'livemode' = to_jsonb($2::boolean)
+        AND e.payload #>> '{data,object,id}' = $3
+        AND e.payload #>> '{data,object,metadata,organizationId}' = $4
+        AND e.payload #>> '{data,object,metadata,paymentId}' = $5
+    `, [operation.provider_account_id, operation.provider_environment === 'live',
+      evidence.objectId, operation.organization_id, operation.payment_id]);
+    let conflict = false;
+    for (const row of rows) {
+      const observed = observedPaymentIntent(row.payload.data?.object, row.payload.account, row.payload.livemode, 'webhook');
+      const marked = row.error_message === WEBHOOK_CONTENT_CONFLICT;
+      const terminal = observed.environment === evidence.environment && observed.status === 'succeeded' &&
+        observed.amount !== undefined && observed.currency !== undefined && observed.capturedAmount !== undefined;
+      const mismatch = evidence.amount !== undefined && evidence.currency !== undefined && evidence.capturedAmount !== undefined &&
+        (observed.amount !== evidence.amount || observed.currency !== evidence.currency ||
+          observed.capturedAmount !== evidence.capturedAmount);
+      if (!marked && !(terminal && (responseDeclined || mismatch))) continue;
+      conflict = true;
+      await recordDiscrepancyEvidence(manager, operation, observed, webhookEvidenceId(row.provider_event_id),
+        marked ? 'webhook_content_conflict' : responseDeclined ? 'terminal_outcome_conflict' : 'webhook_amount_conflict');
+    }
+    await confirmDiscrepancyEvidence(manager, operation, evidence.objectId);
+    return conflict;
+  }
+
+  private reportSettlementConflict(operation: PaymentProviderOperation) {
+    this.logger.error({ code: 'provider_settlement_evidence_conflict', organizationId: operation.organization_id,
+      paymentId: operation.payment_id, operationId: operation.id });
   }
 
   private async participatingOperation(manager: EntityManager, payment: Payment) {
@@ -483,7 +685,7 @@ export class ProviderDispatchService {
 
   private async recordTransmissions(
     manager: EntityManager, operation: PaymentProviderOperation, attempt: PaymentDispatchAttempt,
-    outcome: PaymentAttemptOutcome, classification: ProviderOutcomeClass,
+    outcome: PaymentAttemptOutcome, classification: ProviderOutcomeClass, materialConflict = false,
   ): Promise<boolean> {
     let conflict = false;
     const transmissions = outcome.transmissions ?? [];
@@ -492,12 +694,12 @@ export class ProviderDispatchService {
       const response = last ? outcome.evidence ?? transmission.response : transmission.response;
       const foundConflict = await this.appendObservation(
         manager, operation, attempt.id, response ? 'response' : 'transport',
-        response && last ? classification : 'ambiguous', response ?? {}, transmission.number,
+        response && last ? classification : 'ambiguous', response ?? {}, transmission.number, last && materialConflict,
       );
       conflict ||= foundConflict;
     }
     if (!transmissions.length && outcome.evidence && classification !== 'not_attempted') {
-      conflict = await this.appendObservation(manager, operation, attempt.id, 'response', classification, outcome.evidence, null);
+      conflict = await this.appendObservation(manager, operation, attempt.id, 'response', classification, outcome.evidence, null, materialConflict);
     }
     return conflict;
   }
@@ -505,13 +707,13 @@ export class ProviderDispatchService {
   private async appendObservation(
     manager: EntityManager, operation: PaymentProviderOperation, attemptId: string | null,
     kind: PaymentProviderObservation['observation_kind'], classification: ProviderOutcomeClass,
-    evidence: ProviderEvidence, transmissionNo: number | null,
+    evidence: ProviderEvidence, transmissionNo: number | null, materialConflict = false,
   ): Promise<boolean> {
     const observations = manager.getRepository(PaymentProviderObservation);
     const sanitized = projectProviderEvidence(evidence);
     const contentHash = providerContentHash(sanitized);
     const requestId = sanitized.requestId ?? null;
-    const conflict = Boolean(requestId && kind === 'response' && await observations.createQueryBuilder('d')
+    const conflict = materialConflict || Boolean(requestId && kind === 'response' && await observations.createQueryBuilder('d')
       .where('d.organization_id = :org AND d.provider_operation_id = :op AND d.attempt_id = :attemptId', {
         org: operation.organization_id, op: operation.id, attemptId,
       })

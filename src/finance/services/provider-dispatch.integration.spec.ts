@@ -31,7 +31,7 @@ import { WebhookEvent } from '../entities/webhook-event.entity';
 import { classifyProviderPayment, providerContentHash } from '../provider-identity';
 import { receiveSyntheticWebhook, SyntheticIncidentIntake, SyntheticProviderSupervisor } from './__fixtures__/provider-crash-child';
 import { ProviderRestoreAdmissionService, RecoveryAuthority } from './provider-restore-admission.service';
-import { recordingHttpClient } from './__fixtures__/recording-http-client';
+import { completeSyntheticSuccess, recordingHttpClient } from './__fixtures__/recording-http-client';
 import { CreditNotesService } from './credit-notes.service';
 import { InvoiceNumberService } from './invoice-number.service';
 import { InvoicesService } from './invoices.service';
@@ -163,6 +163,7 @@ integration('provider capability and evidence on owned PostgreSQL', () => {
     const transport = recordingHttpClient([{
       status: 200, headers: { 'request-id': 'req_local' }, body: { id: 'pi_local', status: 'succeeded' },
     }]);
+    completeSyntheticSuccess(transport, 'acct_local_fixture');
     const adapter = new StripePaymentGatewayAdapter(config, transport.client);
     const invocations: PaymentChargeRequest[] = [];
     const port = {
