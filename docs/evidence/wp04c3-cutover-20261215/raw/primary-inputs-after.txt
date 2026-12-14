@@ -1,0 +1,8 @@
+scripts/verify-settlement-cutover.sh: OK
+src/finance/services/settlement-cutover.integration.spec.ts: OK
+src/finance/services/__fixtures__/cutover-egress.ts: OK
+src/finance/services/__fixtures__/cutover-worker.ts: OK
+package.json: OK
+package-lock.json: OK
+jest.config.js: OK
+tsconfig.spec.json: OK

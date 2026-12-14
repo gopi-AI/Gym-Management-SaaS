@@ -1,0 +1,35 @@
+[31m[Nest] 194099  - [39m12/15/2026, 1:18:50 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "d2f7d2c2-55b2-4f0a-b524-78b2e1b3e40a",
+  "paymentId": "a557227b-9b5e-4275-8e1c-5a22ec0f62ff",
+  "operationId": "2b6a6b11-ac35-45c6-bd0c-707d10b19bfc"
+}
+
+FAIL src/finance/services/settlement-cutover.integration.spec.ts (47.81 s)
+  WP-04C3 synthetic writer cutover and recovery
+    ✕ drains a live writer, fences stale principals and restarts interrupted signed-receipt processing (11221 ms)
+    ✓ reverts an empty journal with uninterrupted writer exclusion and preserves financial rows (2350 ms)
+    ✓ refuses reversion of a committed evidence-bearing journal and preserves its payload and financial rows (1853 ms)
+
+  ● WP-04C3 synthetic writer cutover and recovery › drains a live writer, fences stale principals and restarts interrupted signed-receipt processing
+
+    No observed PostgreSQL wait from cutover_worker_old
+
+      174 |       await new Promise<void>(resolve => setImmediate(resolve));
+      175 |     }
+    > 176 |     throw new Error('No observed PostgreSQL wait from ' + label);
+          |           ^
+      177 |   }
+      178 |
+      179 |   async function seed() {
+
+      at observeWait (src/finance/services/settlement-cutover.integration.spec.ts:176:11)
+      at Object.<anonymous> (src/finance/services/settlement-cutover.integration.spec.ts:363:20)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        50.794 s
+Ran all test suites within paths "src/finance/services/settlement-cutover.integration.spec.ts".
+Test results written to: ../../../../tmp/wp04c3-cutover-primary/jest.json
