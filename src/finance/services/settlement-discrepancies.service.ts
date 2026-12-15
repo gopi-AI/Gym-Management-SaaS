@@ -5,7 +5,7 @@ import { TenantContextService } from '../../shared/tenant/tenant-context.service
 import { QuerySettlementDiscrepancyDto, ResolveSettlementDiscrepancyDto } from '../dto/settlement-discrepancy.dto';
 import { DISCREPANCIES, DISCREPANCY_JOURNAL, settlementEntryKey } from '../settlement-discrepancy';
 
-interface Discrepancy {
+export interface Discrepancy {
   id: string;
   providerOperationId: string;
   status: 'open' | 'resolved';
@@ -13,7 +13,7 @@ interface Discrepancy {
   createdAt: Date;
 }
 
-interface Resolution {
+export interface Resolution {
   actorId: string;
   reason: string;
   evidenceIds: string[];
