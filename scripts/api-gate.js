@@ -3378,13 +3378,14 @@ check({
     if (!ctx.workerBaseUrl) {
       return verdict(false, `worker app unavailable: ${ctx.workerBootFailure || 'not booted'}`);
     }
-    const paymentId = await ctx.seedPendingPayment({
+    const seeded = await ctx.seedPendingPayment({
       organizationId: ctx.orgA,
       memberId: ctx.memberA,
-      invoiceId: ctx.invoiceA,
+      branchId: ctx.branchA,
     });
+    const paymentId = seeded.paymentId;
     const eventId = `evt_gate_worker_a_${ctx.runId}`;
-    const payload = ctx.webhookPayload(eventId, paymentId);
+    const payload = ctx.webhookPayload(eventId, paymentId, { gateway: seeded.gateway });
     const r = await call(
       { ...ctx, baseUrl: ctx.workerBaseUrl },
       {
@@ -3429,11 +3430,12 @@ check({
     if (!ctx.workerBaseUrl) {
       return verdict(false, `worker app unavailable: ${ctx.workerBootFailure || 'not booted'}`);
     }
-    const paymentId = await ctx.seedPendingPayment({
+    const seeded = await ctx.seedPendingPayment({
       organizationId: ctx.orgA,
       memberId: ctx.memberA,
-      invoiceId: ctx.invoiceA,
+      branchId: ctx.branchA,
     });
+    const paymentId = seeded.paymentId;
     const eventId = `evt_gate_worker_b_${ctx.runId}`;
     const payload = ctx.webhookPayload(eventId, paymentId, { type: 'customer.created' });
     const r = await call(
@@ -5043,16 +5045,24 @@ async function runGuarded(opts) {
     },
     webhookPayload: (eventId, paymentId, options = {}) => {
       const type = options.type || 'payment_intent.succeeded';
+      const gateway = options.gateway;
       // The default path stays byte-identical: wh-03 uses it unchanged.
       const object = type.startsWith('payment_intent.')
         ? {
-            id: `pi_${runId}`,
+            id: gateway ? gateway.objectId : `pi_${runId}`,
             object: 'payment_intent',
             status: 'succeeded',
-            metadata: { paymentId },
+            ...(gateway ? { amount: gateway.amount, amount_received: gateway.amount, currency: gateway.currency } : {}),
+            metadata: gateway ? { organizationId: gateway.organizationId, paymentId } : { paymentId },
           }
         : { id: `obj_gate_${runId}`, object: type.split('.')[0], metadata: { paymentId } };
-      return JSON.stringify({ id: eventId, object: 'event', type, data: { object } });
+      return JSON.stringify({
+        id: eventId,
+        object: 'event',
+        type,
+        ...(gateway ? { account: gateway.accountId, livemode: gateway.livemode } : {}),
+        data: { object },
+      });
     },
     queryScratch: async (sql, params) => {
       const result = await scratchClient.query(sql, params);
@@ -5125,22 +5135,118 @@ async function runGuarded(opts) {
       }
     },
     /**
-     * Create a PENDING payment directly. No route produces one: the manual
-     * recording path writes `succeeded` immediately, and the gateway path only
-     * drives rows that are already pending. The worker checks need a payment the
-     * gateway outcome can actually move, so this is the gate's direct-insert
-     * fixture (same shape as the membership grant above).
+     * Fixture for the webhook-worker checks: a fresh sent invoice plus a pending
+     * payment in the approved P3 participating-provider population (one matching
+     * provider operation binding, a dispatch attempt and a nonterminal response
+     * observation). A direct-insert payment without provider evidence is P4
+     * missing_evidence and is intentionally non-settleable under WP-04C1B §Q, so
+     * it cannot represent a payment the gateway webhook is allowed to settle.
+     * The earlier finance fixtures leave invoiceA funded/credited; minting a
+     * fresh invoice preserves wh-06's end-to-end settlement objective.
      */
-    seedPendingPayment: async ({ organizationId, memberId, invoiceId }) => {
-      const id = crypto.randomUUID();
-      await scratchClient.query(
-        `INSERT INTO "FINANCE_PAYMENTS"
-           (id, organization_id, member_id, invoice_id, payment_method, amount, payment_date,
-            status, idempotency_key, retry_count, created_at)
-         VALUES ($1, $2, $3, $4, 'card', '100.00', now(), 'pending', $5, 0, now())`,
-        [id, organizationId, memberId, invoiceId, `gate-worker:${id}`],
+    seedPendingPayment: async ({ organizationId, memberId, branchId }) => {
+      const invoiceResponse = await call(ctx, {
+        method: 'POST',
+        path: '/v1/invoices',
+        token: ctx.tokenA,
+        org: organizationId,
+        body: {
+          member_id: memberId,
+          branch_id: branchId,
+          line_items: [{ description: 'Gate webhook fixture', quantity: 1, unit_price: 100 }],
+        },
+      });
+      const invoiceId = invoiceResponse.body && invoiceResponse.body.invoice && invoiceResponse.body.invoice.id;
+      if (invoiceResponse.status !== 201 || !invoiceId) {
+        throw new Error(`gate fixture invoice creation failed: ${invoiceResponse.status} ${fragment(invoiceResponse)}`);
+      }
+      const invoiceResult = await scratchClient.query(
+        'SELECT currency, total_amount FROM "FINANCE_INVOICES" WHERE id = $1 AND organization_id = $2',
+        [invoiceId, organizationId],
       );
-      return id;
+      const invoice = invoiceResult.rows[0];
+      if (!invoice || invoice.currency !== 'USD') {
+        throw new Error(`gate fixture invoice must be USD, got ${invoice && invoice.currency}`);
+      }
+      const amount = invoice.total_amount;
+      const amountMinor = Math.round(Number(amount) * 100);
+      const currency = invoice.currency.toLowerCase();
+      const id = crypto.randomUUID();
+      const operationId = crypto.randomUUID();
+      const attemptId = crypto.randomUUID();
+      const accountId = `acct_gate_${runId}`;
+      const environment = 'test';
+      const providerKey = `gate-worker:${id}`;
+      const objectId = `pi_gate_${runId}_${crypto.randomBytes(4).toString('hex')}`;
+      const requestIdentity = {
+        accountId,
+        environment,
+        apiVersion: '2025-08-27.basil',
+        operation: 'payment_intents.create',
+        amount: amountMinor,
+        currency,
+        customer: `cus_gate_${runId}`,
+        paymentMethod: `pm_gate_${runId}`,
+        confirm: true,
+        offSession: true,
+        paymentId: id,
+        organizationId,
+      };
+      const equivalenceSha256 = crypto.createHash('sha256')
+        .update(JSON.stringify(requestIdentity, Object.keys(requestIdentity).sort()))
+        .digest('hex');
+      const responseEvidence = {
+        objectId,
+        status: 'processing',
+        source: 'response',
+        organizationId,
+        paymentId: id,
+        accountId,
+        environment,
+        amount: amountMinor,
+        currency,
+      };
+      const responseSha256 = crypto.createHash('sha256').update(JSON.stringify(responseEvidence)).digest('hex');
+      await scratchClient.query('BEGIN');
+      try {
+        await scratchClient.query(
+          `INSERT INTO "FINANCE_PAYMENTS"
+             (id, organization_id, member_id, invoice_id, payment_method, amount, payment_date,
+              status, idempotency_key, retry_count, created_at)
+           VALUES ($1, $2, $3, $4, 'card', $5, now(), 'pending', $6, 0, now())`,
+          [id, organizationId, memberId, invoiceId, amount, providerKey],
+        );
+        await scratchClient.query(
+          `INSERT INTO "FINANCE_PAYMENT_PROVIDER_OPERATIONS"
+             (id, organization_id, payment_id, provider_account_id, provider_environment, provider_key,
+              request_identity, equivalence_sha256, state, ownership_generation)
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, 'observed_nonterminal', 1)`,
+          [operationId, organizationId, id, accountId, environment, providerKey,
+            JSON.stringify(requestIdentity), equivalenceSha256],
+        );
+        await scratchClient.query(
+          `INSERT INTO "FINANCE_PAYMENT_DISPATCH_ATTEMPTS"
+             (id, organization_id, provider_operation_id, ownership_generation)
+           VALUES ($1, $2, $3, 1)`,
+          [attemptId, organizationId, operationId],
+        );
+        await scratchClient.query(
+          `INSERT INTO "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS"
+             (id, organization_id, provider_operation_id, attempt_id, observation_kind, outcome_class,
+              transmission_no, provider_request_id, content_sha256, evidence_conflict, evidence)
+           VALUES ($1, $2, $3, $4, 'response', 'nonterminal', NULL, NULL, $5, false, $6::jsonb)`,
+          [crypto.randomUUID(), organizationId, operationId, attemptId, responseSha256,
+            JSON.stringify(responseEvidence)],
+        );
+        await scratchClient.query('COMMIT');
+      } catch (error) {
+        await scratchClient.query('ROLLBACK');
+        throw error;
+      }
+      return {
+        paymentId: id,
+        gateway: { organizationId, accountId, livemode: false, objectId, amount: amountMinor, currency },
+      };
     },
   };
   await scratchClient.connect();
