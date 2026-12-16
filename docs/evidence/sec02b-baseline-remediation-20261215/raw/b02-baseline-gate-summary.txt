@@ -1,0 +1,7 @@
+inventory_lines=147
+inventory_sha256=aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255
+gate_exit=1
+FAIL  wh-06     the webhook worker drives a signed payment_intent.succeeded end to end event row status=processed attempts=1 error=ambiguous; payment status=pending
+TOTAL      pass 21  fail 1  skip 0
+FAILURES
+RESULT: FAIL (1 failed)
