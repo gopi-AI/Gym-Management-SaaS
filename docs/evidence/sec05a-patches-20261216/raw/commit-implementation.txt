@@ -1,0 +1,2 @@
+[fix/sec05a-patches-ef3bcd10 b5156402] fix(security): patch cross-spawn to 7.1.1
+ 2 files changed, 5 insertions(+), 5 deletions(-)

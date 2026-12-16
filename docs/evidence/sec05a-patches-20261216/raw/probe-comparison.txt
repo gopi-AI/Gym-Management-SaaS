@@ -1,0 +1,6 @@
+baseline_version=7.1.0 candidate_version=7.1.1
+probe_results_identical=true
+platform=linux
+windows_batch_path_exercised=false
+typeorm_cli_version={"status":0,"stdout":"0.3.31","stderr":""}
+result=PASS

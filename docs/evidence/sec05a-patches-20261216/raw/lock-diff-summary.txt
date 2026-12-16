@@ -1,0 +1,9 @@
+added=[]
+removed=[]
+version_changed=["node_modules/cross-spawn: 7.1.0 -> 7.1.1"]
+metadata_only=[]
+root_name_baseline="gym-saas-sec05-patches-2e9c9164"
+root_name_candidate="gym-saas-sec05a-patches-ef3bcd10"
+lockfileVersion=3
+target_versions=cross-spawn@7.1.1
+cross-spawn_lock_entries=["node_modules/cross-spawn@7.1.1"]
