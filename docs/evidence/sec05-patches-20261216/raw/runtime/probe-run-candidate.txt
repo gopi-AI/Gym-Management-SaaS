@@ -1,0 +1,2 @@
+command=APP_ROOT=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164 node docs/evidence/sec05-patches-20261216/raw/verify-dependency-usage.js
+EXIT=0

@@ -1,0 +1,13 @@
+added=[]
+removed=[]
+version_changed=["node_modules/cross-spawn: 7.0.6 -> 7.1.0","node_modules/handlebars: 4.7.9 -> 4.7.10","node_modules/source-map-js: 1.2.1 -> 1.2.2","node_modules/ws: 8.22.0 -> 8.23.0","node_modules/zod: 4.6.5 -> 4.6.6"]
+metadata_only=[]
+root_name_baseline="gym-saas-sec04-multer-feeb80a1"
+root_name_candidate="gym-saas-sec05-patches-2e9c9164"
+lockfileVersion=3
+target_versions=handlebars@4.7.10,cross-spawn@7.1.0,source-map-js@1.2.2,ws@8.23.0,zod@4.6.6
+handlebars_lock_entries=["node_modules/handlebars@4.7.10"]
+cross-spawn_lock_entries=["node_modules/cross-spawn@7.1.0"]
+source-map-js_lock_entries=["node_modules/source-map-js@1.2.2"]
+ws_lock_entries=["node_modules/ws@8.23.0"]
+zod_lock_entries=["node_modules/zod@4.6.6"]

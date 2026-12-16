@@ -1,0 +1,26 @@
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+RangeError: Max payload size exceeded
+    at Receiver.haveLength (/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f/node_modules/ws/lib/receiver.js:442:28)
+    at Receiver.getPayloadLength16 (/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f/node_modules/ws/lib/receiver.js:393:10)
+    at Receiver.startLoop (/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f/node_modules/ws/lib/receiver.js:181:16)
+    at Receiver._write (/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f/node_modules/ws/lib/receiver.js:117:10)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at Socket.socketOnData (/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f/node_modules/ws/lib/websocket.js:1388:35)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:567:12)
+Emitted 'error' event on WebSocket instance at:
+    at Receiver.receiverOnError (/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f/node_modules/ws/lib/websocket.js:1232:15)
+    at Receiver.emit (node:events:514:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'WS_ERR_UNSUPPORTED_MESSAGE_LENGTH',
+  Symbol(status-code): 1009
+}
+
+Node.js v24.20.0

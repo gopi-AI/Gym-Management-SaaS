@@ -1,0 +1,8 @@
+baseline_versions={"handlebars":"4.7.9","cross-spawn":"7.0.6","source-map-js":"1.2.1","ws":"8.22.0","zod":"4.6.5"}
+candidate_versions={"handlebars":"4.7.10","cross-spawn":"7.1.0","source-map-js":"1.2.2","ws":"8.23.0","zod":"4.6.6"}
+ts_jest_config_init_sha256=1de4e4f9ae83453b542a9b2ac54663bc783f3bc66283b44981cbb3f376e5f829
+postcss_css_sha256=51c7c4ecc77d3bcf3816af59c400b6a1719d478f9fb6dab4a656cf963f136427
+source_map_offset_guard={"oversized_section_offset":{"threw":true,"message":"Section offset line must not exceed 10000000."},"negative_section_offset":{"threw":true,"message":"Section offset line and column must be non-negative integers."}}
+ws_events={"primary":{"messages":[{"text":"hello"},{"binary":[1,2,3]}],"server_messages":[{"text":"hello"},{"binary":[1,2,3]}],"ping_payload":"ping-1","pong_payload":"ping-1","client_close":{"code":1000,"reason":"bye"},"server_close":{"code":1000,"reason":"bye"}},"max_payload":{"close_code":1009,"server_error":"WS_ERR_UNSUPPORTED_MESSAGE_LENGTH"}}
+zod_element_transform_calls={"baseline":{"array":3,"set":3,"map":3},"candidate":{"array":0,"set":0,"map":0}}
+result=PASS

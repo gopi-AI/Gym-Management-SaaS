@@ -1,0 +1,15 @@
+root-typecheck: EXIT=0
+root-lint: EXIT=0
+web-typecheck: EXIT=0
+web-lint: EXIT=0
+--- tails ---
+
+EXIT=0
+
+EXIT=0
+
+EXIT=0
+
+✖ 20 problems (0 errors, 20 warnings)
+
+EXIT=0
