@@ -106,6 +106,8 @@ Confirm the hosting architecture, libc and deployed standalone start command. Re
 
 **SEC-02B** is a separately authorized migration to a supported Next.js release. Complete it before release authorization or the end of the Next 15 maintenance window on **31 January 2027**, whichever comes first. At kickoff, recheck release support, lock and peer compatibility, cache and request changes, native tracing, the 115-check gate and actual hosting artifact. [Next support policy](https://nextjs.org/support-policy)
 
+**Post-closure status (16 December 2026):** SEC-02B is **CLOSED — BOUNDED LOCAL SCOPE** on owner acceptance of independent PASS at `89ef93d234e93da86edbbddb8da0c8d2fb49d18c` (Next 16.5.2 / React 19.3.1), with evidence at [SEC-02B evidence](../sec02b-20261216/README.md). This dated report retains its measured historical state; F-46 remains OPEN, R35 PARTIAL, dependency-security release FAIL, and browser failures/skips and platform/artifact/custody/restoration obligations carry forward without waiver. Pilot and production remain **NO-GO**.
+
 ## P. Next bounded work
 
 Recommend **P0-03 migration replay and schema discipline** next under separate authorization. The candidate removed the identified critical web dependency exposure on the verified Linux runtime. The residual Windows-specific finding is a release blocker if Windows is selected. Platform, browser and dependency release gates stay open, and other SEC packages remain queued.

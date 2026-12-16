@@ -1,6 +1,6 @@
 # SEC-02B bounded implementation and verification — 16 December 2026
 
-**Status: IMPLEMENTATION AND PRIMARY VERIFICATION COMPLETE; INDEPENDENT REVIEW PENDING; SEC-02B REMAINS OPEN.**
+**Status: CLOSED — BOUNDED LOCAL SCOPE (16 December 2026).** Independent non-authoring review PASS recorded at `89ef93d234e93da86edbbddb8da0c8d2fb49d18c` and accepted by formal owner closure; closure is recorded in [EXECUTION-STATE.md](../../EXECUTION-STATE.md) and [EXECUTION-PLAN.md](../../EXECUTION-PLAN.md).
 Local bounded work only. No remote push, main merge, production access or deployment occurred. Release gate remains withheld; pilot and production remain NO-GO.
 
 ## 1. Authorization, baseline and worktree
@@ -24,8 +24,11 @@ Local bounded work only. No remote push, main merge, production access or deploy
 | `0e6824e27d7413012559c21d0d44fe63c4505bca` | B-01: export `Discrepancy` and `Resolution` interfaces in `src/finance/services/settlement-discrepancies.service.ts`. |
 | `9195e88700053b4f678a876c4334e86fdefc40a4` | B-02: fixture-only `scripts/api-gate.js` change for `wh-06`/`wh-07`; 147 IDs/order/inventory assertions and security coverage preserved; demonstrations include provider-operation evidence rather than masking runtime defects. |
 | `5b1aa63fecd00b11979238578a66719b962b9450` | Web target upgrade on the four approved web/lock paths: Next 16.5.2, React/React-DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0, eslint-config-next 16.5.2, sharp 0.35.6 unchanged. |
+| `18e855ad8b130d4c042660b3ba1e9d83e9e587c0` | Baseline remediation evidence and sealed B-01/B-02 inputs. |
+| `40cdc337b0143da655753f286b632f8d97d85dcc` | Combined candidate verification evidence and sealed `reviewed-inputs.sha256` manifest. |
+| `89ef93d234e93da86edbbddb8da0c8d2fb49d18c` | Independent review PASS record (accepted at closure). |
 
-Evidence commits follow after verification; this README and `independent-review.md` are review outputs excluded from the sealed input manifest.
+This README and `independent-review.md` are review outputs excluded from the sealed input manifest; the manifest covers 130 sealed inputs and was verified 130/130 OK at closure.
 
 ## 4. Dependency target and provenance
 
@@ -67,4 +70,13 @@ F-46 remains OPEN, R35 remains PARTIAL, and dependency-security release remains 
 - Hosting architecture, OS/libc, deployed start command, release artifact digest, native/OS provenance, inventory scans and SBOM remain UNVERIFIED. Release gate stays withheld; local Linux verification is not a release claim.
 - Preservation off-device copy, owner credential custody and independent restoration verification remain PENDING; recoverability acceptance is not claimed.
 - Browser suite retains six historical failures and three explicit fault-injection skips requiring owner disposition; no test/assertion was weakened or skipped.
-- No remote push, main merge, live provider access, production access or deployment occurred. SEC-02B remains OPEN until independently accepted and formally closed.
+- No remote push, main merge, live provider access, production access or deployment occurred. SEC-02B is **CLOSED — BOUNDED LOCAL SCOPE** by formal owner closure on 16 December 2026; campaign integration is not performed and requires owner authorization.
+
+## 8. Formal owner closure (16 December 2026)
+
+- **Verdict:** CLOSED — BOUNDED LOCAL SCOPE. Owner accepted the independent PASS recorded at `89ef93d234e93da86edbbddb8da0c8d2fb49d18c` (review at sealed candidate `40cdc337b0143da655753f286b632f8d97d85dcc`).
+- **Campaign continuity and kickoff criteria:** candidate branch `fix/sec02b-baseline-blockers-47dbd88f` is a clean linear descendant of `integration/continuation-20261201` at `47dbd88f04fa1446965c778c4783af5678f60430`; accepted campaign commits `13c2e1cc` and `3dc5a387` are ancestors. Owner authorization D1–D8 and the mandatory kickoff criteria are satisfied on the sealed evidence; five protected worktrees, the original WP-04C3 worktree and all 68 migration hashes are preserved.
+- **Full backend suite disposition:** the full backend hermetic Jest suite was not executed under SEC-02B; `scripts/api-gate.spec.ts` 15/15 was the only hermetic backend spec run. This is an unexecuted verification limit, not a waiver: the kickoff backend regression criterion is affected suites, B-01 is a type-only interface export and B-02 is gate fixture code. The full suite remains required for ordinary CI/PR/merge verification before integration beyond bounded local closure.
+- **Integration requirements:** the candidate includes six accepted implementation/evidence commits after `integration/continuation-20261201` plus this closure documentation commit and is fast-forward eligible; no local integration, remote push, main merge or deployment was performed. Any integration remains owner-authorized.
+- **Outstanding obligations carried forward without waiver:** six historical browser failures and three explicit fault-injection skips; incomplete browser/regression gates; F-46 OPEN; R35 PARTIAL; dependency-security release FAIL with remaining criticals (`cross-spawn` Windows path, dev `handlebars`) and other findings; hosting/platform/OS/libc/start-command/artifact-digest/provenance/scans/SBOM UNVERIFIED; preservation off-device storage, owner credential custody and independent restoration PENDING. Pilot and production remain **NO-GO**.
+- **Next eligible engineering package:** WP-10-proposed **SEC-03 bcrypt native-installation isolation** (`bcrypt 5.1.1 → 6.0.0`, removing the `@mapbox/node-pre-gyp`/`tar` path; fallback requires separate owner approval), distinct from the completed SEC-03/SEC-03A authentication-lifecycle series; requires separate owner authorization. [Closure register entry](../../EXECUTION-STATE.md)
