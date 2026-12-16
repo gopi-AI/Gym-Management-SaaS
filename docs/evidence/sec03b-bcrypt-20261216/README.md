@@ -1,6 +1,6 @@
 # SEC-03B bcrypt native-installation isolation — 16 December 2026
 
-**Status: IMPLEMENTATION AND PRIMARY VERIFICATION COMPLETE; INDEPENDENT REVIEW PENDING; SEC-03B NOT YET CLOSED.**
+**Status: INDEPENDENT REVIEW PASS (16 December 2026); BOUNDED LOCAL CLOSURE PENDING.**
 Bounded local work against campaign baseline `a6d8e39fd241584bf73b1f336592c920e39d0696`. No schema/migration changes, unrelated authentication refactoring, remote push, main merge, production access or deployment occurred. F-46 remains OPEN, R35 remains PARTIAL, dependency-security release remains FAIL, and pilot/production remain NO-GO.
 
 ## 1. Authorization, assignment and baseline
