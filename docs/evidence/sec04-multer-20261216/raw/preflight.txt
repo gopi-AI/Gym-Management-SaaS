@@ -1,0 +1,15 @@
+package_id=SEC-04
+work_package=WP-10 member upload parser
+owner_authorization_date=2026-12-16
+baseline=feeb80a1f6a8dafd202cfbc06779edd54e20e71e
+baseline_tree=89a0959534fc7e238b66ff279c88b038c2ace88a
+worktree=/home/cyberbeast/Projects/gym-saas-sec04-multer-feeb80a1
+branch=fix/sec04-multer-feeb80a1
+worktree_status_lines_excluding_own_evidence=0
+integration_head=feeb80a1f6a8dafd202cfbc06779edd54e20e71e
+integration_status_lines=0
+clean_baseline=verified
+migration_count=68
+migration_digest=a159e1da40a0ea8807d041b3d885f2f3d8037d6c22507aeae3ce77de42c8cf0e
+migration_list_matches_sec03b=yes
+migration_check_exit=0

@@ -1,0 +1,63 @@
+{
+  "app_root": "/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f",
+  "node": "v24.20.0",
+  "tests": [
+    {
+      "name": "seed_fixtures",
+      "ok": true,
+      "evidence": "orgA=8b90be2d-baf0-45d7-99dc-449ddaaa4f2b memberA=f562699b-52f4-4431-ad0b-f6c078affb2d orgB=6d6bbe1e-fb73-42ad-821c-064981d20b3e memberB=b3e544fa-03f4-4f1e-9ba0-7ffd5998e873"
+    },
+    {
+      "name": "valid_upload",
+      "ok": true,
+      "evidence": "status=201 file_exists=true rows=0->1"
+    },
+    {
+      "name": "malformed_missing_boundary",
+      "ok": true,
+      "evidence": "status=400 unchanged=true"
+    },
+    {
+      "name": "truncated_multipart",
+      "ok": true,
+      "evidence": "status=400 message=Multipart: Unexpected end of form unchanged=true"
+    },
+    {
+      "name": "aborted_upload",
+      "ok": false,
+      "evidence": "client_error=none health=200 unchanged=true"
+    },
+    {
+      "name": "oversized_field_value",
+      "ok": true,
+      "evidence": "status=400 message=Field value too long unchanged=true"
+    },
+    {
+      "name": "oversized_file_bounded_2mib",
+      "ok": true,
+      "evidence": "status=201 size=2097152 rows=1->2"
+    },
+    {
+      "name": "excessive_parts_and_unexpected_fields",
+      "ok": false,
+      "evidence": "status=400 org=undefined file_name=undefined size=undefined rows=2->2"
+    },
+    {
+      "name": "unexpected_and_duplicate_file_parts",
+      "ok": true,
+      "evidence": "unexpected_status=400 duplicate_status=400 unchanged=true"
+    },
+    {
+      "name": "unauthorized_and_cross_tenant",
+      "ok": true,
+      "evidence": "unauth=401 foreignB=404 foreignA=404 mismatch=403 unchanged=true"
+    },
+    {
+      "name": "service_recovery_after_rejections",
+      "ok": true,
+      "evidence": "health=200 recovery=201 existing_document_present=true"
+    }
+  ],
+  "passed": 9,
+  "failed": 2
+}
