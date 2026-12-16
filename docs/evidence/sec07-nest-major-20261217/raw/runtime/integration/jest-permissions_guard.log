@@ -1,0 +1,32 @@
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/apps/web/package.json
+    * <rootDir>/apps/web/.next/standalone/apps/web/package.json
+
+PASS src/shared/auth/permissions.guard.integration.spec.ts (16.913 s)
+  PermissionsGuard over persisted authorization (real Postgres)
+    tenant-scoped route resolution
+      ✓ authorizes a member holding the required organization permission (104 ms)
+      ✓ authorizes against the route :orgId, not another organization the user belongs to (54 ms)
+      ✓ rejects a mismatched X-Organization-Id header (34 ms)
+      ✓ refuses a non-member with the tenant-access message (16 ms)
+      ✓ refuses an inactive membership with the tenant-access message (32 ms)
+      ✓ returns the permission-denial message for a member lacking the permission (43 ms)
+      ✓ refuses a member of a deactivated organization with the permission-denial message (28 ms)
+    no global fallback on tenant routes
+      ✓ refuses when only a global role grants the permission (44 ms)
+    AND semantics
+      ✓ requires every declared permission and names the first one missing (85 ms)
+    tenant routes without a route organization segment
+      ✓ requires organization context when neither the path nor the header supplies it (27 ms)
+      ✓ authorizes against the X-Organization-Id header (28 ms)
+    system-wide routes
+      ✓ authorizes through the global path with no tenant organization context (25 ms)
+      ✓ denies without the global permission even when a stale organization header is present (10 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        17.614 s
+Ran all test suites matching /src\/shared\/auth\/permissions.guard.integration.spec.ts/i.
+Test results written to: docs/evidence/sec07-nest-major-20261217/raw/runtime/integration/jest-permissions_guard.json

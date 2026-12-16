@@ -1,0 +1,81 @@
+integration_pg_port=32788 redis_port=32789
+redis_db15_dbsize_before=0
+permissions_guard migrations_count=68
+permissions_guard exit=0
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        17.614 s
+identity_authorization migrations_count=68
+identity_authorization exit=0
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        10.739 s
+mfa_enable_reauth migrations_count=68
+mfa_enable_reauth exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        9.758 s
+branches_service migrations_count=68
+branches_service exit=0
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        10.971 s
+branch_settings migrations_count=68
+branch_settings exit=0
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        10.275 s
+outbox_lease migrations_count=68
+outbox_lease exit=1
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 total
+Snapshots:   0 total
+Time:        9.288 s
+webhook_event_lease migrations_count=68
+webhook_event_lease exit=1
+Test Suites: 1 failed, 1 total
+Tests:       21 failed, 21 total
+Snapshots:   0 total
+Time:        11.185 s
+payment_identity migrations_count=68
+payment_identity exit=0
+Test Suites: 1 passed, 1 total
+Tests:       23 passed, 23 total
+Snapshots:   0 total
+Time:        13.03 s
+manual_settlement migrations_count=68
+manual_settlement exit=1
+Test Suites: 1 failed, 1 total
+Tests:       30 failed, 30 total
+Snapshots:   0 total
+Time:        10.757 s
+members_service migrations_count=68
+members_service exit=0
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        11.15 s
+member_resources migrations_count=68
+member_resources exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        10.736 s
+def15_cache_hang exit=0
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        15.139 s, estimated 23 s
+throttler_storage exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        9.97 s
+case_failures=3
+redis_db15_dbsize_after=0
+integration_script_exit=1

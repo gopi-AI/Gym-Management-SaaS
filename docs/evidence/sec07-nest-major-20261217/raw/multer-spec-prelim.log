@@ -1,0 +1,94 @@
+[31m[Nest] 139474  - [39m12/17/2026, 12:28:16 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mError: internal failure
+    at ProbeErrorsController.internal [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39msrc/members/controllers/multer-upload-error.filter.spec.ts:33:11[90m)[39m
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:55:37
+    at InterceptorsConsumer.intercept [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4m@nestjs/core[24m/interceptors/interceptors-consumer.js:13:20[90m)[39m
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:91:64
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4m@nestjs/core[24m/router/router-proxy.js:9:23
+    at Layer.handleRequest [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/lib/layer.js:169:33[90m)[39m
+    at next [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/lib/route.js:163:13[90m)[39m
+    at Route.dispatch [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/lib/route.js:123:3[90m)[39m
+    at handle [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:449:11[90m)[39m
+    at Layer.handleRequest [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/lib/layer.js:169:33[90m)[39m
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:309:15
+    at processParams [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:619:12[90m)[39m
+    at next [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:305:5[90m)[39m
+    at read [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mbody-parser[24m/lib/read.js:59:5[90m)[39m
+    at urlencodedParser [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mbody-parser[24m/lib/types/urlencoded.js:51:5[90m)[39m
+    at Layer.handleRequest [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/lib/layer.js:169:33[90m)[39m
+    at trimPrefix [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:356:13[90m)[39m
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:311:9
+    at processParams [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:619:12[90m)[39m
+    at next [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:305:5[90m)[39m
+    at read [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mbody-parser[24m/lib/read.js:59:5[90m)[39m
+    at jsonParser [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mbody-parser[24m/lib/types/json.js:60:5[90m)[39m
+    at Layer.handleRequest [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/lib/layer.js:169:33[90m)[39m
+    at trimPrefix [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:356:13[90m)[39m
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:311:9
+    at processParams [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:619:12[90m)[39m
+    at next [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:305:5[90m)[39m
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4m@nestjs/platform-express[24m/adapters/express-adapter.js:37:17
+    at Layer.handleRequest [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/lib/layer.js:169:33[90m)[39m
+    at trimPrefix [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:356:13[90m)[39m
+    at [90m/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:311:9
+    at processParams [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:619:12[90m)[39m
+    at next [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:305:5[90m)[39m
+    at router.handle [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mrouter[24m/index.js:187:3[90m)[39m
+    at app.handle [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mexpress[24m/lib/application.js:177:15[90m)[39m
+    at Server.app [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39mnode_modules/[4mexpress[24m/lib/express.js:38:9[90m)[39m
+[90m    at Server.emit (node:events:514:28)[39m
+[90m    at parserOnIncoming (node:_http_server:1293:12)[39m
+[90m    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)[39m
+[31m[Nest] 139474  - [39m12/17/2026, 12:28:16 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mMulterError {
+  name: [32m'MulterError'[39m,
+  message: [32m'Field name array index too large'[39m,
+  code: [32m'LIMIT_FIELD_ARRAY_INDEX'[39m
+}
+[31m[Nest] 139474  - [39m12/17/2026, 12:28:16 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mError: storage unavailable
+    at Object.<anonymous> [90m(/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/[39msrc/members/controllers/multer-upload-error.filter.spec.ts:243:34[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+PASS src/members/controllers/multer-upload-error.filter.spec.ts (16.766 s)
+  SEC-04 upload parser error compatibility
+    ✓ accepts a valid upload and passes the parsed file to the service once (145 ms)
+    ✓ maps an unexpected file field to the established 400 envelope without persisting (37 ms)
+    ✓ maps duplicate file parts to the established 400 envelope without persisting (30 ms)
+    ✓ preserves the recognized field-size parser mapping and service safety (40 ms)
+    ✓ maps recognized LIMIT_PART_COUNT by stable code (13 ms)
+    ✓ maps recognized LIMIT_FILE_COUNT by stable code (11 ms)
+    ✓ maps recognized LIMIT_FIELD_KEY by stable code (12 ms)
+    ✓ maps recognized LIMIT_FIELD_VALUE by stable code (10 ms)
+    ✓ maps recognized LIMIT_FIELD_COUNT by stable code (9 ms)
+    ✓ maps recognized LIMIT_UNEXPECTED_FILE by stable code (9 ms)
+    ✓ maps recognized MISSING_FIELD_NAME by stable code (7 ms)
+    ✓ maps recognized LIMIT_FILE_SIZE by stable code (9 ms)
+    ✓ does not broadly convert unknown Multer code LIMIT_FIELD_NESTING (7 ms)
+    ✓ does not broadly convert unknown Multer code LIMIT_FIELD_ARRAY_INDEX (8 ms)
+    ✓ does not broadly convert unknown Multer code STREAM_DESTROYED (7 ms)
+    ✓ does not broadly convert unknown Multer code INVALID_FIELD_NAME (7 ms)
+    ✓ does not broadly convert unknown Multer code UNKNOWN_FUTURE_CODE (7 ms)
+    ✓ re-translates Nest 11 adapter message Too many parts to Too many parts (9 ms)
+    ✓ re-translates Nest 11 adapter message Too many parts - file to Too many parts (7 ms)
+    ✓ re-translates Nest 11 adapter message Too many files to Too many files (7 ms)
+    ✓ re-translates Nest 11 adapter message Field name too long to Field name too long (8 ms)
+    ✓ re-translates Nest 11 adapter message Field value too long to Field value too long (9 ms)
+    ✓ re-translates Nest 11 adapter message Field value too long - padding to Field value too long (8 ms)
+    ✓ re-translates Nest 11 adapter message Too many fields to Too many fields (8 ms)
+    ✓ re-translates Nest 11 adapter message Unexpected file field to Unexpected field (8 ms)
+    ✓ re-translates Nest 11 adapter message Unexpected file field - other to Unexpected field (8 ms)
+    ✓ re-translates Nest 11 adapter message Field name missing to Field name missing (5 ms)
+    ✓ restores unmapped new multer code message Field name nesting too deep to a server error (8 ms)
+    ✓ restores unmapped new multer code message Field name nesting too deep - a to a server error (7 ms)
+    ✓ restores unmapped new multer code message Field name array index too large to a server error (7 ms)
+    ✓ restores unmapped new multer code message Field name array index too large - a to a server error (8 ms)
+    ✓ restores unmapped new multer code message Invalid field name to a server error (7 ms)
+    ✓ restores unmapped new multer code message Invalid field name - a to a server error (7 ms)
+    ✓ leaves non-multer BadRequest messages unchanged (6 ms)
+    ✓ leaves non-Multer internal errors unmapped and returns 500 (50 ms)
+    ✓ leaves unknown MulterError codes as server errors, not 400 (12 ms)
+    ✓ recovers and serves a valid upload after rejected and failed requests (31 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       37 passed, 37 total
+Snapshots:   0 total
+Time:        17.189 s
+Ran all test suites matching /src\/members\/controllers\/multer-upload-error.filter.spec.ts/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

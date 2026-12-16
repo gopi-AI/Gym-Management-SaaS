@@ -1,0 +1,19 @@
+PASS src/tenancy/services/branch-settings.service.integration.spec.ts (9.889 s)
+  BranchSettingsService upsert semantics (real DB)
+    ✓ two sequential PATCH calls to the same branch produce exactly one row (update, not insert) (56 ms)
+    ✓ PATCH to different branches in same org produce separate rows (41 ms)
+    ✓ PATCH to branch in different org produces separate row (34 ms)
+    ✓ explicit null clears override back to inherited value (43 ms)
+    ✓ refuses a branch owned by another organization in both directions (48 ms)
+    ✓ refuses an inactive or unknown branch instead of answering from the org defaults (18 ms)
+  ValidationPipe integration for UpdateBranchSettingsDto (Fix 1)
+    ✓ preserves decorated DTO properties through ValidationPipe with whitelist: true (64 ms)
+    ✓ allows explicit null to clear an override (2 ms)
+    ✓ strips unknown properties (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        10.275 s
+Ran all test suites matching /src\/tenancy\/services\/branch-settings.service.integration.spec.ts/i.
+Test results written to: docs/evidence/sec07-nest-major-20261217/raw/runtime/integration/jest-branch_settings.json

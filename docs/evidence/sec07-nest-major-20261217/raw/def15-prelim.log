@@ -1,0 +1,19 @@
+[31m[Nest] 135203  - [39m12/17/2026, 12:23:14 AM [31m  ERROR[39m [38;5;3m[JwtAuthGuard] [39m[31mBlacklist check failed (failing closed)[39m
+PASS src/shared/auth/def-15-cache-hang.integration.spec.ts (22.53 s)
+  DEF-15: request-path cache calls are bounded (real Redis)
+    ✓ the auth guard answers 503 for the blackholed read instead of hanging (512 ms)
+    ✓ the unbounded raw call does NOT settle, while its bounded counterpart does (802 ms)
+    ✓ helper against a blackholed socket, blacklist-read shape (GET), settles (502 ms)
+    ✓ helper against a blackholed socket, blacklist-write shape (SET), settles (502 ms)
+    ✓ helper against a blackholed socket, MFA-claim shape (SET NX), settles (503 ms)
+    ✓ helper against a blackholed socket, rate-limit shape (INCR), settles (503 ms)
+    ✓ helper against a blackholed socket, budget-read shape (GET), settles (503 ms)
+    ✓ helper against a blackholed socket, budget-hydration shape (SET NX EX), settles (503 ms)
+    ✓ helper against a blackholed socket, usage-counter shape (INCRBY), settles (503 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        23.132 s
+Ran all test suites matching /src\/shared\/auth\/def-15-cache-hang.integration.spec.ts/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

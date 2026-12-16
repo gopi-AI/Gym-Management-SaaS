@@ -1,0 +1,20 @@
+branch_settings tests=9/9 failed=0 skipped=0 status=PASS
+branches_service tests=3/3 failed=0 skipped=0 status=PASS
+def15_cache_hang tests=9/9 failed=0 skipped=0 status=PASS
+identity_authorization tests=22/22 failed=0 skipped=0 status=PASS
+manual_settlement tests=0/30 failed=30 skipped=0 status=FAIL
+member_resources tests=7/7 failed=0 skipped=0 status=PASS
+members_service tests=30/30 failed=0 skipped=0 status=PASS
+mfa_enable_reauth tests=7/7 failed=0 skipped=0 status=PASS
+outbox_lease tests=0/4 failed=4 skipped=0 status=FAIL
+payment_identity tests=23/23 failed=0 skipped=0 status=PASS
+permissions_guard tests=13/13 failed=0 skipped=0 status=PASS
+throttler_storage tests=7/7 failed=0 skipped=0 status=PASS
+webhook_event_lease tests=0/21 failed=21 skipped=0 status=FAIL
+integration_original_pass_cases=10 pass_tests=130 fail_cases=3 fail_tests=55
+outbox_corrected status=PASS tests=4/4 (initial as-run harness used non-matching DB name; corrected script sets OUTBOX_TEST_DATABASE=gym_test_outbox_sec07n)
+stale_fixture_manual_settlement candidate=30/30 failed baseline=30/30 failed identical_error="Historical fixture requires an owned loopback database with exactly 65 migrations"
+stale_fixture_webhook_event_lease candidate=21/21 failed baseline=21/21 failed identical_error="Historical fixture requires an owned loopback database with exactly 65 migrations"
+runtime_settlement_reconciliation status=PASS tests=12/12 failed=0 skipped=0 migrations=68
+migration_counts=branch_settings=68,branches_service=68,identity_authorization=68,manual_settlement=68,member_resources=68,members_service=68,mfa_enable_reauth=68,outbox_lease=68,payment_identity=68,permissions_guard=68,webhook_event_lease=68
+redis_db15_before_after=0/0

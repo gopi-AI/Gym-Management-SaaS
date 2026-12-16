@@ -1,0 +1,19 @@
+SEC-07 audit comparison (2026-12-17)
+baseline=4987e4fd control worktree; candidate=Nest 11.2.14 migration
+audit-full.json
+  baseline_meta={"info":0,"low":0,"moderate":33,"high":7,"critical":0,"total":40}
+  candidate_meta={"info":0,"low":0,"moderate":26,"high":7,"critical":0,"total":33}
+  added=[] removed=["@nestjs/cache-manager","@nestjs/core","@nestjs/platform-express","@nestjs/schedule","@nestjs/swagger","@nestjs/testing","@nestjs/typeorm"] changed_severity=[]
+  remaining_highs=["@typescript-eslint/eslint-plugin","@typescript-eslint/parser","@typescript-eslint/type-utils","@typescript-eslint/typescript-estree","@typescript-eslint/utils","brace-expansion","minimatch"] critical=0
+audit-production.json
+  baseline_meta={"info":0,"low":0,"moderate":9,"high":1,"critical":0,"total":10}
+  candidate_meta={"info":0,"low":0,"moderate":3,"high":1,"critical":0,"total":4}
+  added=[] removed=["@nestjs/cache-manager","@nestjs/core","@nestjs/platform-express","@nestjs/schedule","@nestjs/swagger","@nestjs/typeorm"] changed_severity=[]
+  remaining_highs=["brace-expansion"] critical=0
+audit-web-production.json
+  baseline_meta={"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+  candidate_meta={"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+  added=[] removed=[] changed_severity=[]
+  remaining_highs=[] critical=0
+target_advisory_ids=["GHSA-36xv-jgw5-4q75","GHSA-2883-xcg3-v3hh","GHSA-52cp-r559-cp3m","GHSA-5p4m-2wfm-xmqj","GHSA-h67p-54hq-rp68","GHSA-mh29-5h37-fv8m","GHSA-27r3-jxmh-p828","GHSA-6pq8-jhm2-2vcw","GHSA-q7qp-rjg7-q26m","GHSA-3pph-fpjx-jg34","GHSA-ghv9-86vm-4v8m","GHSA-w3gc-668g-rf8f"]
+result=PASS

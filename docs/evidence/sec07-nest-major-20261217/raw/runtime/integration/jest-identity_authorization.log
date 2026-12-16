@@ -1,0 +1,38 @@
+PASS src/identity/services/identity-authorization.integration.spec.ts (10.265 s)
+  IdentityService authorization (real Postgres)
+    hasPermission() against persisted global roles
+      ✓ allows when an active role grants an active permission (75 ms)
+      ✓ denies when the only granting role is inactive (28 ms)
+      ✓ denies when the only granting permission is inactive (26 ms)
+      ✓ denies when the role is active but grants no matching permission (22 ms)
+      ✓ denies when the user has no roles at all (7 ms)
+      ✓ denies when the granting role is inactive even though another active role exists (36 ms)
+      ✓ matches resource and action exactly (unrelated coordinates do not authorize) (49 ms)
+    hasOrganizationPermission() organization activity
+      ✓ allows when an active organization has an active membership, role and permission (63 ms)
+      ✓ denies when the organization is deactivated (33 ms)
+      ✓ does not let an active membership, role and permission override a deactivated organization (63 ms)
+      ✓ cannot persist a membership without an organization (relation is guaranteed by the FK) (170 ms)
+    hasOrganizationPermission() membership
+      ✓ denies when the user has no membership in the organization (38 ms)
+      ✓ denies when the membership is inactive (25 ms)
+      ✓ denies when the membership has a null role (15 ms)
+    hasOrganizationPermission() role and permission
+      ✓ denies when the organization role is inactive (20 ms)
+      ✓ denies when the organization role permission is inactive (26 ms)
+      ✓ denies when the organization role does not carry the required permission (23 ms)
+    hasOrganizationPermission() organization isolation
+      ✓ denies organization A when the user only belongs to organization B (35 ms)
+      ✓ never lets organization A's role authorize organization B (37 ms)
+    hasOrganizationPermission() has no global fallback
+      ✓ denies when a global role grants the permission but the organization role does not (30 ms)
+      ✓ allows when the organization role grants the permission and no global role does (25 ms)
+    isUserInOrganization() (the predicate the guard runs before RBAC)
+      ✓ is true for an active membership and false for an inactive or absent one (30 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        10.739 s
+Ran all test suites matching /src\/identity\/services\/identity-authorization.integration.spec.ts/i.
+Test results written to: docs/evidence/sec07-nest-major-20261217/raw/runtime/integration/jest-identity_authorization.json

@@ -1,0 +1,84 @@
+
+> bootstrap:dev
+> ts-node --transpile-only src/scripts/bootstrap-dev.ts
+
+◇ injected env (0) from .env.local,.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+[bootstrap:dev] Connected to 127.0.0.1:32786/sec07n_e2e
+[bootstrap:dev] reused permission organization:read
+[bootstrap:dev] reused permission organization:create
+[bootstrap:dev] reused permission organization:update
+[bootstrap:dev] reused permission branch:read
+[bootstrap:dev] reused permission branch:create
+[bootstrap:dev] reused permission branch:update
+[bootstrap:dev] reused permission tenant-settings:read
+[bootstrap:dev] reused permission tenant-settings:create
+[bootstrap:dev] reused permission tenant-settings:update
+[bootstrap:dev] reused permission membership-plan:read
+[bootstrap:dev] reused permission membership-plan:create
+[bootstrap:dev] reused permission membership-plan:update
+[bootstrap:dev] reused permission membership:read
+[bootstrap:dev] reused permission membership:create
+[bootstrap:dev] reused permission membership:update
+[bootstrap:dev] reused permission membership:pause
+[bootstrap:dev] reused permission membership:resume
+[bootstrap:dev] reused permission membership:freeze
+[bootstrap:dev] reused permission membership:unfreeze
+[bootstrap:dev] reused permission membership:cancel
+[bootstrap:dev] reused permission attendance:read
+[bootstrap:dev] reused permission attendance:check-in
+[bootstrap:dev] reused permission attendance:check-out
+[bootstrap:dev] reused permission finance:read
+[bootstrap:dev] reused permission finance:create
+[bootstrap:dev] reused permission finance:update
+[bootstrap:dev] reused permission finance:record-payment
+[bootstrap:dev] reused permission ai:retention-analysis
+[bootstrap:dev] reused permission ai:plan-performance
+[bootstrap:dev] reused permission ai:usage-read
+[bootstrap:dev] reused permission pt:read
+[bootstrap:dev] reused permission pt:create
+[bootstrap:dev] reused permission pt:update
+[bootstrap:dev] reused permission pt:delete
+[bootstrap:dev] reused permission pt:session-check-in
+[bootstrap:dev] reused permission pt:commission-read
+[bootstrap:dev] reused role owner
+[bootstrap:dev] linked owner -> organization:read
+[bootstrap:dev] linked owner -> organization:create
+[bootstrap:dev] linked owner -> organization:update
+[bootstrap:dev] linked owner -> branch:read
+[bootstrap:dev] linked owner -> branch:create
+[bootstrap:dev] linked owner -> branch:update
+[bootstrap:dev] linked owner -> tenant-settings:read
+[bootstrap:dev] linked owner -> tenant-settings:create
+[bootstrap:dev] linked owner -> tenant-settings:update
+[bootstrap:dev] linked owner -> membership-plan:read
+[bootstrap:dev] linked owner -> membership-plan:create
+[bootstrap:dev] linked owner -> membership-plan:update
+[bootstrap:dev] linked owner -> membership:read
+[bootstrap:dev] linked owner -> membership:create
+[bootstrap:dev] linked owner -> membership:update
+[bootstrap:dev] linked owner -> membership:pause
+[bootstrap:dev] linked owner -> membership:resume
+[bootstrap:dev] linked owner -> membership:freeze
+[bootstrap:dev] linked owner -> membership:unfreeze
+[bootstrap:dev] linked owner -> membership:cancel
+[bootstrap:dev] reused link owner -> attendance:read
+[bootstrap:dev] reused link owner -> attendance:check-in
+[bootstrap:dev] reused link owner -> attendance:check-out
+[bootstrap:dev] reused link owner -> finance:read
+[bootstrap:dev] reused link owner -> finance:create
+[bootstrap:dev] reused link owner -> finance:update
+[bootstrap:dev] reused link owner -> finance:record-payment
+[bootstrap:dev] reused link owner -> ai:retention-analysis
+[bootstrap:dev] reused link owner -> ai:plan-performance
+[bootstrap:dev] reused link owner -> ai:usage-read
+[bootstrap:dev] reused link owner -> pt:read
+[bootstrap:dev] reused link owner -> pt:create
+[bootstrap:dev] reused link owner -> pt:update
+[bootstrap:dev] reused link owner -> pt:delete
+[bootstrap:dev] reused link owner -> pt:session-check-in
+[bootstrap:dev] reused link owner -> pt:commission-read
+[bootstrap:dev] created organization Development Gym
+[bootstrap:dev] using existing user test2@example.com
+[bootstrap:dev] linked user test2@example.com -> role owner
+[bootstrap:dev] created membership test2@example.com -> Development Gym
+[bootstrap:dev] DONE
