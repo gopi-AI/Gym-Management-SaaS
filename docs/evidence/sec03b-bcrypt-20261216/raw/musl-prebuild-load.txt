@@ -1,0 +1,13 @@
+image=gym-management-saas-api:latest
+image_id=sha256:ba7c1a6700a655342c76c52389445ed149f76e7308cf7cb947e70b95174e1adb
+{
+  "version": "6.0.0",
+  "node": "v24.21.0",
+  "platform": "linux",
+  "arch": "x64",
+  "alpine_release": "3.24.2",
+  "compare_ok": true,
+  "rounds": 10,
+  "historical_ok": true
+}
+musl_container_exit=0

@@ -1,0 +1,46 @@
+{
+  "version": "6.0.0",
+  "node": "v24.20.0",
+  "platform": "linux",
+  "arch": "x64",
+  "native_binding_path": "/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f/node_modules/bcrypt/prebuilds/linux-x64/bcrypt.glibc.node",
+  "native_binding_sha256": "d640649833b5f0504096b747ae1a66e0780291edc5c33b541696b2cf2aabb5e3",
+  "native_binding_bytes": 84904,
+  "historical_baseline": {
+    "module": "/home/cyberbeast/Projects/gym-saas-sec02b-remediation-47dbd88f/node_modules/bcrypt",
+    "version": "5.1.1",
+    "node": "v24.20.0",
+    "platform": "linux",
+    "arch": "x64",
+    "historical_password_fixture": "Sec03B-Historical-Passw0rd-2026!",
+    "historical_hash_2b": "$2b$10$hcLgy.rI/e9DiQGTZB.js.Y6LHIcoUFHSqdEk8/89xRCJ2et5pxkK",
+    "historical_rounds": 10,
+    "historical_verify_exact": true,
+    "historical_verify_wrong": false,
+    "legacy_hash_2a": "$2a$10$mHQzERCCIYEEzyeRTWbB8OqpDRaays.a17xnlbbcsy5TI6vwG8Vri",
+    "legacy_verify_2a": true,
+    "legacy_hash_2y": "$2y$10$hcLgy.rI/e9DiQGTZB.js.Y6LHIcoUFHSqdEk8/89xRCJ2et5pxkK",
+    "legacy_verify_2y": false,
+    "boundary_72_bytes": 72,
+    "boundary_hash_2b": "$2b$10$TOCPGCnMSBofjmaak1TvU.6tZACdMvviSZglC25t6nmX28LK71wPy",
+    "boundary_72_verify": true,
+    "boundary_73_verify": true,
+    "empty_verify": false
+  },
+  "historical_bcrypt6_checks": {
+    "exact_2b": true,
+    "wrong_2b": false,
+    "exact_2a": true,
+    "exact_2y": false,
+    "boundary_72": true,
+    "boundary_73": true,
+    "empty": false
+  },
+  "new_hash": "$2b$10$0wMRkCHY4QZYYHUIve7IRudokdpPkD1AObPvPDJ8TYfD203W5ONuS",
+  "new_hash_checks": {
+    "format_2b_cost_10": true,
+    "rounds": 10,
+    "verifies_password": true,
+    "rejects_wrong_password": false
+  }
+}

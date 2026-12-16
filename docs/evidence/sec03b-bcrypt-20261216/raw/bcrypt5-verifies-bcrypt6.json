@@ -1,0 +1,5 @@
+{
+  "baseline_version": "5.1.1",
+  "verifies_bcrypt6_hash": true,
+  "rejects_wrong": false
+}

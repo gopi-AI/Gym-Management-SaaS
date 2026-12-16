@@ -1,0 +1,33 @@
+PASS src/shared/auth/permissions.guard.spec.ts
+PASS src/tenancy/controllers/branch-settings.controller.spec.ts
+PASS src/identity/services/identity.service.spec.ts
+PASS src/tenancy/controllers/organizations-branch.controller.spec.ts
+[31m[Nest] 111933  - [39m12/16/2026, 4:21:46 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+PASS src/identity/services/session-security.spec.ts
+[31m[Nest] 111933  - [39m12/16/2026, 4:21:48 PM [31m  ERROR[39m [38;5;3m[JwtAuthGuard] [39m[31mBlacklist check failed (failing closed)[39m
+[31m[Nest] 111933  - [39m12/16/2026, 4:21:49 PM [31m  ERROR[39m [38;5;3m[JwtAuthGuard] [39m[31mBlacklist check failed (failing closed)[39m
+PASS src/shared/auth/jwt-auth.guard.spec.ts
+PASS scripts/api-gate.spec.ts (5.559 s)
+PASS src/app.boot.spec.ts (12.609 s)
+PASS src/tenancy/controllers/branches.controller.spec.ts
+PASS src/tenancy/controllers/organizations.controller.spec.ts
+PASS src/shared/auth/jwt-secret.spec.ts
+PASS src/shared/auth/auth.module.spec.ts
+PASS src/tenancy/dto/organization-currency.dto.spec.ts
+PASS src/identity/controllers/auth.controller.spec.ts
+PASS src/tenancy/services/tenant-settings.service.spec.ts
+PASS src/tenancy/dto/create-branch.dto.spec.ts
+[31m[Nest] 111933  - [39m12/16/2026, 4:22:24 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 111933  - [39m12/16/2026, 4:22:24 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 111933  - [39m12/16/2026, 4:22:24 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 111933  - [39m12/16/2026, 4:22:25 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 111933  - [39m12/16/2026, 4:22:26 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist write failed (failing closed)[39m
+[31m[Nest] 111933  - [39m12/16/2026, 4:22:26 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mMFA challenge claim failed (failing closed)[39m
+[31m[Nest] 111933  - [39m12/16/2026, 4:22:26 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+PASS src/identity/services/auth.service.spec.ts
+
+Test Suites: 6 skipped, 17 passed, 17 of 23 total
+Tests:       63 skipped, 268 passed, 331 total
+Snapshots:   0 total
+Time:        71.002 s
+Ran all test suites matching /src\/identity|src\/shared\/auth|src\/tenancy|src\/app.boot.spec.ts|scripts\/api-gate.spec.ts/i.

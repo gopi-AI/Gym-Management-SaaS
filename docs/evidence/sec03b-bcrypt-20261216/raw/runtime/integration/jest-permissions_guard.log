@@ -1,0 +1,27 @@
+PASS src/shared/auth/permissions.guard.integration.spec.ts (9.696 s)
+  PermissionsGuard over persisted authorization (real Postgres)
+    tenant-scoped route resolution
+      ✓ authorizes a member holding the required organization permission (100 ms)
+      ✓ authorizes against the route :orgId, not another organization the user belongs to (68 ms)
+      ✓ rejects a mismatched X-Organization-Id header (32 ms)
+      ✓ refuses a non-member with the tenant-access message (11 ms)
+      ✓ refuses an inactive membership with the tenant-access message (26 ms)
+      ✓ returns the permission-denial message for a member lacking the permission (38 ms)
+      ✓ refuses a member of a deactivated organization with the permission-denial message (27 ms)
+    no global fallback on tenant routes
+      ✓ refuses when only a global role grants the permission (45 ms)
+    AND semantics
+      ✓ requires every declared permission and names the first one missing (88 ms)
+    tenant routes without a route organization segment
+      ✓ requires organization context when neither the path nor the header supplies it (22 ms)
+      ✓ authorizes against the X-Organization-Id header (28 ms)
+    system-wide routes
+      ✓ authorizes through the global path with no tenant organization context (23 ms)
+      ✓ denies without the global permission even when a stale organization header is present (8 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        10.123 s
+Ran all test suites matching /src\/shared\/auth\/permissions.guard.integration.spec.ts/i.
+Test results written to: docs/evidence/sec03b-bcrypt-20261216/raw/runtime/integration/jest-permissions_guard.json
