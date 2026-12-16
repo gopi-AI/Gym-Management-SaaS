@@ -1,5 +1,7 @@
 # SEC-06 backend serializer and Swagger remediation — 16 December 2026
 
+**Superseded reading (16 December 2026):** this document records the historical stopped-phase SEC-06 state (the `qs 6.16.1` change verified; Swagger parent change stopped for owner approval). The owner ruled Option A on 16 December 2026; the scoped `js-yaml 4.1.0 → 4.3.2` override continuation, verification and bounded closure are recorded in [the override evidence](../sec06-serializer-override-20261216/README.md). The stopped-phase measurements and status below remain historical (MEASURED, historical) and are not overwritten.
+
 **Status: PARTIAL — STOPPED FOR OWNER APPROVAL (Swagger/js-yaml).** The `qs 6.16.0 → 6.16.1` change is implemented and verified locally on candidate branch `fix/sec06-serializer-60f8f508`; the Swagger parent change is stopped because no supported Nest 10-compatible `@nestjs/swagger` parent resolves `js-yaml 4.1.0 → 4.3.2`. Per the owner authorization, no forced unsupported override or broader framework upgrade was made. SEC-06 is **NOT CLOSED** and **NOT INTEGRATED**; independent non-authoring acceptance has not been requested while the package is stopped. F-46 remains OPEN, R35 remains PARTIAL, dependency-security release remains FAIL, and pilot/production remain NO-GO.
 
 ## 1. Authorization, baseline and commits
