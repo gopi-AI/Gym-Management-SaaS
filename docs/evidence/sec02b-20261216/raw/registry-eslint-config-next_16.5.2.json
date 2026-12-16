@@ -1,0 +1,30 @@
+{
+  "version": "16.5.2",
+  "dist": {
+    "shasum": "4a288a968b524e2fceb4aa607cf4bedf8b27e715",
+    "tarball": "https://registry.npmjs.org/eslint-config-next/-/eslint-config-next-16.5.2.tgz",
+    "fileCount": 12,
+    "integrity": "sha512-GoyBomtzBBXlVLt4NKkyWgJJlI6gBAqb02DgOjc8+TWIIJRJnBtlPHayKrf7c8U6R+/qQGM/UrcwYXchYilAxw==",
+    "signatures": [
+      {
+        "sig": "MEYCIQC8+y0qh3Y2LiJPVfgh5DtsGay8DBZhpHysA8vM2awiNQIhANdAYpBAEhAXah8XrrNafNDhUUBhdtpqtCIyONEozJF6",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEQCIFTdohG04ycDrb5lXUoeLlNWsLzYFeMq/upsc5dnq2SNAiBKUVuAh9aSwfk/Ovvj3SpzIbVTNjtbR8XPfdXtPmY8QA==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/eslint-config-next@16.5.2",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 23168
+  },
+  "peerDependencies": {
+    "eslint": ">=9.0.0",
+    "typescript": ">=4.8.4 <6.1.0"
+  }
+}

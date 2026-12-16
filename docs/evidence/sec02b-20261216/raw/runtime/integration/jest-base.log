@@ -1,0 +1,163 @@
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:09 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "4ca417d0-220e-40ac-912c-85806fb4d478",
+  "paymentId": "ca26239b-4b74-4270-8744-b8947ced32b9",
+  "operationId": "4ed3f24e-adf3-4a9a-a80a-9b4c0e3bd7ac"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:09 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "37b576be-55fb-45fa-b72b-9c008fd87aec",
+  "paymentId": "87bbf939-154b-4fab-8f30-fb6714947241",
+  "operationId": "3d18fc37-9822-49ef-aa33-ac8f13020a01"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:09 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "e168778a-6b9d-45f4-aa22-a3956384ffda",
+  "paymentId": "c1b29b72-0308-4fdf-8a74-adb134e3e1d9",
+  "operationId": "47aeb725-a4a4-47c1-a7bd-d9535fca1303"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:09 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "ec157748-0e93-4f10-9727-1e7583ad8d37",
+  "paymentId": "a1163412-a2e6-4f59-9736-4c97a669a7c7",
+  "operationId": "027ce865-d794-4c2e-98c9-c3c7a3d579b0"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:10 AM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_8b95431d-c5d4-442c-bb1d-0862fb0da2c7 (payment_intent.succeeded) PARKED: organization mismatch: event metadata adf8458b-25b5-42c2-9057-6fde914592c7, payment row b2f552cf-129a-455d-bb16-b096339da7cc (event 92946276-ff5d-4e61-aba5-7c13f722b7f4, payment 2452f076-d5ef-4b11-8c98-2c524d014508)[39m
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:11 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "c0a8f943-b543-438c-b487-dea69881eb05",
+  "paymentId": "25e7a0b6-4ff8-49cf-8d18-a763ad7c869a",
+  "operationId": "13cb6267-4e61-40f9-9acc-7fdafcad3142"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:11 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "24d23a53-d3ed-4ce2-993a-5719d6d4bca1",
+  "paymentId": "360769b6-2d00-4715-96ad-262e09a951b7",
+  "operationId": "ad42e92e-c311-4dfa-a8f4-69b685e63b9f"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:11 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "b87cdeca-aebd-4223-a353-17b938543101",
+  "paymentId": "77fa4b80-88a1-4354-ba4c-e1d6790c3dc1",
+  "operationId": "8b4d30bd-fe36-4918-9817-f6b964cdb32d"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:12 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "4c062654-9aae-4706-9e7b-2e4b5dfab0e0",
+  "paymentId": "b44d9fbb-1dd0-454e-ab50-63e63113ad9c",
+  "operationId": "f4e9507d-0021-4a86-9ee3-73d226efc27e"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:13 AM [31m  ERROR[39m [38;5;3m[GatewayWebhookService] [39m[31mObject:[39m
+{
+  "code": "webhook_content_conflict",
+  "webhookEventId": "ec9d4b42-0ae8-408d-8bad-af00e12837e2"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:13 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "92e17f4c-c6de-43fb-9d19-fbe691f32041",
+  "paymentId": "2385f789-2ebd-4739-b71f-7cb32da050b1",
+  "operationId": "9bdbb74a-30b6-4ba5-9506-83c23122f055"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:13 AM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_d02a12e5-9d51-4d66-a20b-ee8005e96b2f failed: Synthetic marker rollback[39m
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:13 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "92e17f4c-c6de-43fb-9d19-fbe691f32041",
+  "paymentId": "2385f789-2ebd-4739-b71f-7cb32da050b1",
+  "operationId": "9bdbb74a-30b6-4ba5-9506-83c23122f055"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:13 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "33d9aab2-d686-492c-80ca-91cc8fc22d4c",
+  "paymentId": "4e5cce52-a7f7-41d6-9a1e-d4062efe421c",
+  "operationId": "21cea24e-7595-47cc-8087-0d1a7d1e2821"
+}
+
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:14 AM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_9fb239bf-a908-4dc7-b3b5-6a7798c872e9 failed: Synthetic webhook rollback after financial writes[39m
+[31m[Nest] 580390  - [39m12/16/2026, 2:56:14 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "4bf063e1-4075-4918-8cdf-690a74a97c07",
+  "paymentId": "6c09ed62-bf0f-43ee-861d-82e7823f7590",
+  "operationId": "1fd5ba6a-86f6-4464-a48e-a7b43cf6808c"
+}
+
+[33m[Nest] 580390  - [39m12/16/2026, 2:56:14 AM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_a7bdd069-ec9c-47f0-9a7f-c2fc5fa017eb (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 7e742f28-f717-46a3-8c7c-92b911640363)[39m
+PASS src/finance/services/runtime-settlement.integration.spec.ts (18.189 s)
+  WP-04C3 runtime evidence gate on owned PostgreSQL
+    ✓ settles an immediate authenticated response (318 ms)
+    ✓ settles a response from an already authorized retry (172 ms)
+    ✓ settles an attributable signed webhook without a new dispatch (216 ms)
+    ✓ refuses response tenant independently (148 ms)
+    ✓ refuses response payment independently (150 ms)
+    ✓ refuses response missing metadata independently (141 ms)
+    ✓ refuses response unusable object independently (155 ms)
+    ✓ refuses response account independently (142 ms)
+    ✓ refuses response missing account independently (143 ms)
+    ✓ refuses response mode independently (137 ms)
+    ✓ refuses response missing mode independently (131 ms)
+    ✓ refuses response amount independently (145 ms)
+    ✓ refuses response malformed amount independently (140 ms)
+    ✓ refuses response currency independently (141 ms)
+    ✓ refuses response partial capture independently (135 ms)
+    ✓ refuses response excess capture independently (153 ms)
+    ✓ refuses response missing capture independently (128 ms)
+    ✓ refuses signed webhook tenant independently (140 ms)
+    ✓ refuses signed webhook payment independently (130 ms)
+    ✓ refuses signed webhook unlinked object independently (161 ms)
+    ✓ refuses signed webhook account independently (163 ms)
+    ✓ refuses signed webhook missing account independently (150 ms)
+    ✓ refuses signed webhook mode independently (153 ms)
+    ✓ refuses signed webhook missing mode independently (148 ms)
+    ✓ refuses signed webhook amount independently (198 ms)
+    ✓ refuses signed webhook currency independently (173 ms)
+    ✓ refuses signed webhook partial capture independently (178 ms)
+    ✓ refuses signed webhook missing capture independently (157 ms)
+    ✓ refuses invalid signatures before intake (114 ms)
+    ✓ refuses stale webhook generations (184 ms)
+    ✓ does not use a contradictory nonterminal response as an object link (217 ms)
+    ✓ refuses conflicting frozen and local financial facts (110 ms)
+    ✓ rechecks eligibility after transport and refuses an invoice no longer eligible (107 ms)
+    ✓ refuses fact-perfect evidence supplied as a webhook without signed inbox authority (117 ms)
+    ✓ denies settlement bypass despite SQL-compatible terminal evidence (152 ms)
+    ✓ blocks a committed attributable terminal conflict before response settlement across restart (196 ms)
+    ✓ retains the original same-ID content and conflict marker on rollback and restart (221 ms)
+    ✓ records a terminal conflict after settlement and ignores a late nonterminal event (215 ms)
+    ✓ deduplicates same-ID delivery and equivalent evidence from different events (210 ms)
+    ✓ serializes a response racing a linked webhook with exactly one committed success (184 ms)
+    ✓ rolls back settlement and cannot redispatch after restarting the dispatcher (198 ms)
+    ✓ replays an attributable signed observation after rollback and restart (232 ms)
+    ✓ keeps a lost response pending without another provider invocation (130 ms)
+    ✓ does not charge after uncertain intent commit acknowledgment (111 ms)
+    ✓ does not charge again after a lost settlement commit acknowledgment (118 ms)
+    ✓ preserves cancellation and records one OD-E01 Finance Operations observation (216 ms)
+    ✓ preserves definitive-decline behavior and surfaces a later contradictory success (182 ms)
+    ✓ does not apply C1B proof rules to accepted P2 legacy success (78 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       48 passed, 48 total
+Snapshots:   0 total
+Time:        18.646 s
+Ran all test suites matching /src\/finance\/services\/runtime-settlement.integration.spec.ts/i.
+Test results written to: docs/evidence/sec02b-20261216/raw/runtime/integration/jest-base.json

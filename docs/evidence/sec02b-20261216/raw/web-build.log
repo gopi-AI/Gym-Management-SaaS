@@ -1,0 +1,46 @@
+
+> @gym-management/web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.2 (Turbopack)
+✓ Running next.config.js took 58ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.2s
+  Running TypeScript ...
+  Finished TypeScript in 9.6s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/19) ...
+  Generating static pages using 3 workers (4/19) 
+  Generating static pages using 3 workers (9/19) 
+  Generating static pages using 3 workers (14/19) 
+✓ Generating static pages using 3 workers (19/19) in 815ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /ai-usage
+├ ○ /branches
+├ ○ /check-in
+├ ○ /dashboard
+├ ○ /forgot-password
+├ ○ /login
+├ ○ /members
+├ ƒ /members/[id]
+├ ○ /membership-plans
+├ ƒ /membership-plans/[id]
+├ ○ /memberships
+├ ƒ /memberships/[id]
+├ ○ /mfa-challenge
+├ ○ /organizations
+├ ○ /payments
+├ ○ /plan-performance
+├ ○ /register
+├ ○ /retention-analysis
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

@@ -1,0 +1,18 @@
+Browser suite final run: 48 tests; 39 passed, 6 failed, 3 skipped (browser.log).
+Isolated API test harness override: THROTTLE_LOGIN_PAIR_LIMIT=100 THROTTLE_LOGIN_IP_LIMIT=100 only for the disposable suite API; deployed defaults and source unchanged.
+
+Six failed identities and assertion sites (all match docs/evidence/sec02-web-security-20261203/browser-disposition.md):
+- tests/e2e/members-detail.e2e.ts:41 View link absent (line 55 assertion) — historical application navigation gap.
+- tests/e2e/members-detail.e2e.ts:75 all-zero UUID 400 -> no 404 heading (line 81 assertion) — historical fixture defect.
+- tests/e2e/membership-plans-detail.e2e.ts:40 Edit link absent; View link present (line 48 assertion) — historical locator defect.
+- tests/e2e/membership-plans-detail.e2e.ts:74 all-zero UUID 400 -> no 404 heading (line 80 assertion) — historical fixture defect.
+- tests/e2e/memberships-detail.e2e.ts:41 'Status & lifecycle' heading absent with seeded membership (line 65 assertion) — historical lifecycle-heading mismatch.
+- tests/e2e/memberships-detail.e2e.ts:73 all-zero UUID 400 validation alert differs from 'Failed to load this membership.' (line 81 assertion) — historical input/assertion defect.
+
+Three skipped identities (explicit test.skip(true, ...) in source):
+- tests/e2e/members-detail.e2e.ts:87 — source line 90 test.skip(true, 'Inducing a non-404 API error requires backend fault injection; not available in the current harness.')
+- tests/e2e/membership-plans-detail.e2e.ts:86 — source line 87 test.skip(true, same reason)
+- tests/e2e/memberships-detail.e2e.ts:84 — source line 85 test.skip(true, same reason)
+
+No new failure identity; no test or assertion changed. Failure screenshots/traces remain gitignored under apps/web/.next/e2e-results.
+browser_final_429_count=0

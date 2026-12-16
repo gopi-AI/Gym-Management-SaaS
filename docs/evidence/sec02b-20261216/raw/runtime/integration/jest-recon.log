@@ -1,0 +1,109 @@
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:56 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "254c59ab-4e95-4bb1-b670-fa1cbc78ebda",
+  "paymentId": "df5693d5-484e-4fbe-9d0f-149a178c4f18",
+  "operationId": "49b80676-a6ef-47bc-b468-3d3cc637cd1d"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:56 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "b68ed557-734c-4860-979c-647b467c229b",
+  "paymentId": "056a0ba7-00e1-48e7-a64c-bd7394fb4448",
+  "operationId": "84576b5a-c061-4adc-ab89-845063e53746"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:56 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "84255edd-3783-4772-8ccb-d9f906ddbb25",
+  "paymentId": "de889fee-419f-4c6d-952b-0cad8745634d",
+  "operationId": "91c3f831-2e67-45cb-9479-2793fabcb26a"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:56 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "66df0b7d-1ddc-4f7a-a7b9-418fdaf04837",
+  "paymentId": "4b432fe4-80a3-4ff9-b585-df497a37b996",
+  "operationId": "9838907e-ed7a-4cf5-80b9-8a8cc1423860"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:57 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "b3d17eb3-5dd6-422e-b38b-2af29ff9537f",
+  "paymentId": "4c815089-3ba6-4bdd-ae20-3aaea3bb8552",
+  "operationId": "0bd5a722-dbc8-44b4-986d-3dc8d165dc8a"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:57 AM [31m  ERROR[39m [38;5;3m[GatewayWebhookService] [39m[31mObject:[39m
+{
+  "code": "webhook_content_conflict",
+  "webhookEventId": "e72deb94-ff80-4c88-a582-db7ddf7cce9e"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:57 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "a1529f1e-e9ec-48ec-b5ee-267677b6c491",
+  "paymentId": "4d696811-a22c-4aae-b071-84ab0768561d",
+  "operationId": "b755b0b1-331a-4608-a8ef-14fee4e3d702"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:57 AM [31m  ERROR[39m [38;5;3m[GatewayWebhookService] [39m[31mObject:[39m
+{
+  "code": "webhook_content_conflict",
+  "webhookEventId": "e72deb94-ff80-4c88-a582-db7ddf7cce9e"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:57 AM [31m  ERROR[39m [38;5;3m[GatewayWebhookService] [39m[31mObject:[39m
+{
+  "code": "webhook_content_conflict",
+  "webhookEventId": "e72deb94-ff80-4c88-a582-db7ddf7cce9e"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:58 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "0068df81-9b6d-4fa9-bef1-dc65d41f77d7",
+  "paymentId": "da44bf31-f3e6-4bbc-9511-bc25f188af15",
+  "operationId": "9a287aaf-789f-4a10-b482-b6c6a6c7e6e7"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:58 AM [31m  ERROR[39m [38;5;3m[GatewayWebhookService] [39m[31mObject:[39m
+{
+  "code": "webhook_content_conflict",
+  "webhookEventId": "35df88b3-8f22-4bf8-b253-5faef81ceb25"
+}
+
+[31m[Nest] 581139  - [39m12/16/2026, 2:56:58 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "4a177754-1c49-4927-a841-a0fe4cf216a0",
+  "paymentId": "66209bce-d116-4b7c-a4ee-5f8374aafb51",
+  "operationId": "847041c0-9706-4dd6-9cb3-7bd39bcd3d7b"
+}
+
+PASS src/finance/services/runtime-settlement.integration.spec.ts (14.612 s)
+  WP-04C3 runtime evidence gate on owned PostgreSQL
+    ✓ immediate waits for committed conflict and refuses settlement (406 ms)
+    ✓ retry waits for committed conflict and refuses settlement (225 ms)
+    ✓ immediate settlement commits before intake and stays settled (343 ms)
+    ✓ retry settlement commits before intake and stays settled (250 ms)
+    ✓ webhook settlement commits before intake and stays settled (306 ms)
+    ✓ conflict-first webhook settlement refuses the same-ID variants across restart (270 ms)
+    ✓ rolls back intake and settles once after the uncommitted conflict disappears (174 ms)
+    ✓ rolls back settlement and retains provisional evidence across a fresh worker (298 ms)
+    ✓ confirms provisional signed evidence when a linked nonterminal response arrives later (199 ms)
+    ✓ keeps unrelated tenants moving and preserves the cross-scope event ID winner (260 ms)
+    ✓ uses real operator HTTP authentication, membership, permissions and scoped reads and resolution (1010 ms)
+    ✓ resolves concurrently exactly once and reopens only for distinct confirmed evidence (352 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        15.048 s, estimated 19 s
+Ran all test suites matching /src\/finance\/services\/runtime-settlement.integration.spec.ts/i.
+Test results written to: docs/evidence/sec02b-20261216/raw/runtime/integration/jest-recon.json

@@ -1,0 +1,18 @@
+gym-saas-sec02b-remediation-47dbd88f@ /home/cyberbeast/Projects/gym-saas-sec02b-remediation-47dbd88f
+└─┬ @gym-management/web@0.1.0 -> ./apps/web
+  ├─┬ @tabler/icons-react@3.46.0
+  │ └── react@19.3.1 deduped
+  ├─┬ @tanstack/react-query@5.102.8
+  │ └── react@19.3.1 deduped
+  ├─┬ @testing-library/react@16.3.3
+  │ ├── react-dom@19.3.1 deduped
+  │ └── react@19.3.1 deduped
+  ├─┬ next@16.5.2
+  │ ├── react-dom@19.3.1 deduped
+  │ ├── react@19.3.1 deduped
+  │ └─┬ styled-jsx@5.1.6
+  │   └── react@19.3.1 deduped
+  ├─┬ react-dom@19.3.1
+  │ └── react@19.3.1 deduped
+  └── react@19.3.1
+
