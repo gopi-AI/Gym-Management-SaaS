@@ -1,0 +1,21 @@
+SEC-06 continuation audit comparison (2026-12-16)
+baseline=98fbf23f pre-override audits; candidate=js-yaml 4.3.2 scoped override
+audit-full.json
+  baseline_meta={"info":0,"low":0,"moderate":33,"high":8,"critical":0,"total":41}
+  candidate_meta={"info":0,"low":0,"moderate":33,"high":7,"critical":0,"total":40}
+  added=[] removed=["js-yaml"] changed_severity=[]
+  target_advisories_absent=true js_yaml_absent=true critical_or_high_entries=["@typescript-eslint/eslint-plugin:high","@typescript-eslint/parser:high","@typescript-eslint/type-utils:high","@typescript-eslint/typescript-estree:high","@typescript-eslint/utils:high","brace-expansion:high","minimatch:high"]
+audit-production.json
+  baseline_meta={"info":0,"low":0,"moderate":9,"high":2,"critical":0,"total":11}
+  candidate_meta={"info":0,"low":0,"moderate":9,"high":1,"critical":0,"total":10}
+  added=[] removed=["js-yaml"] changed_severity=[]
+  target_advisories_absent=true js_yaml_absent=true critical_or_high_entries=["brace-expansion:high"]
+audit-web-production.json
+  baseline_meta={"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+  candidate_meta={"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+  added=[] removed=[] changed_severity=[]
+  target_advisories_absent=true js_yaml_absent=true critical_or_high_entries=[]
+@nestjs/swagger remaining via=["@nestjs/core"]
+@nestjs/swagger production remaining via=["@nestjs/core"]
+target_advisory_ids=["GHSA-2883-xcg3-v3hh","GHSA-52cp-r559-cp3m","GHSA-5p4m-2wfm-xmqj","GHSA-h67p-54hq-rp68","GHSA-mh29-5h37-fv8m"]
+result=PASS

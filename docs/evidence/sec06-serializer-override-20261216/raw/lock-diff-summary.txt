@@ -1,0 +1,27 @@
+SEC-06 continuation scoped dependency delta (2026-12-16)
+baseline_commit=98fbf23f90bdd56ba2186b12fc5f892a7e8a48c0
+baseline_package_json_sha256=8bbd71d1cd46406493a22dd8ab48b26bf7f0fbe33c804d0e2ee0774a6c32ec8c
+candidate_package_json_sha256=6f1236c76a5704aa0c4d32a8729f873d8f4ddde3a226b1ab6dacf55d99d369e3
+baseline_package_lock_sha256=2f1dd7a2b7e1db156986eb2d21638e7a1997bcb846e0c7372dad962f61da84a7
+candidate_package_lock_sha256=4e4a758e205e79b70f830d526ecece54d93b23a705bc25d997ede4e0cdcef0a1
+package_json_non_override_content_identical=true
+overrides_added=["@nestjs/swagger"]
+overrides_removed=[]
+overrides_added_value={"js-yaml":"4.3.2"}
+global_js_yaml_override_present=false
+existing_overrides_unchanged=12/12
+qs_override=6.16.1
+lock_added=[]
+lock_removed=["node_modules/@nestjs/swagger/node_modules/js-yaml"]
+lock_changed=["node_modules/js-yaml"]
+lock_root_name=gym-saas-sec06-serializer-60f8f508 lockfileVersion=3
+removed_nested_entry=js-yaml@4.1.0
+top_level_js_yaml_version=4.3.2 dev_flag=true->removed resolved=https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz integrity=sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==
+top_level_js_yaml_entry_changes=only_dev_flag_removed
+swagger_parent=@nestjs/swagger@8.1.0 unchanged_declared_js_yaml=4.1.0
+preserved_qs=6.16.1
+preserved_nest_core=10.4.22 nest_common=10.4.22 nest_platform_express=10.4.22
+nested_js_yaml_entry_present=false
+changed_other_lock_entries=0
+result=PASS
+EXIT=0
