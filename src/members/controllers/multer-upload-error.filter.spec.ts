@@ -11,7 +11,11 @@ import { Test } from '@nestjs/testing';
 import { SentryGlobalFilter } from '@sentry/nestjs/setup';
 import * as multer from 'multer';
 import { DocumentsController } from './documents.controller';
-import { MulterUploadErrorFilter, translateMulterError } from './multer-upload-error.filter';
+import {
+  MulterUploadErrorFilter,
+  translateMulterError,
+  translateTransformedMulterException,
+} from './multer-upload-error.filter';
 import { DocumentsService } from '../services/documents.service';
 
 const MEMBER_ID = '11111111-1111-4111-8111-111111111111';
@@ -174,6 +178,45 @@ describe('SEC-04 upload parser error compatibility', () => {
     'UNKNOWN_FUTURE_CODE',
   ])('does not broadly convert unknown Multer code %s', (code) => {
     expect(translateMulterError(new multer.MulterError(code as never))).toBeNull();
+  });
+
+  it.each([
+    ['Too many parts', 'Too many parts'],
+    ['Too many parts - file', 'Too many parts'],
+    ['Too many files', 'Too many files'],
+    ['Field name too long', 'Field name too long'],
+    ['Field value too long', 'Field value too long'],
+    ['Field value too long - padding', 'Field value too long'],
+    ['Too many fields', 'Too many fields'],
+    ['Unexpected file field', 'Unexpected field'],
+    ['Unexpected file field - other', 'Unexpected field'],
+    ['Field name missing', 'Field name missing'],
+  ])('re-translates Nest 11 adapter message %s to %s', (adapterMessage, expected) => {
+    const mapped = translateTransformedMulterException(new BadRequestException(adapterMessage));
+
+    expect(mapped).toBeInstanceOf(BadRequestException);
+    expect((mapped as BadRequestException).getResponse()).toMatchObject({ message: expected });
+  });
+
+  it.each([
+    'Field name nesting too deep',
+    'Field name nesting too deep - a',
+    'Field name array index too large',
+    'Field name array index too large - a',
+    'Invalid field name',
+    'Invalid field name - a',
+  ])('restores unmapped new multer code message %s to a server error', (adapterMessage) => {
+    expect(translateTransformedMulterException(new BadRequestException(adapterMessage))).toBeInstanceOf(
+      multer.MulterError,
+    );
+  });
+
+  it('leaves non-multer BadRequest messages unchanged', () => {
+    const original = new BadRequestException('document_type must be one of the following values');
+    expect(translateTransformedMulterException(original)).toBeNull();
+    expect(
+      translateTransformedMulterException(new BadRequestException(['document_type must be valid'])),
+    ).toBeNull();
   });
 
   it('leaves non-Multer internal errors unmapped and returns 500', async () => {

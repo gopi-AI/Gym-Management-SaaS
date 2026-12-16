@@ -49,7 +49,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
   let activeIdentity: jest.Mock;
   // `store.client` is part of the shape a real cache-manager `Cache` always has,
   // and DEF-15 reads it to check readiness before the blacklist round trip.
-  let mockCache: { get: jest.Mock; set: jest.Mock; store: { client: { isReady: boolean } } };
+  let mockCache: { get: jest.Mock; set: jest.Mock; stores: [{ store: { _cache: { client: { isReady: boolean } } } }] };
 
   beforeEach(async () => {
     mockReflector = new Reflector() as jest.Mocked<Reflector>;
@@ -66,7 +66,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
     mockCache = {
       get: jest.fn().mockResolvedValue(undefined),
       set: jest.fn(),
-      store: { client: { isReady: true } },
+      stores: [{ store: { _cache: { client: { isReady: true } } } }],
     };
 
     activeIdentity = jest.fn().mockResolvedValue({ id: 'u1', email: 'current@example.test', auth_generation: 4 });
@@ -275,7 +275,7 @@ describe('JwtAuthGuard — Security (H2)', () => {
       // and really was abandoned. `isReady` is true on this mock, so the
       // short-circuit is not what produced the answer.
       expect(mockCache.get).toHaveBeenCalled();
-      expect(mockCache.store.client.isReady).toBe(true);
+      expect(mockCache.stores[0].store._cache.client.isReady).toBe(true);
     });
 
     it('still answers 401 for a token that really is blacklisted', async () => {

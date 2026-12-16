@@ -168,7 +168,7 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     CacheModule.registerAsync({
       isGlobal: true,
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => {
+      useFactory: async (configService: ConfigService) => {
         const host = configService.get<string>('REDIS_HOST', 'localhost');
         const port = configService.get<number>('REDIS_PORT', 6379);
         const username = configService.get<string>('REDIS_USERNAME', '');
@@ -188,10 +188,16 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
         }
         url += `${host}:${port}`;
 
-        return {
-          store: require('cache-manager-redis-yet').redisStore,
+        // cache-manager v6 configures stores through Keyv. The existing
+        // cache-manager-redis-yet store is bridged with cache-manager's
+        // KeyvAdapter; the factory awaits the store connection as before.
+        const store = await require('cache-manager-redis-yet').redisStore({
           url,
           database,
+          ttl,
+        });
+        return {
+          stores: [new (require('cache-manager').KeyvAdapter)(store)],
           ttl, // 0 means no default TTL, we will set TTL per item
         };
       },

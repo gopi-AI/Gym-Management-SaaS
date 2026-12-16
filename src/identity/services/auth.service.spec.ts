@@ -30,7 +30,7 @@ describe('AuthService', () => {
   let mockCache: jest.Mocked<{
     set: jest.Mock;
     get: jest.Mock;
-    store: { client: { isReady: boolean; set: jest.Mock } };
+    stores: [{ store: { _cache: { client: { isReady: boolean; set: jest.Mock } } } }];
   }>;
   let mockIdentityService: jest.Mocked<Partial<IdentityService>>;
   let mockMfaService: jest.Mocked<Partial<MfaService>>;
@@ -64,14 +64,20 @@ describe('AuthService', () => {
     mockCache = {
       set: jest.fn().mockResolvedValue(undefined),
       get: jest.fn().mockResolvedValue(undefined),
-      store: {
-        client: {
-          isReady: true,
-          // The MFA challenge claim is `SET ... NX` on the raw client; `null`
-          // is the driver's "the key already existed" answer.
-          set: jest.fn().mockResolvedValue('OK'),
+      stores: [
+        {
+          store: {
+            _cache: {
+              client: {
+                isReady: true,
+                // The MFA challenge claim is `SET ... NX` on the raw client; `null`
+                // is the driver's "the key already existed" answer.
+                set: jest.fn().mockResolvedValue('OK'),
+              },
+            },
+          },
         },
-      },
+      ],
     };
 
     mockIdentityService = {
@@ -291,7 +297,7 @@ describe('AuthService', () => {
         authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 300,
       });
-      mockCache.store.client.set.mockImplementation(neverSettles);
+      mockCache.stores[0].store._cache.client.set.mockImplementation(neverSettles);
       const started = Date.now();
 
       await expectCacheUnavailable(authService.verifyMfaAndLogin('challenge-token', '123456'));
@@ -299,7 +305,7 @@ describe('AuthService', () => {
     });
 
     it('does not reach the cache at all when the client reports it is not ready', async () => {
-      mockCache.store.client.isReady = false;
+      mockCache.stores[0].store._cache.client.isReady = false;
 
       await expectCacheUnavailable(authService.isTokenBlacklisted('tok'));
       expect(mockCache.get).not.toHaveBeenCalled();
@@ -335,7 +341,7 @@ describe('AuthService', () => {
         authGeneration: 1,
         exp: Math.floor(Date.now() / 1000) + 300,
       });
-      mockCache.store.client.set.mockResolvedValue(null);
+      mockCache.stores[0].store._cache.client.set.mockResolvedValue(null);
 
       const caught = await authService
         .verifyMfaAndLogin('challenge-token', '123456')

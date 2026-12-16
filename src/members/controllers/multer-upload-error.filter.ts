@@ -46,13 +46,72 @@ export function translateMulterError(
 }
 
 /**
- * Applies the established Nest upload error contract to the Documents upload
- * route after multer 2.5 changed one error message. It catches only MulterError;
- * all other exceptions continue to the global exception filter unchanged.
+ * Message text emitted by multer 2.5.0 for each parser code. Nest 11's
+ * `@nestjs/platform-express` FileInterceptor converts a MulterError into a
+ * BadRequestException before route-scoped exception filters see it, appending
+ * ` - <field>` when the MulterError carries a field. The code is no longer
+ * available on that exception, so the adapter's message prefix is used only to
+ * recover the stable code and delegate the response mapping to
+ * `translateMulterError`. Platform-express 11.2.14 and multer 2.5.0 are pinned
+ * by `package-lock.json`; the table is pinned by the companion regression spec.
  */
-@Catch(MULTER_ERROR)
+const ADAPTER_MESSAGE_CODES: Readonly<Record<string, string>> = {
+  'Too many parts': 'LIMIT_PART_COUNT',
+  'Too many files': 'LIMIT_FILE_COUNT',
+  'Field name too long': 'LIMIT_FIELD_KEY',
+  'Field value too long': 'LIMIT_FIELD_VALUE',
+  'Too many fields': 'LIMIT_FIELD_COUNT',
+  'Unexpected file field': 'LIMIT_UNEXPECTED_FILE',
+  'Field name missing': 'MISSING_FIELD_NAME',
+  'Field name nesting too deep': 'LIMIT_FIELD_NESTING',
+  'Field name array index too large': 'LIMIT_FIELD_ARRAY_INDEX',
+  'Invalid field name': 'INVALID_FIELD_NAME',
+};
+
+function multerCodeFromAdapterMessage(message: string): string | null {
+  for (const [adapterMessage, code] of Object.entries(ADAPTER_MESSAGE_CODES)) {
+    if (message === adapterMessage || message.startsWith(`${adapterMessage} - `)) {
+      return code;
+    }
+  }
+  return null;
+}
+
+/**
+ * Re-translates a BadRequestException produced by Nest 11's multer adapter.
+ * Established codes return the same baseline exceptions as translateMulterError;
+ * unrecognized/new multer codes return the original MulterError so they retain
+ * the server-error behaviour established by SEC-04. Non-multer exceptions and
+ * validation-pipe errors return null and pass through unchanged.
+ */
+export function translateTransformedMulterException(
+  exception: unknown,
+): BadRequestException | PayloadTooLargeException | multer.MulterError | null {
+  if (!(exception instanceof BadRequestException)) return null;
+  const response = exception.getResponse();
+  if (!response || typeof response !== 'object') return null;
+  const message = (response as { message?: unknown }).message;
+  if (typeof message !== 'string') return null;
+  const code = multerCodeFromAdapterMessage(message);
+  if (!code) return null;
+  return (
+    translateMulterError(new multer.MulterError(code as never)) ??
+    new multer.MulterError(code as never)
+  );
+}
+
+/**
+ * Applies the established Nest upload error contract to the Documents upload
+ * route after multer 2.5 and Nest 11 changed how parser errors cross the
+ * interceptor boundary. Non-matching exceptions pass through unchanged.
+ */
+@Catch(MULTER_ERROR, BadRequestException)
 export class MulterUploadErrorFilter extends BaseExceptionFilter {
-  catch(exception: multer.MulterError, host: ArgumentsHost): void {
-    super.catch(translateMulterError(exception) ?? exception, host);
+  catch(exception: multer.MulterError | BadRequestException, host: ArgumentsHost): void {
+    const translated =
+      exception instanceof MULTER_ERROR
+        ? translateMulterError(exception) ?? exception
+        : translateTransformedMulterException(exception) ?? exception;
+    super.catch(translated, host);
   }
 }

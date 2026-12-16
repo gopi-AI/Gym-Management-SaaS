@@ -1,6 +1,7 @@
 import { Injectable, Inject, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import type { JwtSignOptions } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
@@ -346,12 +347,15 @@ export class AuthService {
    * strings ("3600") are treated as seconds, whereas human-readable spans
    * ("7d", "5m") pass through untouched.
    */
-  private expiresIn(value: string | number | undefined, fallback: string | number): string | number {
+  private expiresIn(
+    value: string | number | undefined,
+    fallback: string | number,
+  ): JwtSignOptions['expiresIn'] {
     const raw = value ?? fallback;
     if (typeof raw === 'number') {
       return raw;
     }
-    return /^\s*\d+\s*$/.test(raw) ? parseInt(raw, 10) : raw;
+    return /^\s*\d+\s*$/.test(raw) ? parseInt(raw, 10) : (raw as JwtSignOptions['expiresIn']);
   }
 
   private secondsUntil(exp: number | undefined): number | undefined {

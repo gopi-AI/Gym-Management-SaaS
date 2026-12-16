@@ -1,4 +1,5 @@
-import { caching } from 'cache-manager';
+import { KeyvAdapter, createCache } from 'cache-manager';
+import Keyv from 'keyv';
 import { redisStore } from 'cache-manager-redis-yet';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -34,7 +35,7 @@ export async function operatorHttp(source: DataSource) {
   const jwt = new JwtService({ secret: 'synthetic-c3-operator-test-secret' });
   const config = new ConfigService({ JWT_SECRET: 'synthetic-c3-operator-test-secret', CACHE_CALL_TIMEOUT_MS: 5000 });
   const store = await redisStore({ url: 'redis://127.0.0.1:' + port, database: 0 });
-  const cache = await caching(store);
+  const cache = createCache({ stores: [new Keyv({ store: new KeyvAdapter(store) })] });
   const module = await Test.createTestingModule({
     controllers: [SettlementDiscrepanciesController],
     providers: [{ provide: SettlementDiscrepanciesService, useValue: new SettlementDiscrepanciesService(source, tenant) }],

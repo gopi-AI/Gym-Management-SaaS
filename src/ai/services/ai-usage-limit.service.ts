@@ -10,7 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Cache } from 'cache-manager';
 import { Repository } from 'typeorm';
-import { boundedCacheCall, cacheCallTimeoutFrom } from '../../shared/cache/bounded-cache-call';
+import { boundedCacheCall, cacheCallTimeoutFrom, redisClientOf } from '../../shared/cache/bounded-cache-call';
 import { ServiceUnavailableWithRetryException } from '../../shared/cache/cache-unavailable.exception';
 import { AiUsage } from '../entities/ai-usage.entity';
 import { AiProviderService } from './ai-provider.service';
@@ -419,8 +419,7 @@ export class AiUsageLimitService {
   // ---------------------------------------------------------------------------
 
   private counterClient(): AiCounterClient | null {
-    const store = (this.cacheManager as unknown as { store?: { client?: unknown } }).store;
-    const client = store?.client as Partial<AiCounterClient> | undefined;
+    const client = redisClientOf<Partial<AiCounterClient>>(this.cacheManager);
     if (!client) {
       return null;
     }

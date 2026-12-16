@@ -16,7 +16,7 @@ describe('AuthService — Session Security (H2)', () => {
   let mockConfigService: jest.Mocked<Partial<ConfigService>>;
   let mockJwtService: jest.Mocked<Partial<JwtService>>;
   let mockUserRepository: jest.Mocked<Partial<Repository<IdentityUser>>>;
-  let mockCache: { set: jest.Mock; get: jest.Mock; store: { client: { set: jest.Mock } } };
+  let mockCache: { set: jest.Mock; get: jest.Mock; stores: [{ store: { _cache: { client: { set: jest.Mock } } } }] };
   let activeIdentity: jest.Mock;
   let verifyTotp: jest.MockedFunction<MfaService['verifyTotp']>;
 
@@ -35,7 +35,7 @@ describe('AuthService — Session Security (H2)', () => {
     mockCache = {
       set: jest.fn().mockResolvedValue(undefined),
       get: jest.fn().mockResolvedValue(undefined),
-      store: { client: redisClient },
+      stores: [{ store: { _cache: { client: redisClient } } }],
     };
 
     mockJwtService = {
@@ -112,7 +112,7 @@ describe('AuthService — Session Security (H2)', () => {
     });
 
     it('rejects a challenge when the OTP is invalid', async () => {
-      mockCache.store.client.set.mockResolvedValue('OK');
+      mockCache.stores[0].store._cache.client.set.mockResolvedValue('OK');
       verifyTotp.mockResolvedValue(false);
 
       await expect(
@@ -122,7 +122,7 @@ describe('AuthService — Session Security (H2)', () => {
   });
 
   it('refuses to rebind an MFA challenge to the generation of a reactivated account', async () => {
-    mockCache.store.client.set.mockResolvedValue('OK');
+    mockCache.stores[0].store._cache.client.set.mockResolvedValue('OK');
     verifyTotp.mockResolvedValue(true);
     mockJwtService.verify = jest.fn().mockReturnValue({
       sub: 'user-1', tokenType: 'challenge', authGeneration: 1, exp: 2_000_000_000,
