@@ -26,7 +26,10 @@ export class DocumentsController {
 
   @Post(':memberId/documents')
   @HttpCode(HttpStatus.CREATED)
-  @UseInterceptors(FileInterceptor('file', { storage: require('multer').memoryStorage() }))
+  @UseInterceptors(FileInterceptor('file', {
+    storage: require('multer').memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024, fields: 10, parts: 20 },
+  }))
   @UseFilters(MulterUploadErrorFilter)
   @RequirePermissions({ resource: 'member', action: 'document-upload' })
   async upload(

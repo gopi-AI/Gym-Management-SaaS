@@ -101,6 +101,62 @@ describe('SEC-04 upload parser error compatibility', () => {
     );
   });
 
+  it('accepts a document at all three route limits', async () => {
+    const fileSize = 10_485_760;
+    const form = validForm();
+    form.set('file', new Blob([new Uint8Array(fileSize)], { type: 'text/plain' }), 'fixture.txt');
+    for (let index = 0; index < 8; index++) form.append(`optional_${index}`, 'value');
+    // An empty file selector counts as a multipart part without attaching a file.
+    for (let index = 0; index < 9; index++) form.append('file', new Blob([]), '');
+
+    const result = await formRequest(form);
+
+    expect(result).toEqual({ status: 201, body: { id: 'document-1' } });
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(upload.mock.calls[0][1].file_size_bytes).toBe(fileSize);
+    expect(upload.mock.calls[0][2]).toHaveLength(fileSize);
+  });
+
+  it('rejects a file one byte over 10 MiB before reaching the service', async () => {
+    const form = validForm();
+    form.set('file', new Blob([new Uint8Array(10_485_761)]), 'fixture.txt');
+
+    const result = await formRequest(form);
+
+    expect(result).toEqual({
+      status: 413,
+      body: { statusCode: 413, message: 'File too large', error: 'Payload Too Large' },
+    });
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('rejects the eleventh non-file field while the total parts are within the cap', async () => {
+    const form = validForm();
+    for (let index = 0; index < 9; index++) form.append(`optional_${index}`, 'value');
+
+    const result = await formRequest(form);
+
+    expect(result).toEqual({
+      status: 400,
+      body: { statusCode: 400, message: 'Too many fields', error: 'Bad Request' },
+    });
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('rejects the twenty-first part while the non-file fields and attached file are within their caps', async () => {
+    const form = validForm();
+    for (let index = 0; index < 8; index++) form.append(`optional_${index}`, 'value');
+    for (let index = 0; index < 10; index++) form.append('file', new Blob([]), '');
+
+    const result = await formRequest(form);
+
+    expect(result).toEqual({
+      status: 400,
+      body: { statusCode: 400, message: 'Too many parts', error: 'Bad Request' },
+    });
+    expect(upload).not.toHaveBeenCalled();
+  });
+
   it('maps an unexpected file field to the established 400 envelope without persisting', async () => {
     const form = new FormData();
     form.set('document_type', 'consent_form');
