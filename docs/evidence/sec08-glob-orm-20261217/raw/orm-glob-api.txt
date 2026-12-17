@@ -1,0 +1,6 @@
+typeorm=0.3.31
+declared_glob_range=^10.5.0
+resolved_glob=14.0.9
+glob_sync_export_type=function
+return allDirs.concat(glob.sync(PlatformTools_1.PlatformTools.pathNormalize(dir)));
+return allDirs.concat(glob.sync(PlatformTools_1.PlatformTools.pathNormalize(dir)));

@@ -1,0 +1,16 @@
+import { defineConfig } from '@playwright/test';
+import base from './playwright.config';
+
+export default defineConfig({
+  ...base,
+  use: {
+    ...base.use,
+    launchOptions: {
+      args: ['--ignore-certificate-errors-spki-list=' + process.env.SEC08_BROWSER_CERT_SPKI],
+    },
+    proxy: {
+      server: process.env.SEC08_BROWSER_PROXY!,
+      bypass: 'localhost,127.0.0.1,[::1]',
+    },
+  },
+});
