@@ -155,13 +155,20 @@ export async function receiveSyntheticWebhook(
 
 const providerEvidenceMigration = 'AddProviderInteractionEvidence1798000000003';
 
-/** Provision the real pre-66 schema in an empty, named integration database. */
-export async function preparePre66History(source: DataSource): Promise<void> {
+function historicalFixtureOptions(source: DataSource) {
   const options = source.options;
   if (options.type !== 'postgres' || options.host !== '127.0.0.1' ||
-      process.env.RUN_DB_INTEGRATION !== '1') {
-    throw new Error('Historical fixture requires an owned loopback PostgreSQL database');
+      process.env.RUN_DB_INTEGRATION !== '1' ||
+      !/^gym_(?:test|scratch)_[a-z0-9_]+$/.test(options.database ?? '')) {
+    throw new Error('Historical fixture requires a named disposable loopback PostgreSQL database');
   }
+  return options;
+}
+
+/** Initialize a scratch connection and provision the real pre-66 schema when empty. */
+export async function preparePre66History(source: DataSource): Promise<void> {
+  const options = historicalFixtureOptions(source);
+  await source.initialize();
   const executor = new MigrationExecutor(source);
   const migrations = await executor.getAllMigrations();
   if (migrations[65]?.name !== providerEvidenceMigration) {
@@ -175,7 +182,7 @@ export async function preparePre66History(source: DataSource): Promise<void> {
   const [{ empty }] = await source.query(
     "SELECT NOT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')) AS empty",
   ) as { empty: boolean }[];
-  if (!empty || !/^gym_(?:test|scratch)_[a-z0-9_]+$/.test(options.database ?? '')) {
+  if (!empty) {
     throw new Error('Historical fixture requires an empty scratch database or exactly the 65 pre-66 migrations');
   }
   const historicalSource = new DataSource({
@@ -195,9 +202,10 @@ export async function preparePre66History(source: DataSource): Promise<void> {
 
 /** Seed historical rows before migration 66, then replay the full published tail. */
 export async function seedPre66History<T>(source: DataSource, seed: () => Promise<T>): Promise<T> {
+  historicalFixtureOptions(source);
   const executor = new MigrationExecutor(source);
   const executed = await executor.getExecutedMigrations();
-  if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || executed.length !== 65) {
+  if (executed.length !== 65) {
     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
   }
   const pending = await executor.getPendingMigrations();

@@ -73,7 +73,7 @@ integration('WP-04B manual payments on PostgreSQL', () => {
 
   beforeAll(async () => {
     if (process.env.DB_HOST !== '127.0.0.1') throw new Error('WP-04B requires loopback PostgreSQL');
-    observer = await new DataSource(AppDataSource.options).initialize();
+    observer = new DataSource(AppDataSource.options);
     await preparePre66History(observer);
     writer = await new DataSource({
       ...AppDataSource.options, extra: { application_name: writerName, max: 6, statement_timeout: 12000 },

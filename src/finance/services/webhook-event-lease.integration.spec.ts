@@ -102,7 +102,6 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
 
   beforeAll(async () => {
     dataSource = new DataSource(AppDataSource.options);
-    await dataSource.initialize();
     await preparePre66History(dataSource);
     historical = await seedPre66History(dataSource, async () => ({
       pending: await seedPaymentGraph('sent'), terminal: await seedTerminalReplay(),
