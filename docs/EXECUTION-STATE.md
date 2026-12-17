@@ -1,5 +1,11 @@
 # Execution state
 
+## SEC-08 local campaign integration on 17 December 2026
+
+**INTEGRATED — BOUNDED LOCAL FAST-FORWARD.** [MEASURED] The accepted SEC-08 closure `13bd343b4b5b73b23b68a0b846f9a1e418c3b12e` (tree `29aa59f0ee8490082c01a6e93327187b40586975`) advanced `integration/continuation-20261201` from `a14d5b5bdce31d8d1b6edcb56e20d15dfb8fd7ad` after ancestry, independent PASS, 275/275 manifest entries and preservation checks verified. The five protected worktrees matched and only the authorized campaign checkout changed across the fast-forward. This integration record changes documentation only. [Integration evidence](evidence/sec08-glob-orm-20261217/integration.txt) · [Independent acceptance](evidence/sec08-glob-orm-20261217/independent-review.md)
+
+F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot/production NO-GO continue. The next proposed eligible scope is the separate SEC-04 residual upload-limit hardening package with owner authorization.
+
 ## SEC-08 glob-family and ORM compatibility closure on 17 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] The owner-authorized package was verified against `a14d5b5bdce31d8d1b6edcb56e20d15dfb8fd7ad` (tree `23b45e84dc3977ab582e06c17bf8d598a06b9982`). Implementation commits `7f7329d9`, `5a702975`, `ac545967`, `16e7b79c` and `5abee06d` cover brace-expansion, the TypeScript ESLint graph, the scoped TypeORM glob override and the finance fixtures. TypeORM remains on 0.3.31. The independent review recorded PASS in `9d736cb4a93ce5bb23792cca05796cd7356aca28` against evidence commit `08dd774240d2fc9e7007a94b7931c45a110623a6` (tree `79b00ac6ba7e1789e556ece7970d35a223c5f54d`). The sealed 275 inputs verified under manifest SHA-256 `a34fbd04a34587b2860712c3ff290ced0069b6b2e8bb674ccea5e3284c07596e`. [Evidence](evidence/sec08-glob-orm-20261217/README.md) · [Independent acceptance](evidence/sec08-glob-orm-20261217/independent-review.md)
