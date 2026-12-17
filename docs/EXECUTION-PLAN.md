@@ -541,6 +541,12 @@ The owner accepted WP-10 and authorized SEC-01 before P0-03. SEC-01 resolves `bo
 
 All 111 previous HTTP gate checks passed with four additions, setting the campaign baseline to **115**. The combined dependency-security fitness function remains **PARTIAL** and the release gate remains **FAIL**. **F-46 is OPEN**, **R35 is PARTIAL**, and pilot and production remain **NO-GO**. Recommend **SEC-02 before P0-03** given the critical/high frontend production dependency paths. SEC-02 and P0-03 require separate authorization. [SEC-01 evidence](evidence/sec01-api-ingress-20261203/README.md)
 
+### SEC-08 glob-family tooling and ORM release compatibility on 17 December 2026
+
+**Disposition.** Closed for bounded local scope following independent non-authoring PASS. The package removed the remaining high npm audit findings and all production audit entries. TypeORM stays on 0.3.31 with a verified, scoped child override. The real PostgreSQL comparison showed physical schema equality and preserved all 68 published migrations. The separate historical finance fixture correction passed all 51 original cases and three existing optional cases on both pins. The current 147 HTTP check identities are preserved. [Closure and evidence](EXECUTION-STATE.md#sec-08-glob-family-and-orm-compatibility-closure-on-17-december-2026)
+
+**Next proposed security scope.** Seek separate authorization for the outstanding application upload `fileSize`, `fields` and `parts` policy. Shared CI historical-fixture provisioning, platform and actual artifact evidence, custody and independent restoration remain open. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot/production NO-GO.
+
 ## WP-10 production dependency security assessment on 3 December 2026
 
 The owner accepted WP-09 as a completed bounded package and set the expected HTTP API gate baseline to 111 checks. The security assessment and planning authority for WP-10 is fulfilled. The existing tenant-security, measurement, authentication and organization-lifecycle decisions remain in their recorded scopes.
