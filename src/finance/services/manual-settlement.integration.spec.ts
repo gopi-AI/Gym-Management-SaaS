@@ -41,7 +41,7 @@ import { TaxRatesService } from './tax-rates.service';
 const database = process.env.DB_DATABASE ?? '';
 const baseline = database === 'gym_test_wp04b_baseline';
 const integration = process.env.RUN_DB_INTEGRATION === '1' &&
-  /^gym_test_wp04b_(baseline|manual|controls)$/.test(database) ? describe : describe.skip;
+  /^gym_test_wp04b_(?:baseline|manual(?:_[a-f0-9]{24})?|controls)$/.test(database) ? describe : describe.skip;
 const writerName = 'wp04b-settlement';
 const paymentDate = '2020-02-03T04:05:06.000Z';
 const repositories = [

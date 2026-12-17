@@ -212,10 +212,16 @@ export async function seedPre66History<T>(source: DataSource, seed: () => Promis
   if (pending[0]?.name !== providerEvidenceMigration) {
     throw new Error('Historical fixture requires sealed migration 66 as the first pending migration');
   }
+  if (process.env.CI_HISTORICAL_FINANCE === '1') {
+    console.info(`historical_finance_seed_database=${source.options.database} applied=${executed.length}`);
+  }
   const rows = await seed();
   const applied = await executor.executePendingMigrations();
   if (applied.length !== pending.length || applied.some((row, index) => row.name !== pending[index].name)) {
     throw new Error('Historical fixture did not replay sealed migration 66 and the published tail in order');
+  }
+  if (process.env.CI_HISTORICAL_FINANCE === '1') {
+    console.info(`historical_finance_tail=${applied.map(migration => migration.name).join(',')}`);
   }
   return rows;
 }

@@ -244,15 +244,20 @@ jobs:
       # The gated specs need a MIGRATED database; `src/data-source.ts` reads the
       # DB_* variables straight from the environment (it never loads `.env`).
       - name: Run migrations on the scratch database
+        id: migrate_shared
         run: DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npm run migration:run
 
       # ── Gated specs ───────────────────────────────────────────────────────────
       # Every spec gated by `const RUN = process.env.RUN_DB_INTEGRATION === '1'`.
       # The pattern is path-based, so a new integration spec is picked up
-      # automatically; without `--passWithNoTests`, a pattern matching nothing
-      # exits non-zero instead of passing silently.
+      # automatically. The two historical suites run separately because they
+      # seed data before migration 66.
       - name: Integration specs (real Postgres and Redis)
-        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='\.integration\.spec\.ts$'
+        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='^(?!.*[/]src[/]finance[/]services[/](manual-settlement|webhook-event-lease)\.integration\.spec\.ts$).*\.integration\.spec\.ts$'
+
+      - name: Historical finance integration specs (isolated PostgreSQL)
+        if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
+        run: node scripts/ci-historical-finance.cjs
 
       # ── API gate ──────────────────────────────────────────────────────────────
       # Boots the real entrypoint (`src/main.ts`) on its OWN throwaway database
