@@ -1,0 +1,16 @@
+PASS src/shared/throttling/redis-throttler-storage.integration.spec.ts (16.727 s)
+  RedisThrottlerStorage + DefThrottlerGuard (real Redis)
+    ✓ allows `limit` requests, then answers 429 with Retry-After (13 ms)
+    ✓ keeps separate keys independent (4 ms)
+    ✓ lets the window expire and allows the key again (353 ms)
+    ✓ lets exactly `limit` of N parallel requests through (the script is atomic) (28 ms)
+    ✓ fails open with a log line when the client was never connected (the boot-time shape) (4 ms)
+    ✓ fails open immediately when Redis drops mid-run (the client is open but not ready) (26 ms)
+    ✓ fails open at the storage deadline when the socket is blackholed but still ready (508 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        17.111 s
+Ran all test suites matching /src\/shared\/throttling\/redis-throttler-storage.integration.spec.ts/i.
+Test results written to: docs/evidence/sec08-glob-orm-20261217/raw/orm-final/throttle.json

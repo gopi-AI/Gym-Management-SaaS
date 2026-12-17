@@ -1,0 +1,172 @@
+node:assert:152
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    outcomes: {
+      failed: [
++       'tests/e2e/login-flow.spec.ts:62:7 › E2E login flow › valid credentials sign in, select a tenant, then sign out cleanly (1.0m)',
+        'tests/e2e/members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member',
+        'tests/e2e/members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id',
+        'tests/e2e/membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan',
+        'tests/e2e/membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id',
+        'tests/e2e/memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership',
+        'tests/e2e/memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id',
++       'tests/e2e/responsive-layout.spec.ts:35:7 › Mobile layout (375x667) › the sidebar starts collapsed and its toggler works'
+      ],
+      passed: [
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /ai-usage redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /branches redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /check-in redirects to /login',
+...
+        'tests/e2e/login-flow.spec.ts:40:7 › E2E login flow › invalid credentials show an error and stay on /login',
+-       'tests/e2e/login-flow.spec.ts:62:7 › E2E login flow › valid credentials sign in, select a tenant, then sign out cleanly',
+        'tests/e2e/members-detail.e2e.ts:24:7 › Member detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/membership-plans-detail.e2e.ts:24:7 › Membership plan detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/memberships-detail.e2e.ts:25:7 › Membership detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/navigation.spec.ts:34:7 › Authenticated navigation › sidebar links navigate, the brand returns home, and the dashboard renders',
+        'tests/e2e/responsive-layout.spec.ts:14:7 › Desktop layout (1280x720) › the sidebar and brand are visible',
+-       'tests/e2e/responsive-layout.spec.ts:35:7 › Mobile layout (375x667) › the sidebar starts collapsed and its toggler works',
+        'tests/e2e/responsive-layout.spec.ts:54:7 › Mobile layout (375x667) › the login form is usable on mobile',
+        'tests/e2e/wp03a-context.e2e.ts:219:1 › organization switch reuses a resource identifier without reusing its data and survives reload',
+        'tests/e2e/wp03a-context.e2e.ts:241:1 › delayed tenant A query cannot appear after a cross-tab switch to B',
+        'tests/e2e/wp03a-context.e2e.ts:261:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry',
+        'tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in and selects the same organization',
+
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/compare-browser.cjs:20:8)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    outcomes: {
+      passed: [
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /ai-usage redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /branches redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /check-in redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /dashboard redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /members redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /membership-plans redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /memberships redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /organizations redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /payments redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /plan-performance redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /retention-analysis redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /settings redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:43:7 › Route protection without a session › / redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:48:7 › Route protection without a session › /login is public',
+        'tests/e2e/auth-protection.spec.ts:56:7 › Route protection without a session › /register is public',
+        'tests/e2e/auth-protection.spec.ts:64:7 › Route protection without a session › /forgot-password is public',
+        'tests/e2e/auth-protection.spec.ts:72:7 › Route protection without a session › /mfa-challenge is public',
+        'tests/e2e/login-flow.spec.ts:13:7 › E2E login flow › empty credentials are rejected by the API and stay on /login',
+        'tests/e2e/login-flow.spec.ts:40:7 › E2E login flow › invalid credentials show an error and stay on /login',
+        'tests/e2e/members-detail.e2e.ts:24:7 › Member detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/membership-plans-detail.e2e.ts:24:7 › Membership plan detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/memberships-detail.e2e.ts:25:7 › Membership detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/navigation.spec.ts:34:7 › Authenticated navigation › sidebar links navigate, the brand returns home, and the dashboard renders',
+        'tests/e2e/responsive-layout.spec.ts:14:7 › Desktop layout (1280x720) › the sidebar and brand are visible',
+        'tests/e2e/responsive-layout.spec.ts:54:7 › Mobile layout (375x667) › the login form is usable on mobile',
+        'tests/e2e/wp03a-context.e2e.ts:219:1 › organization switch reuses a resource identifier without reusing its data and survives reload',
+        'tests/e2e/wp03a-context.e2e.ts:241:1 › delayed tenant A query cannot appear after a cross-tab switch to B',
+        'tests/e2e/wp03a-context.e2e.ts:261:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry',
+        'tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in and selects the same organization',
+        'tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in with no organization selected',
+        'tests/e2e/wp03a-context.e2e.ts:302:1 › cross-tab logout clears the peer and guards its protected route',
+        'tests/e2e/wp03a-context.e2e.ts:316:1 › invalidated access and refresh credentials clear the tenant session in both tabs',
+        'tests/e2e/wp03a-context.e2e.ts:344:3 › Navbar delayed logout 401 cannot disturb a login in a peer tab',
+        'tests/e2e/wp03a-context.e2e.ts:344:3 › Sidebar delayed logout 200 cannot disturb a login in a peer tab',
+        'tests/e2e/wp03a-context.e2e.ts:344:3 › Sidebar delayed logout transport cannot disturb a login in a peer tab',
+        'tests/e2e/wp03a-context.e2e.ts:383:1 › peer refresh rotates the same user’s tokens without discarding the current cache',
+        'tests/e2e/wp03a-context.e2e.ts:408:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens'
+      ],
+      failed: [
+        'tests/e2e/login-flow.spec.ts:62:7 › E2E login flow › valid credentials sign in, select a tenant, then sign out cleanly (1.0m)',
+        'tests/e2e/members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member',
+        'tests/e2e/members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id',
+        'tests/e2e/membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan',
+        'tests/e2e/membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id',
+        'tests/e2e/memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership',
+        'tests/e2e/memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id',
+        'tests/e2e/responsive-layout.spec.ts:35:7 › Mobile layout (375x667) › the sidebar starts collapsed and its toggler works'
+      ],
+      skipped: [
+        'tests/e2e/members-detail.e2e.ts:87:7 › Member detail authenticated behavior › shows an error alert when the API returns a non-404 error',
+        'tests/e2e/membership-plans-detail.e2e.ts:86:7 › Membership plan detail authenticated behavior › shows an error alert when the API returns a non-404 error',
+        'tests/e2e/memberships-detail.e2e.ts:84:7 › Membership detail authenticated behavior › shows an error alert when the API returns a non-404 error'
+      ]
+    },
+    status429: 0
+  },
+  expected: {
+    outcomes: {
+      passed: [
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /ai-usage redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /branches redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /check-in redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /dashboard redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /members redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /membership-plans redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /memberships redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /organizations redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /payments redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /plan-performance redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /retention-analysis redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:34:9 › Route protection without a session › /settings redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:43:7 › Route protection without a session › / redirects to /login',
+        'tests/e2e/auth-protection.spec.ts:48:7 › Route protection without a session › /login is public',
+        'tests/e2e/auth-protection.spec.ts:56:7 › Route protection without a session › /register is public',
+        'tests/e2e/auth-protection.spec.ts:64:7 › Route protection without a session › /forgot-password is public',
+        'tests/e2e/auth-protection.spec.ts:72:7 › Route protection without a session › /mfa-challenge is public',
+        'tests/e2e/login-flow.spec.ts:13:7 › E2E login flow › empty credentials are rejected by the API and stay on /login',
+        'tests/e2e/login-flow.spec.ts:40:7 › E2E login flow › invalid credentials show an error and stay on /login',
+        'tests/e2e/login-flow.spec.ts:62:7 › E2E login flow › valid credentials sign in, select a tenant, then sign out cleanly',
+        'tests/e2e/members-detail.e2e.ts:24:7 › Member detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/membership-plans-detail.e2e.ts:24:7 › Membership plan detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/memberships-detail.e2e.ts:25:7 › Membership detail route protection › redirects to /login when unauthenticated',
+        'tests/e2e/navigation.spec.ts:34:7 › Authenticated navigation › sidebar links navigate, the brand returns home, and the dashboard renders',
+        'tests/e2e/responsive-layout.spec.ts:14:7 › Desktop layout (1280x720) › the sidebar and brand are visible',
+        'tests/e2e/responsive-layout.spec.ts:35:7 › Mobile layout (375x667) › the sidebar starts collapsed and its toggler works',
+        'tests/e2e/responsive-layout.spec.ts:54:7 › Mobile layout (375x667) › the login form is usable on mobile',
+        'tests/e2e/wp03a-context.e2e.ts:219:1 › organization switch reuses a resource identifier without reusing its data and survives reload',
+        'tests/e2e/wp03a-context.e2e.ts:241:1 › delayed tenant A query cannot appear after a cross-tab switch to B',
+        'tests/e2e/wp03a-context.e2e.ts:261:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry',
+        'tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in and selects the same organization',
+        'tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in with no organization selected',
+        'tests/e2e/wp03a-context.e2e.ts:302:1 › cross-tab logout clears the peer and guards its protected route',
+        'tests/e2e/wp03a-context.e2e.ts:316:1 › invalidated access and refresh credentials clear the tenant session in both tabs',
+        'tests/e2e/wp03a-context.e2e.ts:344:3 › Navbar delayed logout 401 cannot disturb a login in a peer tab',
+        'tests/e2e/wp03a-context.e2e.ts:344:3 › Sidebar delayed logout 200 cannot disturb a login in a peer tab',
+        'tests/e2e/wp03a-context.e2e.ts:344:3 › Sidebar delayed logout transport cannot disturb a login in a peer tab',
+        'tests/e2e/wp03a-context.e2e.ts:383:1 › peer refresh rotates the same user’s tokens without discarding the current cache',
+        'tests/e2e/wp03a-context.e2e.ts:408:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens'
+      ],
+      failed: [
+        'tests/e2e/members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member',
+        'tests/e2e/members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id',
+        'tests/e2e/membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan',
+        'tests/e2e/membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id',
+        'tests/e2e/memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership',
+        'tests/e2e/memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id'
+      ],
+      skipped: [
+        'tests/e2e/members-detail.e2e.ts:87:7 › Member detail authenticated behavior › shows an error alert when the API returns a non-404 error',
+        'tests/e2e/membership-plans-detail.e2e.ts:86:7 › Membership plan detail authenticated behavior › shows an error alert when the API returns a non-404 error',
+        'tests/e2e/memberships-detail.e2e.ts:84:7 › Membership detail authenticated behavior › shows an error alert when the API returns a non-404 error'
+      ]
+    },
+    status429: 0
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0

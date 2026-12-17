@@ -1,0 +1,7 @@
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+manual-settlement exit=0 passed=30 migrations_after=68
+Test Suites: 1 passed, 1 total
+Tests:       24 passed, 24 total
+webhook-event-lease exit=0 passed=24 migrations_after=68
+removed_container=sec08-fixtures-d323e7877f

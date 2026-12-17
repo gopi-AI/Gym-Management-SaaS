@@ -1,0 +1,44 @@
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/apps/web/package.json
+    * <rootDir>/apps/web/.next/standalone/apps/web/package.json
+
+PASS src/finance/services/manual-settlement.integration.spec.ts (31.282 s)
+  WP-04B manual payments on PostgreSQL
+    ✓ accepts second and third fresh partials, then settles exactly with existing timestamps (237 ms)
+    ✓ settles a sent invoice with a single payment and preserves matching replay (86 ms)
+    ✓ uses issued credits and preserves refund separation (159 ms)
+    ✓ rejects invalid amount 0 through the production DTO contract (55 ms)
+    ✓ rejects invalid amount -1 through the production DTO contract (43 ms)
+    ✓ rejects invalid amount 1.001 through the production DTO contract (37 ms)
+    ✓ denies draft without committed effects (81 ms)
+    ✓ denies paid without committed effects (65 ms)
+    ✓ denies void without committed effects (55 ms)
+    ✓ denies fully credited without committed effects (62 ms)
+    ✓ denies overpayment without committed effects (45 ms)
+    ✓ denies collected-money void without committed effects (62 ms)
+    ✓ denies foreign invoice and missing organization membership with distinct operation keys (72 ms)
+    ✓ serializes 20 then 30 against an opening payment of 0 (120 ms)
+    ✓ serializes 40 then 60 against an opening payment of 0 (90 ms)
+    ✓ serializes 60 then 50 against an opening payment of 0 (74 ms)
+    ✓ serializes 50 then 60 against an opening payment of 0 (70 ms)
+    ✓ serializes 100 then 20 against an opening payment of 0 (80 ms)
+    ✓ serializes 20 then 100 against an opening payment of 0 (70 ms)
+    ✓ serializes 20 then 15 against an opening payment of 10 (113 ms)
+    ✓ allows a waiting full settlement after a competing payment rolls back (159 ms)
+    ✓ rechecks credits after the invoice lock (120 ms)
+    ✓ keeps Model A credit issuance valid after final manual settlement (94 ms)
+    ✓ refuses void waiting behind a collected partial (87 ms)
+    ✓ refuses a waiting payment after void commits (76 ms)
+    ✓ rolls back payment insert and accepts a valid subsequent retry (267 ms)
+    ✓ rolls back invoice update and accepts a valid subsequent retry (175 ms)
+    ✓ rolls back outbox insert and accepts a valid subsequent retry (113 ms)
+    ✓ rolls back deferred commit and accepts a valid subsequent retry (95 ms)
+    ✓ preserves the gateway validator for an unchanged partial outcome using a stored fixture (74 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        31.853 s
+Ran all test suites matching /src\/finance\/services\/manual-settlement.integration.spec.ts/i.
+Test results written to: docs/evidence/sec08-glob-orm-20261217/raw/fixtures-candidate/manual-settlement.json

@@ -1,0 +1,8 @@
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b
+  2720 files checked.
+  testMatch: **/*.spec.ts - 205 matches
+  testPathIgnorePatterns: /node_modules/, /home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b/apps/web/tests/e2e/ - 2711 matches
+  testRegex:  - 0 matches
+Pattern: src/tenancy/services/branch-settings.integration.spec.ts - 0 matches

@@ -1,0 +1,2 @@
+Terminated                 ( cd "$control"; ./node_modules/.bin/jest --runInBand --runTestsByPath src/app.boot.spec.ts --cacheDirectory="$scratch/jest-control" --json --outputFile="$raw/boot-control.json" ) > "$raw/boot-control.log" 2>&1
+removed_redis_container=sec08-hermetic-retry-19919eee3a

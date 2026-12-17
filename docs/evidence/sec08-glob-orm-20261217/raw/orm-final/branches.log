@@ -1,0 +1,12 @@
+PASS src/tenancy/services/branches.service.integration.spec.ts (14.569 s)
+  BranchesService.create — organization authorization (real DB)
+    ✓ A. rejects a header/body organization mismatch and writes nothing (the P0-05 defect) (15 ms)
+    ✓ B. creates the branch in the authorized organization when header and body match (14 ms)
+    ✓ E. rejects creation when the user has no active membership in the selected organization (5 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        14.942 s
+Ran all test suites matching /src\/tenancy\/services\/branches.service.integration.spec.ts/i.
+Test results written to: docs/evidence/sec08-glob-orm-20261217/raw/orm-final/branches.json
