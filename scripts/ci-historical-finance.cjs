@@ -34,24 +34,18 @@ function signalGroup(child, signal) {
   }
 }
 
-function runJest(suite, database, results, lifecycle) {
+function runChild(label, args, database, work, lifecycle) {
   const env = { ...process.env };
   delete env.JWT_SECRET;
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [
-      require.resolve('jest/bin/jest'),
-      '--roots', path.join(root, 'src'),
-      '--cacheDirectory', path.join(path.dirname(results), 'jest-cache'),
-      '--runInBand', '--runTestsByPath', `src/finance/services/${suite.spec}.integration.spec.ts`,
-      '--json', '--outputFile', results,
-    ], {
+    const child = spawn(process.execPath, args, {
       cwd: root,
       detached: true,
       stdio: 'inherit',
       env: { ...env, NODE_ENV: 'test', RUN_DB_INTEGRATION: '1', CI_HISTORICAL_FINANCE: '1',
-        B1_TARGETED_P2: '1', B1_OWNED_SCRATCH: path.dirname(results), DB_DATABASE: database },
+        B1_TARGETED_P2: '1', B1_OWNED_SCRATCH: work, DB_DATABASE: database },
     });
-    console.log(`historical_finance_jest_pid=${child.pid} suite=${suite.spec}`);
+    console.log(`historical_finance_child_pid=${child.pid} stage=${label}`);
 
     let failure;
     let escalation;
@@ -62,7 +56,7 @@ function runJest(suite, database, results, lifecycle) {
         escalation = setTimeout(() => signalGroup(child, 'SIGKILL'), 5_000);
       }
     };
-    const deadline = setTimeout(() => lifecycle.stop(`${suite.spec} exceeded the process deadline`), suiteTimeoutMs);
+    const deadline = setTimeout(() => lifecycle.stop(`${label} exceeded the process deadline`), suiteTimeoutMs);
 
     child.once('error', (error) => { failure ??= error; });
     child.once('close', (code, signal) => {
@@ -70,10 +64,10 @@ function runJest(suite, database, results, lifecycle) {
       clearTimeout(escalation);
       lifecycle.stop = undefined;
       if (signalGroup(child, 'SIGKILL')) {
-        failure ??= new Error(`${suite.spec} left a running descendant`);
+        failure ??= new Error(`${label} left a running descendant`);
       }
       if (failure || code !== 0) {
-        reject(failure ?? new Error(`${suite.spec} Jest exited with ${signal ?? code}`));
+        reject(failure ?? new Error(`${label} exited with ${signal ?? code}`));
       } else {
         resolve();
       }
@@ -118,7 +112,18 @@ async function runSuite(admin, options, published, work, suite, lifecycle) {
   try {
     console.log(`historical_finance_created=${database} suite=${suite.spec}`);
     lifecycle.check();
-    await runJest(suite, database, results, lifecycle);
+    await runChild(`${suite.spec} provision`, [
+      '--require', require.resolve('ts-node/register/transpile-only'),
+      path.join(__dirname, 'ci-historical-finance-prepare.cjs'),
+    ], database, work, lifecycle);
+    lifecycle.check();
+    await runChild(`${suite.spec} Jest`, [
+      require.resolve('jest/bin/jest'),
+      '--roots', path.join(root, 'src'),
+      '--cacheDirectory', path.join(work, 'jest-cache'),
+      '--runInBand', '--runTestsByPath', `src/finance/services/${suite.spec}.integration.spec.ts`,
+      '--json', '--outputFile', results,
+    ], database, work, lifecycle);
     lifecycle.check();
     await verifySuite(results, suite.expected);
     await verifyTail(options, database, published);
