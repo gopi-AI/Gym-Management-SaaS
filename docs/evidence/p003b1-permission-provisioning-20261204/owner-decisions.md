@@ -1083,3 +1083,13 @@ The owner ruled **Option A — authorize a scoped Swagger/js-yaml dependency ove
 | SEC-07 residuals and fixture disposition | The full AppModule OpenAPI comparison matched. Multipart 1,000-parts behavior, cache-manager/KeyvAdapter debt and Multer message-prefix coupling retain the accepted SEC-07 criteria. The corrected finance fixture passed the 51 original cases and three existing optional cases on both pins. Standard CI still requires separate historical fixture provisioning. |
 | Bounded closure and next scope | SEC-08 is CLOSED for the authorized bounded local scope. The deployment and release holds continue. The next proposed eligible security scope is SEC-04 residual upload-limit hardening, subject to separate owner authorization. |
 | Conditional integration | The accepted closure `13bd343b` fast-forwarded locally onto `integration/continuation-20261201` after independent PASS and verification of ancestry, seal and protected worktrees. [Integration record](../sec08-glob-orm-20261217/integration.txt) |
+
+### SEC-04 member document upload-limit owner policy — 17 December 2026
+
+| Decision | Recorded disposition |
+| --- | --- |
+| Authorization | The owner authorized bounded local upload-limit hardening at campaign HEAD `f7402b7abed5a362ad2e3d89de32829c8efebc74`, tree `fb50f920ea78c38186477dbd87498e34735545a6`, with independent non-authoring acceptance and conditional local fast-forward. |
+| Route policy | `POST /v1/members/:memberId/documents` permits at most 10,485,760 file bytes (10 MiB), 10 non-file fields and 20 total multipart parts. The existing one-file `file` contract remains in force. This route's explicit parts cap replaces the SEC-07 framework fallback of 1,000. |
+| Error contract | Preserve the existing envelope structure and HTTP 413 `File too large`, HTTP 400 `Too many fields`, and HTTP 400 `Too many parts`. Existing file-count, validation, authorization, tenant and storage behavior remains governed by SEC-04. |
+| Compatibility precondition | The checked-in frontend has no document-upload client. The documented API takes one file with up to four recognized metadata properties. The repository's verified callers and requirements specify no higher limit. SEC-04's 2 MiB upload fits. Its 300-extra-field synthetic probe now expects rejection, with the previous observation retained. External client usage histories are unavailable within the local scope. |
+| Acceptance and release | Verify exact and combined boundaries, authorization, tenant ownership, rejected-upload cleanup and absence of persistent side effects. Preserve all 68 migrations, protected worktrees, and SEC-08 production audit results. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot/production NO-GO. |
