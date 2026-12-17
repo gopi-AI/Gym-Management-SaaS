@@ -1,5 +1,11 @@
 # Execution state
 
+## SEC-04 upload-limit local integration on 17 December 2026
+
+**INTEGRATED — BOUNDED LOCAL FAST-FORWARD.** [MEASURED] The independently accepted SEC-04 closure `196dd8477edb5c9e7754c6cfdd07de2b58c57f59` (tree `f80254814520bf5b927972fc9704727dd49a2936`) advanced `integration/continuation-20261201` from `f7402b7abed5a362ad2e3d89de32829c8efebc74`. Ancestry, independent acceptance, the 76-input seal and all five protected worktree fingerprints verified. This integration record changes documentation only. [Local integration evidence](evidence/sec04-upload-limits-20261217/integration.txt) · [Independent acceptance](evidence/sec04-upload-limits-20261217/independent-review.md)
+
+The next proposed local scope is separate CI provisioning for the pre-66 finance fixtures, subject to owner authorization. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot/production NO-GO continue.
+
 ## SEC-04 member document upload-limit closure on 17 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] The owner-approved route policy at `8b8eba34`, implemented at `680c401a`, allows up to 10,485,760 file bytes, 10 non-file fields and 20 multipart parts on `POST /v1/members/:memberId/documents`. The single attached file and existing rejection envelopes are preserved. The route cap replaces the SEC-07 framework parts fallback for this route. Independent non-authoring PASS `865e08a98ce5db27ab52932f883db36dc8c7a4ca` reviewed the sealed candidate `31bfbc6c3b363a9d6051523e0c20e69798690f6a` (tree `41ee0f9be57d5dfdaa2dc9769b7e7ac4d4a1c6a4`). The 76 inputs verified under manifest SHA-256 `7f055340cf63a23ca8d3bc4d50c69b269ab17ddee1eae755ad26a9b820847e8f`. [Support and result evidence](evidence/sec04-upload-limits-20261217/README.md) · [Independent acceptance](evidence/sec04-upload-limits-20261217/independent-review.md)
