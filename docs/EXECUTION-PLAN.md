@@ -547,6 +547,10 @@ All 111 previous HTTP gate checks passed with four additions, setting the campai
 
 **Next proposed security scope.** Seek separate authorization for the outstanding application upload `fileSize`, `fields` and `parts` policy. Shared CI historical-fixture provisioning, platform and actual artifact evidence, custody and independent restoration remain open. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot/production NO-GO.
 
+### SEC-04 residual route-specific upload limits on 17 December 2026
+
+**Disposition.** Closed for bounded local scope following independent PASS. The member document route enforces the owner-approved 10 MiB file, 10 non-file field, and 20 multipart part limits, retaining the single file and error contract. The 20-part route policy supersedes SEC-07's framework fallback on this route. The compiled gate inventory, all 68 migration hashes, protected worktrees and the zero-production-audit result were preserved. [Closure](EXECUTION-STATE.md#sec-04-member-document-upload-limit-closure-on-17-december-2026)
+
 ## WP-10 production dependency security assessment on 3 December 2026
 
 The owner accepted WP-09 as a completed bounded package and set the expected HTTP API gate baseline to 111 checks. The security assessment and planning authority for WP-10 is fulfilled. The existing tenant-security, measurement, authentication and organization-lifecycle decisions remain in their recorded scopes.
