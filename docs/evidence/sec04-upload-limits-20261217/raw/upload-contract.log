@@ -1,0 +1,98 @@
+[Nest] 152474  - 12/17/2026, 9:24:59 PM   ERROR [ExceptionsHandler] Error: internal failure
+    at ProbeErrorsController.internal (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/src/members/controllers/multer-upload-error.filter.spec.ts:33:11)
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/@nestjs/core/router/router-execution-context.js:55:37
+    at InterceptorsConsumer.intercept (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/@nestjs/core/interceptors/interceptors-consumer.js:13:20)
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/@nestjs/core/router/router-execution-context.js:91:64
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/@nestjs/core/router/router-proxy.js:9:23
+    at Layer.handleRequest (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/lib/layer.js:169:33)
+    at next (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/lib/route.js:123:3)
+    at handle (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/lib/layer.js:169:33)
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:309:15
+    at processParams (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:619:12)
+    at next (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:305:5)
+    at read (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/body-parser/lib/read.js:59:5)
+    at urlencodedParser (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/body-parser/lib/types/urlencoded.js:51:5)
+    at Layer.handleRequest (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/lib/layer.js:169:33)
+    at trimPrefix (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:356:13)
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:311:9
+    at processParams (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:619:12)
+    at next (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:305:5)
+    at read (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/body-parser/lib/read.js:59:5)
+    at jsonParser (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/body-parser/lib/types/json.js:60:5)
+    at Layer.handleRequest (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/lib/layer.js:169:33)
+    at trimPrefix (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:356:13)
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:311:9
+    at processParams (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:619:12)
+    at next (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:305:5)
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/@nestjs/platform-express/adapters/express-adapter.js:37:17
+    at Layer.handleRequest (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/lib/layer.js:169:33)
+    at trimPrefix (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:356:13)
+    at /home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:311:9
+    at processParams (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:619:12)
+    at next (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:305:5)
+    at router.handle (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/router/index.js:187:3)
+    at app.handle (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/express/lib/application.js:177:15)
+    at Server.app (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/node_modules/express/lib/express.js:38:9)
+    at Server.emit (node:events:514:28)
+    at parserOnIncoming (node:_http_server:1293:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+[Nest] 152474  - 12/17/2026, 9:24:59 PM   ERROR [ExceptionsHandler] MulterError {
+  name: 'MulterError',
+  message: 'Field name array index too large',
+  code: 'LIMIT_FIELD_ARRAY_INDEX'
+}
+[Nest] 152474  - 12/17/2026, 9:24:59 PM   ERROR [ExceptionsHandler] Error: storage unavailable
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a/src/members/controllers/multer-upload-error.filter.spec.ts:299:34)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+PASS src/members/controllers/multer-upload-error.filter.spec.ts (71.851 s)
+  SEC-04 upload parser error compatibility
+    ✓ accepts a valid upload and passes the parsed file to the service once (210 ms)
+    ✓ accepts a document at all three route limits (188 ms)
+    ✓ rejects a file one byte over 10 MiB before reaching the service (695 ms)
+    ✓ rejects the eleventh non-file field while the total parts are within the cap (30 ms)
+    ✓ rejects the twenty-first part while the non-file fields and attached file are within their caps (70 ms)
+    ✓ maps an unexpected file field to the established 400 envelope without persisting (154 ms)
+    ✓ maps duplicate file parts to the established 400 envelope without persisting (39 ms)
+    ✓ preserves the recognized field-size parser mapping and service safety (71 ms)
+    ✓ maps recognized LIMIT_PART_COUNT by stable code (35 ms)
+    ✓ maps recognized LIMIT_FILE_COUNT by stable code (46 ms)
+    ✓ maps recognized LIMIT_FIELD_KEY by stable code (39 ms)
+    ✓ maps recognized LIMIT_FIELD_VALUE by stable code (17 ms)
+    ✓ maps recognized LIMIT_FIELD_COUNT by stable code (13 ms)
+    ✓ maps recognized LIMIT_UNEXPECTED_FILE by stable code (19 ms)
+    ✓ maps recognized MISSING_FIELD_NAME by stable code (18 ms)
+    ✓ maps recognized LIMIT_FILE_SIZE by stable code (14 ms)
+    ✓ does not broadly convert unknown Multer code LIMIT_FIELD_NESTING (27 ms)
+    ✓ does not broadly convert unknown Multer code LIMIT_FIELD_ARRAY_INDEX (16 ms)
+    ✓ does not broadly convert unknown Multer code STREAM_DESTROYED (12 ms)
+    ✓ does not broadly convert unknown Multer code INVALID_FIELD_NAME (15 ms)
+    ✓ does not broadly convert unknown Multer code UNKNOWN_FUTURE_CODE (22 ms)
+    ✓ re-translates Nest 11 adapter message Too many parts to Too many parts (13 ms)
+    ✓ re-translates Nest 11 adapter message Too many parts - file to Too many parts (14 ms)
+    ✓ re-translates Nest 11 adapter message Too many files to Too many files (13 ms)
+    ✓ re-translates Nest 11 adapter message Field name too long to Field name too long (26 ms)
+    ✓ re-translates Nest 11 adapter message Field value too long to Field value too long (24 ms)
+    ✓ re-translates Nest 11 adapter message Field value too long - padding to Field value too long (32 ms)
+    ✓ re-translates Nest 11 adapter message Too many fields to Too many fields (32 ms)
+    ✓ re-translates Nest 11 adapter message Unexpected file field to Unexpected field (17 ms)
+    ✓ re-translates Nest 11 adapter message Unexpected file field - other to Unexpected field (11 ms)
+    ✓ re-translates Nest 11 adapter message Field name missing to Field name missing (12 ms)
+    ✓ restores unmapped new multer code message Field name nesting too deep to a server error (20 ms)
+    ✓ restores unmapped new multer code message Field name nesting too deep - a to a server error (16 ms)
+    ✓ restores unmapped new multer code message Field name array index too large to a server error (22 ms)
+    ✓ restores unmapped new multer code message Field name array index too large - a to a server error (13 ms)
+    ✓ restores unmapped new multer code message Invalid field name to a server error (12 ms)
+    ✓ restores unmapped new multer code message Invalid field name - a to a server error (10 ms)
+    ✓ leaves non-multer BadRequest messages unchanged (13 ms)
+    ✓ leaves non-Multer internal errors unmapped and returns 500 (63 ms)
+    ✓ leaves unknown MulterError codes as server errors, not 400 (17 ms)
+    ✓ recovers and serves a valid upload after rejected and failed requests (29 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       41 passed, 41 total
+Snapshots:   0 total
+Time:        78.139 s
+Ran all test suites within paths "src/members/controllers/multer-upload-error.filter.spec.ts".
+Test results written to: docs/evidence/sec04-upload-limits-20261217/raw/upload-contract.json

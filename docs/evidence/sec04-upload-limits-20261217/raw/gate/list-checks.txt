@@ -1,0 +1,147 @@
+seed-01	seed	register user A		
+seed-02	seed	bootstrap:dev seeds permissions, owner role, org, membership		bootstrapped
+seed-03	seed	login user A		tokenA,refreshA
+seed-04	seed	organization A is reachable	tokenA,bootstrapped	orgA
+seed-05	seed	create branch A	tokenA,orgA	branchA
+seed-06	seed	register user B		
+seed-07	seed	create organization B (a real second tenant)	tokenA,bootstrapped	orgB
+seed-08	seed	create organization C (non-member org for the 403 path)	tokenA,bootstrapped	orgC
+seed-09	seed	seed user B's owner role and org-B membership (no HTTP route exists)	orgB	
+seed-10	seed	login user B		tokenB
+seed-11	seed	create branch B as user B (proves the membership is genuine)	tokenB,orgB	branchB
+boot-01	boot	GET /v1/health is public and ok		
+boot-02	boot	every migration applied on the fresh database		
+boot-03	boot	GET /v1/health is never throttled		
+boot-04	boot	an identity-encoded URL form can register a user		
+boot-05	boot	reject compressed JSON and URL forms and unsupported request encodings		
+boot-06	boot	malformed and oversized JSON produce controlled errors		
+auth-01	auth	wrong password is rejected		
+auth-02	auth	no token on a protected route is 401		
+auth-03	auth	malformed bearer token is 401		
+auth-04	auth	repeated logins for one email are throttled (429 + Retry-After)		throttleProbeEmail
+auth-05	auth	a different email from the same IP is not throttled	throttleProbeEmail	
+auth-06	auth	an X-Forwarded-For header does not reset the login counter (TRUST_PROXY unset)	throttleProbeEmail	
+auth-07	auth	mfa-enable demands the CURRENT TOTP once MFA is enabled (owner ruling 2026-10-05)		
+auth-08	auth	the MFA write routes are throttled per authenticated user (DEF-22)		
+auth-f47-01	auth-lifecycle	an active synthetic identity can use tenant, system and auth-only operations before deactivation	orgA,branchA	f47Identity
+auth-f47-02	auth-lifecycle	committed account deactivation denies issued tokens and fresh login across authentication paths	f47Identity,orgA	
+auth-f47-03	auth-lifecycle	deactivated identity writes are rejected without new members, branches or outbox events	f47Identity,orgA,branchA	
+auth-f47-04	auth-lifecycle	reactivated accounts require fresh login and their old tokens remain invalid	f47Identity,orgA	
+auth-f47-05	auth-lifecycle	correctly signed legacy access and refresh tokens are rejected for an active account	tokenA	
+auth-f47-06	auth-lifecycle	one lifecycle transition invalidates both device sessions without affecting another account	tokenB	
+ten-01	tenancy	a tenant route without X-Organization-Id is refused	tokenA	
+ten-02	tenancy	a non-member organization is refused (X-Organization-Id is a request, not proof)	tokenA,orgC	
+ten-03	tenancy	another tenant's branch id is refused	tokenA,orgA,branchB,tokenB	
+ten-04	tenancy	creating a branch without address or phone is a 400, not a 500	tokenA,orgA	
+ten-05	tenancy	malformed route and header organization IDs are rejected as bad input	tokenA	
+ten-06	tenancy	an active membership and role cannot authorize an inactive organization (P0-05-D2)	tokenA,orgA	
+ten-07	tenancy	authentication-only member routes safely validate tenant context and token purpose	tokenA,refreshA,orgA	
+ten-08	tenancy	malformed route organization and conflicting route/header both fail before work	tokenA,orgA,orgB	
+ten-09	tenancy	authorized member document operations use the route member and actual tenant	tokenA,tokenB,orgA,orgB,branchA,branchB	wp09MemberA,wp09MemberB,wp09DocumentA,wp09DocumentB,wp09ActorA,wp09ActorB
+ten-10	tenancy	foreign member and parent/child document swaps have no row or object effects	tokenA,orgA,wp09MemberA,wp09MemberB,wp09DocumentA,wp09DocumentB	
+ten-11	tenancy	owned consent grant, history, status and revoke preserve tenant-correct outbox	tokenA,orgA,wp09MemberA,wp09DocumentA	
+ten-12	tenancy	foreign consent targets and document links have no ledger or outbox effects	tokenA,orgA,wp09MemberA,wp09MemberB,wp09DocumentA,wp09DocumentB	
+ten-13	tenancy	measurement actor and URL bind the write; denied and inactive paths leave no changes	tokenA,orgA,orgB,wp09MemberA,wp09MemberB,wp09ActorA,wp09ActorB	
+ten-14	tenancy	membership, role and permission checks precede member resource access	tokenA,orgA,orgC,wp09MemberA,wp09ActorA	
+inv-01	inventory	create supplier	tokenA,orgA	supplierA
+inv-02	inventory	create item in branch A	tokenA,orgA,branchA	itemA,skuA
+inv-03	inventory	duplicate SKU in the same branch is 409, not 500	tokenA,orgA,branchA,skuA	
+inv-04	inventory	listing items without branch_id is 400 (OI-1: branch is required)	tokenA,orgA	
+inv-05	inventory	branch-scoped item list contains the item	tokenA,orgA,branchA,itemA	
+inv-06	inventory	item by id (control: same org, same branch)	tokenA,orgA,itemA	
+inv-07	inventory	PATCH price applies money formatting	tokenA,orgA,itemA	
+inv-08	inventory	create an item in tenant B	tokenB,orgB,branchB	itemB
+inv-09	inventory	tenant A cannot read tenant B's item (cross-org 404)	tokenA,orgA,itemB	
+inv-10	inventory	tenant B cannot read tenant A's item (reverse direction)	tokenB,orgB,itemA	
+inv-11	inventory	create purchase order	tokenA,orgA,branchA,supplierA,itemA	poA
+inv-12	inventory	purchase order by id	tokenA,orgA,poA	
+inv-13	inventory	receive the purchase order (creates a FIFO lot)	tokenA,orgA,poA,itemA	lotNumber
+inv-14	inventory	lots are listed for the branch	tokenA,orgA,branchA,lotNumber	
+inv-15	inventory	stock matview reflects the receipt	tokenA,orgA,branchA,itemA	
+inv-16	inventory	FIFO consume writes a transaction	tokenA,orgA,branchA,itemA	
+inv-17	inventory	listing purchase orders without branch_id is 400 (OI-2)	tokenA,orgA	
+inv-18	inventory	purchase-order list is branch-scoped (OI-2)	tokenA,orgA,branchA,poA	
+fin-01	finance	create member fixture	tokenA,orgA,branchA	memberA
+fin-02	finance	create invoice	tokenA,orgA,memberA,branchA	invoiceA
+fin-03	finance	invoice by id returns its detail	tokenA,orgA,invoiceA	
+fin-04	finance	record payment against the invoice	tokenA,orgA,invoiceA	paymentA
+fin-05	finance	refund the payment	tokenA,orgA,paymentA	
+fin-06	finance	issue a credit note	tokenA,orgA,invoiceA	
+fin-07	finance	create a tax rate (finance:admin)	tokenA,orgA	
+fin-08	finance	revenue summary (ledger view) is readable	tokenA,orgA	
+fin-09	finance	attach a gateway-referenced payment method	tokenA,orgA,memberA	
+fin-10	finance	raw card data is rejected (@IsEmpty)	tokenA,orgA,memberA	
+fin-11	finance	tenant B cannot read tenant A's invoice (cross-org 404)	tokenB,orgB,invoiceA	
+crm-01	crm	create lead	tokenA,orgA,branchA	leadA
+crm-02	crm	lead by id	tokenA,orgA,leadA	
+crm-03	crm	log a lead activity	tokenA,orgA,leadA	
+crm-04	crm	schedule a follow-up (in the past, so it is due)	tokenA,orgA,leadA	followUpA
+crm-05	crm	the due queue contains the follow-up	tokenA,orgA,followUpA	
+crm-06	crm	complete the follow-up	tokenA,orgA,followUpA	
+crm-07	crm	convert the lead (creates a member)	tokenA,orgA,leadA	
+crm-08	crm	the converted status persisted	tokenA,orgA,leadA	
+crm-09	crm	create a lead in tenant B	tokenB,orgB,branchB	leadB
+crm-10	crm	tenant A cannot read tenant B's lead (cross-org 404)	tokenA,orgA,leadB	
+crm-11	crm	SLA report is readable	tokenA,orgA	
+crm-12	crm	create an SLA policy	tokenA,orgA	policyA
+crm-13	crm	the policy is listed	tokenA,orgA,policyA	
+pt-01	pt	create a commission payout run (pt:payout)	tokenA,orgA	payoutA
+pt-02	pt	payout run by id (pt:read)	tokenA,orgA,payoutA	
+pt-03	pt	cancelling an unknown enrollment is a scoped 404	tokenA,orgA	
+loyalty-01	loyalty	seed a loyalty account and one ledger entry for the member fixture	tokenA,orgA,memberA	
+loyalty-02	loyalty	GET the loyalty tab with the provisioned permission -> 200, not 403	tokenA,orgA,memberA	
+loyalty-03	loyalty	without the permission row the same token gets 403; restoring it returns 200	tokenA,orgA,memberA	
+loyalty-04	loyalty	POST /points/adjust credits the balance and writes one adjust row	tokenA,orgA,memberA	adjustTransactionA,adjustKeyA
+loyalty-05	loyalty	replaying the same idempotency key returns the original transaction and writes no second row	tokenA,orgA,memberA,adjustTransactionA,adjustKeyA	
+loyalty-06	loyalty	a debit beyond the balance is rejected 409 and leaves the balance unchanged	tokenA,orgA,memberA	
+loyalty-07	loyalty	tenant B cannot adjust a tenant A member (cross-org 404)	tokenB,orgB,memberA	
+loyalty-08	loyalty	without loyalty:adjust the same token gets 403; restoring it returns 200	tokenA,orgA,memberA	
+membership-01	membership	create a membership plan fixture	tokenA,orgA	planA
+membership-02	membership	create the membership fixture (active, branch A, 30 days)	tokenA,orgA,memberA,planA,branchA	membershipA,membershipAEndDate
+membership-03	membership	create a second active branch for the transfer target	tokenA,orgA	branchA2
+membership-04	membership	seed a cancelled membership and an open-ended membership	tokenA,orgA,memberA,planA,branchA	membershipCancelled,membershipOpenEnded
+membership-05	membership	extend an active membership by +30 days (membership:extend)	tokenA,orgA,membershipA,membershipAEndDate	membershipAEndDateExtended,extendKeyA
+membership-06	membership	replaying the same extend key writes no second history row or event	tokenA,orgA,membershipA,membershipAEndDateExtended,extendKeyA	
+membership-07	membership	extend rejects a cancelled membership (400)	tokenA,orgA,membershipCancelled	
+membership-08	membership	extend rejects a membership with no end date (400)	tokenA,orgA,membershipOpenEnded	
+membership-09	membership	extend rejects an end-before-start result (409)	tokenA,orgA,membershipA	
+membership-10	membership	transfer the membership to branch A2 (membership:transfer)	tokenA,orgA,membershipA,branchA2	
+membership-11	membership	transferring to the current branch is a no-op (no row, no event)	tokenA,orgA,membershipA,branchA2	
+membership-12	membership	transfer rejects an unknown branch (404)	tokenA,orgA,membershipA	
+membership-13	membership	transfer rejects a cancelled membership (400)	tokenA,orgA,membershipCancelled,branchA2	
+membership-14	membership	transfer rejects a cross-org branch as a scoped 404	tokenA,orgA,membershipA,branchB	
+wh-01	webhook	an unsigned webhook is rejected (fail closed)		
+wh-02	webhook	a signature from the wrong secret is rejected		
+wh-03	webhook	a correctly signed webhook is accepted		webhookEventId,webhookPayloadRaw
+wh-04	webhook	the event is persisted in FINANCE_WEBHOOK_EVENTS	webhookEventId	
+wh-05	webhook	a replayed delivery is idempotent (one row, no 500)	webhookEventId,webhookPayloadRaw	
+wh-06	webhook	the webhook worker drives a signed payment_intent.succeeded end to end	orgA,memberA,invoiceA	
+wh-07	webhook	an unhandled event type is recorded with no state change	orgA,memberA,invoiceA	
+wh-08	webhook	signed webhooks are still accepted under the per-IP ceiling		
+wh-sec01-01	webhook	Stripe verifies the exact JSON bytes, including whitespace		
+loyalty-09	loyalty	live attendance records one durable loyalty award and acknowledges the delivery	tokenA,orgA,branchA,planA	loyaltyGateFixture
+loyalty-10	loyalty	original and republished attendance deliveries leave one committed award	orgA,loyaltyGateFixture	
+loyalty-11	loyalty	partial negative adjustment consumes a credit; expiry debits only its remainder	tokenA,orgA,loyaltyGateFixture	
+crm-pub-01	crm	lead creation commits its organization-scoped event	tokenA,orgA,branchA	publicationLead
+crm-pub-02	crm	qualification publishes once and a repeated qualified update keeps the event count	tokenA,orgA,publicationLead	
+crm-pub-03	crm	activity commits its actor and scoped contact event	tokenA,orgA,publicationLead	
+crm-pub-04	crm	lead conversion commits member, conversion and both matching events	tokenA,orgA,tokenB,orgB,publicationLead	
+inv-pub-01	inventory	inventory creation commits the branch item and matching event once	tokenA,orgA,branchA,branchB	
+membership-life-01	membership	pause and resume commit one matching history and event per transition	tokenA,orgA,membershipA	lifecycleResumed
+membership-life-02	membership	freeze and unfreeze commit their own transitions and reject resume from frozen	tokenA,orgA,membershipA,lifecycleResumed	lifecycleUnfrozen
+membership-life-03	membership	resume and unfreeze require their distinct permissions	tokenA,orgA,membershipA,lifecycleUnfrozen	lifecyclePermissionsVerified
+membership-life-04	membership	foreign and invalidated callers leave lifecycle state intact and cancellation remains terminal	tokenA,orgA,tokenB,orgB,membershipA,f47Identity,lifecyclePermissionsVerified	
+membership-enroll-01	membership	first paid sale commits one set of effects and duplicate sale preserves it	tokenA,orgA,planA,branchA	slotMember
+membership-enroll-02	membership	branches and plans share one active slot and foreign members are refused	tokenA,tokenB,orgA,orgB,branchA,branchA2,branchB,planA,slotMember	
+membership-enroll-03	membership	occupied slots block resume and unfreeze with their state, dates and effects preserved	tokenA,orgA,branchA,planA	
+membership-enroll-04	membership	terminal release permits a future sale which reserves the active slot immediately	tokenA,orgA,branchA,planA	
+crm-conversion-01	crm	repeat conflicts and lost-response reconciliation uses existing authorized reads	tokenA,orgA,branchA	reconciledConversionLead,reconciledConversionMember
+crm-conversion-02	crm	concurrent conversions yield one 201 and one domain conflict with one set of effects	tokenA,orgA,branchA	
+crm-conversion-03	crm	converted leads retain independent authorization for repeat and readback	tokenA,orgA,tokenB,orgB,f47Identity,reconciledConversionLead,reconciledConversionMember	
+crm-conversion-04	crm	ordinary PATCH enforces converted-state ownership while preserving legitimate edits	tokenA,orgA,branchA	
+fin-manual-01	finance	successive fresh partial payments retain partial status and settle the exact balance	tokenA,orgA,branchA,memberA	
+fin-manual-02	finance	excess, invalid amounts and ineligible manual payments retain financial and outbox state	tokenA,orgA,branchA,memberA,tokenB,orgB,f47Identity	
+fin-number-01	finance	fresh organizations allocate invoice numbers independently and publish one event per invoice	tokenA,tokenB,bootstrapped	
+fin-number-02	finance	linked draft retains its number on void and denied links leave numbering and outbox unchanged	tokenA,tokenB,orgA,orgB,membershipA,slotMember	
+fin-precision-01	finance	exact line arithmetic: two identical exact products persist the same rounded cent	tokenA,orgA,memberA,branchA	
+fin-precision-02	finance	per-line exclusive tax is summed into the header, never recomputed from the aggregate	tokenA,orgA,memberA,branchA	

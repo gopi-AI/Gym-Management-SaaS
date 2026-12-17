@@ -1,0 +1,7 @@
+npm_ls_full_exit=0 npm_ls_production_exit=0
+940 packages have verified registry signatures
+144 packages have verified attestations
+(use --json --include-attestations to view attestation details)
+full audit_exit=1 {"info":0,"low":0,"moderate":30,"high":0,"critical":0,"total":30}
+production audit_exit=0 {"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+web-production audit_exit=0 {"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}

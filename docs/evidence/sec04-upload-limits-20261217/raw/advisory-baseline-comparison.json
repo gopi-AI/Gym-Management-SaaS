@@ -1,0 +1,23 @@
+{
+  "full": {
+    "baselineTotal": 30,
+    "candidateTotal": 30,
+    "packageEntriesAndAdvisoriesEqual": true,
+    "high": 0,
+    "critical": 0
+  },
+  "production": {
+    "baselineTotal": 0,
+    "candidateTotal": 0,
+    "packageEntriesAndAdvisoriesEqual": true,
+    "high": 0,
+    "critical": 0
+  },
+  "web-production": {
+    "baselineTotal": 0,
+    "candidateTotal": 0,
+    "packageEntriesAndAdvisoriesEqual": true,
+    "high": 0,
+    "critical": 0
+  }
+}
