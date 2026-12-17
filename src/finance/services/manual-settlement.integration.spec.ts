@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { PAYMENT_GATEWAY, UnavailablePaymentGateway } from './payment-gateway.port';
 import { ProviderDispatchService } from './provider-dispatch.service';
-import { seedPre66History } from './__fixtures__/provider-crash-child';
+import { preparePre66History, seedPre66History } from './__fixtures__/provider-crash-child';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { ValidationPipe } from '@nestjs/common';
@@ -74,6 +74,7 @@ integration('WP-04B manual payments on PostgreSQL', () => {
   beforeAll(async () => {
     if (process.env.DB_HOST !== '127.0.0.1') throw new Error('WP-04B requires loopback PostgreSQL');
     observer = await new DataSource(AppDataSource.options).initialize();
+    await preparePre66History(observer);
     writer = await new DataSource({
       ...AppDataSource.options, extra: { application_name: writerName, max: 6, statement_timeout: 12000 },
     }).initialize();

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { AppDataSource } from '../../data-source';
 import { UnavailablePaymentGateway } from './payment-gateway.port';
 import { ProviderDispatchService } from './provider-dispatch.service';
-import { receiveSyntheticWebhook, seedPre66History, SyntheticProviderSupervisor } from './__fixtures__/provider-crash-child';
+import { preparePre66History, receiveSyntheticWebhook, seedPre66History, SyntheticProviderSupervisor } from './__fixtures__/provider-crash-child';
 /**
  * DEF-05: the webhook-event lease and retry ceiling, against real Postgres.
  *
@@ -31,17 +31,16 @@ import { receiveSyntheticWebhook, seedPre66History, SyntheticProviderSupervisor 
  *     DB_HOST=<host> DB_PORT=<port> DB_USERNAME=<user> DB_PASSWORD=<password> \
  *     DB_DATABASE=<scratch> \
  *     npx jest src/finance/services/webhook-event-lease.integration
- * The database is selected exactly as `src/data-source.ts` selects it and MUST
- * already be migrated, with the same variables exported:
- *   DB_HOST=<host> DB_PORT=<port> DB_USERNAME=<user> DB_PASSWORD=<password> \
- *     DB_DATABASE=<scratch> npm run migration:run
+ * Use an empty loopback database named gym_test_* or gym_scratch_*. The
+ * fixture provisions the pre-66 schema, seeds the historical rows, and
+ * replays the remaining migrations.
  * Jest does not load `.env` (jest.config.js declares no setupFiles), so pass all
  * five explicitly. Without `RUN_DB_INTEGRATION=1` the block reports as SKIPPED, so
  * the hermetic `npm test` never needs a database — and because CI does not set
  * that variable, CI does not run this spec at all until the D16 hardening track
  * provisions a migrated scratch database.
  *
- * Point it at a THROWAWAY database. Every row it writes is deleted in `afterAll`.
+ * Use a disposable database. This fixture advances its migration history.
  */
 import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
@@ -104,13 +103,14 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
   beforeAll(async () => {
     dataSource = new DataSource(AppDataSource.options);
     await dataSource.initialize();
+    await preparePre66History(dataSource);
     historical = await seedPre66History(dataSource, async () => ({
       pending: await seedPaymentGraph('sent'), terminal: await seedTerminalReplay(),
       ...(targetedP2 ? {
         conflicting: await seedPaymentGraph('sent'), decline: await seedPaymentGraph('sent'), inert: await seedPaymentGraph('sent'),
       } : {}),
     }));
-  });
+  }, 20000);
 
   afterAll(async () => {
     if (!dataSource?.isInitialized) return;

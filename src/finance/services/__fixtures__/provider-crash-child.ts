@@ -153,17 +153,61 @@ export async function receiveSyntheticWebhook(
   return repository.findOneByOrFail({ provider_event_id: payload.id });
 }
 
-/** Seed historical rows under the actual 65-migration schema before replaying migration 66. */
+const providerEvidenceMigration = 'AddProviderInteractionEvidence1798000000003';
+
+/** Provision the real pre-66 schema in an empty, named integration database. */
+export async function preparePre66History(source: DataSource): Promise<void> {
+  const options = source.options;
+  if (options.type !== 'postgres' || options.host !== '127.0.0.1' ||
+      process.env.RUN_DB_INTEGRATION !== '1') {
+    throw new Error('Historical fixture requires an owned loopback PostgreSQL database');
+  }
+  const executor = new MigrationExecutor(source);
+  const migrations = await executor.getAllMigrations();
+  if (migrations[65]?.name !== providerEvidenceMigration) {
+    throw new Error('Expected the sealed provider-evidence migration at position 66');
+  }
+  const seedMigrations = migrations.slice(0, 65);
+  const executed = await executor.getExecutedMigrations();
+  if (executed.length === 65 && seedMigrations.every(migration => executed.some(row => row.name === migration.name))) {
+    return;
+  }
+  const [{ empty }] = await source.query(
+    "SELECT NOT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')) AS empty",
+  ) as { empty: boolean }[];
+  if (!empty || !/^gym_(?:test|scratch)_[a-z0-9_]+$/.test(options.database ?? '')) {
+    throw new Error('Historical fixture requires an empty scratch database or exactly the 65 pre-66 migrations');
+  }
+  const historicalSource = new DataSource({
+    ...options,
+    migrations: seedMigrations.map(migration => migration.instance!.constructor),
+  });
+  await historicalSource.initialize();
+  try {
+    const applied = await historicalSource.runMigrations();
+    if (applied.length !== 65 || applied.some((row, index) => row.name !== seedMigrations[index].name)) {
+      throw new Error('Historical fixture did not provision exactly the 65 pre-66 migrations');
+    }
+  } finally {
+    await historicalSource.destroy();
+  }
+}
+
+/** Seed historical rows before migration 66, then replay the full published tail. */
 export async function seedPre66History<T>(source: DataSource, seed: () => Promise<T>): Promise<T> {
-  const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
-  if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+  const executor = new MigrationExecutor(source);
+  const executed = await executor.getExecutedMigrations();
+  if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || executed.length !== 65) {
     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
   }
+  const pending = await executor.getPendingMigrations();
+  if (pending[0]?.name !== providerEvidenceMigration) {
+    throw new Error('Historical fixture requires sealed migration 66 as the first pending migration');
+  }
   const rows = await seed();
-  const executor = new MigrationExecutor(source);
   const applied = await executor.executePendingMigrations();
-  if (applied.length !== 1 || applied[0]?.name !== 'AddProviderInteractionEvidence1798000000003') {
-    throw new Error('Historical fixture did not replay exactly sealed migration 66');
+  if (applied.length !== pending.length || applied.some((row, index) => row.name !== pending[index].name)) {
+    throw new Error('Historical fixture did not replay sealed migration 66 and the published tail in order');
   }
   return rows;
 }
