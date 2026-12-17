@@ -1095,3 +1095,12 @@ The owner ruled **Option A — authorize a scoped Swagger/js-yaml dependency ove
 | Acceptance and release | Verify exact and combined boundaries, authorization, tenant ownership, rejected-upload cleanup and absence of persistent side effects. Preserve all 68 migrations, protected worktrees, and SEC-08 production audit results. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot/production NO-GO. |
 | Bounded closure and independent acceptance | SEC-04 upload-limit hardening is CLOSED within the approved local scope. Independent non-authoring PASS `865e08a9` covers the 76-input seal at `31bfbc6c`. The route-specific cap supersedes the SEC-07 multipart fallback for this upload. Other SEC-07 and SEC-08 obligations retain their recorded status. [Independent review](../sec04-upload-limits-20261217/independent-review.md) |
 | Conditional local integration | Accepted closure `196dd847` advanced `integration/continuation-20261201` from `f7402b7a` after independent PASS, ancestry, seal and worktree preservation verification. [Integration record](../sec04-upload-limits-20261217/integration.txt) |
+
+### Separate CI provisioning for pre-66 finance fixtures — 18 December 2026
+
+| Decision | Recorded disposition |
+| --- | --- |
+| Authorization | Bounded local CI and historical fixture provisioning at accepted campaign HEAD `0829d613d885781010e6d9bd158dcd36b1c711ec`, with independent read-only acceptance and conditional local fast-forward. |
+| Scope | Preserve the shared fully migrated CI database and integration coverage. Give the two historical suites separate disposable databases. Keep the pre-66 guards, seed at migration 65, and apply migration 66 and the published tail. Preserve the existing 30 manual-settlement, 21 webhook-lease and three optional P2 case identities and assertions. |
+| Verification | Verify isolated parallel runs, process termination, failure propagation and success/failure cleanup. Preserve all 68 published migrations, protected worktrees, sealed evidence, and zero production npm audit findings. Distinguish the local replay from GitHub-hosted CI status. |
+| Release decisions | F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot/production NO-GO. Remote push, main merge, production access, deployment and branch protection changes are outside scope. |
