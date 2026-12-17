@@ -40,6 +40,8 @@ function runJest(suite, database, results, lifecycle) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [
       require.resolve('jest/bin/jest'),
+      '--roots', path.join(root, 'src'),
+      '--cacheDirectory', path.join(path.dirname(results), 'jest-cache'),
       '--runInBand', '--runTestsByPath', `src/finance/services/${suite.spec}.integration.spec.ts`,
       '--json', '--outputFile', results,
     ], {
