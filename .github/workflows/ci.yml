@@ -257,7 +257,7 @@ jobs:
 
       - name: Historical finance integration specs (isolated PostgreSQL)
         if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
-        run: node scripts/ci-historical-finance.cjs
+        run: exec node scripts/ci-historical-finance.cjs
 
       # ── API gate ──────────────────────────────────────────────────────────────
       # Boots the real entrypoint (`src/main.ts`) on its OWN throwaway database

@@ -47,7 +47,7 @@ function runJest(suite, database, results, lifecycle) {
       detached: true,
       stdio: 'inherit',
       env: { ...env, NODE_ENV: 'test', RUN_DB_INTEGRATION: '1', CI_HISTORICAL_FINANCE: '1',
-        B1_TARGETED_P2: '1', DB_DATABASE: database },
+        B1_TARGETED_P2: '1', B1_OWNED_SCRATCH: path.dirname(results), DB_DATABASE: database },
     });
     console.log(`historical_finance_jest_pid=${child.pid} suite=${suite.spec}`);
 
@@ -155,7 +155,6 @@ async function main() {
       await runSuite(admin, options, published, work, suite, lifecycle);
     }
     lifecycle.check();
-    console.log('historical_finance_passed=54');
   } finally {
     try {
       await admin.end();
@@ -169,6 +168,7 @@ async function main() {
     }
   }
   lifecycle.check();
+  console.log('historical_finance_passed=54');
 }
 
 main().catch((error) => {
