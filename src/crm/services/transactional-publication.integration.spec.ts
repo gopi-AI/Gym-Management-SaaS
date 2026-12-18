@@ -76,7 +76,8 @@ integration('WP-02B transactional publication on PostgreSQL', () => {
   let foreign: Scope;
 
   beforeAll(async () => {
-    if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    if (process.env.DB_HOST !== '127.0.0.1' ||
+        !/^gym_test_wp02b_atomic(?:_[a-f0-9]{24})?$/.test(process.env.DB_DATABASE ?? '')) {
       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
     }
     // A single writer connection exposes accidental ambient queries in an

@@ -7,9 +7,17 @@ const path = require('node:path');
 const { Client } = require('pg');
 
 const root = path.resolve(__dirname, '..');
-const suites = [
-  { spec: 'manual-settlement', prefix: 'gym_test_wp04b_manual', expected: 30 },
-  { spec: 'webhook-event-lease', prefix: 'gym_test_webhook_pre66', expected: 24 },
+const dedicated = process.argv.includes('--dedicated');
+const logPrefix = dedicated ? 'dedicated_integration' : 'historical_finance';
+const suites = dedicated ? [
+  { directory: 'loyalty/services', spec: 'loyalty-accrual', prefix: 'gym_test_wp02a_loyalty', expected: 37 },
+  { directory: 'crm/services', spec: 'transactional-publication', prefix: 'gym_test_wp02b_atomic', expected: 36,
+    env: { WP02B_ONE_CONNECTION: '1' } },
+  { directory: 'shared/outbox', spec: 'outbox-lease', prefix: 'gym_test_outbox_lease', expected: 4,
+    databaseEnv: 'OUTBOX_TEST_DATABASE' },
+] : [
+  { directory: 'finance/services', spec: 'manual-settlement', prefix: 'gym_test_wp04b_manual', expected: 30 },
+  { directory: 'finance/services', spec: 'webhook-event-lease', prefix: 'gym_test_webhook_pre66', expected: 24 },
 ];
 const suiteTimeoutMs = 5 * 60_000;
 
@@ -18,7 +26,7 @@ function connectionOptions() {
   const port = Number(DB_PORT);
   if (DB_HOST !== '127.0.0.1' || !/^\d+$/.test(DB_PORT ?? '') ||
       !Number.isInteger(port) || port < 1 || port > 65535 || !DB_USERNAME || !DB_PASSWORD) {
-    throw new Error('Historical finance CI requires an explicit loopback PostgreSQL service');
+    throw new Error('CI fixtures require an explicit loopback PostgreSQL service');
   }
   return { host: DB_HOST, port, user: DB_USERNAME, password: DB_PASSWORD, connectionTimeoutMillis: 5_000 };
 }
@@ -34,18 +42,17 @@ function signalGroup(child, signal) {
   }
 }
 
-function runChild(label, args, database, work, lifecycle) {
-  const env = { ...process.env };
+function runChild(label, args, fixtureEnv, lifecycle) {
+  const env = { ...process.env, ...fixtureEnv };
   delete env.JWT_SECRET;
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, args, {
       cwd: root,
       detached: true,
       stdio: 'inherit',
-      env: { ...env, NODE_ENV: 'test', RUN_DB_INTEGRATION: '1', CI_HISTORICAL_FINANCE: '1',
-        B1_TARGETED_P2: '1', B1_OWNED_SCRATCH: work, DB_DATABASE: database },
+      env,
     });
-    console.log(`historical_finance_child_pid=${child.pid} stage=${label}`);
+    console.log(`${logPrefix}_child_pid=${child.pid} stage=${label}`);
 
     let failure;
     let escalation;
@@ -80,14 +87,14 @@ async function verifySuite(resultFile, expected) {
   if (!result.success || result.numPassedTestSuites !== 1 || result.numTotalTests !== expected ||
       result.numPassedTests !== expected || result.numFailedTests || result.numPendingTests ||
       result.numTodoTests) {
-    throw new Error(`Expected exactly ${expected} passing finance cases in ${resultFile}`);
+    throw new Error(`Expected exactly ${expected} passing cases in ${resultFile}`);
   }
   for (const test of result.testResults[0].assertionResults) {
-    console.log(`historical_finance_case=${test.fullName}`);
+    console.log(`${logPrefix}_case=${test.fullName}`);
   }
 }
 
-async function verifyTail(options, database, published) {
+async function verifyTail(options, database, published, phase = 'final') {
   const fixture = new Client({ ...options, database });
   await fixture.connect();
   try {
@@ -97,7 +104,7 @@ async function verifyTail(options, database, published) {
         ledger.some((migration, index) => index && Number(migration.timestamp) < Number(ledger[index - 1].timestamp))) {
       throw new Error(`Unexpected final ordered migration ledger in ${database}`);
     }
-    console.log(`historical_finance_final_database=${database} migrations=${ledger.length}`);
+    console.log(`${logPrefix}_${phase}_database=${database} migrations=${ledger.length}`);
   } finally {
     await fixture.end();
   }
@@ -106,32 +113,39 @@ async function verifyTail(options, database, published) {
 async function runSuite(admin, options, published, work, suite, lifecycle) {
   const database = `${suite.prefix}_${randomBytes(12).toString('hex')}`;
   const results = path.join(work, suite.spec + '.json');
+  const env = { ...suite.env, NODE_ENV: 'test', RUN_DB_INTEGRATION: '1', B1_OWNED_SCRATCH: work, DB_DATABASE: database };
+  if (!dedicated) Object.assign(env, { CI_HISTORICAL_FINANCE: '1', B1_TARGETED_P2: '1' });
+  if (suite.databaseEnv) env[suite.databaseEnv] = database;
   // Names contain only fixed prefixes and random hex. A collision aborts CREATE
   // and never transfers cleanup ownership to this invocation.
   await admin.query(`CREATE DATABASE "${database}" TEMPLATE template0`);
   try {
-    console.log(`historical_finance_created=${database} suite=${suite.spec}`);
+    console.log(`${logPrefix}_created=${database} suite=${suite.spec}`);
     lifecycle.check();
-    await runChild(`${suite.spec} provision`, [
-      '--require', require.resolve('ts-node/register/transpile-only'),
-      path.join(__dirname, 'ci-historical-finance-prepare.cjs'),
-    ], database, work, lifecycle);
+    const provision = dedicated
+      ? [require.resolve('typeorm/cli-ts-node-commonjs.js'), '-d', 'src/data-source.ts', 'migration:run']
+      : [
+        '--require', require.resolve('ts-node/register/transpile-only'),
+        path.join(__dirname, 'ci-historical-finance-prepare.cjs'),
+      ];
+    await runChild(`${suite.spec} provision`, provision, env, lifecycle);
+    if (dedicated) await verifyTail(options, database, published, 'prepared');
     lifecycle.check();
     await runChild(`${suite.spec} Jest`, [
       require.resolve('jest/bin/jest'),
       '--roots', path.join(root, 'src'),
       '--cacheDirectory', path.join(work, 'jest-cache'),
-      '--runInBand', '--runTestsByPath', `src/finance/services/${suite.spec}.integration.spec.ts`,
+      '--runInBand', '--runTestsByPath', `src/${suite.directory}/${suite.spec}.integration.spec.ts`,
       '--json', '--outputFile', results,
-    ], database, work, lifecycle);
+    ], env, lifecycle);
     lifecycle.check();
     await verifySuite(results, suite.expected);
     await verifyTail(options, database, published);
   } finally {
     await admin.query(`DROP DATABASE "${database}" WITH (FORCE)`);
     const { rowCount } = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [database]);
-    if (rowCount !== 0) throw new Error(`Historical finance database survived cleanup: ${database}`);
-    console.log(`historical_finance_dropped=${database}`);
+    if (rowCount !== 0) throw new Error(`CI fixture database survived cleanup: ${database}`);
+    console.log(`${logPrefix}_dropped=${database}`);
   }
 }
 
@@ -139,7 +153,7 @@ async function main() {
   const options = connectionOptions();
   const published = (await readdir(path.join(root, 'src', 'migrations')))
     .filter((file) => /^\d{13}-.+\.ts$/.test(file)).length;
-  const work = await mkdtemp(path.join(root, 'node_modules', '.historical-finance-'));
+  const work = await mkdtemp(path.join(root, 'node_modules', `.${logPrefix.replaceAll('_', '-')}-`));
   const admin = new Client({ ...options, database: 'postgres' });
   let interrupted;
   const lifecycle = {
@@ -147,7 +161,7 @@ async function main() {
     check() { if (interrupted) throw new Error(interrupted); },
   };
   const interrupt = (signal) => {
-    interrupted ??= `Historical finance CI interrupted by ${signal}`;
+    interrupted ??= `CI fixture runner interrupted by ${signal}`;
     lifecycle.stop?.(interrupted);
   };
   const interruptInt = () => interrupt('SIGINT');
@@ -175,7 +189,7 @@ async function main() {
     }
   }
   lifecycle.check();
-  console.log('historical_finance_passed=54');
+  console.log(`${logPrefix}_passed=${suites.reduce((sum, suite) => sum + suite.expected, 0)}`);
 }
 
 main().catch((error) => {

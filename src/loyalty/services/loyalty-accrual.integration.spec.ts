@@ -40,7 +40,8 @@ integration('WP-02A loyalty integrity on PostgreSQL', () => {
   const cutoff = '2026-11-10T15:00:00.000000Z';
 
   beforeAll(async () => {
-    if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    if (process.env.DB_HOST !== '127.0.0.1' ||
+        !/^gym_test_wp02a_loyalty(?:_[a-f0-9]{24})?$/.test(process.env.DB_DATABASE ?? '')) {
       throw new Error('WP-02A requires its dedicated loopback fixture database');
     }
     observer = new DataSource({ ...AppDataSource.options });

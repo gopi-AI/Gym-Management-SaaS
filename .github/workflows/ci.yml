@@ -250,10 +250,14 @@ jobs:
       # ── Gated specs ───────────────────────────────────────────────────────────
       # Every spec gated by `const RUN = process.env.RUN_DB_INTEGRATION === '1'`.
       # The pattern is path-based, so a new integration spec is picked up
-      # automatically. The two historical suites run separately because they
-      # seed data before migration 66.
+      # automatically. Historical and queue-wide fixtures use owned databases
+      # because they require distinct migration or data state.
       - name: Integration specs (real Postgres and Redis)
-        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='^(?!.*[/]src[/]finance[/]services[/](manual-settlement|webhook-event-lease)\.integration\.spec\.ts$).*\.integration\.spec\.ts$'
+        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='^(?!.*[/]src[/](finance[/]services[/](manual-settlement|webhook-event-lease)|loyalty[/]services[/]loyalty-accrual|crm[/]services[/]transactional-publication|shared[/]outbox[/]outbox-lease)\.integration\.spec\.ts$).*\.integration\.spec\.ts$'
+
+      - name: Dedicated integration specs (isolated PostgreSQL)
+        if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
+        run: exec node scripts/ci-historical-finance.cjs --dedicated
 
       - name: Historical finance integration specs (isolated PostgreSQL)
         if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
