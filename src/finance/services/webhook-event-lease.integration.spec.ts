@@ -35,10 +35,9 @@ import { preparePre66History, receiveSyntheticWebhook, seedPre66History, Synthet
  * fixture provisions the pre-66 schema, seeds the historical rows, and
  * replays the remaining migrations.
  * Jest does not load `.env` (jest.config.js declares no setupFiles), so pass all
- * five explicitly. Without `RUN_DB_INTEGRATION=1` the block reports as SKIPPED, so
- * the hermetic `npm test` never needs a database — and because CI does not set
- * that variable, CI does not run this spec at all until the D16 hardening track
- * provisions a migrated scratch database.
+ * five explicitly. Without `RUN_DB_INTEGRATION=1` the block reports as SKIPPED.
+ * The historical finance CI runner sets that flag and provisions a dedicated
+ * scratch database at migration 65 before launching Jest.
  *
  * Use a disposable database. This fixture advances its migration history.
  */
