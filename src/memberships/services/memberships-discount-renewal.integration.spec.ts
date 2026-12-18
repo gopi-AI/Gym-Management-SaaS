@@ -45,7 +45,7 @@ import { PaymentProviderOperation } from '../../finance/entities/payment-provide
 import { PaymentMethodsService } from '../../finance/services/payment-methods.service';
 import { ProviderDispatchService } from '../../finance/services/provider-dispatch.service';
 import { StripePaymentGatewayAdapter } from '../../finance/services/stripe-payment-gateway.adapter';
-import { recordingHttpClient } from '../../finance/services/__fixtures__/recording-http-client';
+import { completeSyntheticSuccess, recordingHttpClient } from '../../finance/services/__fixtures__/recording-http-client';
 import { SyntheticProviderSupervisor } from '../../finance/services/__fixtures__/provider-crash-child';
 
 import { MembershipsService } from './memberships.service';
@@ -297,6 +297,7 @@ describeIntegration('MembershipsService renewal applies an active discount (real
       status: 200, headers: { 'request-id': `req_discount_${number}` },
       body: { id: `pi_discount_${number}`, status: 'succeeded' },
     })));
+    completeSyntheticSuccess(transport, 'acct_discount_fixture');
     const gateway = new StripePaymentGatewayAdapter(config, transport.client);
     const dispatch = new ProviderDispatchService(dataSource, config, gateway, supervisor.service());
     const paymentsService = new PaymentsService(dataSource.getRepository(Payment), dataSource.getRepository(Invoice),
