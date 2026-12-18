@@ -1,0 +1,10 @@
+historical_finance_created=gym_test_wp04b_manual_99cd101ae0baa8cdabe95d7b suite=manual-settlement
+historical_finance_jest_pid=295325 suite=manual-settlement
+Synthetic nonzero child exit for cleanup verification
+historical_finance_dropped=gym_test_wp04b_manual_99cd101ae0baa8cdabe95d7b
+Error: manual-settlement Jest exited with 23
+    at ChildProcess.<anonymous> (/home/cyberbeast/Projects/gym-saas-ci-finance-0829d613/scripts/ci-historical-finance.cjs:74:27)
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5)

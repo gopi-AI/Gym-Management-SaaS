@@ -1,0 +1,5 @@
+baseline=0829d613d885781010e6d9bd158dcd36b1c711ec shared_migrations=68
+Test Suites: 4 failed, 17 skipped, 17 passed, 21 of 38 total
+Tests:       80 failed, 366 skipped, 183 passed, 629 total
+baseline_exit=1 redis_after_baseline=0
+removed_containers=ci-finance-baseline-pg-0251a9be05,ci-finance-baseline-redis-0251a9be05

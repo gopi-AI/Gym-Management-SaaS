@@ -1,0 +1,3 @@
+shared_migrations=68 redis_before=0
+parallel_historical_exits=1,1
+removed_containers=ci-finance-pg-29aa800f67,ci-finance-redis-29aa800f67

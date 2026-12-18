@@ -1,0 +1,14 @@
+{
+  "full": {
+    "total": 30,
+    "advisoryIdsEqual": true
+  },
+  "production": {
+    "total": 0,
+    "advisoryIdsEqual": true
+  },
+  "web-production": {
+    "total": 0,
+    "advisoryIdsEqual": true
+  }
+}
