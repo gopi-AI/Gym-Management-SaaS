@@ -1,0 +1,3 @@
+90e0018d docs/evidence/ci-finance-fixtures-20261218 verified_entries=84
+31bfbc6c docs/evidence/sec04-upload-limits-20261217 verified_entries=76
+08dd7742 docs/evidence/sec08-glob-orm-20261217 verified_entries=275

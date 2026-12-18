@@ -1,0 +1,189 @@
+historical_finance_created=gym_test_wp04b_manual_a77133135310fb0afa16f8e7 suite=manual-settlement
+historical_finance_child_pid=123170 stage=manual-settlement provision
+historical_finance_prepared=gym_test_wp04b_manual_a77133135310fb0afa16f8e7 migrations=65
+historical_finance_child_pid=123221 stage=manual-settlement Jest
+  console.info
+    historical_finance_seed_database=gym_test_wp04b_manual_a77133135310fb0afa16f8e7 applied=65
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:216:13)
+
+  console.info
+    historical_finance_tail=AddProviderInteractionEvidence1798000000003,AddRenewalReconciliationAndNoChargeClosure1798000000004,AddSettlementDiscrepancies1798000000005
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:224:13)
+
+PASS src/finance/services/manual-settlement.integration.spec.ts (25.347 s)
+  WP-04B manual payments on PostgreSQL
+    ✓ accepts second and third fresh partials, then settles exactly with existing timestamps (277 ms)
+    ✓ settles a sent invoice with a single payment and preserves matching replay (108 ms)
+    ✓ uses issued credits and preserves refund separation (193 ms)
+    ✓ rejects invalid amount 0 through the production DTO contract (59 ms)
+    ✓ rejects invalid amount -1 through the production DTO contract (44 ms)
+    ✓ rejects invalid amount 1.001 through the production DTO contract (49 ms)
+    ✓ denies draft without committed effects (116 ms)
+    ✓ denies paid without committed effects (73 ms)
+    ✓ denies void without committed effects (73 ms)
+    ✓ denies fully credited without committed effects (68 ms)
+    ✓ denies overpayment without committed effects (46 ms)
+    ✓ denies collected-money void without committed effects (68 ms)
+    ✓ denies foreign invoice and missing organization membership with distinct operation keys (80 ms)
+    ✓ serializes 20 then 30 against an opening payment of 0 (142 ms)
+    ✓ serializes 40 then 60 against an opening payment of 0 (104 ms)
+    ✓ serializes 60 then 50 against an opening payment of 0 (80 ms)
+    ✓ serializes 50 then 60 against an opening payment of 0 (84 ms)
+    ✓ serializes 100 then 20 against an opening payment of 0 (96 ms)
+    ✓ serializes 20 then 100 against an opening payment of 0 (90 ms)
+    ✓ serializes 20 then 15 against an opening payment of 10 (144 ms)
+    ✓ allows a waiting full settlement after a competing payment rolls back (244 ms)
+    ✓ rechecks credits after the invoice lock (257 ms)
+    ✓ keeps Model A credit issuance valid after final manual settlement (181 ms)
+    ✓ refuses void waiting behind a collected partial (142 ms)
+    ✓ refuses a waiting payment after void commits (94 ms)
+    ✓ rolls back payment insert and accepts a valid subsequent retry (235 ms)
+    ✓ rolls back invoice update and accepts a valid subsequent retry (110 ms)
+    ✓ rolls back outbox insert and accepts a valid subsequent retry (113 ms)
+    ✓ rolls back deferred commit and accepts a valid subsequent retry (116 ms)
+    ✓ preserves the gateway validator for an unchanged partial outcome using a stored fixture (77 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        25.769 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+Test results written to: node_modules/.historical-finance-Jn6cpI/manual-settlement.json
+historical_finance_case=WP-04B manual payments on PostgreSQL accepts second and third fresh partials, then settles exactly with existing timestamps
+historical_finance_case=WP-04B manual payments on PostgreSQL settles a sent invoice with a single payment and preserves matching replay
+historical_finance_case=WP-04B manual payments on PostgreSQL uses issued credits and preserves refund separation
+historical_finance_case=WP-04B manual payments on PostgreSQL rejects invalid amount 0 through the production DTO contract
+historical_finance_case=WP-04B manual payments on PostgreSQL rejects invalid amount -1 through the production DTO contract
+historical_finance_case=WP-04B manual payments on PostgreSQL rejects invalid amount 1.001 through the production DTO contract
+historical_finance_case=WP-04B manual payments on PostgreSQL denies draft without committed effects
+historical_finance_case=WP-04B manual payments on PostgreSQL denies paid without committed effects
+historical_finance_case=WP-04B manual payments on PostgreSQL denies void without committed effects
+historical_finance_case=WP-04B manual payments on PostgreSQL denies fully credited without committed effects
+historical_finance_case=WP-04B manual payments on PostgreSQL denies overpayment without committed effects
+historical_finance_case=WP-04B manual payments on PostgreSQL denies collected-money void without committed effects
+historical_finance_case=WP-04B manual payments on PostgreSQL denies foreign invoice and missing organization membership with distinct operation keys
+historical_finance_case=WP-04B manual payments on PostgreSQL serializes 20 then 30 against an opening payment of 0
+historical_finance_case=WP-04B manual payments on PostgreSQL serializes 40 then 60 against an opening payment of 0
+historical_finance_case=WP-04B manual payments on PostgreSQL serializes 60 then 50 against an opening payment of 0
+historical_finance_case=WP-04B manual payments on PostgreSQL serializes 50 then 60 against an opening payment of 0
+historical_finance_case=WP-04B manual payments on PostgreSQL serializes 100 then 20 against an opening payment of 0
+historical_finance_case=WP-04B manual payments on PostgreSQL serializes 20 then 100 against an opening payment of 0
+historical_finance_case=WP-04B manual payments on PostgreSQL serializes 20 then 15 against an opening payment of 10
+historical_finance_case=WP-04B manual payments on PostgreSQL allows a waiting full settlement after a competing payment rolls back
+historical_finance_case=WP-04B manual payments on PostgreSQL rechecks credits after the invoice lock
+historical_finance_case=WP-04B manual payments on PostgreSQL keeps Model A credit issuance valid after final manual settlement
+historical_finance_case=WP-04B manual payments on PostgreSQL refuses void waiting behind a collected partial
+historical_finance_case=WP-04B manual payments on PostgreSQL refuses a waiting payment after void commits
+historical_finance_case=WP-04B manual payments on PostgreSQL rolls back payment insert and accepts a valid subsequent retry
+historical_finance_case=WP-04B manual payments on PostgreSQL rolls back invoice update and accepts a valid subsequent retry
+historical_finance_case=WP-04B manual payments on PostgreSQL rolls back outbox insert and accepts a valid subsequent retry
+historical_finance_case=WP-04B manual payments on PostgreSQL rolls back deferred commit and accepts a valid subsequent retry
+historical_finance_case=WP-04B manual payments on PostgreSQL preserves the gateway validator for an unchanged partial outcome using a stored fixture
+historical_finance_final_database=gym_test_wp04b_manual_a77133135310fb0afa16f8e7 migrations=68
+historical_finance_dropped=gym_test_wp04b_manual_a77133135310fb0afa16f8e7
+historical_finance_created=gym_test_webhook_pre66_01bb2407d806c4c44a592e12 suite=webhook-event-lease
+historical_finance_child_pid=125788 stage=webhook-event-lease provision
+historical_finance_prepared=gym_test_webhook_pre66_01bb2407d806c4c44a592e12 migrations=65
+historical_finance_child_pid=125840 stage=webhook-event-lease Jest
+  console.info
+    historical_finance_seed_database=gym_test_webhook_pre66_01bb2407d806c4c44a592e12 applied=65
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:216:13)
+
+  console.info
+    historical_finance_tail=AddProviderInteractionEvidence1798000000003,AddRenewalReconciliationAndNoChargeClosure1798000000004,AddSettlementDiscrepancies1798000000005
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:224:13)
+
+[Nest] 125840  - 12/18/2026, 3:15:34 PM    WARN [WebhookEventProcessor] Webhook event evt_ef347796-4699-4715-8af2-accf8c5ddca7 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 16b660fd-fbad-4994-8cb2-63876c20ac9d)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_bb4726d2-b237-43d7-b5fd-4a9ec5164c23 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 2f70344c-9cde-4602-861f-4d6681300470)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM   ERROR [WebhookEventProcessor] Webhook event evt_bb4726d2-b237-43d7-b5fd-4a9ec5164c23 failed: gateway outcome failed
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_bb4726d2-b237-43d7-b5fd-4a9ec5164c23 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 2f70344c-9cde-4602-861f-4d6681300470)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM   ERROR [WebhookEventProcessor] Webhook event evt_bb4726d2-b237-43d7-b5fd-4a9ec5164c23 failed: gateway outcome failed
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_98a43481-9993-42b6-8a41-1acfad3b3274 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment c3ff7bb7-1de0-4dbe-84f3-b0526d47ef82)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM   ERROR [WebhookEventProcessor] Webhook event evt_98a43481-9993-42b6-8a41-1acfad3b3274 failed: gateway outcome failed
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_bb4726d2-b237-43d7-b5fd-4a9ec5164c23 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 2f70344c-9cde-4602-861f-4d6681300470)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_22e93402-053f-4253-a885-9aab9ab3ecdc (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_22e93402-053f-4253-a885-9aab9ab3ecdc (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_22e93402-053f-4253-a885-9aab9ab3ecdc (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_22e93402-053f-4253-a885-9aab9ab3ecdc (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_22e93402-053f-4253-a885-9aab9ab3ecdc (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_d31deb7c-e458-4a2d-b7c5-5a66de8202e6 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment c79b6879-93a3-4743-b101-f6f15f7a92e5)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_10e1e45b-3d52-467d-9c85-fad32fd031c6 (charge.refunded) is not a handled event type — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM   ERROR [WebhookEventProcessor] Webhook event evt_00a47d0f-bbc3-4522-b836-95205e5e78ae (payment_intent.succeeded) PARKED: organization mismatch: event metadata b4d668e3-c7a9-4504-a102-e6cc95b7c758, payment row 53e8f604-7e24-4ecf-b023-248efae32984 (event 00a47d0f-bbc3-4522-b836-95205e5e78ae, payment 57bf76fd-9c99-4e47-baee-ef4996d8c7f1)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_9cbd8365-fb61-4ad8-9027-94e1c8681814 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_676972a0-b6e9-459d-a6ae-2e18ebf4326d (customer.created) is not a handled event type — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_95c64bbc-747a-46d7-af67-d44786583639 (charge.succeeded) is not a handled event type — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM     LOG [WebhookEventProcessor] Webhook event evt_f70b3ad8-514c-4ba6-ab5c-020752e99f7f (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_d2860f67-212a-41bb-a10e-5cd143d55724 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 9d2b82b7-aec3-4c80-9095-7dacdae39a47)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_9a448e07-633b-4948-834f-490450561ef6 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment abfb0ddf-5891-4568-94e7-291ececa393a)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_ec77f989-2219-4642-91f9-f3e83cca35df (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment f414c3da-6333-4c98-b9ee-974b31f8a6eb)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_410b9a16-d0f3-4764-8b54-390b1db5b8fe (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment e30d3848-cc6e-41b9-bd1b-908f920dd72c)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_2b7d6941-eedd-472e-8cff-851f6c92c27d (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 2bfde86d-b5dd-4323-ad2f-187c25b9d90a)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_1182a0f0-b631-4a98-8203-d487e3b30af7 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment d57b9a0f-7a02-4d97-84bc-c120df340fd9)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_fc4fea69-2d1e-4442-a880-0375d7e28126 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 84af5a87-6bd5-4006-a280-dd80920f3955)
+[Nest] 125840  - 12/18/2026, 3:15:35 PM    WARN [WebhookEventProcessor] Webhook event evt_9438ce2a-076c-4dca-b537-6e8def0a5fb7 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment e8568e65-4181-47aa-8550-fd30886da0cf)
+[Nest] 125840  - 12/18/2026, 3:15:37 PM    WARN [WebhookEventProcessor] Webhook event evt_055dc419-a451-4242-86b8-55ed36b4458e (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 2254b3dd-b84c-4f24-939b-6ede1b671298)
+[Nest] 125840  - 12/18/2026, 3:15:38 PM    WARN [WebhookEventProcessor] Webhook event evt_4ae4feb0-1619-425e-8074-3772a23e9284 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 73051baa-f3c2-4acb-b4d0-8042010c8187)
+PASS src/finance/services/webhook-event-lease.integration.spec.ts (20.632 s)
+  WebhookEventProcessor lease and retry ceiling (real Postgres)
+    ✓ recovers a row whose claimant died: an expired lease is reclaimed and the event is processed (64 ms)
+    ✓ leaves a row alone while its lease is live (31 ms)
+    ✓ increments attempts, releases the lease and leaves the row retryable (41 ms)
+    ✓ parks the row as dead_lettered once the attempt ceiling is reached (65 ms)
+    ✓ reclaims a repeatedly-abandoned row until it parks at the ceiling (80 ms)
+    ✓ records why a row was parked when its claimant died without reporting anything (40 ms)
+    ✓ keeps the last real error when parking a row that failed before it was abandoned (30 ms)
+    ✓ never re-claims a parked row (8 ms)
+    ✓ attributes a payment event to the organization of the payment it names (DEF-04) (46 ms)
+    ✓ records a charge.refunded event with no state change (DEF-14) (49 ms)
+    ✓ parks an event whose metadata organization disagrees with the payment row (DEF-13) (54 ms)
+    ✓ leaves organization_id null for an event naming no payment or refund (DEF-04) (17 ms)
+    ✓ records an unhandled event type with no state change (DEF-06) (37 ms)
+    ✓ does not treat charge.succeeded as a successful payment (DEF-06) (34 ms)
+    ✓ treats a non-UUID reference as unreferenced: processed, no retry (DEF-06) (14 ms)
+    ✓ does not double-apply a payment that is already succeeded (34 ms)
+    ✓ processes every row exactly once under two concurrent processBatch calls (227 ms)
+    ✓ applies a payment exactly once when two claimants run processOne concurrently (DEF-12) (1556 ms)
+    ✓ does not reclaim a row an active claimant still holds, even with the lease lapsed (DEF-12) (1560 ms)
+    ✓ leaves an already-processed event alone on the next poll (DEF-12) (60 ms)
+    ✓ leaves a payment untouched when the same gateway outcome is applied a second time (DEF-12) (60 ms)
+    ✓ B1R-01 applies a genuine pre-66 failure once with historical accounting (182 ms)
+    ✓ B1R-01 preserves a genuine pending P2 row with unknown currency without first-intent authority (171 ms)
+    ✓ B1R-06 preserves conflicting P2 success on its receipt without changing financial state (262 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        21.018 s
+Ran all test suites within paths "src/finance/services/webhook-event-lease.integration.spec.ts".
+Test results written to: node_modules/.historical-finance-Jn6cpI/webhook-event-lease.json
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) recovers a row whose claimant died: an expired lease is reclaimed and the event is processed
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) leaves a row alone while its lease is live
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) increments attempts, releases the lease and leaves the row retryable
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) parks the row as dead_lettered once the attempt ceiling is reached
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) reclaims a repeatedly-abandoned row until it parks at the ceiling
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) records why a row was parked when its claimant died without reporting anything
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) keeps the last real error when parking a row that failed before it was abandoned
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) never re-claims a parked row
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) attributes a payment event to the organization of the payment it names (DEF-04)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) records a charge.refunded event with no state change (DEF-14)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) parks an event whose metadata organization disagrees with the payment row (DEF-13)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) leaves organization_id null for an event naming no payment or refund (DEF-04)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) records an unhandled event type with no state change (DEF-06)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) does not treat charge.succeeded as a successful payment (DEF-06)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) treats a non-UUID reference as unreferenced: processed, no retry (DEF-06)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) does not double-apply a payment that is already succeeded
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) processes every row exactly once under two concurrent processBatch calls
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) applies a payment exactly once when two claimants run processOne concurrently (DEF-12)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) does not reclaim a row an active claimant still holds, even with the lease lapsed (DEF-12)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) leaves an already-processed event alone on the next poll (DEF-12)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) leaves a payment untouched when the same gateway outcome is applied a second time (DEF-12)
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) B1R-01 applies a genuine pre-66 failure once with historical accounting
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) B1R-01 preserves a genuine pending P2 row with unknown currency without first-intent authority
+historical_finance_case=WebhookEventProcessor lease and retry ceiling (real Postgres) B1R-06 preserves conflicting P2 success on its receipt without changing financial state
+historical_finance_final_database=gym_test_webhook_pre66_01bb2407d806c4c44a592e12 migrations=68
+historical_finance_dropped=gym_test_webhook_pre66_01bb2407d806c4c44a592e12
+historical_finance_passed=54

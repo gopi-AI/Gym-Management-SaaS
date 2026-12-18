@@ -1,0 +1,3 @@
+api_process_stopped=true
+api_temp_log_moved_to_evidence=true
+api_storage_removed=true
