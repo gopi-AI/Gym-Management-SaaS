@@ -1,0 +1,17 @@
+PASS src/finance/services/currency-freeze.integration.spec.ts (16.165 s)
+  WP-04C2-P3 organization currency freeze on PostgreSQL
+    ✓ refuses a currency change after an invoice exists and leaves state untouched (644 ms)
+    ○ skipped allows an organization currency change before any applicable history
+    ○ skipped allows a same-currency submission even after history exists
+    ○ skipped refuses a currency change after a PT package exists (D-1)
+    ○ skipped treats an unknown-currency (NULL) invoice as applicable history
+    ○ skipped does not freeze another organization (cross-tenant independence)
+    ○ skipped first-writer race: an invoice share-lock that commits first makes the change refuse
+    ○ skipped settings-writer race: a committed change is observed by the next writer
+    ○ skipped a first-writer that rolls back creates no freeze
+
+Test Suites: 1 passed, 1 total
+Tests:       8 skipped, 1 passed, 9 total
+Snapshots:   0 total
+Time:        16.681 s
+Ran all test suites within paths "src/finance/services/currency-freeze.integration.spec.ts".

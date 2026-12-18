@@ -1,0 +1,7 @@
+# Compiled HTTP gate definition preservation
+definitions=147  unique-ids=147  duplicate-ids=0
+sha256(now)=aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255
+sha256(P4 after)=aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255
+sha256(P3-V2 snapshot)=aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255
+diff now vs P4 artifact:
+BYTE-IDENTICAL AND IN ORDER

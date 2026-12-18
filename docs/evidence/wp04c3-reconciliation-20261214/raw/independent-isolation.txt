@@ -1,0 +1,3 @@
+/wp04c3-recon-independent-9001ed51 sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685 {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"32771"}]}
+c3_review|wp04c3_runtime_independent|16.15
+/wp04c3-recon-independent-redis-9001ed51 sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf {"6379/tcp":[{"HostIp":"127.0.0.1","HostPort":"32773"}]}

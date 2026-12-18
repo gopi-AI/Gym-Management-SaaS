@@ -1,0 +1,7 @@
+command=npm run build --workspace=@gym-management/contracts
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npm run build
+EXIT=0
+[build-info] sha256:b835c8cf183d1cc0fdd141bbfecf587b8a84056ded41f43c9e928ded56ef61fe (445 source files, revision 32021477b2ed)
+EXIT=0
+build_info_sha256=27341644139c043f0fa2fc680e4a61d5007da430ee03d456fd9e82a532a9719d
+dist_main_sha256=ff06ce8fea3a0c0aaad721b7b60f3e4ba71c9c98f0c8fe50665ab637e54cf401

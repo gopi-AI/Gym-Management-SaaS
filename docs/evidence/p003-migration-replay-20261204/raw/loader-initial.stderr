@@ -1,0 +1,17 @@
+PASS src/migrations/__specs__/migration-loader.contract.spec.ts (15.223 s)
+  migration loader contract
+    ✓ loads the published migration history without source changes (4 ms)
+    ✓ preserves the exact published duplicate timestamp group (3 ms)
+    ✓ uses the same discovery and ledger settings for the CLI and runtime (4 ms)
+    ✓ keeps the finance view builders outside the discovery glob (2 ms)
+  migration loader negative controls
+    ✓ rejects wrong filename, class, and explicit migration identities (35 ms)
+    ✓ rejects a newly introduced collision and duplicate effective identities (3 ms)
+    ✓ rejects callable exports alongside the intended migration (1 ms)
+    ✓ rejects a changed or missing published migration (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        15.614 s
+Ran all test suites matching /src\/migrations\/__specs__\/migration-loader.contract.spec.ts/i.

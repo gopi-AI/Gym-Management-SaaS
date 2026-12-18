@@ -1,0 +1,41 @@
+npm_ls_multer:
+gym-saas-sec04-multer-feeb80a1@ /home/cyberbeast/Projects/gym-saas-sec04-multer-feeb80a1
+└─┬ @nestjs/platform-express@10.4.22
+  └── multer@2.5.0 overridden
+
+npm_ls_multer_exit=0
+npm_ls_types_multer:
+gym-saas-sec04-multer-feeb80a1@ /home/cyberbeast/Projects/gym-saas-sec04-multer-feeb80a1
+└── @types/multer@2.2.0
+
+npm_ls_types_multer_exit=0
+installed_paths:
+node_modules/multer present
+node_modules/@nestjs/platform-express present
+node_modules/busboy present
+node_modules/append-field present
+node_modules/type-is present
+node_modules/concat-stream absent
+node_modules/readable-stream absent
+node_modules/string_decoder absent
+node_modules/typedarray absent
+node_modules/util-deprecate absent
+nested_multer_paths:
+node_modules/multer/package.json
+multer_package_version=2.5.0
+types_multer_version=2.2.0
+platform_express_requires_multer="2.0.2"
+resolved_multer_from_platform_express=/home/cyberbeast/Projects/gym-saas-sec04-multer-feeb80a1/node_modules/multer/index.js
+multer_files:
+index.js 9222
+lib/counter.js 570
+lib/file-appender.js 1611
+lib/make-middleware.js 16025
+lib/multer-error.js 1624
+lib/remove-uploaded-files.js 572
+lib/validate-limits.js 511
+LICENSE 1113
+package.json 1384
+README.md 16376
+storage/disk.js 5425
+storage/memory.js 809

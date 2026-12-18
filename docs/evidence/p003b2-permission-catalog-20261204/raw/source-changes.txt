@@ -1,0 +1,5 @@
+A	scripts/verify-production-permission-catalog.cjs
+A	src/migrations/1796386698128-ProvisionCorePermissionCatalog.ts
+A	src/migrations/__specs__/1796386698128-ProvisionCorePermissionCatalog.spec.ts
+M	src/migrations/__specs__/migration-loader.contract.spec.ts
+M	src/migrations/__specs__/published-migrations.sha256

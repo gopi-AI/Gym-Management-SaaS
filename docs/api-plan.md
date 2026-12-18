@@ -89,6 +89,12 @@ This document outlines the API design for the Gym Management SaaS platform.
 - `POST /v1/payments/{id}/refunds` - Create refund for payment
 - `GET /v1/financial-ledger` - List financial ledger entries (paginated)
 
+Invoice list and detail responses can return the terminal status
+`closed_no_charge` for a fulfilled, fully discounted membership renewal.
+The invoice has a zero total and a null `paid_at`. It appears in invoice history
+and under the explicit `status=closed_no_charge` filter. Outstanding lists,
+ageing, dunning and collection exclude it. No payment or receipt is created.
+
 ### CRM
 - `GET /v1/leads` - List leads (paginated, filterable)
 - `POST /v1/leads` - Create lead

@@ -1,0 +1,33 @@
+PASS src/finance/services/currency-backstops.integration.spec.ts (23.242 s)
+  WP-04C2-P5 currency backstops on PostgreSQL
+    B1/B2 — currency lexical conformance (NOT VALID CHECKs)
+      ✓ refuses a non-conformant organization currency on INSERT and UPDATE (267 ms)
+      ✓ still accepts every conformant code, including non-provider and legacy codes (1014 ms)
+      ✓ refuses a non-conformant invoice currency on a new write, but accepts NULL (276 ms)
+    B3 — invoice currency immutability
+      ✓ refuses changing an established currency to another established currency (191 ms)
+      ✓ refuses replacing an established currency with NULL (279 ms)
+      ✓ keeps a NULL -> code transition available for authorized provenance work (379 ms)
+      ✓ leaves every non-currency update working, historical rows included (268 ms)
+      ✓ refuses the same change inside a transaction and rolls the whole statement back (199 ms)
+    B8 — organization currency freeze
+      ✓ allows a change before any applicable history exists (238 ms)
+      ✓ allows a same-currency submission even after history exists (242 ms)
+      ✓ refuses a change after an invoice, including a VOID or NULL-currency one (447 ms)
+      ✓ refuses a change after a PT package (D-1) (257 ms)
+      ✓ refuses a change after a purchase order or a lot (D-2) (771 ms)
+      ✓ participates for a costed inventory movement but not a quantity-only one (D-2) (942 ms)
+      ✓ does not freeze another tenant (cross-tenant independence) (414 ms)
+      ✓ writes nothing when the change is refused (234 ms)
+    concurrency — real connections, real blocker evidence
+      ✓ blocks the settings change behind an in-flight writer, then refuses it (600 ms)
+      ✓ lets the change commit first and then admits the writer under the new code (628 ms)
+      ✓ creates no freeze when the first writer rolls back (344 ms)
+      ✓ keeps the invoice-counter lock compatible with the freeze (no deadlock) (682 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       20 passed, 20 total
+Snapshots:   0 total
+Time:        23.717 s
+Ran all test suites matching /src\/finance\/services\/currency-backstops.integration.spec.ts/i.
+EXIT=0

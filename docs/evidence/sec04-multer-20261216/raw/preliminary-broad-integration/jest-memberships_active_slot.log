@@ -1,0 +1,6 @@
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       44 skipped, 44 total
+Snapshots:   0 total
+Time:        9.59 s
+Ran all test suites matching /src\/memberships\/services\/memberships-active-slot.integration.spec.ts/i.
+Test results written to: docs/evidence/sec04-multer-20261216/raw/runtime/integration/jest-memberships_active_slot.json

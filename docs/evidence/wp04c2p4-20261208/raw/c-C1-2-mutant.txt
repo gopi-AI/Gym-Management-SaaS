@@ -1,0 +1,215 @@
+FAIL src/finance/services/stripe-payment-gateway.adapter.spec.ts (13.444 s)
+  StripePaymentGatewayAdapter
+    ✓ charges a USD invoice with its idempotency key and the exact request body (15 ms)
+    ✕ charges a EUR invoice in 12.34, not in USD (7 ms)
+    ✕ charges a INR invoice in 12.34, not in USD (3 ms)
+    ✕ charges a GBP invoice in 0.07, not in USD (3 ms)
+    ✕ charges a CAD invoice in 1.00, not in USD (3 ms)
+    ✕ charges a AUD invoice in 10.10, not in USD (2 ms)
+    ✕ charges a AED invoice in 2.00, not in USD (1 ms)
+    ✕ normalises a lowercase or padded stored currency to the provider form (2 ms)
+    ✕ charges a saved method with the Stripe customer and off-session confirmation (3 ms)
+    ✓ delegates attempt to charge (3 ms)
+  StripePaymentGatewayAdapter — local refusals make no provider request
+    ✓ refuses an unknown historical currency (3 ms)
+    ✓ refuses an empty currency (2 ms)
+    ✓ refuses a zero-decimal currency (JPY, deferred by CUR-11) (2 ms)
+    ✓ refuses a currency outside the approved scope (1 ms)
+    ✓ refuses a zero amount (2 ms)
+    ✓ refuses a negative amount (1 ms)
+    ✓ refuses an amount with more precision than the currency unit (2 ms)
+    ✓ refuses an amount above the documented provider ceiling (2 ms)
+    ✓ refuses a malformed amount (3 ms)
+    ✓ accepts the documented ceiling exactly and refuses one minor unit beyond it (3 ms)
+    ✓ refuses to construct a provider refund at all (1 ms)
+    ✓ reports an unconfigured provider without touching the payment (1 ms)
+
+  ● StripePaymentGatewayAdapter › charges a EUR invoice in 12.34, not in USD
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"amount": 1234, "currency": "eur"},
+    + {"amount": 1234, "confirm": true, "currency": "usd", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      64 |     const { instance, stripe } = adapter();
+      65 |     await instance.charge(request(currency, amount));
+    > 66 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      67 |       expect.objectContaining({ amount: minorUnits, currency: expectedCode }),
+      68 |       { idempotencyKey: 'payment-key' },
+      69 |     );
+
+      at src/finance/services/stripe-payment-gateway.adapter.spec.ts:66:42
+
+  ● StripePaymentGatewayAdapter › charges a INR invoice in 12.34, not in USD
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"amount": 1234, "currency": "inr"},
+    + {"amount": 1234, "confirm": true, "currency": "usd", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      64 |     const { instance, stripe } = adapter();
+      65 |     await instance.charge(request(currency, amount));
+    > 66 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      67 |       expect.objectContaining({ amount: minorUnits, currency: expectedCode }),
+      68 |       { idempotencyKey: 'payment-key' },
+      69 |     );
+
+      at src/finance/services/stripe-payment-gateway.adapter.spec.ts:66:42
+
+  ● StripePaymentGatewayAdapter › charges a GBP invoice in 0.07, not in USD
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"amount": 7, "currency": "gbp"},
+    + {"amount": 7, "confirm": true, "currency": "usd", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      64 |     const { instance, stripe } = adapter();
+      65 |     await instance.charge(request(currency, amount));
+    > 66 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      67 |       expect.objectContaining({ amount: minorUnits, currency: expectedCode }),
+      68 |       { idempotencyKey: 'payment-key' },
+      69 |     );
+
+      at src/finance/services/stripe-payment-gateway.adapter.spec.ts:66:42
+
+  ● StripePaymentGatewayAdapter › charges a CAD invoice in 1.00, not in USD
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"amount": 100, "currency": "cad"},
+    + {"amount": 100, "confirm": true, "currency": "usd", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      64 |     const { instance, stripe } = adapter();
+      65 |     await instance.charge(request(currency, amount));
+    > 66 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      67 |       expect.objectContaining({ amount: minorUnits, currency: expectedCode }),
+      68 |       { idempotencyKey: 'payment-key' },
+      69 |     );
+
+      at src/finance/services/stripe-payment-gateway.adapter.spec.ts:66:42
+
+  ● StripePaymentGatewayAdapter › charges a AUD invoice in 10.10, not in USD
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"amount": 1010, "currency": "aud"},
+    + {"amount": 1010, "confirm": true, "currency": "usd", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      64 |     const { instance, stripe } = adapter();
+      65 |     await instance.charge(request(currency, amount));
+    > 66 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      67 |       expect.objectContaining({ amount: minorUnits, currency: expectedCode }),
+      68 |       { idempotencyKey: 'payment-key' },
+      69 |     );
+
+      at src/finance/services/stripe-payment-gateway.adapter.spec.ts:66:42
+
+  ● StripePaymentGatewayAdapter › charges a AED invoice in 2.00, not in USD
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"amount": 200, "currency": "aed"},
+    + {"amount": 200, "confirm": true, "currency": "usd", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      64 |     const { instance, stripe } = adapter();
+      65 |     await instance.charge(request(currency, amount));
+    > 66 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      67 |       expect.objectContaining({ amount: minorUnits, currency: expectedCode }),
+      68 |       { idempotencyKey: 'payment-key' },
+      69 |     );
+
+      at src/finance/services/stripe-payment-gateway.adapter.spec.ts:66:42
+
+  ● StripePaymentGatewayAdapter › normalises a lowercase or padded stored currency to the provider form
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"amount": 1234, "currency": "eur"},
+    + {"amount": 1234, "confirm": true, "currency": "usd", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      73 |     const { instance, stripe } = adapter();
+      74 |     await instance.charge(request(' eur '));
+    > 75 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      76 |       expect.objectContaining({ amount: 1234, currency: 'eur' }),
+      77 |       { idempotencyKey: 'payment-key' },
+      78 |     );
+
+      at Object.<anonymous> (src/finance/services/stripe-payment-gateway.adapter.spec.ts:75:42)
+
+  ● StripePaymentGatewayAdapter › charges a saved method with the Stripe customer and off-session confirmation
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+    - ObjectContaining {"confirm": true, "currency": "eur", "customer": "cus_1", "off_session": true, "payment_method": "pm_1"},
+    + {"amount": 1234, "confirm": true, "currency": "usd", "customer": "cus_1", "metadata": {"organizationId": "org-1", "paymentId": "payment-1"}, "off_session": true, "payment_method": "pm_1"},
+      {"idempotencyKey": "payment-key"},
+
+    Number of calls: 1
+
+      88 |       } as any,
+      89 |     });
+    > 90 |     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
+         |                                          ^
+      91 |       expect.objectContaining({ customer: 'cus_1', payment_method: 'pm_1', off_session: true, confirm: true, currency: 'eur' }),
+      92 |       { idempotencyKey: 'payment-key' },
+      93 |     );
+
+      at Object.<anonymous> (src/finance/services/stripe-payment-gateway.adapter.spec.ts:90:42)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 14 passed, 22 total
+Snapshots:   0 total
+Time:        13.872 s, estimated 15 s
+Ran all test suites within paths "src/finance/services/stripe-payment-gateway.adapter.spec.ts".

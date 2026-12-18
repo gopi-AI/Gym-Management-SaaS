@@ -61,6 +61,13 @@ jobs:
       - name: Backend lint
         run: npm run lint
 
+      - name: Verify compiled migration discovery
+        run: |
+          npm run build
+          VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand \
+            --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ \
+            --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+
       # ── Backend test suite ────────────────────────────────────────────────────
       # Hermetic by construction: `jest.config.js` declares no `setupFiles` and
       # nothing loads `.env`, so this needs neither Postgres nor Redis. The
@@ -237,15 +244,24 @@ jobs:
       # The gated specs need a MIGRATED database; `src/data-source.ts` reads the
       # DB_* variables straight from the environment (it never loads `.env`).
       - name: Run migrations on the scratch database
+        id: migrate_shared
         run: DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npm run migration:run
 
       # ── Gated specs ───────────────────────────────────────────────────────────
       # Every spec gated by `const RUN = process.env.RUN_DB_INTEGRATION === '1'`.
       # The pattern is path-based, so a new integration spec is picked up
-      # automatically; without `--passWithNoTests`, a pattern matching nothing
-      # exits non-zero instead of passing silently.
+      # automatically. Historical and queue-wide fixtures use owned databases
+      # because they require distinct migration or data state.
       - name: Integration specs (real Postgres and Redis)
-        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='\.integration\.spec\.ts$'
+        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='^(?!.*[/]src[/](finance[/]services[/](manual-settlement|webhook-event-lease)|loyalty[/]services[/]loyalty-accrual|crm[/]services[/]transactional-publication|shared[/]outbox[/]outbox-lease)\.integration\.spec\.ts$).*\.integration\.spec\.ts$'
+
+      - name: Dedicated integration specs (isolated PostgreSQL)
+        if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
+        run: exec node scripts/ci-historical-finance.cjs --dedicated
+
+      - name: Historical finance integration specs (isolated PostgreSQL)
+        if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
+        run: exec node scripts/ci-historical-finance.cjs
 
       # ── API gate ──────────────────────────────────────────────────────────────
       # Boots the real entrypoint (`src/main.ts`) on its OWN throwaway database

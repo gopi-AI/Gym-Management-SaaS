@@ -1,0 +1,31 @@
+FAIL src/lib/tenant-cache.test.tsx (12.452 s)
+  ● Sidebar delayed logout › keeps real login B after old logout success
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "[synthetic JWT exp=1796321200]"
+    Received: "[synthetic JWT exp=1796321199]"
+
+      609 |     const headers = new Headers(init.headers);
+      610 |     expect(String(url)).toMatch(/\/v1\/auth\/logout$/);
+    > 611 |     expect(headers.get('Authorization')).toBe(`Bearer ${tokenFor('user-a')}`);
+          |                                          ^
+      612 |     expect(headers.get('X-Organization-Id')).toBe('org-a');
+      613 |     expect(JSON.parse(init.body)).toEqual({ refreshToken: 'refresh-user-a' });
+      614 |
+
+      at src/lib/tenant-cache.test.tsx:611:42
+
+
+Test Suites: 1 failed, 7 skipped, 1 of 8 total
+Tests:       1 failed, 79 skipped, 2 passed, 82 total
+Snapshots:   0 total
+Time:        24.688 s
+Ran all test suites with tests matching "Sidebar delayed logout".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/cyberbeast/Projects/gym-saas-campaign-20261201/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /home/cyberbeast/Projects/gym-saas-campaign-20261201/apps/web
+npm error command failed
+npm error command sh -c jest --config jest.config.js --runInBand --cacheDirectory=/tmp/gym-sec01.k90sdfcP/jest-baseline-cache '--testNamePattern=Sidebar delayed logout'

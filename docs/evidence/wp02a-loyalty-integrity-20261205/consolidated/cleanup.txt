@@ -1,0 +1,14 @@
+Dedicated Redis index 14 post-verification keys 0
+Dedicated Redis index 15 post-verification keys 0
+Full-gate database after gate cleanup 0
+Gate storage absent /tmp/gym-api-gate-storage-UByaf0
+Remaining scratch verification processes 0
+gym-wp02a-consolidated-pg
+gym-wp02a-consolidated-redis
+Owned container absent gym-wp02a-consolidated-pg
+Owned container absent gym-wp02a-consolidated-redis
+Owned volume absent e157056d43af830f956115f7e72544f5ee89a825043b5757aca999da0dd985a9
+Owned volume absent 16d94f6889fd6aa37bd62bac24023e4f8d97c71793ac7282c6b57cf772c67870
+Pre-existing service running gym-postgres 0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+Pre-existing service running gym-redis 0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+Owned scratch workspace removed /tmp/gym-wp02a-consolidated.QNOvpuj8

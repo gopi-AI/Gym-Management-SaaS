@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+workspace="$PWD"
+cd apps/web
+export NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_API_URL=/__wp03a_api
+export NODE_OPTIONS="--require=$workspace/loopback.cjs"
+if ! test -f .next/BUILD_ID; then
+  ../../node_modules/.bin/next build > "$workspace/raw/browser-production-web-build.fixture.log" 2>&1
+fi
+if test -d .next/standalone; then
+  app=.next/standalone/apps/web
+  mkdir -p "$app/.next"
+  cp -a .next/static "$app/.next/"
+  if test -d public; then cp -a public "$app/"; fi
+  HOSTNAME=127.0.0.1 PORT=49304 node "$app/server.js" > "$workspace/raw/browser-production-server.fixture.log" 2>&1 &
+else
+  ../../node_modules/.bin/next start --hostname 127.0.0.1 --port 49304 > "$workspace/raw/browser-production-server.fixture.log" 2>&1 &
+fi
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+deadline=$((SECONDS+80))
+until curl --silent --fail --max-time 4 http://127.0.0.1:49304/login >/dev/null; do
+  kill -0 "$pid"; test "$SECONDS" -lt "$deadline"; sleep 1
+done
+grep -E '127\.0\.0\.1:49304' "$workspace/raw/browser-production-server.fixture.log" > "$workspace/raw/browser-production-listener.txt"
+cat > playwright.sec03.config.ts <<'CONFIG'
+import { defineConfig } from '@playwright/test';
+import baseline from './playwright.config';
+export default defineConfig({
+  ...baseline,
+  use: { ...baseline.use, baseURL: 'http://127.0.0.1:49304' },
+});
+CONFIG
+../../node_modules/.bin/playwright test --config=playwright.sec03.config.ts wp03a-context.e2e.ts --reporter=list

@@ -1,0 +1,79 @@
+PASS src/crm/services/conversion-integrity.integration.spec.ts (28.593 s)
+  WP-02E conversion on real PostgreSQL
+    ✓ converts a legitimate new lead and preserves repeat semantics (661 ms)
+    ✓ converts a legitimate contacted lead and preserves repeat semantics (508 ms)
+    ✓ converts a legitimate qualified lead and preserves repeat semantics (447 ms)
+    ✓ converts a legitimate lost lead and preserves repeat semantics (514 ms)
+    ✓ serializes same-lead conversion and commit/rollback handoff (commit=true) (451 ms)
+    ✓ serializes same-lead conversion and commit/rollback handoff (commit=false) (612 ms)
+    ✓ uses the edit that commits first (qualify=false) (505 ms)
+    ✓ uses the edit that commits first (qualify=true) (1377 ms)
+    ✓ validates a PATCH waiting behind conversion (status edit=false) (890 ms)
+    ✓ validates a PATCH waiting behind conversion (status edit=true) (742 ms)
+    ✓ refuses manufacturing and clearing converted status and allows an unchanged converted status (954 ms)
+    ✓ protects the historical status-only fixture without repair or member disclosure (720 ms)
+    ✓ protects the historical reference-only fixture without repair or member disclosure (539 ms)
+    ✓ protects the historical link-only fixture without repair or member disclosure (659 ms)
+    ✓ protects the historical missing-member fixture without repair or member disclosure (428 ms)
+    ✓ protects the historical inactive-member fixture without repair or member disclosure (625 ms)
+    ✓ uses independent organization counters and rejects foreign conversion and replay (593 ms)
+    ✓ converts independent leads concurrently (warm counter=false) (585 ms)
+    ✓ converts independent leads concurrently (warm counter=true) (934 ms)
+    ✓ serializes cold initialization against standalone member creation (524 ms)
+    ✓ refuses the inactive lead branch (588 ms)
+    ✓ refuses the foreign lead branch (437 ms)
+    ✓ preserves the active contact refusal without associating the existing member (624 ms)
+    ✓ permits activity, follow-up and SLA FK writes while conversion holds the lead lock (911 ms)
+    ✓ the published unique index refuses an independent duplicate link (443 ms)
+    ✓ maps constraint UQ_crm_conversions_org_lead only when approved (799 ms)
+    ✓ maps constraint IDX_df4350fcf4ad78e1a23d9e386e only when approved (687 ms)
+    ✓ maps constraint unrelated_check only when approved (726 ms)
+    ✓ rolls back dependent writes if the conditional lead update affects no rows (787 ms)
+
+PASS src/members/services/members.service.spec.ts
+  MembersService
+    create
+      ✓ creates a member and emits MEMBER_CREATED inside the transaction (13 ms)
+      ✓ does not write an outbox event when the member insert fails (28 ms)
+      ✓ rolls back the member insert when the outbox write fails (8 ms)
+    findAll
+      ✓ returns paginated members scoped to the organization (4 ms)
+      ✓ searches first_name, last_name, email and phone with ILike (case-insensitive) (8 ms)
+      ✓ applies branch_id scope to every search OR condition when provided (4 ms)
+      ✓ defaults to created_at DESC when sort_by and sort_dir are both omitted (3 ms)
+      ✓ sorts by sort_by and sort_dir when both are provided (10 ms)
+      ✓ sorts descending when sort_dir is desc (4 ms)
+      ✓ defaults sort_dir to asc when only sort_by is provided (3 ms)
+      ✓ uses created_at with the provided sort_dir when only sort_dir is provided (3 ms)
+    findOne
+      ✓ returns a member by id scoped to the organization (2 ms)
+      ✓ throws NotFoundException when member does not exist (11 ms)
+    update
+      ✓ updates a member and emits MEMBER_UPDATED (4 ms)
+      ✓ deactivates an active member (is_active: false) and returns the updated member (4 ms)
+      ✓ reactivates a deactivated member (is_active: true) and returns the updated member (3 ms)
+      ✓ returns 404 when updating a deactivated member with ordinary fields (no is_active change) (5 ms)
+      ✓ returns 404 when updating a nonexistent member (3 ms)
+      ✓ preserves organization scoping on deactivation (3 ms)
+      ✓ preserves organization scoping on reactivation (3 ms)
+    update — P3-04 tax exemption
+      ✓ stores the flag and the reason together (3 ms)
+      ✓ rejects an exemption that carries no reason (3 ms)
+      ✓ keeps the stored reason when the flag is re-sent without one (5 ms)
+      ✓ rejects a blank reason, not just a missing one (6 ms)
+      ✓ clears the reason when the exemption is revoked (5 ms)
+      ✓ accepts a reason supplied in the same request as the flag (3 ms)
+      ✓ leaves the exemption untouched by an unrelated update (3 ms)
+    softDelete
+      ✓ sets is_active to false and emits MEMBER_DEACTIVATED inside a transaction (5 ms)
+      envelope conformance
+        ✓ MEMBER_CREATED is written as a full EventEnvelope that parseEnvelope would accept (5 ms)
+        ✓ MEMBER_UPDATED is written as a full EventEnvelope that parseEnvelope would accept (3 ms)
+        ✓ MEMBER_DEACTIVATED is written as a full EventEnvelope that parseEnvelope would accept (3 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       60 passed, 60 total
+Snapshots:   0 total
+Time:        29.822 s, estimated 33 s
+Ran all test suites within paths "src/crm/services/conversion-integrity.integration.spec.ts", "src/members/services/members.service.spec.ts".
+EXIT=0

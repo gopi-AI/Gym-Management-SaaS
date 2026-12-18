@@ -1,0 +1,24 @@
+
+atomic-final
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+
+final-hermetic
+Test Suites: 12 passed, 12 total
+Tests:       170 passed, 170 total
+
+final-ownership
+Test Suites: 5 passed, 5 total
+Tests:       88 passed, 88 total
+
+outbox
+Test Suites: 4 passed, 4 total
+Tests:       32 passed, 32 total
+
+loyalty
+Test Suites: 9 passed, 9 total
+Tests:       90 passed, 90 total
+
+migration-fitness
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total

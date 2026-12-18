@@ -1,0 +1,789 @@
+{
+  "connection": {
+    "database": "gym_test_cur11_pt_review",
+    "version": "16.15",
+    "port": 5432
+  },
+  "ledger": {
+    "count": 67
+  },
+  "relations": [
+    "FINANCE_CREDIT_NOTES",
+    "FINANCE_DUNNING_ATTEMPTS",
+    "FINANCE_INVOICES",
+    "FINANCE_INVOICE_DISCOUNTS",
+    "FINANCE_INVOICE_ITEMS",
+    "FINANCE_INVOICE_NUMBER_COUNTERS",
+    "FINANCE_PAYMENTS",
+    "FINANCE_PAYMENT_DISPATCH_ATTEMPTS",
+    "FINANCE_PAYMENT_METHODS",
+    "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS",
+    "FINANCE_PAYMENT_PROVIDER_OPERATIONS",
+    "FINANCE_REFUNDS",
+    "FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS",
+    "FINANCE_TAX_LINES",
+    "FINANCE_TAX_RATES",
+    "FINANCE_WEBHOOK_EVENTS",
+    "PT_COMMISSION_PAYOUT_ITEMS",
+    "PT_COMMISSION_PAYOUT_RUNS",
+    "PT_PACKAGES",
+    "PT_PT_ENROLLMENTS",
+    "PT_PT_SESSIONS",
+    "PT_TRAINERS",
+    "PT_TRAINER_COMMISSIONS",
+    "TENANCY_BRANCHES",
+    "TENANCY_BRANCH_SETTINGS",
+    "TENANCY_BRANCH_SETTINGS_HISTORY",
+    "TENANCY_ORGANIZATIONS",
+    "TENANCY_TENANT_SETTINGS",
+    "V_FINANCE_MEMBER_OUTSTANDING",
+    "V_FINANCE_OUTSTANDING_BY_STATUS",
+    "V_FINANCE_REVENUE_BY_PERIOD",
+    "shared.outbox"
+  ],
+  "pass": 33,
+  "fail": 0,
+  "skip": 0,
+  "cases": [
+    {
+      "id": "explicit-INR",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "INR",
+        "row": {
+          "id": "ad653f25-a684-4ba1-a255-1f5fa8405c77",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "explicit-INR",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "INR",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:41.438Z",
+          "updated_at": "2026-12-13T14:01:41.438Z"
+        }
+      }
+    },
+    {
+      "id": "inherited-INR",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "(inherited)",
+        "row": {
+          "id": "60e96064-b908-4ee1-8b83-5c386eec9f8e",
+          "organization_id": "fa5ed4a3-a810-40ab-b156-32ad76bc3047",
+          "name": "inherited-INR",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "INR",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:41.595Z",
+          "updated_at": "2026-12-13T14:01:41.595Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-USD",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "USD",
+        "row": {
+          "id": "4056ccfb-945c-44cb-a043-623f97195a1d",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "explicit-USD",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "USD",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:41.721Z",
+          "updated_at": "2026-12-13T14:01:41.721Z"
+        }
+      }
+    },
+    {
+      "id": "inherited-USD",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "(inherited)",
+        "row": {
+          "id": "535b7e2b-6aca-4111-8a1e-706e989d281a",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "inherited-USD",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "USD",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:41.850Z",
+          "updated_at": "2026-12-13T14:01:41.850Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-EUR",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "EUR",
+        "row": {
+          "id": "80b9087d-0b7e-49f0-873b-95840e6e360d",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "explicit-EUR",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "EUR",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:42.014Z",
+          "updated_at": "2026-12-13T14:01:42.014Z"
+        }
+      }
+    },
+    {
+      "id": "inherited-EUR",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "(inherited)",
+        "row": {
+          "id": "bc48f5a0-fdfb-481d-b00f-363d624c645d",
+          "organization_id": "eec7da3e-4bd9-4ed6-9e2d-6b89ef4c4675",
+          "name": "inherited-EUR",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "EUR",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:42.175Z",
+          "updated_at": "2026-12-13T14:01:42.175Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-GBP",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "GBP",
+        "row": {
+          "id": "54c24c7a-14f7-44d9-a3ab-6e0d5dcbbeb6",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "explicit-GBP",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "GBP",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:42.319Z",
+          "updated_at": "2026-12-13T14:01:42.319Z"
+        }
+      }
+    },
+    {
+      "id": "inherited-GBP",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "(inherited)",
+        "row": {
+          "id": "577dd69b-e8a5-4863-b43c-fe5429fc1bc3",
+          "organization_id": "6fef680a-a27e-4cf5-896a-8279db0082ca",
+          "name": "inherited-GBP",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "GBP",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:42.482Z",
+          "updated_at": "2026-12-13T14:01:42.482Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-CAD",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "CAD",
+        "row": {
+          "id": "232eca86-83ea-41a1-baf2-529d6d32b261",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "explicit-CAD",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "CAD",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:42.581Z",
+          "updated_at": "2026-12-13T14:01:42.581Z"
+        }
+      }
+    },
+    {
+      "id": "inherited-CAD",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "(inherited)",
+        "row": {
+          "id": "03d57966-c66f-48cf-9761-c35310c718a2",
+          "organization_id": "524ab0b5-7294-461d-8837-f152332e52e5",
+          "name": "inherited-CAD",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "CAD",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:42.719Z",
+          "updated_at": "2026-12-13T14:01:42.719Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-AUD",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "AUD",
+        "row": {
+          "id": "4161fcc0-a42f-4a6e-bedb-71d5534a8d5d",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "explicit-AUD",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "AUD",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:42.904Z",
+          "updated_at": "2026-12-13T14:01:42.904Z"
+        }
+      }
+    },
+    {
+      "id": "inherited-AUD",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "(inherited)",
+        "row": {
+          "id": "57b12465-37fd-4e61-9d16-c98ec2064478",
+          "organization_id": "848a5224-0c7d-46f6-a543-19f2408f0557",
+          "name": "inherited-AUD",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "AUD",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:43.187Z",
+          "updated_at": "2026-12-13T14:01:43.187Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-AED",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "AED",
+        "row": {
+          "id": "9dd6eb01-7852-4ed6-8bcd-43d45c602f37",
+          "organization_id": "48586b0c-2ac3-4ff7-91d1-535cbc57056e",
+          "name": "explicit-AED",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "AED",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:43.481Z",
+          "updated_at": "2026-12-13T14:01:43.481Z"
+        }
+      }
+    },
+    {
+      "id": "inherited-AED",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "(inherited)",
+        "row": {
+          "id": "3c9a97e0-7ec2-44e0-b876-37ea61b3f69a",
+          "organization_id": "c4433557-af94-427f-8b9c-4904b41aadad",
+          "name": "inherited-AED",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "AED",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:43.741Z",
+          "updated_at": "2026-12-13T14:01:43.741Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-ascii-normalization",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "gbp",
+        "row": {
+          "id": "60c2e415-1cf4-40bb-a3af-40cbbb1962b9",
+          "organization_id": "eec7da3e-4bd9-4ed6-9e2d-6b89ef4c4675",
+          "name": "normalized",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "GBP",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:43.827Z",
+          "updated_at": "2026-12-13T14:01:43.827Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-overrides-unsupported-default",
+      "status": "PASS",
+      "evidence": {
+        "http": 201,
+        "requested": "AUD",
+        "row": {
+          "id": "a7669a3d-dfdf-41a3-8842-cde2bcbbadb8",
+          "organization_id": "cb65619b-98f1-4c01-9305-fbea3886f7ce",
+          "name": "override",
+          "description": null,
+          "session_count": 5,
+          "price": "100.00",
+          "currency": "AUD",
+          "commission_percent": "20.00",
+          "valid_from": null,
+          "valid_to": null,
+          "is_active": true,
+          "created_at": "2026-12-13T14:01:43.919Z",
+          "updated_at": "2026-12-13T14:01:43.919Z"
+        }
+      }
+    },
+    {
+      "id": "explicit-refusal-KWD",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "KWD",
+        "message": "The PT package currency is unsupported for package creation",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "inherited-refusal-KWD",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "(inherited)",
+        "message": "The PT package currency is unsupported for package creation",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "explicit-refusal-JPY",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "JPY",
+        "message": "The PT package currency is unsupported for package creation",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "inherited-refusal-JPY",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "(inherited)",
+        "message": "The PT package currency is unsupported for package creation",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "explicit-refusal-CHF",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "CHF",
+        "message": "The PT package currency is unsupported for package creation",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "inherited-refusal-CHF",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "(inherited)",
+        "message": "The PT package currency is unsupported for package creation",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "malformed-three-character",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "1X?",
+        "message": "currency must be a 3-letter ISO code",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "malformed-unicode-fold",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "UſD",
+        "message": "currency must be a 3-letter ISO code",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "malformed-empty",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "",
+        "message": [
+          "currency must be longer than or equal to 3 characters"
+        ],
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "malformed-short",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "US",
+        "message": [
+          "currency must be longer than or equal to 3 characters"
+        ],
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "malformed-number",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": 123,
+        "message": [
+          "currency must be longer than or equal to 3 and shorter than or equal to 3 characters",
+          "currency must be a string"
+        ],
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "malformed-null",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": null,
+        "message": "currency must be a 3-letter ISO code",
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "malformed-trailing-space",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "requested": "USD ",
+        "message": [
+          "currency must be shorter than or equal to 3 characters"
+        ],
+        "unchanged": "d1bd119c07f97db94042460dca56177a52a5ed21f3b770548914ab8ad103d34b"
+      }
+    },
+    {
+      "id": "historical-package-read",
+      "status": "PASS",
+      "evidence": {
+        "packages": [
+          {
+            "id": "5cd43f43-bc8a-43e8-a317-9b6000afea16",
+            "organization_id": "fade7849-8918-4bc1-950b-425279095e36",
+            "name": "Historical CHF",
+            "description": null,
+            "session_count": 5,
+            "price": "100.00",
+            "currency": "CHF",
+            "commission_percent": null,
+            "valid_from": null,
+            "valid_to": null,
+            "is_active": true,
+            "created_at": "2026-12-13T14:01:41.217Z",
+            "updated_at": "2026-12-13T14:01:41.217Z"
+          },
+          {
+            "id": "61e87d45-825f-42b7-a1b2-505a687f7342",
+            "organization_id": "7d1269af-7a1c-4fc3-ae36-086a2d8e9574",
+            "name": "Historical JPY",
+            "description": null,
+            "session_count": 5,
+            "price": "100.00",
+            "currency": "JPY",
+            "commission_percent": null,
+            "valid_from": null,
+            "valid_to": null,
+            "is_active": true,
+            "created_at": "2026-12-13T14:01:41.195Z",
+            "updated_at": "2026-12-13T14:01:41.195Z"
+          }
+        ],
+        "ordinaryReadCurrencies": [
+          "JPY",
+          "CHF"
+        ]
+      }
+    },
+    {
+      "id": "historical-payout",
+      "status": "PASS",
+      "evidence": {
+        "statuses": [
+          201,
+          200,
+          200
+        ],
+        "run": {
+          "id": "b788007e-47b6-4923-9716-a88d67ab32e2",
+          "organization_id": "7d1269af-7a1c-4fc3-ae36-086a2d8e9574",
+          "period_start": "2026-12-01T00:00:00.000Z",
+          "period_end": "2026-12-01T00:00:00.000Z",
+          "status": "processed",
+          "total_amount": "0.31",
+          "currency": "JPY",
+          "created_by": "1c50c19c-cdff-460f-b84a-c1842fd1dcc3",
+          "processed_at": "2026-12-13T14:01:44.927Z",
+          "created_at": "2026-12-13T14:01:44.875Z"
+        },
+        "item": {
+          "id": "0d671dd7-e435-4bf2-827a-8d2ea7417f6d",
+          "organization_id": "7d1269af-7a1c-4fc3-ae36-086a2d8e9574",
+          "payout_run_id": "b788007e-47b6-4923-9716-a88d67ab32e2",
+          "trainer_commission_id": "85a10382-78f4-463e-bdf7-890ddaf94467",
+          "trainer_id": "1fb9f8e3-8fdd-4a0d-ac2c-a8d5b9f5126c",
+          "amount": "0.31",
+          "currency": "JPY",
+          "status": "paid",
+          "paid_at": "2026-12-13T14:01:44.927Z",
+          "paid_amount": "0.31"
+        },
+        "commission": {
+          "id": "85a10382-78f4-463e-bdf7-890ddaf94467",
+          "organization_id": "7d1269af-7a1c-4fc3-ae36-086a2d8e9574",
+          "pt_enrollment_id": "fbd038e5-6198-4bc1-9ff7-98a283885095",
+          "trainer_id": "1fb9f8e3-8fdd-4a0d-ac2c-a8d5b9f5126c",
+          "amount": "0.31",
+          "currency": "JPY",
+          "status": "paid",
+          "earned_at": "2026-12-01T12:00:00.000Z",
+          "created_at": "2026-12-13T14:01:41.207Z",
+          "updated_at": "2026-12-13T14:01:44.922Z"
+        },
+        "event": {
+          "id": "9bb2ab61-4688-4378-b1be-80d662f6cd81",
+          "eventType": "TrainerCommissionPaid.v1",
+          "correlationId": "b788007e-47b6-4923-9716-a88d67ab32e2",
+          "envelope": {
+            "eventId": "343d7390-30f5-45bd-b0e5-e03d4f0886fa",
+            "payload": {
+              "amount": "0.31",
+              "paidAt": "2026-12-13T14:01:44.927Z",
+              "currency": "JPY",
+              "trainerId": "1fb9f8e3-8fdd-4a0d-ac2c-a8d5b9f5126c",
+              "payoutRunId": "b788007e-47b6-4923-9716-a88d67ab32e2",
+              "commissionId": "85a10382-78f4-463e-bdf7-890ddaf94467",
+              "organizationId": "7d1269af-7a1c-4fc3-ae36-086a2d8e9574"
+            },
+            "eventType": "TrainerCommissionPaid.v1",
+            "occurredAt": "2026-12-13T14:01:44.938Z",
+            "eventVersion": "v1",
+            "correlationId": "b788007e-47b6-4923-9716-a88d67ab32e2",
+            "organizationId": "7d1269af-7a1c-4fc3-ae36-086a2d8e9574"
+          }
+        }
+      }
+    },
+    {
+      "id": "historical-clawback",
+      "status": "PASS",
+      "evidence": {
+        "http": 200,
+        "enrollment": {
+          "id": "49e1d9fd-73ee-4f60-8777-4ab49360fa8d",
+          "organization_id": "fade7849-8918-4bc1-950b-425279095e36",
+          "member_id": "606758f3-94bd-4ae0-8c70-b38464cc267e",
+          "package_id": "5cd43f43-bc8a-43e8-a317-9b6000afea16",
+          "trainer_id": "e29db67d-4cb7-45d8-80a8-f188e7d147f4",
+          "commission_percent": null,
+          "start_date": "2026-11-30T00:00:00.000Z",
+          "end_date": null,
+          "sessions_used": 2,
+          "session_count": 5,
+          "status": "cancelled",
+          "created_at": "2026-12-13T14:01:41.219Z",
+          "updated_at": "2026-12-13T14:01:45.044Z"
+        },
+        "commission": {
+          "id": "efa90805-b16c-4014-913a-8c82761317a2",
+          "organization_id": "fade7849-8918-4bc1-950b-425279095e36",
+          "pt_enrollment_id": "49e1d9fd-73ee-4f60-8777-4ab49360fa8d",
+          "trainer_id": "e29db67d-4cb7-45d8-80a8-f188e7d147f4",
+          "amount": "7.45",
+          "currency": "CHF",
+          "status": "clawed_back",
+          "earned_at": "2026-12-01T12:00:00.000Z",
+          "created_at": "2026-12-13T14:01:41.221Z",
+          "updated_at": "2026-12-13T14:01:45.044Z"
+        },
+        "event": {
+          "id": "bd04151e-0ee3-4e46-bac0-8f33675de7be",
+          "eventType": "TrainerCommissionClawedBack.v1",
+          "correlationId": "49e1d9fd-73ee-4f60-8777-4ab49360fa8d",
+          "envelope": {
+            "eventId": "ba6ffc89-df50-4b7d-8c72-3ff77f04a48f",
+            "payload": {
+              "amount": "7.45",
+              "reason": "CUR-11 historical fixture",
+              "currency": "CHF",
+              "trainerId": "e29db67d-4cb7-45d8-80a8-f188e7d147f4",
+              "clawedBackAt": "2026-12-13T14:01:45.052Z",
+              "commissionId": "efa90805-b16c-4014-913a-8c82761317a2",
+              "enrollmentId": "49e1d9fd-73ee-4f60-8777-4ab49360fa8d",
+              "organizationId": "fade7849-8918-4bc1-950b-425279095e36"
+            },
+            "eventType": "TrainerCommissionClawedBack.v1",
+            "occurredAt": "2026-12-13T14:01:45.052Z",
+            "eventVersion": "v1",
+            "correlationId": "49e1d9fd-73ee-4f60-8777-4ab49360fa8d",
+            "organizationId": "fade7849-8918-4bc1-950b-425279095e36"
+          }
+        }
+      }
+    },
+    {
+      "id": "historical-preservation",
+      "status": "PASS",
+      "evidence": {
+        "packages": [
+          {
+            "id": "5cd43f43-bc8a-43e8-a317-9b6000afea16",
+            "organization_id": "fade7849-8918-4bc1-950b-425279095e36",
+            "name": "Historical CHF",
+            "description": null,
+            "session_count": 5,
+            "price": "100.00",
+            "currency": "CHF",
+            "commission_percent": null,
+            "valid_from": null,
+            "valid_to": null,
+            "is_active": true,
+            "created_at": "2026-12-13T14:01:41.217Z",
+            "updated_at": "2026-12-13T14:01:41.217Z"
+          },
+          {
+            "id": "61e87d45-825f-42b7-a1b2-505a687f7342",
+            "organization_id": "7d1269af-7a1c-4fc3-ae36-086a2d8e9574",
+            "name": "Historical JPY",
+            "description": null,
+            "session_count": 5,
+            "price": "100.00",
+            "currency": "JPY",
+            "commission_percent": null,
+            "valid_from": null,
+            "valid_to": null,
+            "is_active": true,
+            "created_at": "2026-12-13T14:01:41.195Z",
+            "updated_at": "2026-12-13T14:01:41.195Z"
+          }
+        ],
+        "originalEarnedEvents": [
+          {
+            "id": "046497b6-1a33-4b37-a9f9-525109a5592d",
+            "eventType": "TrainerCommissionEarned.v1",
+            "payload": "{\"eventId\":\"fe751989-77f7-405c-91a8-dae395828608\",\"eventType\":\"TrainerCommissionEarned.v1\",\"eventVersion\":\"v1\",\"occurredAt\":\"2026-12-01T12:00:00Z\",\"organizationId\":\"fade7849-8918-4bc1-950b-425279095e36\",\"correlationId\":\"49e1d9fd-73ee-4f60-8777-4ab49360fa8d\",\"payload\":{\"commissionId\":\"efa90805-b16c-4014-913a-8c82761317a2\",\"enrollmentId\":\"49e1d9fd-73ee-4f60-8777-4ab49360fa8d\",\"trainerId\":\"e29db67d-4cb7-45d8-80a8-f188e7d147f4\",\"amount\":\"7.45\"}}",
+            "correlationId": "49e1d9fd-73ee-4f60-8777-4ab49360fa8d",
+            "createdAt": "2026-12-13T14:01:41.223Z",
+            "processed": false,
+            "attempts": 0,
+            "lockedAt": null,
+            "lockedBy": null,
+            "deadLettered": false
+          },
+          {
+            "id": "3b1a33f0-7c4a-4654-a2e6-3e1a1d6a41b7",
+            "eventType": "TrainerCommissionEarned.v1",
+            "payload": "{\"eventId\":\"3ba4b817-6031-47d0-b5f0-f694ce4ca66f\",\"eventType\":\"TrainerCommissionEarned.v1\",\"eventVersion\":\"v1\",\"occurredAt\":\"2026-12-01T12:00:00Z\",\"organizationId\":\"7d1269af-7a1c-4fc3-ae36-086a2d8e9574\",\"correlationId\":\"fbd038e5-6198-4bc1-9ff7-98a283885095\",\"payload\":{\"commissionId\":\"85a10382-78f4-463e-bdf7-890ddaf94467\",\"enrollmentId\":\"fbd038e5-6198-4bc1-9ff7-98a283885095\",\"trainerId\":\"1fb9f8e3-8fdd-4a0d-ac2c-a8d5b9f5126c\",\"amount\":\"0.31\"}}",
+            "correlationId": "fbd038e5-6198-4bc1-9ff7-98a283885095",
+            "createdAt": "2026-12-13T14:01:41.211Z",
+            "processed": false,
+            "attempts": 0,
+            "lockedAt": null,
+            "lockedBy": null,
+            "deadLettered": false
+          }
+        ],
+        "unchanged": "e40a99b27fcf5eff7c8816a513fa2228fede3e4412b88d5b147ca172eab1778c"
+      }
+    }
+  ]
+}

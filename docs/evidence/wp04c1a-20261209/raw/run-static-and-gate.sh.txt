@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# WP-04C1A static gates and the compiled 147-check HTTP gate (durable output).
+set -uo pipefail
+ROOT=/home/cyberbeast/Projects/gym-saas-campaign-20261201
+OUT=$ROOT/docs/evidence/wp04c1a-20261209/raw
+export PGPASSWORD=postgres
+cd "$ROOT" || exit 90
+PSQL="psql -h 127.0.0.1 -p 55441 -U postgres"
+
+npm run typecheck > "$OUT/gate-typecheck.log.txt" 2>&1
+echo "### typecheck EXIT=$?"
+npx eslint . --ext .ts > "$OUT/gate-lint.log.txt" 2>&1
+echo "### root lint EXIT=$?"
+npm run build --workspace @gym-management/contracts > "$OUT/gate-contracts.log.txt" 2>&1
+echo "### contracts EXIT=$?"
+npm run build > "$OUT/gate-build.log.txt" 2>&1
+echo "### backend build EXIT=$? :: $(grep -ao 'sha256:[a-f0-9]*' "$OUT/gate-build.log.txt" | tail -1) $(grep -ao '[0-9]* source files' "$OUT/gate-build.log.txt" | tail -1)"
+
+$PSQL -d postgres -tAc "DROP DATABASE IF EXISTS gym_gate_c1a WITH (FORCE)" >/dev/null 2>&1
+$PSQL -d postgres -tAc "CREATE DATABASE gym_gate_c1a" >/dev/null 2>&1
+DB_HOST=127.0.0.1 DB_PORT=55441 DB_USERNAME=postgres DB_PASSWORD=postgres DB_DATABASE=gym_gate_c1a \
+  npm run migration:run > "$OUT/gate-migrate.log.txt" 2>&1
+echo "### gate migrations EXIT=$? :: ledger $($PSQL -d gym_gate_c1a -tAc 'select count(*) from typeorm_migrations')"
+
+printf 'DB_HOST=127.0.0.1\nDB_PORT=55441\nDB_USERNAME=postgres\nDB_PASSWORD=postgres\nDB_DATABASE=gym_gate_c1a\nREDIS_HOST=127.0.0.1\nREDIS_PORT=56391\nREDIS_DATABASE=14\nNODE_ENV=test\n' > /tmp/scratch-c1a.env
+DEV_DB_PUBLISHED_PORT=55441 ./scripts/dev-db-env.sh node scripts/api-gate.js \
+  --env-path=/tmp/scratch-c1a.env --redis-db=14 --built --boot-timeout-ms=180000 \
+  > "$OUT/gate-http.log.txt" 2>&1
+echo "### http gate EXIT=$? :: $(grep -aE 'RESULT:' "$OUT/gate-http.log.txt" | tail -1)"
+node scripts/api-gate.js --list-checks > "$OUT/gate-check-inventory.txt" 2>&1
+echo "### check inventory lines=$(wc -l < "$OUT/gate-check-inventory.txt") duplicates=$(sort "$OUT/gate-check-inventory.txt" | uniq -d | wc -l)"
+echo STATICDONE

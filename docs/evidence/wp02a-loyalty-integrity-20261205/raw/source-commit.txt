@@ -1,0 +1,4 @@
+090e23e5bc68a339ffe0061078bd489dacf46252
+e75f92621579f0a36d700527112c41f7f9e2e4a8
+d4d30ca7f0a12b955108abc032b2cee74aa85f2f
+fix(loyalty): make awards, adjustments and expiry atomic

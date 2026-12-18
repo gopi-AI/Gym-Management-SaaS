@@ -1,0 +1,11 @@
+--- /tmp/wp04c2p4/raw/C7-pristine.ts	2026-12-08 12:07:54.000000000 +0530
++++ src/finance/provider-money.ts	2026-12-08 12:29:56.896180652 +0530
+@@ -202,7 +202,7 @@
+     );
+   }
+ 
+-  if (scaled.greaterThan(String(PROVIDER_MAX_MINOR_UNITS))) {
++  if (scaled.greaterThan('1e30')) {
+     throw new ProviderRequestRefusal(
+       PROVIDER_REFUSAL_CODES.AMOUNT_EXCEEDS_MAXIMUM,
+       `The payment amount ${scaled.toFixed(0)} (minor units of ${code}) exceeds the provider's ` +

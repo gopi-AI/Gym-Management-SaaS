@@ -1,0 +1,5 @@
+migrations_pre_digest=a159e1da40a0ea8807d041b3d885f2f3d8037d6c22507aeae3ce77de42c8cf0e
+migrations_post_digest=a159e1da40a0ea8807d041b3d885f2f3d8037d6c22507aeae3ce77de42c8cf0e
+migration_count=68
+cmp_pre_post_exit=0
+hash_check_exit=0

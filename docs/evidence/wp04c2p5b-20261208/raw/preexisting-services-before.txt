@@ -1,0 +1,3 @@
+# Pre-existing service identities — BEFORE any P5b change (captured at the checkpoint, 2026-12-08 ~23:05 local).
+/gym-postgres StartedAt=2026-12-08T16:23:37.945646118Z Image=postgres:16-alpine
+/gym-redis StartedAt=2026-12-08T16:23:39.399541618Z Image=redis:7-alpine

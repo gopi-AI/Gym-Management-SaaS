@@ -1,0 +1,17 @@
+/gym-cur11-pt-review-pg-ce7e1875 sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685 {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"32774"}]}
+/gym-cur11-pt-review-redis-ce7e1875 sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf {"6379/tcp":[{"HostIp":"127.0.0.1","HostPort":"32775"}]}
+Independent process exit: 0
+Independent stderr bytes: 0
+Redis db15 at entry: 0
+Redis db15 after requests: 3
+Reset disposable reviewer Redis db15 and verify emptiness
+OK
+Redis db15 after reset: 0
+gym_test_cur11_pt_review|67
+Application/reader sessions remaining before teardown: 0
+Test-only application listener on 127.0.0.1:42855 refused connections after process exit.
+gym-cur11-pt-review-pg-ce7e1875
+gym-cur11-pt-review-redis-ce7e1875
+Both reviewer containers and their tmpfs data were removed.
+Both protected service identities, start times and running states match entry.
+Independent preservation: five protected fingerprints identical to accepted prior receipt and CUR-11 entry, all 67 migration hashes, no contracts, dependency-manifest or accepted evidence diff.

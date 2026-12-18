@@ -1,0 +1,806 @@
+public.AI_AUDIT_EVENTS.created_at:timestamp with time zone:NO
+public.AI_AUDIT_EVENTS.error_code:character varying:YES
+public.AI_AUDIT_EVENTS.id:uuid:NO
+public.AI_AUDIT_EVENTS.input_tokens:integer:NO
+public.AI_AUDIT_EVENTS.model:character varying:NO
+public.AI_AUDIT_EVENTS.organization_id:uuid:NO
+public.AI_AUDIT_EVENTS.output_tokens:integer:NO
+public.AI_AUDIT_EVENTS.prompt_hash:character varying:NO
+public.AI_AUDIT_EVENTS.prompt_summary:character varying:NO
+public.AI_AUDIT_EVENTS.provider:character varying:NO
+public.AI_AUDIT_EVENTS.request_type:character varying:NO
+public.AI_AUDIT_EVENTS.response_summary:character varying:YES
+public.AI_AUDIT_EVENTS.success:boolean:NO
+public.AI_AUDIT_EVENTS.tool_calls:jsonb:YES
+public.AI_AUDIT_EVENTS.user_id:uuid:NO
+public.AI_USAGE.created_at:timestamp with time zone:NO
+public.AI_USAGE.error_code:character varying:YES
+public.AI_USAGE.estimated_cost_usd:numeric:YES
+public.AI_USAGE.id:uuid:NO
+public.AI_USAGE.input_tokens:integer:NO
+public.AI_USAGE.latency_ms:integer:NO
+public.AI_USAGE.model:character varying:NO
+public.AI_USAGE.organization_id:uuid:NO
+public.AI_USAGE.output_tokens:integer:NO
+public.AI_USAGE.provider:character varying:NO
+public.AI_USAGE.request_type:character varying:NO
+public.AI_USAGE.success:boolean:NO
+public.AI_USAGE.total_tokens:integer:NO
+public.AI_USAGE.user_id:uuid:NO
+public.ATTENDANCE_ACCESS_DECISIONS.attendance_event_id:uuid:NO
+public.ATTENDANCE_ACCESS_DECISIONS.decided_at:timestamp with time zone:NO
+public.ATTENDANCE_ACCESS_DECISIONS.id:uuid:NO
+public.ATTENDANCE_ACCESS_DECISIONS.is_granted:boolean:NO
+public.ATTENDANCE_ACCESS_DECISIONS.reason:character varying:YES
+public.ATTENDANCE_ATTENDANCE_EVENTS.biometric_id:character varying:YES
+public.ATTENDANCE_ATTENDANCE_EVENTS.branch_id:uuid:YES
+public.ATTENDANCE_ATTENDANCE_EVENTS.device_id:uuid:YES
+public.ATTENDANCE_ATTENDANCE_EVENTS.event_time:timestamp with time zone:NO
+public.ATTENDANCE_ATTENDANCE_EVENTS.event_type:character varying:NO
+public.ATTENDANCE_ATTENDANCE_EVENTS.id:uuid:NO
+public.ATTENDANCE_ATTENDANCE_EVENTS.member_id:uuid:NO
+public.ATTENDANCE_ATTENDANCE_EVENTS.organization_id:uuid:NO
+public.ATTENDANCE_ATTENDANCE_RECORDS.branch_id:uuid:YES
+public.ATTENDANCE_ATTENDANCE_RECORDS.check_in_method:character varying:NO
+public.ATTENDANCE_ATTENDANCE_RECORDS.check_in_time:timestamp with time zone:NO
+public.ATTENDANCE_ATTENDANCE_RECORDS.check_out_method:character varying:YES
+public.ATTENDANCE_ATTENDANCE_RECORDS.check_out_time:timestamp with time zone:YES
+public.ATTENDANCE_ATTENDANCE_RECORDS.checked_in_by:uuid:YES
+public.ATTENDANCE_ATTENDANCE_RECORDS.id:uuid:NO
+public.ATTENDANCE_ATTENDANCE_RECORDS.member_id:uuid:NO
+public.ATTENDANCE_ATTENDANCE_RECORDS.organization_id:uuid:NO
+public.CRM_CONVERSIONS.conversion_date:timestamp with time zone:NO
+public.CRM_CONVERSIONS.id:uuid:NO
+public.CRM_CONVERSIONS.lead_id:uuid:NO
+public.CRM_CONVERSIONS.member_id:uuid:NO
+public.CRM_CONVERSIONS.membership_id:uuid:YES
+public.CRM_CONVERSIONS.organization_id:uuid:NO
+public.CRM_FOLLOW_UPS.completed_at:timestamp with time zone:YES
+public.CRM_FOLLOW_UPS.created_at:timestamp with time zone:NO
+public.CRM_FOLLOW_UPS.due_at:timestamp with time zone:YES
+public.CRM_FOLLOW_UPS.escalated_at:timestamp with time zone:YES
+public.CRM_FOLLOW_UPS.follow_up_date:timestamp with time zone:NO
+public.CRM_FOLLOW_UPS.id:uuid:NO
+public.CRM_FOLLOW_UPS.lead_id:uuid:NO
+public.CRM_FOLLOW_UPS.organization_id:uuid:NO
+public.CRM_FOLLOW_UPS.outcome:text:YES
+public.CRM_FOLLOW_UPS.sla_policy_id:uuid:YES
+public.CRM_FOLLOW_UPS.sla_status:character varying:NO
+public.CRM_LEADS.branch_id:uuid:NO
+public.CRM_LEADS.created_at:timestamp with time zone:NO
+public.CRM_LEADS.email:character varying:YES
+public.CRM_LEADS.first_name:character varying:NO
+public.CRM_LEADS.id:uuid:NO
+public.CRM_LEADS.last_name:character varying:NO
+public.CRM_LEADS.member_id:uuid:YES
+public.CRM_LEADS.organization_id:uuid:NO
+public.CRM_LEADS.phone:character varying:YES
+public.CRM_LEADS.source_id:uuid:YES
+public.CRM_LEADS.stage_id:uuid:YES
+public.CRM_LEADS.status:character varying:NO
+public.CRM_LEADS.updated_at:timestamp with time zone:NO
+public.CRM_LEAD_ACTIVITIES.activity_type:character varying:NO
+public.CRM_LEAD_ACTIVITIES.created_at:timestamp with time zone:NO
+public.CRM_LEAD_ACTIVITIES.created_by:uuid:YES
+public.CRM_LEAD_ACTIVITIES.id:uuid:NO
+public.CRM_LEAD_ACTIVITIES.lead_id:uuid:NO
+public.CRM_LEAD_ACTIVITIES.notes:text:YES
+public.CRM_LEAD_ACTIVITIES.occurred_at:timestamp with time zone:NO
+public.CRM_LEAD_ACTIVITIES.organization_id:uuid:NO
+public.CRM_LEAD_SOURCES.created_at:timestamp with time zone:NO
+public.CRM_LEAD_SOURCES.description:text:YES
+public.CRM_LEAD_SOURCES.id:uuid:NO
+public.CRM_LEAD_SOURCES.name:character varying:NO
+public.CRM_LEAD_SOURCES.organization_id:uuid:NO
+public.CRM_LEAD_STAGES.created_at:timestamp with time zone:NO
+public.CRM_LEAD_STAGES.description:text:YES
+public.CRM_LEAD_STAGES.id:uuid:NO
+public.CRM_LEAD_STAGES.key:character varying:NO
+public.CRM_LEAD_STAGES.name:character varying:NO
+public.CRM_LEAD_STAGES.organization_id:uuid:NO
+public.CRM_LEAD_STAGES.sort_order:integer:NO
+public.CRM_SLA_BREACHES.breach_type:character varying:NO
+public.CRM_SLA_BREACHES.breached_at:timestamp with time zone:NO
+public.CRM_SLA_BREACHES.created_at:timestamp with time zone:NO
+public.CRM_SLA_BREACHES.escalated_at:timestamp with time zone:YES
+public.CRM_SLA_BREACHES.follow_up_id:uuid:YES
+public.CRM_SLA_BREACHES.id:uuid:NO
+public.CRM_SLA_BREACHES.lead_id:uuid:NO
+public.CRM_SLA_BREACHES.organization_id:uuid:NO
+public.CRM_SLA_BREACHES.resolved_at:timestamp with time zone:YES
+public.CRM_SLA_BREACHES.sla_policy_id:uuid:NO
+public.CRM_SLA_POLICIES.applies_to:character varying:YES
+public.CRM_SLA_POLICIES.cap_period_days:integer:NO
+public.CRM_SLA_POLICIES.created_at:timestamp with time zone:NO
+public.CRM_SLA_POLICIES.escalation_after_hours:integer:NO
+public.CRM_SLA_POLICIES.first_response_hours:integer:NO
+public.CRM_SLA_POLICIES.follow_up_interval_hours:integer:NO
+public.CRM_SLA_POLICIES.id:uuid:NO
+public.CRM_SLA_POLICIES.is_active:boolean:NO
+public.CRM_SLA_POLICIES.max_follow_ups_per_period:integer:YES
+public.CRM_SLA_POLICIES.name:character varying:NO
+public.CRM_SLA_POLICIES.organization_id:uuid:NO
+public.CRM_SLA_POLICIES.updated_at:timestamp with time zone:NO
+public.DIET_DIET_PLANS.created_at:timestamp with time zone:NO
+public.DIET_DIET_PLANS.description:text:YES
+public.DIET_DIET_PLANS.id:uuid:NO
+public.DIET_DIET_PLANS.is_active:boolean:NO
+public.DIET_DIET_PLANS.name:character varying:NO
+public.DIET_DIET_PLANS.organization_id:uuid:NO
+public.DIET_DIET_PLANS.total_calories_per_day:integer:YES
+public.DIET_DIET_PLANS.updated_at:timestamp with time zone:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.assigned_at:timestamp with time zone:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.assigned_by:character varying:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.created_at:timestamp with time zone:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.diet_plan_id:uuid:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.end_date:date:YES
+public.DIET_DIET_PLAN_ASSIGNMENTS.id:uuid:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.member_id:uuid:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.organization_id:uuid:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.start_date:date:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.status:character varying:NO
+public.DIET_DIET_PLAN_ASSIGNMENTS.updated_at:timestamp with time zone:NO
+public.DIET_MEAL_TEMPLATES.calories:integer:NO
+public.DIET_MEAL_TEMPLATES.carbs_g:numeric:NO
+public.DIET_MEAL_TEMPLATES.created_at:timestamp with time zone:NO
+public.DIET_MEAL_TEMPLATES.description:text:YES
+public.DIET_MEAL_TEMPLATES.diet_plan_id:uuid:NO
+public.DIET_MEAL_TEMPLATES.fat_g:numeric:NO
+public.DIET_MEAL_TEMPLATES.id:uuid:NO
+public.DIET_MEAL_TEMPLATES.meal_type:character varying:NO
+public.DIET_MEAL_TEMPLATES.name:character varying:NO
+public.DIET_MEAL_TEMPLATES.organization_id:uuid:NO
+public.DIET_MEAL_TEMPLATES.protein_g:numeric:NO
+public.DIET_MEAL_TEMPLATES.serving_size:numeric:NO
+public.DIET_MEAL_TEMPLATES.updated_at:timestamp with time zone:NO
+public.DIET_NUTRITION_LOGS.assignment_id:uuid:YES
+public.DIET_NUTRITION_LOGS.calories:integer:YES
+public.DIET_NUTRITION_LOGS.carbs_g:numeric:YES
+public.DIET_NUTRITION_LOGS.created_at:timestamp with time zone:NO
+public.DIET_NUTRITION_LOGS.fat_g:numeric:YES
+public.DIET_NUTRITION_LOGS.id:uuid:NO
+public.DIET_NUTRITION_LOGS.log_date:date:NO
+public.DIET_NUTRITION_LOGS.logged_at:timestamp with time zone:NO
+public.DIET_NUTRITION_LOGS.meal_description:text:YES
+public.DIET_NUTRITION_LOGS.meal_template_id:uuid:YES
+public.DIET_NUTRITION_LOGS.member_id:uuid:NO
+public.DIET_NUTRITION_LOGS.organization_id:uuid:NO
+public.DIET_NUTRITION_LOGS.protein_g:numeric:YES
+public.DIET_NUTRITION_LOGS.servings:integer:NO
+public.FINANCE_CREDIT_NOTES.created_at:timestamp with time zone:NO
+public.FINANCE_CREDIT_NOTES.gross_amount:numeric:NO
+public.FINANCE_CREDIT_NOTES.id:uuid:NO
+public.FINANCE_CREDIT_NOTES.invoice_id:uuid:NO
+public.FINANCE_CREDIT_NOTES.issued_date:timestamp with time zone:NO
+public.FINANCE_CREDIT_NOTES.net_amount:numeric:NO
+public.FINANCE_CREDIT_NOTES.organization_id:uuid:NO
+public.FINANCE_CREDIT_NOTES.reason:character varying:NO
+public.FINANCE_CREDIT_NOTES.status:character varying:NO
+public.FINANCE_CREDIT_NOTES.tax_amount:numeric:NO
+public.FINANCE_DUNNING_ATTEMPTS.attempt_number:integer:NO
+public.FINANCE_DUNNING_ATTEMPTS.channel:character varying:NO
+public.FINANCE_DUNNING_ATTEMPTS.created_at:timestamp with time zone:NO
+public.FINANCE_DUNNING_ATTEMPTS.event_type:character varying:NO
+public.FINANCE_DUNNING_ATTEMPTS.id:uuid:NO
+public.FINANCE_DUNNING_ATTEMPTS.invoice_id:uuid:NO
+public.FINANCE_DUNNING_ATTEMPTS.organization_id:uuid:NO
+public.FINANCE_DUNNING_ATTEMPTS.outcome:character varying:NO
+public.FINANCE_DUNNING_ATTEMPTS.scheduled_at:timestamp with time zone:NO
+public.FINANCE_DUNNING_ATTEMPTS.sent_at:timestamp with time zone:YES
+public.FINANCE_INVOICES.branch_id:uuid:YES
+public.FINANCE_INVOICES.created_at:timestamp with time zone:NO
+public.FINANCE_INVOICES.currency:character varying:YES
+public.FINANCE_INVOICES.due_date:timestamp with time zone:NO
+public.FINANCE_INVOICES.id:uuid:NO
+public.FINANCE_INVOICES.invoice_date:timestamp with time zone:NO
+public.FINANCE_INVOICES.invoice_number:character varying:NO
+public.FINANCE_INVOICES.member_id:uuid:NO
+public.FINANCE_INVOICES.membership_id:uuid:YES
+public.FINANCE_INVOICES.organization_id:uuid:NO
+public.FINANCE_INVOICES.paid_at:timestamp with time zone:YES
+public.FINANCE_INVOICES.status:character varying:NO
+public.FINANCE_INVOICES.subtotal:numeric:NO
+public.FINANCE_INVOICES.tax_amount:numeric:NO
+public.FINANCE_INVOICES.total_amount:numeric:NO
+public.FINANCE_INVOICES.updated_at:timestamp with time zone:NO
+public.FINANCE_INVOICE_DISCOUNTS.amount:numeric:NO
+public.FINANCE_INVOICE_DISCOUNTS.applied_amount:numeric:NO
+public.FINANCE_INVOICE_DISCOUNTS.discount_type:character varying:NO
+public.FINANCE_INVOICE_DISCOUNTS.id:uuid:NO
+public.FINANCE_INVOICE_DISCOUNTS.invoice_id:uuid:NO
+public.FINANCE_INVOICE_DISCOUNTS.membership_discount_id:uuid:NO
+public.FINANCE_INVOICE_DISCOUNTS.organization_id:uuid:NO
+public.FINANCE_INVOICE_ITEMS.description:character varying:NO
+public.FINANCE_INVOICE_ITEMS.id:uuid:NO
+public.FINANCE_INVOICE_ITEMS.invoice_id:uuid:NO
+public.FINANCE_INVOICE_ITEMS.line_total:numeric:NO
+public.FINANCE_INVOICE_ITEMS.organization_id:uuid:NO
+public.FINANCE_INVOICE_ITEMS.quantity:numeric:NO
+public.FINANCE_INVOICE_ITEMS.tax_code:character varying:YES
+public.FINANCE_INVOICE_ITEMS.unit_price:numeric:NO
+public.FINANCE_INVOICE_NUMBER_COUNTERS.id:uuid:NO
+public.FINANCE_INVOICE_NUMBER_COUNTERS.last_invoice_number:integer:NO
+public.FINANCE_INVOICE_NUMBER_COUNTERS.organization_id:uuid:NO
+public.FINANCE_PAYMENTS.amount:numeric:NO
+public.FINANCE_PAYMENTS.branch_id:uuid:YES
+public.FINANCE_PAYMENTS.created_at:timestamp with time zone:NO
+public.FINANCE_PAYMENTS.gateway_reference:character varying:YES
+public.FINANCE_PAYMENTS.gateway_response:text:YES
+public.FINANCE_PAYMENTS.gateway_status:character varying:YES
+public.FINANCE_PAYMENTS.id:uuid:NO
+public.FINANCE_PAYMENTS.idempotency_key:character varying:NO
+public.FINANCE_PAYMENTS.invoice_id:uuid:NO
+public.FINANCE_PAYMENTS.last_attempt_at:timestamp with time zone:YES
+public.FINANCE_PAYMENTS.last_failure_reason:character varying:YES
+public.FINANCE_PAYMENTS.member_id:uuid:NO
+public.FINANCE_PAYMENTS.next_retry_at:timestamp with time zone:YES
+public.FINANCE_PAYMENTS.organization_id:uuid:NO
+public.FINANCE_PAYMENTS.payment_date:timestamp with time zone:NO
+public.FINANCE_PAYMENTS.payment_method:character varying:NO
+public.FINANCE_PAYMENTS.retry_count:integer:NO
+public.FINANCE_PAYMENTS.status:character varying:NO
+public.FINANCE_PAYMENTS.transaction_id:character varying:YES
+public.FINANCE_PAYMENT_METHODS.card_brand:character varying:YES
+public.FINANCE_PAYMENT_METHODS.card_last4:character varying:YES
+public.FINANCE_PAYMENT_METHODS.id:uuid:NO
+public.FINANCE_PAYMENT_METHODS.is_default:boolean:NO
+public.FINANCE_PAYMENT_METHODS.member_id:uuid:NO
+public.FINANCE_PAYMENT_METHODS.organization_id:uuid:NO
+public.FINANCE_PAYMENT_METHODS.stripe_customer_id:character varying:NO
+public.FINANCE_PAYMENT_METHODS.stripe_payment_method_id:character varying:NO
+public.FINANCE_REFUNDS.amount:numeric:NO
+public.FINANCE_REFUNDS.created_at:timestamp with time zone:NO
+public.FINANCE_REFUNDS.id:uuid:NO
+public.FINANCE_REFUNDS.idempotency_key:character varying:NO
+public.FINANCE_REFUNDS.organization_id:uuid:NO
+public.FINANCE_REFUNDS.payment_id:uuid:NO
+public.FINANCE_REFUNDS.reason:character varying:NO
+public.FINANCE_REFUNDS.refund_date:timestamp with time zone:NO
+public.FINANCE_REFUNDS.status:character varying:NO
+public.FINANCE_TAX_LINES.id:uuid:NO
+public.FINANCE_TAX_LINES.invoice_item_id:uuid:NO
+public.FINANCE_TAX_LINES.organization_id:uuid:NO
+public.FINANCE_TAX_LINES.tax_amount:numeric:NO
+public.FINANCE_TAX_LINES.tax_name:character varying:NO
+public.FINANCE_TAX_LINES.tax_rate:numeric:NO
+public.FINANCE_TAX_RATES.code:character varying:NO
+public.FINANCE_TAX_RATES.created_at:timestamp with time zone:NO
+public.FINANCE_TAX_RATES.effective_from:timestamp with time zone:NO
+public.FINANCE_TAX_RATES.effective_to:timestamp with time zone:YES
+public.FINANCE_TAX_RATES.id:uuid:NO
+public.FINANCE_TAX_RATES.is_active:boolean:NO
+public.FINANCE_TAX_RATES.is_inclusive:boolean:NO
+public.FINANCE_TAX_RATES.name:character varying:NO
+public.FINANCE_TAX_RATES.organization_id:uuid:NO
+public.FINANCE_TAX_RATES.rate:numeric:NO
+public.FINANCE_TAX_RATES.updated_at:timestamp with time zone:NO
+public.FINANCE_WEBHOOK_EVENTS.attempts:integer:NO
+public.FINANCE_WEBHOOK_EVENTS.created_at:timestamp with time zone:NO
+public.FINANCE_WEBHOOK_EVENTS.error_message:text:YES
+public.FINANCE_WEBHOOK_EVENTS.event_type:character varying:NO
+public.FINANCE_WEBHOOK_EVENTS.id:uuid:NO
+public.FINANCE_WEBHOOK_EVENTS.locked_at:timestamp with time zone:YES
+public.FINANCE_WEBHOOK_EVENTS.organization_id:uuid:YES
+public.FINANCE_WEBHOOK_EVENTS.payload:jsonb:NO
+public.FINANCE_WEBHOOK_EVENTS.processed_at:timestamp with time zone:YES
+public.FINANCE_WEBHOOK_EVENTS.provider:character varying:NO
+public.FINANCE_WEBHOOK_EVENTS.provider_event_id:character varying:NO
+public.FINANCE_WEBHOOK_EVENTS.status:character varying:NO
+public.IDENTITY_AUTH_TOKENS.created_at:timestamp with time zone:NO
+public.IDENTITY_AUTH_TOKENS.expires_at:timestamp with time zone:NO
+public.IDENTITY_AUTH_TOKENS.id:uuid:NO
+public.IDENTITY_AUTH_TOKENS.token_type:character varying:NO
+public.IDENTITY_AUTH_TOKENS.token_value:character varying:NO
+public.IDENTITY_AUTH_TOKENS.user_id:uuid:NO
+public.IDENTITY_MFA_SECRETS.created_at:timestamp with time zone:NO
+public.IDENTITY_MFA_SECRETS.id:uuid:NO
+public.IDENTITY_MFA_SECRETS.secret:character varying:NO
+public.IDENTITY_MFA_SECRETS.user_id:uuid:NO
+public.IDENTITY_PERMISSIONS.action:character varying:NO
+public.IDENTITY_PERMISSIONS.created_at:timestamp with time zone:NO
+public.IDENTITY_PERMISSIONS.description:character varying:NO
+public.IDENTITY_PERMISSIONS.id:uuid:NO
+public.IDENTITY_PERMISSIONS.is_active:boolean:NO
+public.IDENTITY_PERMISSIONS.name:character varying:NO
+public.IDENTITY_PERMISSIONS.resource:character varying:NO
+public.IDENTITY_PERMISSIONS.updated_at:timestamp with time zone:NO
+public.IDENTITY_ROLES.created_at:timestamp with time zone:NO
+public.IDENTITY_ROLES.description:character varying:NO
+public.IDENTITY_ROLES.id:uuid:NO
+public.IDENTITY_ROLES.is_active:boolean:NO
+public.IDENTITY_ROLES.name:character varying:NO
+public.IDENTITY_ROLES.updated_at:timestamp with time zone:NO
+public.IDENTITY_ROLE_PERMISSIONS.id:uuid:NO
+public.IDENTITY_ROLE_PERMISSIONS.permission_id:uuid:NO
+public.IDENTITY_ROLE_PERMISSIONS.role_id:uuid:NO
+public.IDENTITY_USERS.auth_generation:integer:NO
+public.IDENTITY_USERS.created_at:timestamp with time zone:NO
+public.IDENTITY_USERS.email:character varying:NO
+public.IDENTITY_USERS.email_verified:boolean:NO
+public.IDENTITY_USERS.first_name:character varying:NO
+public.IDENTITY_USERS.id:uuid:NO
+public.IDENTITY_USERS.is_active:boolean:NO
+public.IDENTITY_USERS.is_mfa_enabled:boolean:NO
+public.IDENTITY_USERS.last_name:character varying:NO
+public.IDENTITY_USERS.password_hash:character varying:NO
+public.IDENTITY_USERS.phone:character varying:YES
+public.IDENTITY_USERS.updated_at:timestamp with time zone:NO
+public.IDENTITY_USER_ORGANIZATIONS.created_at:timestamp with time zone:NO
+public.IDENTITY_USER_ORGANIZATIONS.id:uuid:NO
+public.IDENTITY_USER_ORGANIZATIONS.is_active:boolean:NO
+public.IDENTITY_USER_ORGANIZATIONS.organization_id:uuid:NO
+public.IDENTITY_USER_ORGANIZATIONS.role_id:uuid:YES
+public.IDENTITY_USER_ORGANIZATIONS.updated_at:timestamp with time zone:NO
+public.IDENTITY_USER_ORGANIZATIONS.user_id:uuid:NO
+public.IDENTITY_USER_ROLES.id:uuid:NO
+public.IDENTITY_USER_ROLES.role_id:uuid:NO
+public.IDENTITY_USER_ROLES.user_id:uuid:NO
+public.INVENTORY_ITEMS.barcode:character varying:YES
+public.INVENTORY_ITEMS.branch_id:uuid:NO
+public.INVENTORY_ITEMS.created_at:timestamp with time zone:NO
+public.INVENTORY_ITEMS.id:uuid:NO
+public.INVENTORY_ITEMS.is_active:boolean:NO
+public.INVENTORY_ITEMS.name:character varying:NO
+public.INVENTORY_ITEMS.organization_id:uuid:NO
+public.INVENTORY_ITEMS.selling_price:numeric:YES
+public.INVENTORY_ITEMS.sku:character varying:NO
+public.INVENTORY_ITEMS.unit:character varying:NO
+public.INVENTORY_ITEMS.updated_at:timestamp with time zone:NO
+public.INVENTORY_LOTS.created_at:timestamp with time zone:NO
+public.INVENTORY_LOTS.expiry_date:timestamp with time zone:YES
+public.INVENTORY_LOTS.id:uuid:NO
+public.INVENTORY_LOTS.inventory_item_id:uuid:NO
+public.INVENTORY_LOTS.lot_number:character varying:YES
+public.INVENTORY_LOTS.organization_id:uuid:NO
+public.INVENTORY_LOTS.quantity:numeric:NO
+public.INVENTORY_LOTS.received_at:timestamp with time zone:NO
+public.INVENTORY_LOTS.unit_cost:numeric:NO
+public.INVENTORY_PURCHASE_ORDERS.branch_id:uuid:NO
+public.INVENTORY_PURCHASE_ORDERS.created_at:timestamp with time zone:NO
+public.INVENTORY_PURCHASE_ORDERS.expected_delivery:timestamp with time zone:YES
+public.INVENTORY_PURCHASE_ORDERS.id:uuid:NO
+public.INVENTORY_PURCHASE_ORDERS.order_date:timestamp with time zone:NO
+public.INVENTORY_PURCHASE_ORDERS.organization_id:uuid:NO
+public.INVENTORY_PURCHASE_ORDERS.status:character varying:NO
+public.INVENTORY_PURCHASE_ORDERS.supplier_id:uuid:NO
+public.INVENTORY_PURCHASE_ORDERS.total_amount:numeric:NO
+public.INVENTORY_PURCHASE_ORDERS.updated_at:timestamp with time zone:NO
+public.INVENTORY_PURCHASE_ORDER_ITEMS.id:uuid:NO
+public.INVENTORY_PURCHASE_ORDER_ITEMS.inventory_item_id:uuid:NO
+public.INVENTORY_PURCHASE_ORDER_ITEMS.po_id:uuid:NO
+public.INVENTORY_PURCHASE_ORDER_ITEMS.quantity_ordered:numeric:NO
+public.INVENTORY_PURCHASE_ORDER_ITEMS.quantity_received:numeric:NO
+public.INVENTORY_PURCHASE_ORDER_ITEMS.unit_cost:numeric:NO
+public.INVENTORY_SUPPLIERS.address:character varying:YES
+public.INVENTORY_SUPPLIERS.contact_person:character varying:YES
+public.INVENTORY_SUPPLIERS.created_at:timestamp with time zone:NO
+public.INVENTORY_SUPPLIERS.email:character varying:YES
+public.INVENTORY_SUPPLIERS.id:uuid:NO
+public.INVENTORY_SUPPLIERS.is_active:boolean:NO
+public.INVENTORY_SUPPLIERS.name:character varying:NO
+public.INVENTORY_SUPPLIERS.organization_id:uuid:NO
+public.INVENTORY_SUPPLIERS.phone:character varying:YES
+public.INVENTORY_SUPPLIERS.updated_at:timestamp with time zone:NO
+public.INVENTORY_TRANSACTIONS.branch_id:uuid:NO
+public.INVENTORY_TRANSACTIONS.created_at:timestamp with time zone:NO
+public.INVENTORY_TRANSACTIONS.id:uuid:NO
+public.INVENTORY_TRANSACTIONS.inventory_item_id:uuid:NO
+public.INVENTORY_TRANSACTIONS.notes:character varying:YES
+public.INVENTORY_TRANSACTIONS.organization_id:uuid:NO
+public.INVENTORY_TRANSACTIONS.quantity:numeric:NO
+public.INVENTORY_TRANSACTIONS.reference_id:uuid:YES
+public.INVENTORY_TRANSACTIONS.reference_type:character varying:YES
+public.INVENTORY_TRANSACTIONS.transaction_date:timestamp with time zone:NO
+public.INVENTORY_TRANSACTIONS.transaction_type:character varying:NO
+public.INVENTORY_TRANSACTIONS.unit_cost:numeric:YES
+public.LOYALTY_ACCOUNTS.balance:integer:NO
+public.LOYALTY_ACCOUNTS.created_at:timestamp with time zone:NO
+public.LOYALTY_ACCOUNTS.id:uuid:NO
+public.LOYALTY_ACCOUNTS.lifetime_points_earned:integer:NO
+public.LOYALTY_ACCOUNTS.lifetime_points_redeemed:integer:NO
+public.LOYALTY_ACCOUNTS.member_id:uuid:NO
+public.LOYALTY_ACCOUNTS.organization_id:uuid:NO
+public.LOYALTY_ACCOUNTS.tier:character varying:YES
+public.LOYALTY_ACCOUNTS.updated_at:timestamp with time zone:NO
+public.LOYALTY_ACTIVITY_RECEIPTS.event_kind:text:NO
+public.LOYALTY_ACTIVITY_RECEIPTS.member_id:uuid:NO
+public.LOYALTY_ACTIVITY_RECEIPTS.occurred_at:timestamp with time zone:NO
+public.LOYALTY_ACTIVITY_RECEIPTS.organization_id:uuid:NO
+public.LOYALTY_ACTIVITY_RECEIPTS.outcome:text:NO
+public.LOYALTY_ACTIVITY_RECEIPTS.rule_id:uuid:YES
+public.LOYALTY_ACTIVITY_RECEIPTS.source_event_id:uuid:NO
+public.LOYALTY_ACTIVITY_RECEIPTS.transaction_id:uuid:YES
+public.LOYALTY_DELIVERY_IDENTITIES.envelope_id:uuid:NO
+public.LOYALTY_DELIVERY_IDENTITIES.organization_id:uuid:NO
+public.LOYALTY_DELIVERY_IDENTITIES.source_event_id:uuid:NO
+public.LOYALTY_REWARDS.created_at:timestamp with time zone:NO
+public.LOYALTY_REWARDS.description:text:YES
+public.LOYALTY_REWARDS.id:uuid:NO
+public.LOYALTY_REWARDS.is_active:boolean:NO
+public.LOYALTY_REWARDS.name:character varying:NO
+public.LOYALTY_REWARDS.organization_id:uuid:NO
+public.LOYALTY_REWARDS.points_cost:integer:NO
+public.LOYALTY_REWARDS.reward_type:character varying:NO
+public.LOYALTY_REWARDS.stock:integer:YES
+public.LOYALTY_REWARDS.updated_at:timestamp with time zone:NO
+public.LOYALTY_REWARDS.valid_from:timestamp with time zone:YES
+public.LOYALTY_REWARDS.valid_to:timestamp with time zone:YES
+public.LOYALTY_RULES.created_at:timestamp with time zone:NO
+public.LOYALTY_RULES.id:uuid:NO
+public.LOYALTY_RULES.is_active:boolean:NO
+public.LOYALTY_RULES.max_per_day:integer:NO
+public.LOYALTY_RULES.name:character varying:NO
+public.LOYALTY_RULES.organization_id:uuid:NO
+public.LOYALTY_RULES.points_per_event:integer:NO
+public.LOYALTY_RULES.trigger_event:character varying:NO
+public.LOYALTY_RULES.updated_at:timestamp with time zone:NO
+public.LOYALTY_TRANSACTIONS.account_id:uuid:NO
+public.LOYALTY_TRANSACTIONS.balance_delta:integer:YES
+public.LOYALTY_TRANSACTIONS.created_at:timestamp with time zone:NO
+public.LOYALTY_TRANSACTIONS.created_by:uuid:YES
+public.LOYALTY_TRANSACTIONS.description:text:YES
+public.LOYALTY_TRANSACTIONS.expires_at:timestamp with time zone:YES
+public.LOYALTY_TRANSACTIONS.id:uuid:NO
+public.LOYALTY_TRANSACTIONS.points:integer:NO
+public.LOYALTY_TRANSACTIONS.reference_id:character varying:YES
+public.LOYALTY_TRANSACTIONS.reference_type:character varying:YES
+public.LOYALTY_TRANSACTIONS.remaining_points:integer:NO
+public.LOYALTY_TRANSACTIONS.transaction_type:character varying:NO
+public.MEMBERSHIPS_MEMBERSHIPS.branch_id:uuid:YES
+public.MEMBERSHIPS_MEMBERSHIPS.cancellation_reason:text:YES
+public.MEMBERSHIPS_MEMBERSHIPS.cancelled_at:timestamp with time zone:YES
+public.MEMBERSHIPS_MEMBERSHIPS.created_at:timestamp with time zone:NO
+public.MEMBERSHIPS_MEMBERSHIPS.currency_at_signup:character varying:YES
+public.MEMBERSHIPS_MEMBERSHIPS.end_date:date:YES
+public.MEMBERSHIPS_MEMBERSHIPS.frozen_at:timestamp with time zone:YES
+public.MEMBERSHIPS_MEMBERSHIPS.id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIPS.member_id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIPS.organization_id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIPS.pause_end_at:timestamp with time zone:YES
+public.MEMBERSHIPS_MEMBERSHIPS.paused_at:timestamp with time zone:YES
+public.MEMBERSHIPS_MEMBERSHIPS.plan_id:uuid:YES
+public.MEMBERSHIPS_MEMBERSHIPS.price_at_signup:numeric:YES
+public.MEMBERSHIPS_MEMBERSHIPS.renewal_date:date:YES
+public.MEMBERSHIPS_MEMBERSHIPS.start_date:date:NO
+public.MEMBERSHIPS_MEMBERSHIPS.status:character varying:NO
+public.MEMBERSHIPS_MEMBERSHIPS.updated_at:timestamp with time zone:NO
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.changed_by:uuid:YES
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.from_status:character varying:YES
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.member_id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.membership_id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.metadata:jsonb:YES
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.occurred_at:timestamp with time zone:NO
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.organization_id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.reason:text:YES
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.reference_id:character varying:YES
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.reference_type:character varying:YES
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.to_status:character varying:NO
+public.MEMBERSHIPS_MEMBERSHIP_HISTORY.transition:character varying:YES
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.benefits:jsonb:YES
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.billing_period:character varying:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.created_at:timestamp with time zone:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.currency:character varying:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.deleted_at:timestamp with time zone:YES
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.description:text:YES
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.duration_days:integer:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.is_active:boolean:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.name:character varying:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.organization_id:uuid:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.price:numeric:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.trial_days:integer:NO
+public.MEMBERSHIPS_MEMBERSHIP_PLANS.updated_at:timestamp with time zone:NO
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.amount:numeric:NO
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.created_at:timestamp with time zone:NO
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.discount_type:character varying:NO
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.ends_at:timestamp with time zone:YES
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.id:uuid:NO
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.membership_id:uuid:NO
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.organization_id:uuid:NO
+public.MEMBERSHIP_MEMBERSHIP_DISCOUNTS.starts_at:timestamp with time zone:NO
+public.MEMBERS_LOCAL_ID_COUNTERS.id:uuid:NO
+public.MEMBERS_LOCAL_ID_COUNTERS.last_local_id:integer:NO
+public.MEMBERS_LOCAL_ID_COUNTERS.organization_id:uuid:NO
+public.MEMBERS_MEMBERS.address_line1:character varying:YES
+public.MEMBERS_MEMBERS.address_line2:character varying:YES
+public.MEMBERS_MEMBERS.branch_id:uuid:NO
+public.MEMBERS_MEMBERS.city:character varying:YES
+public.MEMBERS_MEMBERS.country:character varying:YES
+public.MEMBERS_MEMBERS.created_at:timestamp with time zone:NO
+public.MEMBERS_MEMBERS.date_of_birth:date:YES
+public.MEMBERS_MEMBERS.email:character varying:YES
+public.MEMBERS_MEMBERS.first_name:character varying:NO
+public.MEMBERS_MEMBERS.gender:character varying:YES
+public.MEMBERS_MEMBERS.global_uuid:uuid:NO
+public.MEMBERS_MEMBERS.id:uuid:NO
+public.MEMBERS_MEMBERS.is_active:boolean:NO
+public.MEMBERS_MEMBERS.last_name:character varying:NO
+public.MEMBERS_MEMBERS.local_id:integer:NO
+public.MEMBERS_MEMBERS.middle_name:character varying:YES
+public.MEMBERS_MEMBERS.organization_id:uuid:NO
+public.MEMBERS_MEMBERS.phone:character varying:YES
+public.MEMBERS_MEMBERS.postal_code:character varying:YES
+public.MEMBERS_MEMBERS.preferred_name:character varying:YES
+public.MEMBERS_MEMBERS.state:character varying:YES
+public.MEMBERS_MEMBERS.tax_exempt:boolean:NO
+public.MEMBERS_MEMBERS.tax_exempt_reason:character varying:YES
+public.MEMBERS_MEMBERS.updated_at:timestamp with time zone:NO
+public.MEMBERS_MEMBER_CONSENTS.consent_type:character varying:NO
+public.MEMBERS_MEMBER_CONSENTS.created_at:timestamp with time zone:NO
+public.MEMBERS_MEMBER_CONSENTS.document_id:uuid:YES
+public.MEMBERS_MEMBER_CONSENTS.expires_at:timestamp with time zone:YES
+public.MEMBERS_MEMBER_CONSENTS.given_at:timestamp with time zone:NO
+public.MEMBERS_MEMBER_CONSENTS.id:uuid:NO
+public.MEMBERS_MEMBER_CONSENTS.is_given:boolean:NO
+public.MEMBERS_MEMBER_CONSENTS.member_id:uuid:NO
+public.MEMBERS_MEMBER_CONSENTS.organization_id:uuid:NO
+public.MEMBERS_MEMBER_CONSENTS.revocation_reason:text:YES
+public.MEMBERS_MEMBER_CONSENTS.revoked_at:timestamp with time zone:YES
+public.MEMBERS_MEMBER_CONSENTS.version:integer:YES
+public.MEMBERS_MEMBER_DOCUMENTS.document_type:character varying:NO
+public.MEMBERS_MEMBER_DOCUMENTS.file_name:character varying:NO
+public.MEMBERS_MEMBER_DOCUMENTS.file_size_bytes:integer:YES
+public.MEMBERS_MEMBER_DOCUMENTS.id:uuid:NO
+public.MEMBERS_MEMBER_DOCUMENTS.is_active:boolean:NO
+public.MEMBERS_MEMBER_DOCUMENTS.member_id:uuid:NO
+public.MEMBERS_MEMBER_DOCUMENTS.mime_type:character varying:YES
+public.MEMBERS_MEMBER_DOCUMENTS.organization_id:uuid:NO
+public.MEMBERS_MEMBER_DOCUMENTS.s3_key:character varying:NO
+public.MEMBERS_MEMBER_DOCUMENTS.uploaded_at:timestamp with time zone:NO
+public.MEMBERS_MEMBER_DOCUMENTS.uploaded_by:uuid:NO
+public.MEMBERS_MEMBER_IDENTIFIERS.id:uuid:NO
+public.MEMBERS_MEMBER_IDENTIFIERS.identifier_type:character varying:NO
+public.MEMBERS_MEMBER_IDENTIFIERS.identifier_value:character varying:NO
+public.MEMBERS_MEMBER_IDENTIFIERS.is_primary:boolean:NO
+public.MEMBERS_MEMBER_IDENTIFIERS.memberId:uuid:YES
+public.MEMBERS_MEMBER_IDENTIFIERS.member_id:uuid:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.created_at:timestamp with time zone:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.id:uuid:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.measured_at:timestamp with time zone:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.measured_by:uuid:YES
+public.MEMBERS_MEMBER_MEASUREMENTS.measurement_type:character varying:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.member_id:uuid:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.notes:text:YES
+public.MEMBERS_MEMBER_MEASUREMENTS.organization_id:uuid:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.unit:character varying:NO
+public.MEMBERS_MEMBER_MEASUREMENTS.value:numeric:NO
+public.MEMBERS_MEMBER_PROFILES.allergies:text:YES
+public.MEMBERS_MEMBER_PROFILES.body_fat:character varying:YES
+public.MEMBERS_MEMBER_PROFILES.emergency_contact_name:character varying:YES
+public.MEMBERS_MEMBER_PROFILES.emergency_contact_phone:character varying:YES
+public.MEMBERS_MEMBER_PROFILES.height:character varying:YES
+public.MEMBERS_MEMBER_PROFILES.id:uuid:NO
+public.MEMBERS_MEMBER_PROFILES.medical_conditions:text:YES
+public.MEMBERS_MEMBER_PROFILES.memberId:uuid:YES
+public.MEMBERS_MEMBER_PROFILES.member_id:uuid:NO
+public.MEMBERS_MEMBER_PROFILES.updated_at:timestamp with time zone:NO
+public.MEMBERS_MEMBER_PROFILES.weight:character varying:YES
+public.PT_COMMISSION_PAYOUT_ITEMS.amount:numeric:NO
+public.PT_COMMISSION_PAYOUT_ITEMS.currency:character varying:NO
+public.PT_COMMISSION_PAYOUT_ITEMS.id:uuid:NO
+public.PT_COMMISSION_PAYOUT_ITEMS.organization_id:uuid:NO
+public.PT_COMMISSION_PAYOUT_ITEMS.paid_amount:numeric:YES
+public.PT_COMMISSION_PAYOUT_ITEMS.paid_at:timestamp with time zone:YES
+public.PT_COMMISSION_PAYOUT_ITEMS.payout_run_id:uuid:NO
+public.PT_COMMISSION_PAYOUT_ITEMS.status:character varying:NO
+public.PT_COMMISSION_PAYOUT_ITEMS.trainer_commission_id:uuid:NO
+public.PT_COMMISSION_PAYOUT_ITEMS.trainer_id:uuid:NO
+public.PT_COMMISSION_PAYOUT_RUNS.created_at:timestamp with time zone:NO
+public.PT_COMMISSION_PAYOUT_RUNS.created_by:uuid:YES
+public.PT_COMMISSION_PAYOUT_RUNS.currency:character varying:NO
+public.PT_COMMISSION_PAYOUT_RUNS.id:uuid:NO
+public.PT_COMMISSION_PAYOUT_RUNS.organization_id:uuid:NO
+public.PT_COMMISSION_PAYOUT_RUNS.period_end:date:NO
+public.PT_COMMISSION_PAYOUT_RUNS.period_start:date:NO
+public.PT_COMMISSION_PAYOUT_RUNS.processed_at:timestamp with time zone:YES
+public.PT_COMMISSION_PAYOUT_RUNS.status:character varying:NO
+public.PT_COMMISSION_PAYOUT_RUNS.total_amount:numeric:NO
+public.PT_PACKAGES.commission_percent:numeric:YES
+public.PT_PACKAGES.created_at:timestamp with time zone:NO
+public.PT_PACKAGES.currency:character varying:NO
+public.PT_PACKAGES.description:text:YES
+public.PT_PACKAGES.id:uuid:NO
+public.PT_PACKAGES.is_active:boolean:NO
+public.PT_PACKAGES.name:character varying:NO
+public.PT_PACKAGES.organization_id:uuid:NO
+public.PT_PACKAGES.price:numeric:NO
+public.PT_PACKAGES.session_count:integer:NO
+public.PT_PACKAGES.updated_at:timestamp with time zone:NO
+public.PT_PACKAGES.valid_from:date:YES
+public.PT_PACKAGES.valid_to:date:YES
+public.PT_PT_ENROLLMENTS.commission_percent:numeric:YES
+public.PT_PT_ENROLLMENTS.created_at:timestamp with time zone:NO
+public.PT_PT_ENROLLMENTS.end_date:date:YES
+public.PT_PT_ENROLLMENTS.id:uuid:NO
+public.PT_PT_ENROLLMENTS.member_id:uuid:NO
+public.PT_PT_ENROLLMENTS.organization_id:uuid:NO
+public.PT_PT_ENROLLMENTS.package_id:uuid:NO
+public.PT_PT_ENROLLMENTS.session_count:integer:NO
+public.PT_PT_ENROLLMENTS.sessions_used:integer:NO
+public.PT_PT_ENROLLMENTS.start_date:date:NO
+public.PT_PT_ENROLLMENTS.status:character varying:NO
+public.PT_PT_ENROLLMENTS.trainer_id:uuid:NO
+public.PT_PT_ENROLLMENTS.updated_at:timestamp with time zone:NO
+public.PT_PT_SESSIONS.actual_end:timestamp with time zone:YES
+public.PT_PT_SESSIONS.actual_start:timestamp with time zone:YES
+public.PT_PT_SESSIONS.branch_id:uuid:NO
+public.PT_PT_SESSIONS.created_at:timestamp with time zone:NO
+public.PT_PT_SESSIONS.enrollment_id:uuid:NO
+public.PT_PT_SESSIONS.id:uuid:NO
+public.PT_PT_SESSIONS.member_id:uuid:NO
+public.PT_PT_SESSIONS.notes:text:YES
+public.PT_PT_SESSIONS.organization_id:uuid:NO
+public.PT_PT_SESSIONS.scheduled_end:timestamp with time zone:NO
+public.PT_PT_SESSIONS.scheduled_start:timestamp with time zone:NO
+public.PT_PT_SESSIONS.status:character varying:NO
+public.PT_PT_SESSIONS.trainer_id:uuid:NO
+public.PT_PT_SESSIONS.updated_at:timestamp with time zone:NO
+public.PT_PT_SESSIONS.workout_session_id:uuid:YES
+public.PT_TRAINERS.branch_id:uuid:NO
+public.PT_TRAINERS.certification:character varying:YES
+public.PT_TRAINERS.created_at:timestamp with time zone:NO
+public.PT_TRAINERS.first_name:character varying:NO
+public.PT_TRAINERS.hire_date:date:YES
+public.PT_TRAINERS.id:uuid:NO
+public.PT_TRAINERS.is_active:boolean:NO
+public.PT_TRAINERS.last_name:character varying:NO
+public.PT_TRAINERS.organization_id:uuid:NO
+public.PT_TRAINERS.specialty:character varying:YES
+public.PT_TRAINERS.updated_at:timestamp with time zone:NO
+public.PT_TRAINERS.user_id:uuid:YES
+public.PT_TRAINER_COMMISSIONS.amount:numeric:NO
+public.PT_TRAINER_COMMISSIONS.created_at:timestamp with time zone:NO
+public.PT_TRAINER_COMMISSIONS.currency:character varying:NO
+public.PT_TRAINER_COMMISSIONS.earned_at:timestamp with time zone:NO
+public.PT_TRAINER_COMMISSIONS.id:uuid:NO
+public.PT_TRAINER_COMMISSIONS.organization_id:uuid:NO
+public.PT_TRAINER_COMMISSIONS.pt_enrollment_id:uuid:NO
+public.PT_TRAINER_COMMISSIONS.status:character varying:NO
+public.PT_TRAINER_COMMISSIONS.trainer_id:uuid:NO
+public.PT_TRAINER_COMMISSIONS.updated_at:timestamp with time zone:NO
+public.TENANCY_BRANCHES.address:character varying:NO
+public.TENANCY_BRANCHES.created_at:timestamp with time zone:NO
+public.TENANCY_BRANCHES.id:uuid:NO
+public.TENANCY_BRANCHES.is_active:boolean:NO
+public.TENANCY_BRANCHES.name:character varying:NO
+public.TENANCY_BRANCHES.organization_id:uuid:NO
+public.TENANCY_BRANCHES.phone:character varying:NO
+public.TENANCY_BRANCHES.updated_at:timestamp with time zone:NO
+public.TENANCY_BRANCH_SETTINGS.branch_id:uuid:NO
+public.TENANCY_BRANCH_SETTINGS.created_at:timestamp with time zone:NO
+public.TENANCY_BRANCH_SETTINGS.currency:character varying:YES
+public.TENANCY_BRANCH_SETTINGS.id:uuid:NO
+public.TENANCY_BRANCH_SETTINGS.locale:character varying:YES
+public.TENANCY_BRANCH_SETTINGS.organization_id:uuid:NO
+public.TENANCY_BRANCH_SETTINGS.time_zone:character varying:YES
+public.TENANCY_BRANCH_SETTINGS.updated_at:timestamp with time zone:NO
+public.TENANCY_BRANCH_SETTINGS_HISTORY.branch_id:uuid:NO
+public.TENANCY_BRANCH_SETTINGS_HISTORY.changed_by:uuid:YES
+public.TENANCY_BRANCH_SETTINGS_HISTORY.changes:jsonb:YES
+public.TENANCY_BRANCH_SETTINGS_HISTORY.id:uuid:NO
+public.TENANCY_BRANCH_SETTINGS_HISTORY.occurred_at:timestamp with time zone:NO
+public.TENANCY_BRANCH_SETTINGS_HISTORY.organization_id:uuid:NO
+public.TENANCY_ORGANIZATIONS.created_at:timestamp with time zone:NO
+public.TENANCY_ORGANIZATIONS.currency:character varying:NO
+public.TENANCY_ORGANIZATIONS.id:uuid:NO
+public.TENANCY_ORGANIZATIONS.is_active:boolean:NO
+public.TENANCY_ORGANIZATIONS.locale:character varying:NO
+public.TENANCY_ORGANIZATIONS.name:character varying:NO
+public.TENANCY_ORGANIZATIONS.points_expiry_days:integer:NO
+public.TENANCY_ORGANIZATIONS.timezone:character varying:NO
+public.TENANCY_ORGANIZATIONS.updated_at:timestamp with time zone:NO
+public.TENANCY_TENANT_SETTINGS.created_at:timestamp with time zone:NO
+public.TENANCY_TENANT_SETTINGS.currency:character varying:NO
+public.TENANCY_TENANT_SETTINGS.id:uuid:NO
+public.TENANCY_TENANT_SETTINGS.is_active:boolean:NO
+public.TENANCY_TENANT_SETTINGS.locale:character varying:NO
+public.TENANCY_TENANT_SETTINGS.organization_id:uuid:NO
+public.TENANCY_TENANT_SETTINGS.time_zone:character varying:NO
+public.TENANCY_TENANT_SETTINGS.updated_at:timestamp with time zone:NO
+public.V_FINANCE_MEMBER_OUTSTANDING.currency:character varying:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.days_overdue:integer:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.invoice_count:bigint:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.member_id:uuid:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.oldest_due_date:timestamp with time zone:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.organization_id:uuid:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.outstanding_balance:numeric:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.total_credited:numeric:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.total_invoiced:numeric:YES
+public.V_FINANCE_MEMBER_OUTSTANDING.total_paid:numeric:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.ageing_bucket:text:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.currency:character varying:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.invoice_count:bigint:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.organization_id:uuid:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.outstanding_balance:numeric:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.status:character varying:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.total_credited:numeric:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.total_invoiced:numeric:YES
+public.V_FINANCE_OUTSTANDING_BY_STATUS.total_paid:numeric:YES
+public.V_FINANCE_REVENUE_BY_PERIOD.branch_id:uuid:YES
+public.V_FINANCE_REVENUE_BY_PERIOD.currency:character varying:YES
+public.V_FINANCE_REVENUE_BY_PERIOD.organization_id:uuid:YES
+public.V_FINANCE_REVENUE_BY_PERIOD.payment_count:bigint:YES
+public.V_FINANCE_REVENUE_BY_PERIOD.period_start:date:YES
+public.V_FINANCE_REVENUE_BY_PERIOD.revenue_amount:numeric:YES
+public.WORKOUTS_EXERCISES.category:character varying:YES
+public.WORKOUTS_EXERCISES.created_at:timestamp with time zone:NO
+public.WORKOUTS_EXERCISES.description:text:YES
+public.WORKOUTS_EXERCISES.equipment_needed:character varying:YES
+public.WORKOUTS_EXERCISES.id:uuid:NO
+public.WORKOUTS_EXERCISES.is_active:boolean:NO
+public.WORKOUTS_EXERCISES.muscle_group:character varying:YES
+public.WORKOUTS_EXERCISES.name:character varying:NO
+public.WORKOUTS_EXERCISES.organization_id:uuid:NO
+public.WORKOUTS_EXERCISES.updated_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.assigned_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.assigned_by:character varying:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.created_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.end_date:date:YES
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.id:uuid:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.member_id:uuid:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.notes:text:YES
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.organization_id:uuid:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.start_date:date:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.status:character varying:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.template_id:uuid:NO
+public.WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS.updated_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_SESSIONS.assignment_id:uuid:YES
+public.WORKOUTS_WORKOUT_SESSIONS.completed_at:timestamp with time zone:YES
+public.WORKOUTS_WORKOUT_SESSIONS.created_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_SESSIONS.duration_minutes:integer:YES
+public.WORKOUTS_WORKOUT_SESSIONS.id:uuid:NO
+public.WORKOUTS_WORKOUT_SESSIONS.member_id:uuid:NO
+public.WORKOUTS_WORKOUT_SESSIONS.mood:integer:YES
+public.WORKOUTS_WORKOUT_SESSIONS.notes:text:YES
+public.WORKOUTS_WORKOUT_SESSIONS.organization_id:uuid:NO
+public.WORKOUTS_WORKOUT_SESSIONS.session_date:date:NO
+public.WORKOUTS_WORKOUT_SESSIONS.started_at:timestamp with time zone:YES
+public.WORKOUTS_WORKOUT_SESSIONS.template_id:uuid:YES
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.created_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.exercise_id:uuid:NO
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.id:uuid:NO
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.notes:text:YES
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.reps_completed:integer:YES
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.rpe:integer:YES
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.session_id:uuid:NO
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.sets_completed:integer:YES
+public.WORKOUTS_WORKOUT_SESSION_EXERCISES.weight_used:numeric:YES
+public.WORKOUTS_WORKOUT_TEMPLATES.created_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_TEMPLATES.description:text:YES
+public.WORKOUTS_WORKOUT_TEMPLATES.difficulty_level:character varying:YES
+public.WORKOUTS_WORKOUT_TEMPLATES.estimated_duration_minutes:integer:YES
+public.WORKOUTS_WORKOUT_TEMPLATES.id:uuid:NO
+public.WORKOUTS_WORKOUT_TEMPLATES.is_active:boolean:NO
+public.WORKOUTS_WORKOUT_TEMPLATES.name:character varying:NO
+public.WORKOUTS_WORKOUT_TEMPLATES.organization_id:uuid:NO
+public.WORKOUTS_WORKOUT_TEMPLATES.updated_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.created_at:timestamp with time zone:NO
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.day_of_week:integer:YES
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.exercise_id:uuid:NO
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.id:uuid:NO
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.reps:integer:YES
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.rest_seconds:integer:YES
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.sets:integer:YES
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.sort_order:integer:NO
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.template_id:uuid:NO
+public.WORKOUTS_WORKOUT_TEMPLATE_EXERCISES.weight_template:numeric:YES
+public.typeorm_migrations.id:integer:NO
+public.typeorm_migrations.name:character varying:NO
+public.typeorm_migrations.timestamp:bigint:NO
+shared.inbox.correlationId:character varying:NO
+shared.inbox.eventType:character varying:NO
+shared.inbox.handled:boolean:NO
+shared.inbox.id:uuid:NO
+shared.inbox.payload:text:NO
+shared.inbox.receivedAt:timestamp without time zone:NO
+shared.outbox.attempts:integer:NO
+shared.outbox.correlationId:character varying:NO
+shared.outbox.createdAt:timestamp without time zone:NO
+shared.outbox.deadLettered:boolean:NO
+shared.outbox.eventType:character varying:NO
+shared.outbox.id:uuid:NO
+shared.outbox.lockedAt:timestamp without time zone:YES
+shared.outbox.lockedBy:character varying:YES
+shared.outbox.payload:text:NO
+shared.outbox.processed:boolean:NO

@@ -1,0 +1,8 @@
+--- candidate/src/shared/tenant/tenant-context.service.ts
++++ control/src/shared/tenant/tenant-context.service.ts
+@@ -127 +126,0 @@
+-    orgId = await ORGANIZATION_UUID.transform(orgId, { type: 'custom' });
+@@ -147,2 +146 @@
+-      orgId = await ORGANIZATION_UUID.transform(orgId, { type: 'custom' });
+-    } catch (error) {
++      } catch (error) {

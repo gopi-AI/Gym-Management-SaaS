@@ -6,6 +6,7 @@ import { EventHandlerRegistry, EventHandler } from '../event-handler/event-handl
 describe('OutboxPoller — dispatch to registered handlers', () => {
   let outboxService: {
     claimNextBatch: jest.Mock;
+    hasActiveLease: jest.Mock;
     markAsProcessed: jest.Mock;
     markAsFailed: jest.Mock;
   };
@@ -41,15 +42,16 @@ describe('OutboxPoller — dispatch to registered handlers', () => {
       correlationId: envelope.correlationId,
       processed: false,
       attempts: 0,
-      lockedAt: null,
-      lockedBy: null,
+      lockedAt: new Date('2026-09-16T00:00:30Z'),
+      lockedBy: 'worker-1',
     } as OutboxEntity;
   }
 
   beforeEach(() => {
     outboxService = {
       claimNextBatch: jest.fn(),
-      markAsProcessed: jest.fn().mockResolvedValue(undefined),
+      hasActiveLease: jest.fn().mockResolvedValue(true),
+      markAsProcessed: jest.fn().mockResolvedValue(true),
       markAsFailed: jest.fn().mockResolvedValue(undefined),
     };
     handlerRegistry = new EventHandlerRegistry();
@@ -84,7 +86,7 @@ describe('OutboxPoller — dispatch to registered handlers', () => {
 
     expect(handler).toHaveBeenCalledTimes(1);
     expect(handler).toHaveBeenCalledWith(envelope);
-    expect(outboxService.markAsProcessed).toHaveBeenCalledWith('outbox-1');
+    expect(outboxService.markAsProcessed).toHaveBeenCalledWith(row);
     expect(outboxService.markAsFailed).not.toHaveBeenCalled();
     expect(processed).toBe(1);
   });
@@ -101,7 +103,7 @@ describe('OutboxPoller — dispatch to registered handlers', () => {
     const processed = await poller.processPendingEvents('worker-1');
 
     expect(processed).toBe(1);
-    expect(outboxService.markAsProcessed).toHaveBeenCalledWith('outbox-2');
+    expect(outboxService.markAsProcessed).toHaveBeenCalledWith(row);
     expect(outboxService.markAsFailed).not.toHaveBeenCalled();
   });
 
@@ -119,7 +121,7 @@ describe('OutboxPoller — dispatch to registered handlers', () => {
     const processed = await poller.processPendingEvents('worker-1');
 
     expect(outboxService.markAsProcessed).not.toHaveBeenCalled();
-    expect(outboxService.markAsFailed).toHaveBeenCalledWith('outbox-3', OutboxPoller.MAX_ATTEMPTS);
+    expect(outboxService.markAsFailed).toHaveBeenCalledWith(row, OutboxPoller.MAX_ATTEMPTS);
     expect(processed).toBe(0);
 
     // Retry on next poll once the handler stops failing.
@@ -129,7 +131,7 @@ describe('OutboxPoller — dispatch to registered handlers', () => {
 
     const retried = await poller.processPendingEvents('worker-1');
     expect(handlerMock).toHaveBeenCalledTimes(1);
-    expect(outboxService.markAsProcessed).toHaveBeenCalledWith('outbox-3');
+    expect(outboxService.markAsProcessed).toHaveBeenCalledWith(row);
     expect(retried).toBe(1);
   });
 
@@ -148,7 +150,7 @@ describe('OutboxPoller — dispatch to registered handlers', () => {
 
     expect(handlerA).toHaveBeenCalledTimes(1);
     expect(handlerB).toHaveBeenCalledTimes(1);
-    expect(outboxService.markAsProcessed).toHaveBeenCalledWith('outbox-4');
+    expect(outboxService.markAsProcessed).toHaveBeenCalledWith(row);
   });
 
   it('does NOT mark processed if a later handler throws (event retried on next poll)', async () => {
@@ -175,9 +177,9 @@ describe('OutboxPoller — dispatch to registered handlers', () => {
     expect(okHandler).toHaveBeenCalledTimes(1);
     expect(failingHandler).toHaveBeenCalledTimes(1);
     expect(outboxService.markAsProcessed).not.toHaveBeenCalled();
-    expect(outboxService.markAsFailed).toHaveBeenCalledWith('outbox-5', OutboxPoller.MAX_ATTEMPTS);
+    expect(outboxService.markAsFailed).toHaveBeenCalledWith(row, OutboxPoller.MAX_ATTEMPTS);
   });
-it('handles multiple claimed events independently — one failure does not lose the batch', async () => {
+  it('handles multiple claimed events independently — one failure does not lose the batch', async () => {
     const okEnvelope = makeEnvelope({ eventId: 'env-ok' });
     const badEnvelope = makeEnvelope({ eventId: 'env-bad' });
     const okRow = makeOutboxRow(
@@ -200,9 +202,31 @@ it('handles multiple claimed events independently — one failure does not lose 
 
     const processed = await poller.processPendingEvents('worker-1');
 
-    expect(outboxService.markAsFailed).toHaveBeenCalledWith('outbox-ok', OutboxPoller.MAX_ATTEMPTS);
-    expect(outboxService.markAsFailed).toHaveBeenCalledWith('outbox-bad', OutboxPoller.MAX_ATTEMPTS);
+    expect(outboxService.markAsFailed).toHaveBeenCalledWith(okRow, OutboxPoller.MAX_ATTEMPTS);
+    expect(outboxService.markAsFailed).toHaveBeenCalledWith(badRow, OutboxPoller.MAX_ATTEMPTS);
     expect(processed).toBe(0);
+  });
+
+  it('skips dispatch when an earlier event exhausted the next row’s lease', async () => {
+    const row = makeOutboxRow('outbox-stale', 'AttendanceEventRecorded', makeEnvelope());
+    const handler = jest.fn();
+    handlerRegistry.register('AttendanceEventRecorded', 'v1', handler);
+    outboxService.claimNextBatch.mockResolvedValue([row]);
+    outboxService.hasActiveLease.mockResolvedValue(false);
+
+    expect(await poller.processPendingEvents('worker-1')).toBe(0);
+    expect(handler).not.toHaveBeenCalled();
+    expect(outboxService.markAsProcessed).not.toHaveBeenCalled();
+    expect(outboxService.markAsFailed).not.toHaveBeenCalled();
+  });
+
+  it('counts only events acknowledged before ownership is lost', async () => {
+    const row = makeOutboxRow('outbox-late', 'AttendanceEventRecorded', makeEnvelope());
+    outboxService.claimNextBatch.mockResolvedValue([row]);
+    outboxService.markAsProcessed.mockResolvedValue(false);
+
+    expect(await poller.processPendingEvents('worker-1')).toBe(0);
+    expect(outboxService.markAsFailed).not.toHaveBeenCalled();
   });
 
   it('marks a legacy (non-envelope) payload row as failed, not processed', async () => {
@@ -219,7 +243,7 @@ it('handles multiple claimed events independently — one failure does not lose 
     const processed = await poller.processPendingEvents('worker-1');
 
     expect(outboxService.markAsProcessed).not.toHaveBeenCalled();
-    expect(outboxService.markAsFailed).toHaveBeenCalledWith('outbox-legacy', OutboxPoller.MAX_ATTEMPTS);
+    expect(outboxService.markAsFailed).toHaveBeenCalledWith(row, OutboxPoller.MAX_ATTEMPTS);
     expect(processed).toBe(0);
   });
 });

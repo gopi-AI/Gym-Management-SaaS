@@ -1,0 +1,3 @@
+page.goto: Download is starting
+Call log:
+  - navigating to "http://127.0.0.1:3001/_next/image?url=%2Fsec02-qa.png&w=64&q=75", waiting until "load"

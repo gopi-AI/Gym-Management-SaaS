@@ -1,0 +1,281 @@
+{
+  "runId": "1851612a",
+  "checks": [
+    {
+      "id": "pt-http-fixture",
+      "group": "pt-acceptance",
+      "title": "migrated database, isolated tenants, single-action grants and real logins",
+      "status": "PASS",
+      "evidence": "{\"name\":\"gym_gate_pt_http_review\",\"postgres\":\"16.15\",\"migrations\":67,\"tenantA\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"tenantB\":\"37f163d7-e8d1-423f-a49b-6dd49c167071\",\"actors\":[\"delete\",\"payout\",\"read\",\"empty\",\"global\",\"nonmember\"],\"relations\":[\"FINANCE_CREDIT_NOTES\",\"FINANCE_DUNNING_ATTEMPTS\",\"FINANCE_INVOICES\",\"FINANCE_INVOICE_DISCOUNTS\",\"FINANCE_INVOICE_ITEMS\",\"FINANCE_INVOICE_NUMBER_COUNTERS\",\"FINANCE_PAYMENTS\",\"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\",\"FINANCE_PAYMENT_METHODS\",\"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\",\"FINANCE_PAYMENT_PROVIDER_OPERATIONS\",\"FINANCE_REFUNDS\",\"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\",\"FINANCE_TAX_LINES\",\"FINANCE_TAX_RATES\",\"FINANCE_WEBHOOK_EVENTS\",\"PT_COMMISSION_PAYOUT_ITEMS\",\"PT_COMMISSION_PAYOUT_RUNS\",\"PT_PACKAGES\",\"PT_PT_ENROLLMENTS\",\"PT_PT_SESSIONS\",\"PT_TRAINERS\",\"PT_TRAINER_COMMISSIONS\",\"V_FINANCE_MEMBER_OUTSTANDING\",\"V_FINANCE_OUTSTANDING_BY_STATUS\",\"V_FINANCE_REVENUE_BY_PERIOD\",\"shared.outbox\"],\"inScope\":[{\"org\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"trainer\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"enrollment\":\"7355f4b4-b2c3-4d44-93c1-cdd005bc0cd5\",\"commission\":\"95f4ce12-7a25-4f5e-bcd9-462e31aabc76\",\"amount\":\"0.11\",\"currency\":\"INR\"},{\"org\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"trainer\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"enrollment\":\"76fa6938-40e4-4581-90f0-5a3f246441c4\",\"commission\":\"cc4c65a1-2dbb-44ba-b185-62a56de75469\",\"amount\":\"12.34\",\"currency\":\"INR\"}],\"foreignUnreserved\":{\"org\":\"37f163d7-e8d1-423f-a49b-6dd49c167071\",\"trainer\":\"ed6c20d9-7167-4f49-97a2-ecd52839b2bb\",\"enrollment\":\"db50e56e-e3b7-4f70-8a6a-04d6cc019acd\",\"commission\":\"145c1aec-a7da-4f21-94f4-9d804b4dfbf5\",\"amount\":\"31.01\",\"currency\":\"INR\"},\"foreignPendingRun\":\"9c663d00-66be-4cd7-81b9-3a1a5f235a7e\"}"
+    },
+    {
+      "id": "pt-http-create",
+      "group": "pt-acceptance",
+      "title": "payout-only actor creates populated, correctly scoped run",
+      "status": "PASS",
+      "evidence": "{\"http\":201,\"run\":{\"id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"period_start\":\"2026-12-01\",\"period_end\":\"2026-12-13\",\"status\":\"pending\",\"total_amount\":\"12.45\",\"currency\":\"INR\",\"created_by\":\"7bbccf2c-23b0-46cc-90f6-1dd287de23b3\",\"processed_at\":null,\"created_at\":\"2026-12-13T11:01:27.491Z\"},\"items\":[{\"id\":\"45ab6a4a-5517-4baa-905a-3f4c2698d399\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"payout_run_id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"trainer_commission_id\":\"95f4ce12-7a25-4f5e-bcd9-462e31aabc76\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"0.11\",\"currency\":\"INR\",\"status\":\"pending\",\"paid_at\":null,\"paid_amount\":null},{\"id\":\"dc568a9c-5c30-4352-99e2-2933d2a02d2f\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"payout_run_id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"trainer_commission_id\":\"cc4c65a1-2dbb-44ba-b185-62a56de75469\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"12.34\",\"currency\":\"INR\",\"status\":\"pending\",\"paid_at\":null,\"paid_amount\":null}]}"
+    },
+    {
+      "id": "pt-http-cancel-absent",
+      "group": "pt-acceptance",
+      "title": "cancel denies absent without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing or malformed Authorization header\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-cancel-invalid",
+      "group": "pt-acceptance",
+      "title": "cancel denies invalid without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Invalid or expired token\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-cancel-nonmember",
+      "group": "pt-acceptance",
+      "title": "cancel denies nonmember without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Access to this organization is not allowed\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-cancel-empty",
+      "group": "pt-acceptance",
+      "title": "cancel denies empty without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:delete\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-cancel-global",
+      "group": "pt-acceptance",
+      "title": "cancel denies global without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:delete\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-cancel-payout",
+      "group": "pt-acceptance",
+      "title": "cancel denies payout without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:delete\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-cancel-read",
+      "group": "pt-acceptance",
+      "title": "cancel denies read without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:delete\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-create-absent",
+      "group": "pt-acceptance",
+      "title": "create denies absent without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing or malformed Authorization header\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-create-invalid",
+      "group": "pt-acceptance",
+      "title": "create denies invalid without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Invalid or expired token\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-create-nonmember",
+      "group": "pt-acceptance",
+      "title": "create denies nonmember without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Access to this organization is not allowed\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-create-empty",
+      "group": "pt-acceptance",
+      "title": "create denies empty without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-create-global",
+      "group": "pt-acceptance",
+      "title": "create denies global without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-create-delete",
+      "group": "pt-acceptance",
+      "title": "create denies delete without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-create-read",
+      "group": "pt-acceptance",
+      "title": "create denies read without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-process-absent",
+      "group": "pt-acceptance",
+      "title": "process denies absent without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing or malformed Authorization header\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-process-invalid",
+      "group": "pt-acceptance",
+      "title": "process denies invalid without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Invalid or expired token\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-process-nonmember",
+      "group": "pt-acceptance",
+      "title": "process denies nonmember without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Access to this organization is not allowed\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-process-empty",
+      "group": "pt-acceptance",
+      "title": "process denies empty without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-process-global",
+      "group": "pt-acceptance",
+      "title": "process denies global without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-process-delete",
+      "group": "pt-acceptance",
+      "title": "process denies delete without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-process-read",
+      "group": "pt-acceptance",
+      "title": "process denies read without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:payout\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-detail-absent",
+      "group": "pt-acceptance",
+      "title": "detail denies absent without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing or malformed Authorization header\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-detail-invalid",
+      "group": "pt-acceptance",
+      "title": "detail denies invalid without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Invalid or expired token\",\"error\":\"Unauthorized\",\"statusCode\":401},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-detail-nonmember",
+      "group": "pt-acceptance",
+      "title": "detail denies nonmember without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Access to this organization is not allowed\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-detail-empty",
+      "group": "pt-acceptance",
+      "title": "detail denies empty without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:read\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-detail-global",
+      "group": "pt-acceptance",
+      "title": "detail denies global without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:read\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-detail-delete",
+      "group": "pt-acceptance",
+      "title": "detail denies delete without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:read\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-detail-payout",
+      "group": "pt-acceptance",
+      "title": "detail denies payout without data changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Missing permission pt:read\",\"error\":\"Forbidden\",\"statusCode\":403},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}"
+    },
+    {
+      "id": "pt-http-cancel-foreign",
+      "group": "pt-acceptance",
+      "title": "cancel foreign and missing IDs give identical scoped 404",
+      "status": "PASS",
+      "evidence": "{\"foreign\":{\"body\":{\"message\":\"PTEnrollment not found\",\"error\":\"Not Found\",\"statusCode\":404},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"},\"missing\":{\"body\":{\"message\":\"PTEnrollment not found\",\"error\":\"Not Found\",\"statusCode\":404},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}}"
+    },
+    {
+      "id": "pt-http-process-foreign",
+      "group": "pt-acceptance",
+      "title": "process foreign and missing IDs give identical scoped 404",
+      "status": "PASS",
+      "evidence": "{\"foreign\":{\"body\":{\"message\":\"Commission payout run not found\",\"error\":\"Not Found\",\"statusCode\":404},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"},\"missing\":{\"body\":{\"message\":\"Commission payout run not found\",\"error\":\"Not Found\",\"statusCode\":404},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}}"
+    },
+    {
+      "id": "pt-http-detail-foreign",
+      "group": "pt-acceptance",
+      "title": "detail foreign and missing IDs give identical scoped 404",
+      "status": "PASS",
+      "evidence": "{\"foreign\":{\"body\":{\"message\":\"Commission payout run not found\",\"error\":\"Not Found\",\"statusCode\":404},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"},\"missing\":{\"body\":{\"message\":\"Commission payout run not found\",\"error\":\"Not Found\",\"statusCode\":404},\"snapshot\":\"d9f7cd659b4fc93c978ccccf3e1c9eb747fa41670072e1468d406845dfd9fd49\"}}"
+    },
+    {
+      "id": "pt-http-cancel",
+      "group": "pt-acceptance",
+      "title": "delete-only actor cancels and commits one exact clawback",
+      "status": "PASS",
+      "evidence": "{\"http\":200,\"enrollment\":{\"id\":\"3ea9d66b-50db-479c-894c-aa0d8ad8d3ea\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"member_id\":\"0705ecfb-4897-44fb-af2a-3000605c2df4\",\"package_id\":\"4438c369-423c-44aa-99b3-e4deb1496fe8\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"commission_percent\":null,\"start_date\":\"2026-11-01T00:00:00.000Z\",\"end_date\":null,\"sessions_used\":2,\"session_count\":5,\"status\":\"cancelled\",\"created_at\":\"2026-12-13T11:01:27.327Z\",\"updated_at\":\"2026-12-13T11:01:29.334Z\"},\"commission\":{\"id\":\"456c109f-3997-4615-aed5-5cee412ff4e2\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"pt_enrollment_id\":\"3ea9d66b-50db-479c-894c-aa0d8ad8d3ea\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"7.45\",\"currency\":\"INR\",\"status\":\"clawed_back\",\"earned_at\":\"2026-11-30T12:00:00.000Z\",\"created_at\":\"2026-12-13T11:01:27.331Z\",\"updated_at\":\"2026-12-13T11:01:29.334Z\"},\"event\":{\"row\":\"58eefde2-c932-4f07-96be-91d7825f46e6\",\"envelope\":{\"eventId\":\"a4120996-51dd-41a1-a6f3-c346373901a2\",\"payload\":{\"amount\":\"7.45\",\"reason\":\"PT HTTP acceptance\",\"currency\":\"INR\",\"trainerId\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"clawedBackAt\":\"2026-12-13T11:01:29.345Z\",\"commissionId\":\"456c109f-3997-4615-aed5-5cee412ff4e2\",\"enrollmentId\":\"3ea9d66b-50db-479c-894c-aa0d8ad8d3ea\",\"organizationId\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\"},\"eventType\":\"TrainerCommissionClawedBack.v1\",\"occurredAt\":\"2026-12-13T11:01:29.345Z\",\"eventVersion\":\"v1\",\"correlationId\":\"3ea9d66b-50db-479c-894c-aa0d8ad8d3ea\",\"organizationId\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\"}}}"
+    },
+    {
+      "id": "pt-http-cancel-completed",
+      "group": "pt-acceptance",
+      "title": "completed enrollment refuses cancellation with zero changes",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"PTEnrollment is completed and cannot be cancelled\",\"error\":\"Conflict\",\"statusCode\":409},\"snapshot\":\"d6d7cfe05a91ad806e188e1f929a43a679de09f3d09eeb66158ef91e37d3e6a4\"}"
+    },
+    {
+      "id": "pt-http-cancel-repeat",
+      "group": "pt-acceptance",
+      "title": "duplicate cancellation commits no additional writes or events",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"PTEnrollment is already cancelled\",\"error\":\"Conflict\",\"statusCode\":409},\"snapshot\":\"d6d7cfe05a91ad806e188e1f929a43a679de09f3d09eeb66158ef91e37d3e6a4\"}"
+    },
+    {
+      "id": "pt-http-process",
+      "group": "pt-acceptance",
+      "title": "payout-only actor processes booked amounts and emits one paid event per item",
+      "status": "PASS",
+      "evidence": "{\"http\":200,\"run\":{\"id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"period_start\":\"2026-12-01\",\"period_end\":\"2026-12-13\",\"status\":\"processed\",\"total_amount\":\"12.45\",\"currency\":\"INR\",\"created_by\":\"7bbccf2c-23b0-46cc-90f6-1dd287de23b3\",\"processed_at\":\"2026-12-13T11:01:29.566Z\",\"created_at\":\"2026-12-13T11:01:27.491Z\"},\"items\":[{\"id\":\"45ab6a4a-5517-4baa-905a-3f4c2698d399\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"payout_run_id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"trainer_commission_id\":\"95f4ce12-7a25-4f5e-bcd9-462e31aabc76\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"0.11\",\"currency\":\"INR\",\"status\":\"paid\",\"paid_at\":\"2026-12-13T11:01:29.566Z\",\"paid_amount\":\"0.11\"},{\"id\":\"dc568a9c-5c30-4352-99e2-2933d2a02d2f\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"payout_run_id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"trainer_commission_id\":\"cc4c65a1-2dbb-44ba-b185-62a56de75469\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"12.34\",\"currency\":\"INR\",\"status\":\"paid\",\"paid_at\":\"2026-12-13T11:01:29.566Z\",\"paid_amount\":\"12.34\"}],\"totals\":{\"booked\":\"12.45\",\"snapshot\":\"12.45\",\"paid\":\"12.45\"},\"commissions\":[{\"id\":\"95f4ce12-7a25-4f5e-bcd9-462e31aabc76\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"pt_enrollment_id\":\"7355f4b4-b2c3-4d44-93c1-cdd005bc0cd5\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"0.11\",\"currency\":\"INR\",\"status\":\"paid\",\"earned_at\":\"2026-12-01T00:00:00.000Z\",\"created_at\":\"2026-12-13T11:01:27.340Z\",\"updated_at\":\"2026-12-13T11:01:29.563Z\"},{\"id\":\"cc4c65a1-2dbb-44ba-b185-62a56de75469\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"pt_enrollment_id\":\"76fa6938-40e4-4581-90f0-5a3f246441c4\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"12.34\",\"currency\":\"INR\",\"status\":\"paid\",\"earned_at\":\"2026-12-13T23:59:59.999Z\",\"created_at\":\"2026-12-13T11:01:27.344Z\",\"updated_at\":\"2026-12-13T11:01:29.563Z\"}],\"events\":[{\"row\":\"bc118944-0fa0-4ee5-93cd-b6b6d46a31dd\",\"envelope\":{\"eventId\":\"07469edd-8fdb-436b-b29d-6f36d87394a0\",\"payload\":{\"amount\":\"0.11\",\"paidAt\":\"2026-12-13T11:01:29.566Z\",\"currency\":\"INR\",\"trainerId\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"payoutRunId\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"commissionId\":\"95f4ce12-7a25-4f5e-bcd9-462e31aabc76\",\"organizationId\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\"},\"eventType\":\"TrainerCommissionPaid.v1\",\"occurredAt\":\"2026-12-13T11:01:29.570Z\",\"eventVersion\":\"v1\",\"correlationId\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"organizationId\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\"}},{\"row\":\"9a8b10ed-4f9b-4301-905d-d23b2a0d03cb\",\"envelope\":{\"eventId\":\"140ff89c-19e6-4dc3-938c-0631a403984e\",\"payload\":{\"amount\":\"12.34\",\"paidAt\":\"2026-12-13T11:01:29.566Z\",\"currency\":\"INR\",\"trainerId\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"payoutRunId\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"commissionId\":\"cc4c65a1-2dbb-44ba-b185-62a56de75469\",\"organizationId\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\"},\"eventType\":\"TrainerCommissionPaid.v1\",\"occurredAt\":\"2026-12-13T11:01:29.575Z\",\"eventVersion\":\"v1\",\"correlationId\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"organizationId\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\"}}]}"
+    },
+    {
+      "id": "pt-http-process-repeat",
+      "group": "pt-acceptance",
+      "title": "duplicate processing commits no additional writes or events",
+      "status": "PASS",
+      "evidence": "{\"body\":{\"message\":\"Commission payout run is not pending\",\"error\":\"Conflict\",\"statusCode\":409},\"snapshot\":\"2ddf5f8d40787b4eb2ffa9772e60a89452d4479be7dd397e9461e0c8995e459e\"}"
+    },
+    {
+      "id": "pt-http-detail",
+      "group": "pt-acceptance",
+      "title": "read-only actor sees processed run and paid items without writes",
+      "status": "PASS",
+      "evidence": "{\"http\":200,\"detail\":{\"id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"period_start\":\"2026-12-01\",\"period_end\":\"2026-12-13\",\"status\":\"processed\",\"total_amount\":\"12.45\",\"currency\":\"INR\",\"created_by\":\"7bbccf2c-23b0-46cc-90f6-1dd287de23b3\",\"processed_at\":\"2026-12-13T11:01:29.566Z\",\"created_at\":\"2026-12-13T11:01:27.491Z\",\"items\":[{\"id\":\"45ab6a4a-5517-4baa-905a-3f4c2698d399\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"payout_run_id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"trainer_commission_id\":\"95f4ce12-7a25-4f5e-bcd9-462e31aabc76\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"0.11\",\"currency\":\"INR\",\"status\":\"paid\",\"paid_at\":\"2026-12-13T11:01:29.566Z\",\"paid_amount\":\"0.11\"},{\"id\":\"dc568a9c-5c30-4352-99e2-2933d2a02d2f\",\"organization_id\":\"3e1198ae-6ec1-4c61-9123-a3593f1c7b87\",\"payout_run_id\":\"bb91a06a-adf9-4ced-aa0e-49d542b0223b\",\"trainer_commission_id\":\"cc4c65a1-2dbb-44ba-b185-62a56de75469\",\"trainer_id\":\"68935e47-2778-450b-b974-c7138a0e583b\",\"amount\":\"12.34\",\"currency\":\"INR\",\"status\":\"paid\",\"paid_at\":\"2026-12-13T11:01:29.566Z\",\"paid_amount\":\"12.34\"}]},\"snapshot\":\"2ddf5f8d40787b4eb2ffa9772e60a89452d4479be7dd397e9461e0c8995e459e\"}"
+    }
+  ],
+  "failed": 0,
+  "exit": 0,
+  "log": "/tmp/gym-pt-http-review.U32cAKzf/app.log"
+}

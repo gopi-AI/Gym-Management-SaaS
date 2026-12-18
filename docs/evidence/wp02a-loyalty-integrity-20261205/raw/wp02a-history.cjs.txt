@@ -1,0 +1,146 @@
+const assert = require('node:assert/strict');
+const { createHash, randomUUID } = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+const { writeFileSync } = require('node:fs');
+const { Client } = require('pg');
+const { AppDataSource } = require('./dist/data-source');
+const { LoyaltyAccrualService } = require('./dist/loyalty/services/loyalty-accrual.service');
+const { LoyaltyAccount } = require('./dist/loyalty/entities/loyalty-account.entity');
+const { LoyaltyTransaction } = require('./dist/loyalty/entities/loyalty-transaction.entity');
+const { LoyaltyRule } = require('./dist/loyalty/entities/loyalty-rule.entity');
+const { Organization } = require('./dist/tenancy/entities/organization.entity');
+const { OutboxEntity } = require('./dist/shared/outbox/outbox.entity');
+const { OutboxService } = require('./dist/shared/outbox/outbox.service');
+
+function cli(label, fn = 'run', requiredExit = 0, errorPattern) {
+  const start = Date.now();
+  const args = ['node_modules/typeorm/cli.js', '-d', 'dist/data-source.js', `migration:${fn}`];
+  const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  const output = result.stdout + result.stderr;
+  writeFileSync(`../results/${label}.log`, output);
+  console.log(JSON.stringify({ label, argv: ['node', ...args], exit: result.status, durationMs: Date.now() - start }));
+  assert.equal(result.status, requiredExit);
+  if (errorPattern) assert.match(output, errorPattern);
+}
+
+(async () => {
+  assert.equal(process.env.DB_HOST, '127.0.0.1');
+  assert.equal(process.env.DB_DATABASE, 'wp02a_upgrade');
+  const client = new Client({
+    host: process.env.DB_HOST, port: Number(process.env.DB_PORT),
+    user: process.env.DB_USERNAME, password: process.env.DB_PASSWORD, database: process.env.DB_DATABASE,
+  });
+  await client.connect();
+  const sql = async (text, params = []) => (await client.query(text, params)).rows;
+  const migrationCount = async () => (await sql('SELECT count(*)::int AS n FROM typeorm_migrations'))[0].n;
+  const businessDigest = async () => {
+    const [row] = await sql(`
+      SELECT jsonb_build_object(
+        'accounts', (SELECT jsonb_agg(to_jsonb(a) ORDER BY a.id) FROM "LOYALTY_ACCOUNTS" a),
+        'transactions', (SELECT jsonb_agg(to_jsonb(t) - 'balance_delta' ORDER BY t.id) FROM "LOYALTY_TRANSACTIONS" t),
+        'outbox', (SELECT jsonb_agg(to_jsonb(o) ORDER BY o.id) FROM shared.outbox o),
+        'rules', (SELECT jsonb_agg(to_jsonb(r) ORDER BY r.id) FROM "LOYALTY_RULES" r)
+      ) AS business
+    `);
+    return createHash('sha256').update(JSON.stringify(row.business)).digest('hex');
+  };
+  const assertRolledBack = async digest => {
+    const [state] = await sql(`
+      SELECT to_regclass('public."LOYALTY_ACTIVITY_RECEIPTS"') IS NULL AS no_receipts,
+             to_regclass('public."LOYALTY_DELIVERY_IDENTITIES"') IS NULL AS no_deliveries,
+             NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'LOYALTY_TRANSACTIONS'
+                         AND column_name = 'balance_delta') AS no_delta,
+             NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'loyalty_nonnegative_balance') AS no_constraint
+    `);
+    assert.deepEqual(state, { no_receipts: true, no_deliveries: true, no_delta: true, no_constraint: true });
+    assert.equal(await migrationCount(), 59);
+    assert.equal(await businessDigest(), digest);
+  };
+
+  try {
+    assert.equal(await migrationCount(), 59);
+    const org = randomUUID(), branch = randomUUID(), member = randomUUID(), account = randomUUID();
+    const time = '2026-11-10T23:59:59.999Z';
+    await sql(`INSERT INTO "TENANCY_ORGANIZATIONS" (id,name,timezone,locale,currency)
+      VALUES ($1,'Fixture','UTC','en-US','USD')`, [org]);
+    await sql(`INSERT INTO "TENANCY_BRANCHES" (id,organization_id,name,address,phone)
+      VALUES ($1,$2,'Fixture','Fixture street','5550100')`, [branch, org]);
+    await sql(`INSERT INTO "MEMBERS_MEMBERS" (id,organization_id,branch_id,global_uuid,local_id,first_name,last_name)
+      VALUES ($1,$2,$3,$1,1,'History','Fixture')`, [member, org, branch]);
+    await sql(`INSERT INTO "LOYALTY_ACCOUNTS" (id,organization_id,member_id,balance,lifetime_points_earned)
+      VALUES ($1,$2,$3,17,17)`, [account, org, member]);
+    await sql(`INSERT INTO "LOYALTY_RULES" (organization_id,name,trigger_event,points_per_event,max_per_day)
+      VALUES ($1,'Fixture rule','check_in',20,3)`, [org]);
+
+    const sources = [];
+    for (const kind of ['CHECK_IN', 'CHECK_IN', 'CHECK_OUT', 'CHECK_IN']) {
+      const id = randomUUID(), envelopeId = randomUUID();
+      const deadLettered = sources.length === 3;
+      await sql(`INSERT INTO "ATTENDANCE_ATTENDANCE_EVENTS" (id,organization_id,branch_id,member_id,event_time,event_type)
+        VALUES ($1,$2,$3,$4,$5,$6)`, [id, org, branch, member, time, kind]);
+      await sql(`INSERT INTO "ATTENDANCE_ACCESS_DECISIONS" (attendance_event_id,is_granted) VALUES ($1,true)`, [id]);
+      const envelope = JSON.stringify({
+        eventType: 'AttendanceEventRecorded', eventVersion: 'v1', eventId: envelopeId,
+        organizationId: org, payload: { eventType: kind, memberId: member, eventTime: time, eventId: id },
+      });
+      await sql(`INSERT INTO shared.outbox ("eventType",payload,"correlationId",processed,"deadLettered")
+        VALUES ('AttendanceEventRecorded',$1,$2,true,$3)`, [envelope, randomUUID(), deadLettered]);
+      sources.push({ organizationId: org, memberId: member, eventId: id, eventType: kind, eventTime: time, envelopeId });
+    }
+    await sql(`INSERT INTO "LOYALTY_TRANSACTIONS"
+      (account_id,transaction_type,points,remaining_points,reference_type,reference_id,expires_at)
+      VALUES ($1,'earn',17,17,'check_in',$2,'2027-11-10T23:59:59.999Z')`, [account, sources[0].eventId]);
+
+    const cleanDigest = await businessDigest();
+    await sql('UPDATE "LOYALTY_ACCOUNTS" SET balance = -1 WHERE id = $1', [account]);
+    const invalidDigest = await businessDigest();
+    cli('upgrade-invalid-balance', 'run', 1, /loyalty_nonnegative_balance/);
+    await assertRolledBack(invalidDigest);
+    await sql('UPDATE "LOYALTY_ACCOUNTS" SET balance = 17 WHERE id = $1', [account]);
+
+    const [{ id: malformed }] = await sql(`INSERT INTO shared.outbox ("eventType",payload,"correlationId",processed)
+      VALUES ('AttendanceEventRecorded','invalid fixture envelope',$1,true) RETURNING id`, [randomUUID()]);
+    const malformedDigest = await businessDigest();
+    cli('upgrade-malformed-history', 'run', 1, /Unresolved historical loyalty delivery identity/);
+    await assertRolledBack(malformedDigest);
+    // Restore the originally valid synthetic fixture, outside any migration.
+    await sql('DELETE FROM shared.outbox WHERE id = $1', [malformed]);
+    assert.equal(await businessDigest(), cleanDigest);
+
+    cli('upgrade-recovery');
+    assert.equal(await migrationCount(), 60);
+    assert.equal(await businessDigest(), cleanDigest);
+    const [deltas] = await sql('SELECT count(balance_delta)::int AS written FROM "LOYALTY_TRANSACTIONS"');
+    assert.equal(deltas.written, 0);
+    const [metadata] = await sql(`
+      SELECT (SELECT count(*)::int FROM "LOYALTY_ACTIVITY_RECEIPTS" WHERE outcome = 'historical_unknown') AS held,
+             (SELECT count(*)::int FROM "LOYALTY_ACTIVITY_RECEIPTS" WHERE outcome = 'ignored') AS ignored,
+             (SELECT count(*)::int FROM "LOYALTY_DELIVERY_IDENTITIES") AS deliveries
+    `);
+    assert.deepEqual(metadata, { held: 3, ignored: 1, deliveries: 4 });
+    cli('upgrade-repeat');
+    cli('upgrade-forward-only', 'revert', 1, /Loyalty receipt and balance history must be preserved/);
+    assert.equal(await migrationCount(), 60);
+
+    await AppDataSource.initialize();
+    const repo = entity => AppDataSource.getRepository(entity);
+    const service = new LoyaltyAccrualService(repo(LoyaltyAccount), repo(LoyaltyTransaction), repo(LoyaltyRule),
+      repo(Organization), AppDataSource, new OutboxService(repo(OutboxEntity)));
+    assert.equal((await service.handleCheckIn(sources[0])).reason, 'historical_award');
+    assert.equal((await service.handleCheckIn({ ...sources[0], envelopeId: randomUUID() })).awarded, false);
+    for (const source of [sources[1], sources[3]]) {
+      await assert.rejects(service.handleCheckIn({ ...source, envelopeId: randomUUID() }), /no attributable award/);
+    }
+    assert.equal((await service.handleCheckIn(sources[2])).reason, 'ignored');
+    assert.equal(await businessDigest(), cleanDigest);
+    console.log(JSON.stringify({
+      historicalRecordDigest: cleanDigest, migrationsBefore: 59, migrationsAfter: 60,
+      backfilledLedgerSigns: deltas.written, migrationSnapshot: metadata, verifiedHistoricalAward: 1,
+      heldOldSuccessAndDeadLetter: 2, checkoutIgnored: 1, duplicateAward: 0,
+      rollback: 'forward-only, both failed upgrades rolled back',
+    }, null, 2));
+  } finally {
+    if (AppDataSource.isInitialized) await AppDataSource.destroy();
+    await client.end();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

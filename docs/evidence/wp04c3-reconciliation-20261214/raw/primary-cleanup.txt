@@ -1,0 +1,8 @@
+/wp04c3-recon-primary-9001ed51 running e801919d634acf12661b5ddcf3737767783e357533729b5c4649117519793c12 
+/wp04c3-recon-primary-redis-9001ed51 running f51d8623b3f4fbf5f3ac034d1449441e43d2785a27961855e9c78f2db7778c36 
+Redis DBSIZE before teardown: 0
+wp04c3-recon-primary-9001ed51
+wp04c3-recon-primary-redis-9001ed51
+No WP-04C3 verification container or primary anonymous volume remained.
+Independent reviewer confirmed own scratch directory and containers removed.
+Primary scratch, local dependency installs and generated contracts build removed.

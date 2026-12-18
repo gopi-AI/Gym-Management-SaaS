@@ -1,0 +1,58 @@
+COMMAND= node /home/cyberbeast/Projects/gym-wp09.4fQ86i/routes.cjs
+POST /v1/attendance/events	{ resource: 'attendance', action: 'check-in' }	src/attendance/controllers/attendance.controller.ts:37	this.attendanceService.recordCheckIn	member_id
+POST /v1/attendance/check-out	{ resource: 'attendance', action: 'check-out' }	src/attendance/controllers/attendance.controller.ts:44	this.attendanceService.recordCheckOut	member_id
+GET /v1/attendance/records	{ resource: 'attendance', action: 'read' }	src/attendance/controllers/attendance.controller.ts:51	this.attendanceService.findRecords	member_id
+GET /v1/attendance/access-decisions	{ resource: 'attendance', action: 'read' }	src/attendance/controllers/attendance.controller.ts:65	this.attendanceService.findAccessDecisions	member_id
+GET /v1/attendance/members/:memberId/history	{ resource: 'attendance', action: 'read' }	src/attendance/controllers/attendance.controller.ts:76	this.attendanceService.getMemberAttendanceHistory
+GET /v1/attendance/members/:memberId/trends	{ resource: 'attendance', action: 'read' }	src/attendance/controllers/attendance.controller.ts:86	this.attendanceService.getMemberCheckInTrends
+GET /v1/attendance/members/:memberId/streak	{ resource: 'attendance', action: 'read' }	src/attendance/controllers/attendance.controller.ts:96	this.attendanceService.getMemberAttendanceStreak
+GET /v1/attendance/members/:memberId/summary	{ resource: 'attendance', action: 'read' }	src/attendance/controllers/attendance.controller.ts:105	this.attendanceService.getMemberSummaryForHeader
+GET /v1/members/:memberId/diet	{ resource: 'diet', action: 'plan-read' }	src/diet/controllers/diet-tab.controller.ts:60	this.dietService.findAllAssignments, this.dietService.findAllLogs, this.dietService.getDailyTotals
+GET /v1/invoices	{ resource: 'finance', action: 'read' }	src/finance/controllers/invoices.controller.ts:29	this.invoicesService.findAll	member_id
+POST /v1/invoices	{ resource: 'finance', action: 'create' }	src/finance/controllers/invoices.controller.ts:43	this.invoicesService.create	member_id
+GET /v1/members/:id/outstanding-balance	{ resource: 'finance', action: 'read' }	src/finance/controllers/member-outstanding-balance.controller.ts:31	this.ledgerService.getMemberOutstandingBalance
+POST /v1/members/:id/payment-methods	{ resource: 'finance', action: 'record-payment' }	src/finance/controllers/payment-methods.controller.ts:10	this.paymentMethodsService.attachPaymentMethod
+GET /v1/payments	{ resource: 'finance', action: 'read' }	src/finance/controllers/payments.controller.ts:28	this.paymentsService.findAll	member_id
+GET /v1/members/:memberId/loyalty	{ resource: 'loyalty', action: 'read' }	src/loyalty/controllers/loyalty-tab.controller.ts:34	this.loyaltyReadService.findAccountByMemberId, this.loyaltyReadService.findAllTransactionsByMemberId
+POST /v1/members/:memberId/points/adjust	{ resource: 'loyalty', action: 'adjust' }	src/loyalty/controllers/points.controller.ts:36	this.adjustService.adjust
+POST /v1/members/:memberId/consents	{ resource: 'member', action: 'consent-manage' }	src/members/controllers/consents.controller.ts:24	this.consentsService.grant
+POST /v1/members/:memberId/consents/revoke	{ resource: 'member', action: 'consent-manage' }	src/members/controllers/consents.controller.ts:34	this.consentsService.revoke
+GET /v1/members/:memberId/consents	{ resource: 'member', action: 'consent-read' }	src/members/controllers/consents.controller.ts:44	this.consentsService.findAll
+GET /v1/members/:memberId/consents/current	{ resource: 'member', action: 'consent-read' }	src/members/controllers/consents.controller.ts:53	this.consentsService.getCurrentStatus, this.consentsService.getAllCurrentStatuses
+POST /v1/members/:memberId/documents	{ resource: 'member', action: 'document-upload' }	src/members/controllers/documents.controller.ts:25	this.documentsService.upload
+GET /v1/members/:memberId/documents	{ resource: 'member', action: 'document-read' }	src/members/controllers/documents.controller.ts:52	this.documentsService.findAll
+GET /v1/members/:memberId/documents/:documentId	{ resource: 'member', action: 'document-read' }	src/members/controllers/documents.controller.ts:61	this.documentsService.findOne
+DELETE /v1/members/:memberId/documents/:documentId	{ resource: 'member', action: 'document-delete' }	src/members/controllers/documents.controller.ts:71	this.documentsService.softDelete
+POST /v1/members/:memberId/measurements	{ resource: 'measurement', action: 'create' }	src/members/controllers/measurements.controller.ts:23	this.measurementLogsService.create
+GET /v1/members/:memberId/measurements	{ resource: 'measurement', action: 'read' }	src/members/controllers/measurements.controller.ts:35	this.measurementLogsService.findAll	member_id
+GET /v1/members/:memberId/360/header	authentication-only	src/members/controllers/member-360.controller.ts:37	this.member360Service.getHeader
+GET /v1/members/:memberId/identifiers	authentication-only	src/members/controllers/member-identifiers.controller.ts:9	this.identifiersService.findAllByMember
+POST /v1/members/:memberId/identifiers	authentication-only	src/members/controllers/member-identifiers.controller.ts:15	this.identifiersService.create
+DELETE /v1/members/:memberId/identifiers/:identifierId	authentication-only	src/members/controllers/member-identifiers.controller.ts:24	this.identifiersService.remove
+GET /v1/members	authentication-only	src/members/controllers/members.controller.ts:11	this.membersService.findAll
+GET /v1/members/:id	authentication-only	src/members/controllers/members.controller.ts:17	this.membersService.findOne
+POST /v1/members	authentication-only	src/members/controllers/members.controller.ts:23	this.membersService.create
+PATCH /v1/members/:id	authentication-only	src/members/controllers/members.controller.ts:29	this.membersService.update
+GET /v1/membership-plans	{ resource: 'membership-plan', action: 'read' }	src/memberships/controllers/membership-plans.controller.ts:24	this.membershipPlansService.findAll
+GET /v1/membership-plans/:id	{ resource: 'membership-plan', action: 'read' }	src/memberships/controllers/membership-plans.controller.ts:31	this.membershipPlansService.findOne
+POST /v1/membership-plans	{ resource: 'membership-plan', action: 'create' }	src/memberships/controllers/membership-plans.controller.ts:40	this.membershipPlansService.create
+PATCH /v1/membership-plans/:id	{ resource: 'membership-plan', action: 'update' }	src/memberships/controllers/membership-plans.controller.ts:47	this.membershipPlansService.update
+GET /v1/memberships	{ resource: 'membership', action: 'read' }	src/memberships/controllers/memberships.controller.ts:32	this.membershipsService.findAll	member_id
+GET /v1/memberships/member/:memberId	{ resource: 'membership', action: 'read' }	src/memberships/controllers/memberships.controller.ts:39	this.membershipsService.findByMember	member_id
+GET /v1/memberships/:id	{ resource: 'membership', action: 'read' }	src/memberships/controllers/memberships.controller.ts:48	this.membershipsService.findOne
+POST /v1/memberships	{ resource: 'membership', action: 'create' }	src/memberships/controllers/memberships.controller.ts:57	this.membershipsService.create	member_id
+PATCH /v1/memberships/:id	{ resource: 'membership', action: 'update' }	src/memberships/controllers/memberships.controller.ts:64	this.membershipsService.update
+POST /v1/memberships/:id/discount	{ resource: 'membership', action: 'update' }	src/memberships/controllers/memberships.controller.ts:74	this.membershipsService.addDiscount
+POST /v1/memberships/:id/pause	{ resource: 'membership', action: 'pause' }	src/memberships/controllers/memberships.controller.ts:84	this.membershipsService.pause
+POST /v1/memberships/:id/resume	{ resource: 'membership', action: 'resume' }	src/memberships/controllers/memberships.controller.ts:94	this.membershipsService.resume
+POST /v1/memberships/:id/freeze	{ resource: 'membership', action: 'freeze' }	src/memberships/controllers/memberships.controller.ts:104	this.membershipsService.freeze
+POST /v1/memberships/:id/unfreeze	{ resource: 'membership', action: 'unfreeze' }	src/memberships/controllers/memberships.controller.ts:114	this.membershipsService.unfreeze
+POST /v1/memberships/:id/cancel	{ resource: 'membership', action: 'cancel' }	src/memberships/controllers/memberships.controller.ts:124	this.membershipsService.cancel
+POST /v1/memberships/:id/extend	{ resource: 'membership', action: 'extend' }	src/memberships/controllers/memberships.controller.ts:134	this.membershipsService.extend
+POST /v1/memberships/:id/transfer	{ resource: 'membership', action: 'transfer' }	src/memberships/controllers/memberships.controller.ts:144	this.membershipsService.transfer
+GET /v1/members/:memberId/pt	{ resource: 'pt', action: 'read' } { resource: 'workout', action: 'assignment-read' }	src/pt/controllers/pt-tab.controller.ts:48	this.enrollmentsService.findAll, this.sessionsService.findAll, this.workoutsService.findAllAssignments, this.workoutsService.getAssignmentProgress
+POST /v1/organizations/:orgId/branches	{ resource: 'branch', action: 'create' }	src/tenancy/controllers/organizations-branch.controller.ts:15	this.tenantContextService.requireOrganizationAccess, this.branchesService.create
+POST /v1/organizations/:orgId/tenant-settings	{ resource: 'tenant-settings', action: 'create' }	src/tenancy/controllers/tenant-settings.controller.ts:27	this.tenantContextService.requireOrganizationAccess, this.tenantSettingsService.create
+GET /v1/members/:memberId/workouts	{ resource: 'workout', action: 'assignment-read' } { resource: 'workout', action: 'exercise-read' } { resource: 'workout', action: 'session-read' }	src/workouts/controllers/workouts-tab.controller.ts:33	this.workoutsService.findAllAssignments, this.workoutsService.findAllSessions, this.workoutsService.findAllExercises, this.workoutsService.getAssignmentProgress
+
+EXIT=0 ELAPSED_SECONDS=5

@@ -1,0 +1,18 @@
+# WP-04C2-P4-V1 checkpoint (measured 2026-12-08T13:14:32+05:30)
+worktree: /home/cyberbeast/Projects/gym-saas-campaign-20261201
+branch: integration/continuation-20261201
+head: 671dad9999f1ccb665c098556fa59a01ddfa8b7d
+head-tree: 71bb1341162e738dd5fb30e35d8d8574d2d8d411
+src-subtree: 1dd331a8fe592fcfaeffb38965caa0331e1b0799
+b5a09bec commit=b5a09bec512dc35b32e0b6bffa2e5536d6add5e2 tree=17f211afff40707ff918a3506705a81cb7872e01
+  ancestor-of-HEAD: yes
+5c73f587 commit=5c73f58752605bcd73e655f1cd2aec3a53bf2da9 tree=2c5866b1649c24e4bab56f6a632d2f7f3cabd52d
+  ancestor-of-HEAD: yes
+ece78369 commit=ece783699efbc6f037af1a7d9ca84bafc035700b tree=e1d43c69601468d588bb7f3e80f27c161617056f
+  ancestor-of-HEAD: yes
+44f58702 commit=44f5870256a5c2a018eb8cc8b9bc7902d5cd82df tree=3acec15dd6ce015de84ef7e413ba6082606422c2
+  ancestor-of-HEAD: yes
+671dad99 commit=671dad9999f1ccb665c098556fa59a01ddfa8b7d tree=71bb1341162e738dd5fb30e35d8d8574d2d8d411
+  ancestor-of-HEAD: yes
+status-at-session-start(-uall): 0 (clean, measured before any change)
+status-after-this-package-changes(-uall): 17 (6 staged renames + 11 new evidence paths; no source, test, migration, dependency, contract, permission or gate change)

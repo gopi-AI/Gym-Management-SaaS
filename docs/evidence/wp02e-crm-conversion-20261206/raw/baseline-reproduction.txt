@@ -1,0 +1,44 @@
+COMMAND env DB_DATABASE=gym_test_wp02e_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+
+  console.info
+    Warm baseline: two blocked counter readers; one success; raw conversion 23505; counter 7 to 8; one member, one link, two events
+
+      at Object.<anonymous> (src/crm/services/conversion-integrity.integration.spec.ts:248:15)
+
+  console.info
+    Baseline stale input {
+      member: 'Original',
+      lead: 'Original',
+      finalStatus: 'converted',
+      eventTypes: [ 'LeadQualified', 'MEMBER_CREATED', 'MemberConverted' ]
+    }
+
+      at Object.<anonymous> (src/crm/services/conversion-integrity.integration.spec.ts:269:15)
+
+  console.info
+    Baseline PATCH: converted without link, and qualified with original conversion link and member retained
+
+      at Object.<anonymous> (src/crm/services/conversion-integrity.integration.spec.ts:282:15)
+
+  console.info
+    Cold baseline: two first counter inserts; one success; raw counter 23505; counter 1; one member, one link, two events
+
+      at Object.<anonymous> (src/crm/services/conversion-integrity.integration.spec.ts:300:15)
+
+PASS src/crm/services/conversion-integrity.integration.spec.ts (30.608 s)
+  WP-02E conversion on real PostgreSQL
+    ✓ same lead, warm counter: both eligibility checks pass and the loser gets the raw index error (967 ms)
+    ✓ baseline conversion consumes stale lead details after a committed qualification edit (802 ms)
+    ✓ baseline PATCH can manufacture converted status and subsequently demote a real conversion (992 ms)
+    ✓ distinct leads, cold counter: both first inserts wait and one gets the counter index error (590 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        31.023 s
+Ran all test suites within paths "src/crm/services/conversion-integrity.integration.spec.ts".
+
+EXIT=0 DURATION_SECONDS=32

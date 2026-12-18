@@ -2,14 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  authApi,
-  clearTokens,
-  decodeJwt,
-  getAccessToken,
-  getRefreshToken,
-  setOrganizationId,
-} from '@/lib';
+import { decodeJwt, getAccessToken, signOutCurrentSession } from '@/lib';
 
 interface NavbarProps {
   activeMenu?: string;
@@ -80,15 +73,7 @@ function NavbarUserDropdown({ userName }: { userName: string }) {
     event.preventDefault();
     if (signingOut) return;
     setSigningOut(true);
-    try {
-      await authApi.logout(getRefreshToken() ?? undefined);
-    } catch {
-      // Best-effort server logout; always clear locally.
-      clearTokens();
-    }
-    // Clear the selected tenant so no stale organization context survives.
-    setOrganizationId(null);
-    router.push('/login');
+    await signOutCurrentSession(() => router.push('/login'));
   };
 
   return (

@@ -185,5 +185,6 @@ export function outstandingStatusIndex(status: string): number {
 /** Invoice statuses deliberately excluded from the outstanding views. */
 export const SETTLED_INVOICE_STATUSES: readonly string[] = [
   INVOICE_STATUS.PAID,
+  INVOICE_STATUS.CLOSED_NO_CHARGE,
   INVOICE_STATUS.VOID,
 ];

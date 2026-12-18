@@ -1,0 +1,42 @@
+# P4-specific test inventory and reconciliation against the general and integration suites
+# Measured 2026-12-08 on the accepted implementation (src subtree 1dd331a8 at 671dad99).
+#
+# A. P4-authored tests — re-measured in this session where hermetic
+#    src/finance/provider-money.spec.ts                          61 tests  HERMETIC  re-run PASS
+#    src/finance/services/stripe-payment-gateway.adapter.spec.ts  22 tests  HERMETIC  re-run PASS
+#    src/finance/services/payments.service.spec.ts                14 tests  HERMETIC  re-run PASS
+#    ---- hermetic subtotal --------------------------------------------------------------
+#                                                                 97 tests  97 passed, EXIT 0
+#    src/finance/services/provider-currency.integration.spec.ts   10 tests  DB-GATED  PRIOR RUN (raw/d-p4-provider.txt: 10 passed, EXIT 0)
+#    ---- P4-authored subtotal -----------------------------------------------------------
+#                                                                107 tests
+#
+# B. Reconciliation with the accepted inventories (no double counting)
+#    P3 accepted hermetic passes                                      1797
+#    + provider-money.spec.ts (new)                                    +61
+#    + adapter spec growth 4 -> 22                                      +18   (not +22: 4 already counted in 1797)
+#    + payments.service.spec.ts growth 13 -> 14                          +1   (not +14)
+#    = P4 hermetic passes                                              1877   (measured in the P4 campaign)
+#    P3 accepted gated skips (481 inventory)                            481
+#    + provider-currency.integration.spec.ts (new)                      +10
+#    = P4 gated skips                                                   491   (all executed in stage 1 of P4 §T)
+#    ---- accepted deltas ---------------------------------------------------------------
+#    new hermetic contributions  80   (61 + 18 + 1)
+#    new gated contributions     10
+#    total new tests added by P4 90
+#
+# C. The "103 P4-specific tests" figure could not be reproduced from any retained artifact.
+#    The measured inventory is 107 P4-authored test identities (97 hermetic + 10 gated) and
+#    90 newly added tests (80 hermetic + 10 gated). 103 matches none of: 97, 107, 80+10=90,
+#    97+10=107. It is reported here as an unsubstantiated figure, NOT as a failed gate:
+#    every underlying count it could have been meant to summarise is measured and passes.
+#
+# D. Membership of the accepted inventories (double counting check)
+#    - The 97 hermetic tests are inside the 1877 full-suite passes (§U of P4) and are not
+#      counted again in §T.
+#    - The 10 gated tests are inside the 491 gated inventory (§T stage 1) and are skipped,
+#      not executed, in the hermetic suite (§U skip reconciliation).
+#    - The 34 P3 service-level acceptance cases and the 147 HTTP checks are NOT members of
+#      either inventory (P3-V2 §A.1 item 4); the 34 were re-executed against the P4 candidate
+#      by this package (raw/p3v2-acceptance-p4-candidate.txt) and are still not counted inside
+#      1877 or 491.

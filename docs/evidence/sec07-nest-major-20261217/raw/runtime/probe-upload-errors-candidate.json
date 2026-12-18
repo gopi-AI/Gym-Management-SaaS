@@ -1,0 +1,54 @@
+{
+  "node_version": "v24.20.0",
+  "results": {
+    "duplicateFileParts": {
+      "body": {
+        "error": "Bad Request",
+        "message": "Unexpected field",
+        "statusCode": 400
+      },
+      "status": 400
+    },
+    "missingDocumentType": {
+      "body": {
+        "error": "Bad Request",
+        "message": [
+          "document_type must be one of the following values: "
+        ],
+        "statusCode": 400
+      },
+      "status": 400
+    },
+    "oversizedFieldValue": {
+      "body": {
+        "error": "Bad Request",
+        "message": "Field value too long",
+        "statusCode": 400
+      },
+      "status": 400
+    },
+    "partsOver1000": {
+      "body": {
+        "error": "Bad Request",
+        "message": "Too many parts",
+        "statusCode": 400
+      },
+      "status": 400
+    },
+    "unexpectedError": {
+      "body": {
+        "error": "Bad Request",
+        "message": "Unexpected field",
+        "statusCode": 400
+      },
+      "status": 400
+    },
+    "valid": {
+      "body": {
+        "id": "document-1"
+      },
+      "status": 201
+    }
+  },
+  "upload_calls": 1
+}

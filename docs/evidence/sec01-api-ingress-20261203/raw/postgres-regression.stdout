@@ -1,0 +1,6 @@
+[dev-db] host target     : 127.0.0.1:32768/gym_test_sec01 (user sec01_test)
+[dev-db] container target: gym-postgres:5432 (published on host port 32768)
+[dev-db] exec: npm test -- --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts src/shared/throttling/redis-throttler-storage.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts src/shared/throttling/redis-throttler-storage.integration.spec.ts

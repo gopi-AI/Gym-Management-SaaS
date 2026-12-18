@@ -1,0 +1,21 @@
+=== containers matching sec06o-gate ===
+=== containers (all) ===
+gym-campaign-20261202-pg postgres:16-alpine
+gym-campaign-20261202-redis redis:7-alpine
+gym-postgres postgres:16-alpine
+gym-redis redis:7-alpine
+nifty_elion hello-world
+p0-05-tier2-pg postgres:16-alpine
+p0-05-tier2-redis redis:7-alpine
+pg-test-ext6 postgres:16-alpine
+pg-test-ext7 postgres:16-alpine
+pg-test-ext8 postgres:16-alpine
+relaxed_curran hello-world
+vigilant_archimedes hello-world
+=== listeners 3000-3002 ===
+=== /tmp/sec06o paths ===
+=== /tmp/gym-api-gate-storage-* ===
+=== local redis db15 ===
+0
+=== candidate status porcelain -uall count ===
+80

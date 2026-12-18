@@ -1,0 +1,20 @@
+COMMAND docker exec -i gym-wp02a-consolidated-pg psql -X -v ON_ERROR_STOP=1 -U wp02a_fixture -d wp02a_upgrade < constraints.sql
+BEGIN
+NOTICE:  23514 from loyalty_bounded_remainder
+NOTICE:  23505 from LOYALTY_ACTIVITY_RECEIPTS_pkey
+NOTICE:  23505 from LOYALTY_DELIVERY_IDENTITIES_pkey
+DO
+ROLLBACK
+
+real	0m0.157s
+user	0m0.016s
+sys	0m0.026s
+EXIT=0
+COMMAND DB_DATABASE=wp02a_upgrade node wp02a-rule-history.cjs
+[WP-02A verified PostgreSQL identity] {"db":"wp02a_upgrade","username":"wp02a_fixture","system":"7715865640836476962","version":"160015"}
+{"preservedAward":{"points":20,"expiryDays":365,"rowUnchanged":true},"firstProcessingAfterRuleChange":{"points":31,"expiryDays":7}}
+
+real	0m2.104s
+user	0m1.565s
+sys	0m0.207s
+EXIT=0

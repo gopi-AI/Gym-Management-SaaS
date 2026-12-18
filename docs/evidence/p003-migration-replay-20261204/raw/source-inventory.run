@@ -1,0 +1,3 @@
+TARGET=none HOST=127.0.0.1:32772
+COMMAND=env TS_NODE_TRANSPILE_ONLY=true node --require /tmp/gym-p003.89TyNVCW/candidate/node_modules/ts-node/register/transpile-only /tmp/gym-p003.89TyNVCW/inventory.cjs source
+EXIT=0 ELAPSED_SECONDS=2

@@ -1,0 +1,66 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {createRequire}=require('node:module');
+const root=process.cwd();
+const load=createRequire(path.join(root,'package.json'));
+load('reflect-metadata');
+const { NestFactory, ModulesContainer, MetadataScanner,Reflector }=load('@nestjs/core');
+const { PATH_METADATA,METHOD_METADATA }=load('@nestjs/common/constants');
+const { RequestMethod }=load('@nestjs/common');
+const { Client }=load('pg');
+const { AppModule }=load('./dist/app.module');
+const { PERMISSIONS_KEY,SYSTEM_WIDE_KEY }=load('./dist/shared/auth/permissions.guard');
+async function main(){
+ assert.equal(process.env.DB_HOST,'127.0.0.1');
+ assert.equal(process.env.DB_DATABASE,'gym_p003_a');
+ assert.equal(process.env.DB_MIGRATIONS_RUN,'false');
+ const app=await NestFactory.createApplicationContext(AppModule,{logger:false,abortOnError:false});
+ const client=new Client({host:process.env.DB_HOST,port:Number(process.env.DB_PORT),database:process.env.DB_DATABASE,user:process.env.DB_USERNAME,password:process.env.DB_PASSWORD});
+ try {
+  await client.connect();
+  const modules=app.get(ModulesContainer);
+  const reflector=app.get(Reflector);
+  const scanner=new MetadataScanner();
+  const routes=[];
+  for(const m of modules.values()) for(const {metatype:controller} of m.controllers.values()){
+   if(!controller) continue;
+   const prefix=Reflect.getMetadata(PATH_METADATA,controller);
+   for(const methodName of scanner.getAllMethodNames(controller.prototype)){
+    const handler=controller.prototype[methodName];
+    const method=Reflect.getMetadata(METHOD_METADATA,handler);
+    if(method===undefined) continue;
+    const required=reflector.getAllAndOverride(PERMISSIONS_KEY,[handler,controller])||[];
+    const route=Reflect.getMetadata(PATH_METADATA,handler);
+    const systemWide=Boolean(reflector.getAllAndOverride(SYSTEM_WIDE_KEY,[handler,controller]));
+    routes.push({controller:controller.name,method:RequestMethod[method],prefix,route,systemWide,required});
+   }
+  }
+  routes.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  const {rows:grants}=await client.query(`
+    SELECT p.resource,p.action,p.is_active,coalesce(array_agg(r.name ORDER BY r.name)
+      FILTER (WHERE r.name IS NOT NULL AND r.is_active),ARRAY[]::varchar[]) AS active_roles
+    FROM "IDENTITY_PERMISSIONS" p LEFT JOIN "IDENTITY_ROLE_PERMISSIONS" rp ON rp.permission_id=p.id
+    LEFT JOIN "IDENTITY_ROLES" r ON r.id=rp.role_id
+    GROUP BY p.id,p.resource,p.action,p.is_active ORDER BY p.resource,p.action
+  `);
+  const byKey=new Map(grants.map(row=>[row.resource+':'+row.action,row]));
+  const keys=[...new Set(routes.flatMap(r=>r.required.map(p=>p.resource+':'+p.action)))].sort();
+  assert(keys.length>0);
+  const boot=fs.readFileSync(path.join(root,'src/scripts/bootstrap-dev.ts'),'utf8');
+  const devPerms=new Set([...boot.matchAll(/resource:\s*'([^']+)',\s*action:\s*'([^']+)'/g)].map(m=>m[1]+':'+m[2]));
+  const missing=keys.filter(key=>!byKey.get(key)?.is_active);
+  const unmapped=keys.filter(key=>byKey.get(key)?.is_active&&!byKey.get(key).active_roles.length);
+  const memberships=await client.query('select count(*)::int AS count from "IDENTITY_USER_ORGANIZATIONS"');
+  console.log(JSON.stringify({registeredRoutes:routes.length,permissionEnforcedRoutes:routes.filter(r=>r.required.length).length,requiredPermissionKeys:keys.length,
+    distinctCatalogKeys:byKey.size,mappings:grants,missing,unmapped,bootstrapCovers:missing.filter(key=>devPerms.has(key)),
+    bootstrapDoesNotCover:missing.filter(key=>!devPerms.has(key)),cleanTenantMembershipCount:memberships.rows[0].count,
+    systemWide:routes.filter(r=>r.systemWide),routes},null,2));
+ } finally {
+  const store=app.get(load('@nestjs/cache-manager').CACHE_MANAGER).store;
+  await client.end();
+  await app.close();
+  if(store.client?.isOpen) await store.client.quit();
+ }
+}
+main().then(()=>process.stdout.write('',()=>process.exit(0))).catch(e=>{console.error(e.message);process.exitCode=1});

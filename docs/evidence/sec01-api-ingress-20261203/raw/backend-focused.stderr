@@ -1,0 +1,65 @@
+PASS src/shared/auth/permissions.guard.spec.ts (49.854 s)
+PASS src/shared/throttling/throttle.config.spec.ts (5.166 s)
+PASS src/app.boot.spec.ts (36.109 s)
+PASS src/members/services/documents.service.spec.ts (6.023 s)
+[Nest] 20858  - 12/03/2026, 10:33:37 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed): blacklist check: Redis connection refused
+[Nest] 20858  - 12/03/2026, 10:33:38 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed): blacklist check: no reply within 500 ms
+PASS src/shared/auth/jwt-auth.guard.spec.ts
+PASS src/shared/throttling/redis-throttler.storage.spec.ts
+PASS src/shared/throttling/public-route-coverage.spec.ts (5.322 s)
+PASS src/finance/services/gateway-webhook.service.spec.ts (6.617 s)
+[Nest] 20858  - 12/03/2026, 10:34:01 PM   ERROR [ExceptionsHandler] an unrelated failure
+Error: an unrelated failure
+    at ProbeController.boom (/tmp/gym-sec01.k90sdfcP/candidate/src/shared/cache/service-unavailable-retry.filter.spec.ts:60:11)
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/@nestjs/core/router/router-execution-context.js:38:29
+    at InterceptorsConsumer.intercept (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/@nestjs/core/interceptors/interceptors-consumer.js:12:20)
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/@nestjs/core/router/router-execution-context.js:46:60
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/@nestjs/core/router/router-proxy.js:9:23
+    at Layer.handle [as handle_request] (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/layer.js:95:5)
+    at next (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/layer.js:95:5)
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:284:15
+    at router.process_params (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:346:12)
+    at next (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:280:10)
+    at urlencodedParser (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/body-parser/lib/types/urlencoded.js:95:7)
+    at Layer.handle [as handle_request] (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:328:13)
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:346:12)
+    at next (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/body-parser/lib/types/json.js:117:7)
+    at Layer.handle [as handle_request] (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:328:13)
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:346:12)
+    at next (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:280:10)
+    at expressInit (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/middleware/init.js:40:5)
+    at Layer.handle [as handle_request] (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:328:13)
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:346:12)
+    at next (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:280:10)
+    at query (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/middleware/query.js:45:5)
+    at Layer.handle [as handle_request] (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:328:13)
+    at /tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:346:12)
+    at next (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:280:10)
+    at router.handle (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/router/index.js:175:3)
+    at app.handle (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/application.js:181:10)
+    at Server.app (/tmp/gym-sec01.k90sdfcP/candidate/node_modules/express/lib/express.js:39:9)
+    at Server.emit (node:events:514:28)
+    at parserOnIncoming (node:_http_server:1293:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+PASS src/shared/cache/service-unavailable-retry.filter.spec.ts (7.634 s)
+PASS src/shared/tenant/tenant-context.service.spec.ts (5.297 s)
+PASS src/tenancy/dto/create-branch.dto.spec.ts (5.108 s)
+PASS src/shared/tenant/tenant-context.interceptor.spec.ts
+PASS src/shared/throttling/trust-proxy.spec.ts
+
+Test Suites: 13 passed, 13 total
+Tests:       182 passed, 182 total
+Snapshots:   0 total
+Time:        145.597 s
+Ran all test suites matching /src\/app.boot.spec.ts|src\/shared\/auth\/jwt-auth.guard.spec.ts|src\/shared\/auth\/permissions.guard.spec.ts|src\/shared\/tenant\/tenant-context.interceptor.spec.ts|src\/shared\/tenant\/tenant-context.service.spec.ts|src\/shared\/throttling\/trust-proxy.spec.ts|src\/shared\/throttling\/throttle.config.spec.ts|src\/shared\/throttling\/public-route-coverage.spec.ts|src\/shared\/throttling\/redis-throttler.storage.spec.ts|src\/shared\/cache\/service-unavailable-retry.filter.spec.ts|src\/finance\/services\/gateway-webhook.service.spec.ts|src\/members\/services\/documents.service.spec.ts|src\/tenancy\/dto\/create-branch.dto.spec.ts/i.

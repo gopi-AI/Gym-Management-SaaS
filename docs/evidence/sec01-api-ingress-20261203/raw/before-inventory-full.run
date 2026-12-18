@@ -1,0 +1,2 @@
+COMMAND=npm ls --all --json
+EXIT=0 ELAPSED_SECONDS=12

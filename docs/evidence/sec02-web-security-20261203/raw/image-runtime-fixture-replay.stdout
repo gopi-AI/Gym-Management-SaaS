@@ -1,0 +1,7 @@
+sec02-qa.png direct 200 optimizer 200 {"width":64,"height":32,"format":"webp"}
+sec02-qa.jpg direct 200 optimizer 200 {"width":64,"height":32,"format":"webp"}
+/sec02-qa.svg optimizer 400
+/sec02-qa.txt optimizer 400
+https://sec02-image.invalid/fixture.png optimizer 400
+SSR shell contains neither the synthetic tenant member nor the session login. s-maxage=31536000
+Standalone login status 200

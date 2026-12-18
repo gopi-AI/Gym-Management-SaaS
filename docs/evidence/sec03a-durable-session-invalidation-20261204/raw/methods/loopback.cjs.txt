@@ -1,0 +1,73 @@
+const net = require('node:net');
+
+const allowed = new Set(['localhost', '127.0.0.1', '::1']);
+const connect = net.Socket.prototype.connect;
+net.Socket.prototype.connect = function (...args) {
+  const options = Array.isArray(args[0]) ? args[0][0] : args[0];
+  const host = options && typeof options === 'object'
+    ? options.host
+    : typeof options === 'number' && typeof args[1] === 'string' ? args[1] : undefined;
+  if (host && !allowed.has(host)) throw new Error('SEC-03A blocked an outbound connection outside loopback');
+  return connect.apply(this, args);
+};
+
+const listen = net.Server.prototype.listen;
+net.Server.prototype.listen = function (...args) {
+  const first = args[0];
+  if (typeof first === 'number' || (typeof first === 'string' && /^\d+$/.test(first))) {
+    args[0] = Number(first);
+    if (typeof args[1] !== 'string') args.splice(1, 0, '127.0.0.1');
+    if (!allowed.has(args[1])) throw new Error('SEC-03A refused non-loopback TCP listener');
+  } else if (first && typeof first === 'object' && first.port !== undefined) {
+    if (first.host && !allowed.has(first.host)) throw new Error('SEC-03A refused non-loopback TCP listener');
+    args[0] = { ...first, host: first.host || '127.0.0.1' };
+  }
+  this.once('listening', () => {
+    const endpoint = this.address();
+    if (endpoint && typeof endpoint !== 'string') {
+      if (!allowed.has(endpoint.address)) throw new Error('SEC-03A listener was bound outside loopback');
+      process.stderr.write('[SEC-03A local bind] ' + endpoint.address + ':' + endpoint.port + '\n');
+    }
+  });
+  return listen.apply(this, args);
+};
+
+const { Client } = require('pg');
+const connectPg = Client.prototype.connect;
+const targetDatabase = new Set([
+  'postgres', 'sec03a_anchor', 'gym_gate_sec03a_base', 'gym_gate_sec03a_candidate',
+  'sec03a_behavior', 'sec03a_regress', 'sec03a_outbox', 'sec03a_upgrade',
+  'sec03a_compiled', 'sec03a_source', 'sec03a_control', 'gym_test_sec03a_regress', 'gym_test_outbox_sec03a'
+]);
+const loggedDatabases = new Set();
+Client.prototype.connect = function (callback) {
+  const client = this;
+  const ready = (async () => {
+    if (client.host !== '127.0.0.1' || Number(client.port) !== Number(process.env.DB_PORT) ||
+        client.user !== 'sec03a' || !targetDatabase.has(client.database)) {
+      throw new Error('SEC-03A refused an unexpected PostgreSQL destination');
+    }
+    await connectPg.call(client);
+    try {
+      const { rows: [identity] } = await client.query(`SELECT current_database() AS db, current_user AS username,
+         system_identifier::text AS system, current_setting('server_version_num') AS version FROM pg_control_system()`);
+      if (identity.db !== client.database || identity.username !== client.user ||
+          identity.system !== process.env.PG_CLUSTER || identity.version !== '160015') {
+        throw new Error('SEC-03A refused an unexpected connected PostgreSQL identity');
+      }
+      if (!loggedDatabases.has(identity.db)) {
+        loggedDatabases.add(identity.db);
+        process.stderr.write('[SEC-03A verified PostgreSQL identity] ' + JSON.stringify(identity) + '\n');
+      }
+      return client;
+    } catch (error) {
+      await client.end();
+      throw error;
+    }
+  })();
+  if (typeof callback === 'function') {
+    void ready.then(() => callback(null), callback);
+  } else {
+    return ready;
+  }
+};

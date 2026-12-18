@@ -43,12 +43,13 @@ describe('finance ledger constants (P3-01)', () => {
     expect(SQL_SUCCEEDED_PAYMENT).toBe("'succeeded'");
   });
 
-  it('keeps paid and void out of the outstanding views', () => {
+  it('keeps terminal invoices out of the outstanding views', () => {
     for (const status of SETTLED_INVOICE_STATUSES) {
       expect(OUTSTANDING_INVOICE_STATUSES).not.toContain(status);
     }
     expect(SETTLED_INVOICE_STATUSES).toEqual([
       INVOICE_STATUS.PAID,
+      INVOICE_STATUS.CLOSED_NO_CHARGE,
       INVOICE_STATUS.VOID,
     ]);
   });

@@ -1,0 +1,45 @@
+PASS src/members/services/members.service.integration.spec.ts (10.633 s)
+  MembersService search/sort/indexes (real Postgres)
+    findAll search (ILike across first_name/last_name/email/phone)
+      ✓ matches case-insensitively across first_name (13 ms)
+      ✓ matches case-insensitively across last_name (5 ms)
+      ✓ matches case-insensitively across email (3 ms)
+      ✓ matches case-insensitively across phone (4 ms)
+      ✓ applies org scoping to every OR branch (excludes other tenants) (4 ms)
+      ✓ applies is_active scoping to every OR branch (excludes inactive) (4 ms)
+      ✓ applies branch scoping to every OR branch (4 ms)
+      ✓ returns zero rows when nothing matches (3 ms)
+    findAll org / active scoping (non-search branch)
+      ✓ lists only active members of the authorized organization (4 ms)
+    findAll sort_by / sort_dir
+      ✓ defaults to created_at DESC when neither sort param is given (4 ms)
+      ✓ sorts by first_name ASC (3 ms)
+      ✓ sorts by last_name DESC (Smiths first, Jones last) (3 ms)
+      ✓ sorts by local_id ASC (4 ms)
+      ✓ sorts by created_at ASC (3 ms)
+      ✓ sort_dir defaults to asc when sort_by is given alone (3 ms)
+    P1-07 indexes
+      ✓ the three btree indexes exist on MEMBERS_MEMBERS (5 ms)
+      ✓ EXPLAIN shows the org-scoped list query can use an index (seqscan disabled for eligibility) (4 ms)
+      ✓ EXPLAIN shows the email filter is served by the (organization_id, email) index (4 ms)
+      ✓ EXPLAIN shows the phone filter is served by the (organization_id, phone) index (4 ms)
+      ✓ EXPLAIN shows the duplicate-contact OR predicate is served by both new indexes (4 ms)
+      ✓ org-scoped list query returns correct rows under the default planner (2 ms)
+    P1-09: member deactivation and reactivation (update with is_active)
+      ✓ deactivates an active member (is_active: false) and returns the updated member (23 ms)
+      ✓ reactivates an inactive member (is_active: true) and returns the updated member (28 ms)
+      ✓ returns 404 when updating an inactive member with ordinary fields (no is_active change) (46 ms)
+      ✓ returns 404 when updating a nonexistent member (14 ms)
+      ✓ returns 404 for cross-organization deactivation attempt (15 ms)
+      ✓ returns 404 for cross-organization reactivation attempt (13 ms)
+      ✓ rolls back member update when outbox persistence fails (17 ms)
+    P1-09b: member deactivation rollback (softDelete with outbox failure)
+      ✓ rolls back member deactivation when outbox persistence fails at the database level (226 ms)
+      ✓ successfully deactivates a member and commits the outbox event (12 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        11.111 s
+Ran all test suites matching /src\/members\/services\/members.service.integration.spec.ts/i.
+Test results written to: docs/evidence/sec04-multer-20261216/raw/runtime/integration/jest-members_service.json

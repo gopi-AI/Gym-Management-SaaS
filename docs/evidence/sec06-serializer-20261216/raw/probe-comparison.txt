@@ -1,0 +1,14 @@
+baseline_qs=6.16.0 candidate_qs=6.16.1
+parse_cases=18 parse_results_identical=true
+stringify_cases=11 stringify_results_identical=true
+express_probe_cases=4 express_results_identical=true
+advisory_hostile_cases_baseline_threw=4 candidate_threw=0
+advisory_candidate_output=a=%5Bobject%20Object%5D
+callable_to_string_control=a=z
+plain_object_element_control=a=%5Bobject%20Object%5D
+non_comma_format_control=a%5B0%5D%5BtoString%5D=x
+express_get_query={"status":200,"body":{"query":{"a":{"b":"1","c":"2"},"list":"x,y","malformed":"%E0%A4%A"},"body":{}}}
+express_post_malformed={"status":200,"body":{"query":{},"body":{"bad":"%E0%A4%A","ok":"2"}}}
+express_post_oversized_status=413
+platform=linux
+result=PASS

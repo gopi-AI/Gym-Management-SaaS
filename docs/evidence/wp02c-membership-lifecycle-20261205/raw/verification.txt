@@ -1,0 +1,90 @@
+WP-02C local verification
+
+Isolated install: npm ci --offline --ignore-scripts --no-audit --no-fund (exit 0); reused and load-checked the pre-existing bcrypt binary in the disposable export.
+DB preparation: separate socket-guarded PostgreSQL 16.15 scratch cluster and isolated Redis. Scratch database migration command: DB_DATABASE=<fixture> node -r ts-node/register/transpile-only node_modules/typeorm/cli.js -d src/data-source.ts migration:run. Source and compiled migration metadata were checked.
+Commands below normalize the scratch path and the ephemeral PostgreSQL identifier.
+
+contracts
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0
+
+final-typecheck
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=17
+
+final-lint
+COMMAND npm run lint
+EXIT=0 DURATION_SECONDS=11
+
+final-backend-build
+COMMAND npm run build
+EXIT=0 DURATION_SECONDS=8
+
+final-membership-finance
+COMMAND env DB_DATABASE=gym_test_wp02c_regress RUN_DB_INTEGRATION=1 npm test -- --runInBand src/memberships src/shared/workers/membership-expiry.worker.spec.ts src/finance/services/invoices.service.spec.ts src/finance/services/payments.service.spec.ts src/finance/services/payment-retry.service.spec.ts
+Test Suites: 18 passed, 18 total
+Tests:       276 passed, 276 total
+EXIT=0 DURATION_SECONDS=49
+
+ownership-auth
+COMMAND env DB_DATABASE=gym_test_wp02c_regress RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/identity/services/session-security.spec.ts src/shared/tenant/tenant-context.service.spec.ts
+Test Suites: 5 passed, 5 total
+Tests:       64 passed, 64 total
+EXIT=0 DURATION_SECONDS=41
+
+outbox
+COMMAND env DB_DATABASE=gym_test_outbox_wp02c OUTBOX_TEST_DATABASE=gym_test_outbox_wp02c RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox.service.spec.ts src/shared/outbox/outbox.poller.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts src/shared/inbox/inbox.service.spec.ts
+Test Suites: 4 passed, 4 total
+Tests:       32 passed, 32 total
+EXIT=0 DURATION_SECONDS=24
+
+loyalty
+COMMAND env DB_DATABASE=gym_test_wp02a_loyalty RUN_DB_INTEGRATION=1 npm test -- --runInBand src/loyalty
+Test Suites: 9 passed, 9 total
+Tests:       90 passed, 90 total
+EXIT=0 DURATION_SECONDS=76
+
+wp02b
+COMMAND env DB_DATABASE=gym_test_wp02b_atomic RUN_DB_INTEGRATION=1 WP02B_ONE_CONNECTION=1 npm test -- --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+EXIT=0 DURATION_SECONDS=52
+
+final-migration-fitness
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+EXIT=0 DURATION_SECONDS=9
+
+production-catalog
+COMMAND env DB_DATABASE=p003b2_wp02c EXPECTED_PG_SYSTEM_IDENTIFIER=<verified scratch instance> node scripts/catalog-wp02c-fixture.cjs verify ../catalog-reference.json --fresh
+EXIT=0 DURATION_SECONDS=0
+
+api-gate
+COMMAND npm run api:gate -- --env-path=../fixture.env --scratch-name=gym_gate_wp02c --redis-db=15 --built --boot-timeout-ms=120000 --log=../results/app.log --json
+EXIT=0 DURATION_SECONDS=72
+
+checkpoint-typecheck
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=17
+
+checkpoint-lint
+COMMAND npm run lint
+EXIT=0 DURATION_SECONDS=10
+
+checkpoint-lifecycle
+COMMAND env DB_DATABASE=gym_test_wp02c_lifecycle RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       37 passed, 37 total
+EXIT=0 DURATION_SECONDS=26
+
+Dedicated fixture scheduling check (expected skip outside its dedicated database)
+COMMAND env DB_DATABASE=gym_ci_non_dedicated RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       37 skipped, 37 total
+EXIT=0 DURATION_SECONDS=10
+
+Only test selection changed between the runtime gate tree and the source checkpoint. The strict loopback check remains active for the dedicated suite. Production sources, gate script and compiled build inputs are identical across those trees.
+The final membership and finance run contains the 37 deterministic PostgreSQL lifecycle cases.
+Ownership, outbox and earlier-package regression logs are newly measured in this package.
+The 129-count gate evidence is historical; the four additions raise the local inventory to 133.

@@ -1,0 +1,67 @@
+--- candidate/apps/web/src/components/auth/RegisterForm.tsx
++++ control/apps/web/src/components/auth/RegisterForm.tsx
+@@ -48,13 +48,11 @@
+         phone: form.phone || undefined,
+       });
+
+-      assertTenantContext(tenantKey);
+       const session = await login.mutateAsync({
+         email: form.email,
+         password: form.password,
+       });
+
+-      assertTenantContext(tenantKey);
+       if (session.accessToken && session.refreshToken) {
+         persistSession({
+           accessToken: session.accessToken,
+--- candidate/apps/web/src/lib/hooks.ts
++++ control/apps/web/src/lib/hooks.ts
+@@ -112,7 +112,7 @@
+     Required<Pick<UseMutationOptions<TData, TError, TVariables>, 'mutationFn'>>,
+ ) {
+   const [tenantKey] = useState(getTenantCacheKey);
+-  const isCurrent = () => getTenantCacheKey() === tenantKey;
++  const isCurrent = () => true;
+   function whenCurrent<Args extends unknown[], Result>(callback?: (...args: Args) => Result) {
+     return (...args: Args) => isCurrent() ? callback?.(...args) : undefined;
+   }
+@@ -120,18 +120,18 @@
+   const mutation = useMutation<TData, TError, TVariables>({
+     ...options,
+     mutationFn: async (...args) => {
+-      assertTenantContext(tenantKey);
++      void tenantKey;
+       try {
+         const data = await options.mutationFn(...args);
+-        assertTenantContext(tenantKey);
++        void tenantKey;
+         return data;
+       } catch (error) {
+-        assertTenantContext(tenantKey);
++        void tenantKey;
+         throw error;
+       }
+     },
+     onMutate: (...args) => {
+-      assertTenantContext(tenantKey);
++      void tenantKey;
+       return options.onMutate?.(...args);
+     },
+     onSuccess: whenCurrent(options.onSuccess),
+@@ -159,13 +159,13 @@
+       if (isCurrent()) mutation.mutate(variables, guardCallbacks(callbacks));
+     },
+     mutateAsync: async (variables: TVariables, callbacks?: MutateOptions<TData, TError, TVariables>) => {
+-      assertTenantContext(tenantKey);
++      void tenantKey;
+       try {
+         const data = await mutation.mutateAsync(variables, guardCallbacks(callbacks));
+-        assertTenantContext(tenantKey);
++        void tenantKey;
+         return data;
+       } catch (error) {
+-        assertTenantContext(tenantKey);
++        void tenantKey;
+         throw error;
+       }
+     },

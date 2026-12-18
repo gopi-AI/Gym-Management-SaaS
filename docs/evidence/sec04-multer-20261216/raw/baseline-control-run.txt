@@ -1,0 +1,70 @@
+upload_probe_app_root=/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f
+upload_probe_pg_port=32788 redis_port=32789 app_port=43567
+upload_probe_redis_db15_before=0
+upload_probe_multer_version=2.3.0
+upload_probe_migration_count=68
+upload_probe_redis_db15_after=0
+upload_probe_exit=0
+{
+  "app_root": "/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f",
+  "node": "v24.20.0",
+  "tests": [
+    {
+      "name": "seed_fixtures",
+      "ok": true,
+      "evidence": "orgA=4b42783a-43d1-4f51-9a3d-56f53659bf7a memberA=f56cd199-711e-4aab-9ac5-8824b0c9e833 orgB=8118b59c-d4be-4ad4-bb02-c3c9fdaad7e0 memberB=2efc1ce0-f9c4-494f-b11f-14c0de5eebf4"
+    },
+    {
+      "name": "valid_upload",
+      "ok": true,
+      "evidence": "status=201 file_exists=true rows=0->1"
+    },
+    {
+      "name": "malformed_missing_boundary",
+      "ok": true,
+      "evidence": "status=400 unchanged=true"
+    },
+    {
+      "name": "truncated_multipart",
+      "ok": true,
+      "evidence": "status=400 message=Multipart: Unexpected end of form unchanged=true"
+    },
+    {
+      "name": "aborted_upload",
+      "ok": true,
+      "evidence": "client_error=probe_abort health=200 unchanged=true"
+    },
+    {
+      "name": "oversized_field_value",
+      "ok": true,
+      "evidence": "status=400 message=Field value too long unchanged=true"
+    },
+    {
+      "name": "oversized_file_bounded_2mib",
+      "ok": true,
+      "evidence": "status=201 size=2097152 rows=1->2"
+    },
+    {
+      "name": "excessive_parts_and_unexpected_fields",
+      "ok": true,
+      "evidence": "status=201 org=4b42783a-43d1-4f51-9a3d-56f53659bf7a file_name=safe.txt size=23 rows=2->3"
+    },
+    {
+      "name": "unexpected_and_duplicate_file_parts",
+      "ok": true,
+      "evidence": "unexpected_status=400 duplicate_status=400 unchanged=true"
+    },
+    {
+      "name": "unauthorized_and_cross_tenant",
+      "ok": true,
+      "evidence": "unauth=401 foreignB=404 foreignA=404 mismatch=403 unchanged=true"
+    },
+    {
+      "name": "service_recovery_after_rejections",
+      "ok": true,
+      "evidence": "health=200 recovery=201 existing_document_present=true"
+    }
+  ],
+  "passed": 11,
+  "failed": 0
+}

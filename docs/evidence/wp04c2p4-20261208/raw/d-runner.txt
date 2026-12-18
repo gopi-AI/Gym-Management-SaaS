@@ -1,0 +1,41 @@
+### START p4-provider 2026-12-08T12:31:24+05:30
+### END p4-provider Tests:       10 passed, 10 total EXIT=0
+### START precision 2026-12-08T12:31:44+05:30
+### END precision Tests:       9 passed, 9 total EXIT=0
+### START numbering 2026-12-08T12:32:08+05:30
+### END numbering Tests:       36 passed, 36 total EXIT=0
+### START manual 2026-12-08T12:32:47+05:30
+### END manual Tests:       30 passed, 30 total EXIT=0
+### START webhook 2026-12-08T12:33:20+05:30
+### END webhook Tests:       21 passed, 21 total EXIT=0
+### START renewal 2026-12-08T12:33:47+05:30
+### END renewal Tests:       8 passed, 8 total EXIT=0
+### START active-slot 2026-12-08T12:34:11+05:30
+### END active-slot Tests:       44 passed, 44 total EXIT=0
+### START lifecycle 2026-12-08T12:34:45+05:30
+### END lifecycle Tests:       37 passed, 37 total EXIT=0
+### START extend 2026-12-08T12:35:15+05:30
+### END extend Tests:       7 passed, 7 total EXIT=0
+### START crm 2026-12-08T12:35:34+05:30
+### END crm Tests:       29 passed, 29 total EXIT=0
+### START transactional 2026-12-08T12:36:09+05:30
+### END transactional Tests:       36 passed, 36 total EXIT=0
+### START loyalty 2026-12-08T12:36:36+05:30
+### END loyalty Tests:       90 passed, 90 total EXIT=0
+### START outbox 2026-12-08T12:37:57+05:30
+### END outbox Tests:       4 passed, 4 total EXIT=0
+### START authz 2026-12-08T12:38:15+05:30
+### END authz Tests:       42 passed, 42 total EXIT=0
+### START p2-currency 2026-12-08T12:38:53+05:30
+### END p2-currency Tests:       11 passed, 11 total EXIT=0
+### START tenancy 2026-12-08T12:39:16+05:30
+### END tenancy Tests:       73 passed, 73 total EXIT=0
+### START gap-diet 2026-12-08T12:39:59+05:30
+### END gap-diet Tests:       27 passed, 27 total EXIT=0
+### START gap-def15 2026-12-08T12:40:20+05:30
+### END gap-def15 Tests:       9 passed, 9 total EXIT=0
+### START gap-throttling 2026-12-08T12:40:43+05:30
+### END gap-throttling Tests:       7 passed, 7 total EXIT=0
+### START p3-freeze 2026-12-08T12:41:04+05:30
+### END p3-freeze Tests:       9 passed, 9 total EXIT=0
+### ALL D STAGES FINISHED 2026-12-08T12:41:25+05:30

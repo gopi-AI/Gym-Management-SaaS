@@ -1,0 +1,42 @@
+PASS src/finance/services/p3v2-acceptance.integration.spec.ts (45.114 s)
+  WP-04C2-P3-V2 actual service-level acceptance on PostgreSQL
+    ✓ purchase-order creation participates: it blocks on an open currency change and writes nothing while blocked (1374 ms)
+    ✓ purchase-order receipt participates: it blocks on an open currency change and freezes after commit (1382 ms)
+    ✓ stock consumption participates: it blocks on an open currency change and freezes after commit (2108 ms)
+    ✓ a failed receipt rolls back and creates no freeze (631 ms)
+    ✓ a purely non-monetary inventory edit (catalog selling price) creates no applicable history (837 ms)
+    ✓ zero-value inventory cost is still financially meaningful (D-2): a zero-cost receipt freezes (595 ms)
+    ✓ PT package creation participates: it blocks on an open currency change and freezes after commit (1177 ms)
+    ✓ PT package snapshots the currency resolved UNDER the lock (settings-first ordering) (398 ms)
+    ✓ PT package keeps an explicitly supplied currency snapshot (449 ms)
+    ✓ a rejected PT package rolls back and creates no freeze (414 ms)
+    ✓ a zero-price PT package is still applicable history (D-1) (430 ms)
+    ✓ a compatible membership sale succeeds and writes the invoice, membership and outbox (2665 ms)
+    ✓ a known-incompatible membership sale is refused at the service level with no invoice, counter, membership or outbox write (1248 ms)
+    ✓ a legacy incompatible plan is preserved, not rewritten, and remains editable for non-monetary fields (484 ms)
+    ✓ a compatible new plan can be created (443 ms)
+    ✓ an incompatible new plan is refused (651 ms)
+    ✓ G-1: an existing plan currency mutation is refused under the approved policy (313 ms)
+    ✓ G-1: a same-currency plan submission and a compatible pricing update are permitted (611 ms)
+    ✓ a known-incompatible renewal is refused before any invoice or payment write (371 ms)
+    ✓ an unknown (NULL) currency snapshot is neither invented nor blanket-refused (331 ms)
+    ✓ a compatible renewal succeeds and writes exactly one invoice (490 ms)
+    ✓ zero-value boundary: a compatible free membership is created with no invoice (401 ms)
+    ✓ zero-value boundary: a free membership on a known-incompatible plan is NOT refused (price > 0 guard) (600 ms)
+    ✓ zero-value boundary: a zero-total invoice is still applicable history (D-4) (251 ms)
+    ✓ zero-value boundary: a fully discounted membership sale still persists a zero-total invoice (D-4) (528 ms)
+    ✓ blocker evidence: a currency change held open makes a real writer wait on the organization row lock (1090 ms)
+    ✓ the shared lock is held for the whole writer transaction (no early release) (1228 ms)
+    ✓ two concurrent first writers in one organization both commit with distinct invoice numbers (no deadlock) (439 ms)
+    ✓ concurrent membership renewals in one organization do not deadlock and take sequential numbers (894 ms)
+    ✓ an operational record (member / plan / branch) creates no applicable financial history (396 ms)
+    ✓ all foreign keys that could erase qualifying history are NO ACTION (durability backstop) (8 ms)
+    ✓ qualifying history rows have no supported hard-delete entry point in the schema or services (406 ms)
+    ✓ stock consumption acquires the organization lock before any lot row lock (lock ordering) (1411 ms)
+    ✓ a currency change committed while a writer is blocked is observed by that writer (no stale pre-lock read) (1087 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       34 passed, 34 total
+Snapshots:   0 total
+Time:        45.55 s
+Ran all test suites within paths "src/finance/services/p3v2-acceptance.integration.spec.ts".

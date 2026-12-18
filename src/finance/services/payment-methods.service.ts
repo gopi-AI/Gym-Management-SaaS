@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { PaymentMethod } from '../entities/payment-method.entity';
 import { AttachPaymentMethodDto } from '../dto/attach-payment-method.dto';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
+import { Member } from '../../members/entities/member.entity';
 import { MembersService } from '../../members/services/members.service';
 
 @Injectable()
@@ -25,23 +26,28 @@ export class PaymentMethodsService {
 
   async attachPaymentMethod(memberId: string, dto: AttachPaymentMethodDto): Promise<PaymentMethod> {
     const organizationId = await this.organizationId();
-    const member = await this.membersService.findOne(memberId);
-    if (member.organization_id !== organizationId) throw new NotFoundException('Member not found');
+    return this.repository.manager.transaction('READ COMMITTED', async (manager) => {
+      // Even a first attachment has a member row to lock. Read the methods after
+      // acquiring it so a waiting writer sees the preceding default replacement.
+      const member = await manager.getRepository(Member).findOne({
+        select: { id: true },
+        where: { id: memberId, organization_id: organizationId, is_active: true },
+        lock: { mode: 'for_no_key_update' },
+      });
+      if (!member) throw new NotFoundException('Member not found');
 
-    await this.repository.update(
-      { organization_id: organizationId, member_id: memberId },
-      { is_default: false },
-    );
-    const method = this.repository.create({
-      organization_id: organizationId,
-      member_id: memberId,
-      stripe_customer_id: dto.stripe_customer_id,
-      stripe_payment_method_id: dto.stripe_payment_method_id,
-      is_default: true,
-      card_brand: dto.card_brand,
-      card_last4: dto.card_last4,
+      const methods = manager.getRepository(PaymentMethod);
+      const scope = { organization_id: organizationId, member_id: memberId };
+      await methods.update(scope, { is_default: false });
+      return methods.save(methods.create({
+        ...scope,
+        stripe_customer_id: dto.stripe_customer_id,
+        stripe_payment_method_id: dto.stripe_payment_method_id,
+        is_default: true,
+        card_brand: dto.card_brand,
+        card_last4: dto.card_last4,
+      }));
     });
-    return this.repository.save(method);
   }
 
   async getDefaultPaymentMethod(memberId: string): Promise<PaymentMethod | null> {

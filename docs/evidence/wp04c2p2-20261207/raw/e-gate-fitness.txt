@@ -1,0 +1,11 @@
+CWD /home/cyberbeast/Projects/gym-saas-campaign-20261201
+CMD npx jest --runInBand --runTestsByPath scripts/api-gate.spec.ts scripts/dev-db-env.spec.ts
+PASS scripts/api-gate.spec.ts (14.072 s)
+PASS scripts/dev-db-env.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       23 passed, 23 total
+Snapshots:   0 total
+Time:        15.726 s
+Ran all test suites within paths "scripts/api-gate.spec.ts", "scripts/dev-db-env.spec.ts".
+EXIT=0

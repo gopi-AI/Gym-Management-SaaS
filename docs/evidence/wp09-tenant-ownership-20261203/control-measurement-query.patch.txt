@@ -1,0 +1,4 @@
+--- candidate/src/members/dto/list-measurements.dto.ts
++++ control/src/members/dto/list-measurements.dto.ts
+@@ -8 +7,0 @@
+-  @IsOptional()

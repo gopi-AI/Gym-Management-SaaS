@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { getDataSourceToken } from '@nestjs/typeorm';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { CACHE_MANAGER, CACHE_MODULE_OPTIONS } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 
 /**
  * AppModule boot regression — DI-graph + provider-instantiation guard.
@@ -44,13 +45,11 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
  *    `createDataSourceFactory`), i.e. a live Postgres connection, and
  *    `TypeOrmModule.forFeature`'s repository providers then call
  *    `dataSource.getRepository(...)` on it.
- *  - `CACHE_MANAGER`'s factory awaits `redisStore(...)`, which awaits
- *    `redisClient.connect()`; cache-manager-redis-yet rethrows on failure.
+ *  - The async `CACHE_MODULE_OPTIONS` provider awaits `redisStore(...)`, which
+ *    connects to Redis while Nest instantiates providers.
  *
- * The `DataSource` token is therefore replaced with an inert stand-in that still
- * satisfies the `forFeature` repository factories, and `CACHE_MANAGER` with an
- * empty object. The spec ASSERTS that the stand-in is the injected instance, so
- * it cannot silently pass by reaching a real database.
+ * The `DataSource` stand-in satisfies the `forFeature` repository factories.
+ * Supplying empty cache options lets `CACHE_MANAGER` use its in-memory store.
  *
  * A note on the STRIPE condition: `ConfigModule.forRoot()` snapshots the
  * environment when `./app.module` is first evaluated, so the variables below are
@@ -128,9 +127,6 @@ const dataSourceStub = {
   },
 };
 
-/** Inert stand-in for the Redis-backed cache client (never connected). */
-const cacheManagerStub = {};
-
 describe('AppModule boot (real DI container, no live services)', () => {
   let module: TestingModule | undefined;
   let compileError: unknown;
@@ -142,10 +138,10 @@ describe('AppModule boot (real DI container, no live services)', () => {
         // `compile()` never calls `dataSource.initialize()`.
         .overrideProvider(getDataSourceToken())
         .useValue(dataSourceStub)
-        // Hermeticity: swap the Redis-backed cache for an inert object so the
-        // store factory never calls `redisClient.connect()`.
-        .overrideProvider(CACHE_MANAGER)
-        .useValue(cacheManagerStub)
+        // Nest instantiates the options provider during compilation. Override
+        // it where the Redis connection would originate.
+        .overrideProvider(CACHE_MODULE_OPTIONS)
+        .useValue({})
         .compile();
     } catch (error) {
       compileError = error;
@@ -186,12 +182,17 @@ describe('AppModule boot (real DI container, no live services)', () => {
     expect(finance?.get('PAYMENT_GATEWAY')).toBeDefined();
   });
 
-  it('never attempts a real database connection or Redis connection', () => {
-    // Guards the guard: if the overrides silently failed to apply, the real
-    // factory would have run and `compile()` would have needed live services.
-    expect(module?.get(getDataSourceToken())).toBe(dataSourceStub);
-    expect(module?.get(CACHE_MANAGER)).toBe(cacheManagerStub);
+  it('boots with the stub database and an in-memory cache', async () => {
+    if (!module) {
+      throw compileError ?? new Error('AppModule did not compile');
+    }
+    expect(module.get(getDataSourceToken())).toBe(dataSourceStub);
     expect(dataSourceStub.isInitialized).toBeUndefined();
+    expect(module.get(CACHE_MODULE_OPTIONS)).toEqual({});
+
+    const cache = module.get<Cache>(CACHE_MANAGER);
+    await cache.set('app-boot-test', 'ready');
+    await expect(cache.get('app-boot-test')).resolves.toBe('ready');
   });
 
   afterAll(() => {

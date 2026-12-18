@@ -1,0 +1,2 @@
+COMMAND=npm ci --ignore-scripts --no-audit --no-fund --prefer-offline --registry=https://registry.npmjs.org/ --fetch-retries=1 --fetch-timeout=75000
+EXIT=0 ELAPSED_SECONDS=112

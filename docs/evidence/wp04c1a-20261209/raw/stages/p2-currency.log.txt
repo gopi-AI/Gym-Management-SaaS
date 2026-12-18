@@ -1,0 +1,19 @@
+PASS src/finance/services/currency-representation.integration.spec.ts (20.092 s)
+  WP-04C2-P2 immutable currency representation on PostgreSQL
+    ✓ persists the organization billing currency on a new financial root (423 ms)
+    ✓ does not re-denominate a historical invoice when the organization currency changes (558 ms)
+    ✓ resolves linked records through the invoice, never through the setting (549 ms)
+    ✓ leaves historical rows explicitly unknown and never invents a denomination (250 ms)
+    ✓ keeps a membership-linked invoice unknown when the membership has no snapshot (354 ms)
+    ✓ takes a currency snapshot from a membership that has one (410 ms)
+    ✓ cannot have its currency changed by an ordinary update path (284 ms)
+    ✓ writes the currency atomically and rolls it back with the invoice (288 ms)
+    ✓ keeps currency inside the tenant and rejects a foreign membership link (702 ms)
+    ✓ reports the transaction currency, never the organization setting (WP-04C2-P5) (233 ms)
+    ✓ preserves P1 exact arithmetic alongside the currency snapshot (384 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Snapshots:   0 total
+Time:        20.557 s
+Ran all test suites matching /currency-representation\.integration\.spec\.ts$/i.

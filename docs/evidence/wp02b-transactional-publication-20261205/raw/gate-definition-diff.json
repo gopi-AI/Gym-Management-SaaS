@@ -1,0 +1,12 @@
+{
+  "baseline": 124,
+  "unchanged_check_bodies": 124,
+  "expected": 129,
+  "added": [
+    "crm-pub-01",
+    "crm-pub-02",
+    "crm-pub-03",
+    "crm-pub-04",
+    "inv-pub-01"
+  ]
+}

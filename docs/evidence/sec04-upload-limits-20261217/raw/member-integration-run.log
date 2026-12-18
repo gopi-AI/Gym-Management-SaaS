@@ -1,0 +1,22 @@
+integration_pg_port=32799 redis_port=32800
+redis_db15_dbsize_before=0
+member_resource_ownership migrations_count=68
+member_resource_ownership exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        21.596 s
+members_service migrations_count=68
+members_service exit=0
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        18.569 s
+measurement_logs migrations_count=68
+measurement_logs exit=0
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        16.396 s
+exits=0,0,0
+redis_db15_dbsize_after=0

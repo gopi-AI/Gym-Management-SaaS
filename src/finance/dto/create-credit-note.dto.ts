@@ -14,9 +14,9 @@ import { Type } from 'class-transformer';
  *
  *   - an invoice with no tax (`tax_amount = 0.00`, every Phase 1 invoice) credits
  *     `net = amount`, `tax = 0.00`, so Phase 1 behaviour is unchanged;
- *   - crediting a taxed invoice in full reproduces the invoice's tax exactly,
- *     which is the exact inverse of what was applied;
- *   - a partial credit reverses tax in the same proportion as the invoice.
+ *   - successive credits target the rounded cumulative tax share, within the
+ *     invoice's remaining net and tax balances;
+ *   - the last credit consumes both remaining component balances exactly.
  *
  * Tax is rounded ONCE and net is derived from it (`net = amount - tax`), so
  * `net + tax = amount` exactly — the same discipline as `computeLineTax`, and it

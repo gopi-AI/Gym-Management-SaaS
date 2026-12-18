@@ -1,0 +1,7 @@
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile <scratch>/baseline-control.tsbuildinfo
+
+> typecheck
+> tsc --noEmit -p tsconfig.spec.json --incremental --tsBuildInfoFile <scratch>/baseline-control.tsbuildinfo
+
+
+EXIT=0 DURATION_SECONDS=20

@@ -1,0 +1,11 @@
+
+> build
+> npm run build:info && tsc
+
+
+> build:info
+> node scripts/build-info.js
+
+[build-info] sha256:44fed3ec976e72a349ea7004ab056ea0f6f6b041d349f6cb6ad000354fd44b81 (444 source files, revision 47dbd88f04fa)
+src/finance/controllers/settlement-discrepancies.controller.ts(12,3): error TS4053: Return type of public method from exported class has or is using name 'Discrepancy' from external module "/home/cyberbeast/Projects/gym-saas-sec02b-remediation-47dbd88f/src/finance/services/settlement-discrepancies.service" but cannot be named.
+src/finance/controllers/settlement-discrepancies.controller.ts(25,3): error TS4053: Return type of public method from exported class has or is using name 'Resolution' from external module "/home/cyberbeast/Projects/gym-saas-sec02b-remediation-47dbd88f/src/finance/services/settlement-discrepancies.service" but cannot be named.

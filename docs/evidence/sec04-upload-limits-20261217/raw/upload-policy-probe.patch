@@ -1,0 +1,201 @@
+--- upload-security-probe.js
++++ upload-security-probe.js
+@@ -150,15 +150,17 @@
+   await db.connect();
+ 
+   const stateSnapshot = async () => {
+-    const rows = await db.query('SELECT count(*)::int AS n FROM "MEMBERS_MEMBER_DOCUMENTS"');
+-    return JSON.stringify({ rows: rows.rows[0].n, files: walkFiles(storageRoot) });
++    const documents = await db.query('SELECT * FROM "MEMBERS_MEMBER_DOCUMENTS" ORDER BY id');
++    const consents = await db.query('SELECT * FROM "MEMBERS_MEMBER_CONSENTS" ORDER BY id');
++    const outbox = await db.query('SELECT * FROM "shared"."outbox" ORDER BY id');
++    return JSON.stringify({ documents: documents.rows, consents: consents.rows, outbox: outbox.rows, files: walkFiles(storageRoot) });
+   };
+   const seedFailure = (message) => {
+     record('seed_fixtures', false, message);
+     return false;
+   };
+ 
+-  let tokenA, orgA, branchA, memberA, actorA, tokenB, orgB, memberB;
++  let tokenA, orgA, branchA, memberA, actorA, tokenB, orgB, memberB, tokenDenied;
+   try {
+     const registerA = await api('/v1/auth/register', {
+       method: 'POST',
+@@ -245,13 +247,33 @@
+     memberB = memberBResponse.body && memberBResponse.body.id;
+     if (memberBResponse.status !== 201 || !memberB) throw new Error(`member B status=${memberBResponse.status}`);
+ 
+-    record('seed_fixtures', Boolean(tokenA && orgA && memberA && actorA && tokenB && orgB && memberB),
++    const deniedEmail = 'sec04-no-upload@example.com';
++    const registerDenied = await api('/v1/auth/register', {
++      method: 'POST',
++      body: { email: deniedEmail, password: PASSWORD, first_name: 'Sec', last_name: 'NoUpload' },
++    });
++    if (registerDenied.status !== 201) throw new Error(`registration of denied actor status=${registerDenied.status}`);
++    const deniedRole = (await db.query(
++      'INSERT INTO "IDENTITY_ROLES" (name, description) VALUES ($1,$2) RETURNING id',
++      ['sec04_probe_no_permissions', 'Synthetic role without grants'],
++    )).rows[0].id;
++    const deniedUser = (await db.query('SELECT id FROM "IDENTITY_USERS" WHERE email=$1', [deniedEmail])).rows[0].id;
++    await db.query('INSERT INTO "IDENTITY_USER_ROLES" (user_id, role_id) VALUES ($1,$2)', [deniedUser, deniedRole]);
++    await db.query(
++      'INSERT INTO "IDENTITY_USER_ORGANIZATIONS" (user_id, organization_id, role_id, is_active) VALUES ($1,$2,$3,true)',
++      [deniedUser, orgA, deniedRole],
++    );
++    const loginDenied = await api('/v1/auth/login', { method: 'POST', body: { email: deniedEmail, password: PASSWORD } });
++    tokenDenied = loginDenied.body?.accessToken;
++    if (loginDenied.status !== 200 || !tokenDenied) throw new Error(`login denied actor status=${loginDenied.status}`);
++
++    record('seed_fixtures', Boolean(tokenA && orgA && memberA && actorA && tokenB && orgB && memberB && tokenDenied),
+       `orgA=${orgA} memberA=${memberA} orgB=${orgB} memberB=${memberB}`);
+   } catch (error) {
+     seedFailure(error.message);
+   }
+ 
+-  if (!tokenA || !orgA || !memberA || !tokenB || !orgB || !memberB) {
++  if (!tokenA || !orgA || !memberA || !tokenB || !orgB || !memberB || !tokenDenied) {
+     await db.end();
+     process.stdout.write(JSON.stringify({ tests: results, passed: results.filter((r) => r.ok).length, failed: failures }, null, 2) + '\n');
+     process.exit(1);
+@@ -352,7 +374,7 @@
+       `status=${res.status} message=${(res.body && res.body.message) || res.text.slice(0, 120)} unchanged=${before === after}`);
+   }
+ 
+-  // 6. Bounded large file (no fileSize limit is configured in the existing upload contract).
++  // 6. Preserve the historical 2 MiB upload.
+   {
+     const beforeDocs = (await db.query('SELECT count(*)::int AS n FROM "MEMBERS_MEMBER_DOCUMENTS"')).rows[0].n;
+     const large = Buffer.alloc(2 * 1024 * 1024, 0x62);
+@@ -369,31 +391,76 @@
+       `status=${res.status} size=${res.body?.file_size_bytes} rows=${beforeDocs}->${afterDocs}`);
+   }
+ 
+-  // 7. Excessive unexpected text fields + spoofed body fields (bounded 300 parts).
++  const isEnvelope = (res, status, message, error) => {
++    const body = res.body;
++    return res.status === status && body?.message === message && body?.error === error &&
++      body?.statusCode === status && Object.keys(body).length === 3;
++  };
++  const documentCount = async () =>
++    (await db.query('SELECT count(*)::int AS n FROM "MEMBERS_MEMBER_DOCUMENTS"')).rows[0].n;
++  const addFields = (fields, total) => [
++    ...fields,
++    ...Array.from({ length: total - fields.length }, (_, i) => [`extra_${i}`, 'value']),
++  ];
++  const emptyInputs = (n) => Array.from({ length: n }, () =>
++    ({ name: 'file', filename: '', data: Buffer.alloc(0) }));
++  const file = (filename, size) => ({
++    name: 'file', filename, data: Buffer.alloc(size, 0x62), contentType: 'text/plain',
++  });
++
++  // Preserve tenant and metadata behavior for extra fields within the approved limit.
++  const spoofFields = [
++    ...validFields, ['organization_id', orgB], ['mime_type', 'application/x-spoofed'], ['is_active', 'false'],
++  ];
+   {
+-    const beforeDocs = (await db.query('SELECT count(*)::int AS n FROM "MEMBERS_MEMBER_DOCUMENTS"')).rows[0].n;
+-    const fields = [
+-      ['document_type', 'consent_form'],
+-      ['file_name', 'spoof-name.txt'],
+-      ['organization_id', orgB],
+-      ['mime_type', 'application/x-spoofed'],
+-      ['is_active', 'false'],
+-      ...Array.from({ length: 300 }, (_, i) => [`extra_${i}`, `value-${i}`]),
+-    ];
+-    const content = Buffer.from('spoof-resistant fixture');
++    const before = await documentCount();
++    const content = Buffer.from('bounded metadata fixture');
+     const res = await upload(uploadPath, tokenA, orgA, {
+-      fields,
+-      files: [{ name: 'file', filename: 'safe.txt', contentType: 'text/plain', data: content }],
++      fields: addFields(spoofFields, 10),
++      files: [{ name: 'file', filename: 'safe.txt', data: content, contentType: 'text/plain' }],
+     });
+-    const afterDocs = (await db.query('SELECT count(*)::int AS n FROM "MEMBERS_MEMBER_DOCUMENTS"')).rows[0].n;
+-    const safeFile = res.body?.s3_key ? path.join(storageRoot, res.body.s3_key) : null;
+-    const ok = res.status === 201 && res.body?.organization_id === orgA &&
+-      res.body?.member_id === memberA && res.body?.file_name === 'safe.txt' &&
+-      res.body?.mime_type === 'text/plain' && res.body?.file_size_bytes === content.length &&
+-      res.body?.is_active === true && safeFile && fs.existsSync(safeFile) &&
+-      fs.readFileSync(safeFile).equals(content) && afterDocs === beforeDocs + 1;
+-    record('excessive_parts_and_unexpected_fields', ok,
+-      `status=${res.status} org=${res.body?.organization_id} file_name=${res.body?.file_name} size=${res.body?.file_size_bytes} rows=${beforeDocs}->${afterDocs}`);
++    const stored = res.body?.s3_key && path.join(storageRoot, res.body.s3_key);
++    const ok = res.status === 201 && res.body?.organization_id === orgA && res.body?.member_id === memberA &&
++      res.body?.file_name === 'safe.txt' && res.body?.mime_type === 'text/plain' &&
++      res.body?.file_size_bytes === content.length && res.body?.is_active === true &&
++      Boolean(stored && fs.readFileSync(stored).equals(content)) && await documentCount() === before + 1;
++    record('in_limit_client_metadata_and_tenant', ok, `status=${res.status} fields=10 file_bytes=${content.length}`);
++  }
++
++  const maxBytes = 10_485_760;
++  for (const [label, size, fields, parts] of [
++    ['one_below_all_caps', maxBytes - 1, 9, 19],
++    ['exactly_at_all_caps', maxBytes, 10, 20],
++  ]) {
++    const before = await documentCount();
++    const accepted = file(`${label}.txt`, size);
++    const res = await upload(uploadPath, tokenA, orgA, {
++      fields: addFields(validFields, fields),
++      files: [accepted, ...emptyInputs(parts - fields - 1)],
++    });
++    const stored = res.body?.s3_key && path.join(storageRoot, res.body.s3_key);
++    const ok = res.status === 201 && res.body?.file_size_bytes === size &&
++      res.body?.organization_id === orgA && res.body?.member_id === memberA &&
++      Boolean(stored && fs.readFileSync(stored).equals(accepted.data)) && await documentCount() === before + 1;
++    record(label, ok, `status=${res.status} bytes=${size} fields=${fields} parts=${parts}`);
++  }
++
++  // Keep each rejection isolated, including optional empty file inputs in the parts count.
++  for (const [label, size, fields, parts, status, message, error] of [
++    ['file_one_byte_over_cap', maxBytes + 1, 10, 20, 413, 'File too large', 'Payload Too Large'],
++    ['one_field_over_cap', maxBytes, 11, 20, 400, 'Too many fields', 'Bad Request'],
++    ['one_part_over_cap', maxBytes, 10, 21, 400, 'Too many parts', 'Bad Request'],
++    ['multiple_caps_exceeded', maxBytes + 1, 11, 21, 400, 'Too many fields', 'Bad Request'],
++    ['historical_excessive_fields', 16, 305, 306, 400, 'Too many fields', 'Bad Request'],
++  ]) {
++    const before = await stateSnapshot();
++    const res = await upload(uploadPath, tokenA, orgA, {
++      fields: addFields(spoofFields, fields),
++      files: [file(`${label}.txt`, size), ...emptyInputs(parts - fields - 1)],
++    });
++    const unchanged = before === await stateSnapshot();
++    record(label, isEnvelope(res, status, message, error) && unchanged,
++      `status=${res.status} message=${res.body?.message} bytes=${size} fields=${fields} parts=${parts} unchanged=${unchanged}`);
+   }
+ 
+   // 8. Unexpected file field and a second file part (file count contract = 1).
+@@ -424,6 +491,18 @@
+       fields: validFields,
+       files: [{ name: 'file', filename: 'unauth.txt', contentType: 'text/plain', data: Buffer.from('unauth') }],
+     });
++    const oversizedUnauth = await upload(uploadPath, null, null, {
++      fields: addFields(validFields, 11),
++      files: [file('unauth-at-field-boundary.txt', 16)],
++    });
++    const denied = await upload(uploadPath, tokenDenied, orgA, {
++      fields: validFields,
++      files: [file('permission-denied.txt', 16)],
++    });
++    const deniedOverFields = await upload(uploadPath, tokenDenied, orgA, {
++      fields: addFields(validFields, 11),
++      files: [file('permission-denied-over-fields.txt', 16)],
++    });
+     const foreignMember = await upload(uploadPath, tokenB, orgB, {
+       fields: validFields,
+       files: [{ name: 'file', filename: 'foreign.txt', contentType: 'text/plain', data: Buffer.from('foreign') }],
+@@ -438,11 +517,12 @@
+     });
+     await sleep(100);
+     const after = await stateSnapshot();
+-    const ok = unauth.status === 401 && foreignMember.status === 404 &&
++    const ok = unauth.status === 401 && oversizedUnauth.status === 401 && denied.status === 403 && deniedOverFields.status === 403 &&
++      foreignMember.status === 404 &&
+       foreignMemberFromA.status === 404 && mismatchedHeader.status === 403 &&
+       before === after;
+     record('unauthorized_and_cross_tenant', ok,
+-      `unauth=${unauth.status} foreignB=${foreignMember.status} foreignA=${foreignMemberFromA.status} mismatch=${mismatchedHeader.status} unchanged=${before === after}`);
++      `unauth=${unauth.status} unauthOverFields=${oversizedUnauth.status} denied=${denied.status} deniedOverFields=${deniedOverFields.status} foreignB=${foreignMember.status} foreignA=${foreignMemberFromA.status} mismatch=${mismatchedHeader.status} unchanged=${before === after}`);
+   }
+ 
+   // 10. Resource cleanup / service recovery after rejected and aborted requests.

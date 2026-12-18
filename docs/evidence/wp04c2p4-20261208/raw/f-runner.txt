@@ -1,0 +1,5 @@
+### START unit-suite 2026-12-08T12:42:51+05:30
+### END unit-suite Tests:       491 skipped, 1877 passed, 2368 total EXIT=0
+### START http-gate 2026-12-08T12:48:38+05:30
+### END http-gate [dev-db] container target: gym-postgres:5432 (published on host port 55432) [dev-db] exec: /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node /home/cyberbeast/Projects/gym-saas-campaign-20261201/scripts/api-gate.js --env-path=/tmp/wp04c2p4/scratch.env --redis-db=15 --built --boot-timeout-ms=180000 [api-gate] refused: --redis-db=15 is the development Redis database (REDIS_DATABASE in the env file). Pick another index.  EXIT=2
+### TAIL FINISHED 2026-12-08T12:48:39+05:30

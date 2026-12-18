@@ -1,0 +1,180 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const cp = require('node:child_process');
+const ts = require(path.resolve('node_modules/typescript'));
+const root = path.resolve(process.cwd());
+const sourceFiles = cp.execFileSync('git',['ls-files','-z','src']).toString().split('\0')
+  .filter(f => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
+const config = ts.readConfigFile('tsconfig.json', ts.sys.readFile).config;
+const options = ts.convertCompilerOptionsFromJson(config.compilerOptions, root).options;
+const program = ts.createProgram(sourceFiles, options);
+const check = program.getTypeChecker();
+const knownMethods = new Set(['Get','Post','Put','Patch','Delete','Options','Head','All','Search']);
+const isOwn = d => d && path.resolve(d.getSourceFile().fileName).startsWith(root + '/src/');
+const loc = n => path.relative(root,n.getSourceFile().fileName) + ':' +
+  (n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line + 1);
+function symbol(n) {
+  const s = check.getSymbolAtLocation(n);
+  return s && (s.flags & ts.SymbolFlags.Alias ? check.getAliasedSymbol(s) : s);
+}
+const declaration = n => symbol(n)?.valueDeclaration ?? symbol(n)?.declarations?.[0];
+const decorators = n => n && ts.canHaveDecorators(n) ? (ts.getDecorators(n) ?? []) : [];
+function prop(n, name) {
+  assert(ts.isObjectLiteralExpression(n), n.getText());
+  return n.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText().replace(/^['"]|['"]$/g,'') === name)?.initializer;
+}
+function value(n) {
+  if (!n) return undefined;
+  if (ts.isStringLiteralLike(n)) return n.text;
+  if (n.kind === ts.SyntaxKind.TrueKeyword) return true;
+  if (n.kind === ts.SyntaxKind.FalseKeyword) return false;
+  if (ts.isArrayLiteralExpression(n)) return n.elements.map(value);
+  if (ts.isObjectLiteralExpression(n)) return Object.fromEntries(n.properties.map(p => [p.name.getText(),value(p.initializer)]));
+  const d = declaration(n);
+  assert(d?.initializer,`Unresolved static metadata at ${loc(n)} ${n.getText()}`);
+  return value(d.initializer);
+}
+const seen = new Set(), moduleGraph = [], excludedDynamic = new Set(), unknownDecorators = new Set();
+function unwrap(expr) {
+  if (ts.isCallExpression(expr) && expr.expression.getText() === 'forwardRef') {
+    const argument = expr.arguments[0];
+    assert(ts.isArrowFunction(argument) && !ts.isBlock(argument.body), expr.getText());
+    return argument.body;
+  }
+  return expr;
+}
+const allControllerClasses = [];
+for (const filename of sourceFiles) {
+  const f = program.getSourceFile(path.resolve(filename));
+  assert(f, filename);
+  for (const stmt of f.statements) if (ts.isClassDeclaration(stmt) && decorators(stmt)
+    .some(d => ts.isCallExpression(d.expression) && symbol(d.expression.expression)?.name === 'Controller')) allControllerClasses.push(stmt);
+}
+function decorator(n, name) {
+  return decorators(n).map(d => d.expression).find(e => ts.isCallExpression(e) && symbol(e.expression)?.name === name);
+}
+function flattened(n) {
+  const list = [];
+  function add(expr, depth=0) {
+    if (!ts.isCallExpression(expr)) { unknownDecorators.add(expr.getText()); return; }
+    const name = symbol(expr.expression)?.name ?? expr.expression.getText();
+    if (['RequirePermissions','Public','SystemWidePermissions','Controller','SetMetadata','RequestMapping'].includes(name) || knownMethods.has(name)) {
+      list.push({ name, expr });
+      return;
+    }
+    if (name === 'applyDecorators') {
+      for (const item of expr.arguments) add(item,depth+1);
+      return;
+    }
+    const d = declaration(expr.expression);
+    if (isOwn(d)) {
+      assert(depth < 5);
+      if (d.initializer && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))) {
+        const body = d.initializer.body;
+        // Existing composed wrappers are parameterless throttling decorators.
+        if (ts.isCallExpression(body)) add(body,depth+1);
+        else unknownDecorators.add(name);
+      } else unknownDecorators.add(name);
+    } else unknownDecorators.add(name);
+  }
+  for (const d of decorators(n)) add(d.expression);
+  return list;
+}
+function chain(klass) {
+  const extendsClause = klass.heritageClauses?.find(h => h.token === ts.SyntaxKind.ExtendsKeyword);
+  if (!extendsClause) return [klass];
+  const base = declaration(extendsClause.types[0].expression);
+  assert(base && ts.isClassDeclaration(base), loc(klass));
+  return [klass,...chain(base)];
+}
+const registered = new Set();
+function traverse(klass) {
+  if (seen.has(klass)) return;
+  seen.add(klass);
+  const metadata = decorator(klass,'Module');
+  assert(metadata, `No module metadata for ${loc(klass)}`);
+  const spec = metadata.arguments[0];
+  const imports = prop(spec,'imports');
+  const controllers = prop(spec,'controllers');
+  const record = {module:klass.name.text,location:loc(klass), imports:imports?.elements.map(x => unwrap(x).getText().split('(')[0]) ?? [],
+    controllers:controllers?.elements.map(x => x.getText()) ?? []};
+  moduleGraph.push(record);
+  for (const expr of imports?.elements ?? []) {
+    const item = unwrap(expr);
+    if (ts.isCallExpression(item)) {
+      assert(ts.isPropertyAccessExpression(item.expression), item.getText());
+      const d = declaration(item.expression.expression);
+      assert(!isOwn(d), `Local dynamic module requires explicit inspection: ${item.getText()}`);
+      excludedDynamic.add(item.expression.getText());
+      continue;
+    }
+    const target = declaration(item);
+    assert(target && ts.isClassDeclaration(target), item.getText());
+    if (isOwn(target)) traverse(target);
+    else excludedDynamic.add(item.getText());
+  }
+  for (const expr of controllers?.elements ?? []) {
+    const target = declaration(expr);
+    assert(target && ts.isClassDeclaration(target), expr.getText());
+    registered.add(target);
+    collect(klass,target);
+  }
+}
+const routes = [];
+// Class-level route metadata lives in @Controller and authorization decorators.
+function collect(module, control) {
+  const hierarchy = chain(control);
+  const classMetadata = hierarchy.flatMap(flattened);
+  const c = classMetadata.find(x => x.name === 'Controller');
+  assert(c,loc(control));
+  const prefix = value(c.expr.arguments[0]) ?? '';
+  const handled = new Set();
+  for (const klass of hierarchy) for (const h of klass.members) {
+    if (!ts.isMethodDeclaration(h) || h.modifiers?.some(m=>m.kind===ts.SyntaxKind.StaticKeyword)) continue;
+    const name = h.name.getText();
+    if (handled.has(name)) continue;
+    handled.add(name);
+    const handlerMetadata = flattened(h);
+    const meta = [...handlerMetadata,...classMetadata];
+    const mappings = handlerMetadata.filter(x => knownMethods.has(x.name));
+    assert(!meta.some(x => ['RequestMapping','SetMetadata'].includes(x.name)), `Direct metadata needs review at ${loc(h)}`);
+    assert(mappings.length <= 1,loc(h));
+    for (const map of mappings) {
+      const method = map.name.toUpperCase();
+      const route = value(map.expr.arguments[0]) ?? '/';
+      const permissions = meta.find(x => x.name === 'RequirePermissions')?.expr.arguments.map(value) ?? [];
+      const publicRoute = meta.some(x => x.name === 'Public');
+      const systemWide = meta.some(x => x.name === 'SystemWidePermissions');
+      assert(!(publicRoute && permissions.length),loc(h));
+      const keys = permissions.map(p => p.resource + ':' + p.action);
+      const params = h.parameters.flatMap(x => decorators(x).map(d => d.expression.getText()));
+      const calls = [];
+      function visit(n) {
+        if (ts.isCallExpression(n) && /^this\.\w+\.\w+$/.test(n.expression.getText())) calls.push(n.expression.getText().slice(5));
+        ts.forEachChild(n,visit);
+      }
+      if (h.body) visit(h.body);
+      for (const p of [prefix].flat()) for (const q of [route].flat()) {
+        const full = '/' + [p,q].map(x => x.replace(/^\/+|\/+$/g,'')).filter(Boolean).join('/');
+        routes.push({module:module.name.text,controller:control.name.text,handler:name,source:loc(h),method,prefix:p,route:q,path:full,publicRoute,systemWide,keys,params,calls:[...new Set(calls)],inherited:klass!==control});
+      }
+    }
+  }
+}
+const app = program.getSourceFile(path.resolve('src/app.module.ts')).statements.find(s => ts.isClassDeclaration(s) && s.name?.text==='AppModule');
+traverse(app);
+const key = x => JSON.stringify([x.controller,x.method,x.prefix,x.route,!!x.systemWide,x.keys ?? x.required.map(p=>p.resource+':'+p.action)]);
+const prior = JSON.parse(cp.execFileSync('gzip',['-dc','docs/evidence/p003-migration-replay-20261204/raw/permissions-runtime-final.stdout.json.gz']));
+const sourceKeys = routes.map(key).sort();
+const priorKeys = prior.routes.map(key).sort();
+assert.deepEqual(sourceKeys,priorKeys);
+assert.equal(new Set(routes.map(r=>r.method+' '+r.path)).size,routes.length);
+assert.equal(registered.size,allControllerClasses.length);
+const keys = [...new Set(routes.flatMap(r=>r.keys))].sort();
+const bootstrap = program.getSourceFile(path.resolve('src/scripts/bootstrap-dev.ts'));
+const definitions = bootstrap.statements.filter(ts.isVariableStatement).flatMap(s=>s.declarationList.declarations);
+const bootstrapPermissions = value(definitions.find(d=>d.name.getText()==='PERMISSIONS').initializer);
+process.stdout.write(JSON.stringify({routes,keys, moduleGraph, excludedDynamic:[...excludedDynamic].sort(),
+  inspectedDecorators:[...unknownDecorators].sort(),registeredControllers:registered.size,bootstrapPermissions,
+  matchedHistoricalRuntime:true},null,2)+'\n');

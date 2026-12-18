@@ -1,0 +1,14 @@
+COMMAND= bash /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/run-controls.sh /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/record.sh /home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp03a-closure-20261203
+tenant-aba test EXIT=1
+restored apps/web/src/lib/api.ts ad6e2bf49a006dcc2a5096b484d81d0b368c95b1cd3ca6ad22f2b9c8c2fcc9c1
+session-aba test EXIT=1
+restored apps/web/src/lib/token-store.ts 1c6e639508d16521f0a483355422571ad3d0cb74b131dfb22312b4f01ee8f51f
+responses test EXIT=1
+restored apps/web/src/lib/api.ts ad6e2bf49a006dcc2a5096b484d81d0b368c95b1cd3ca6ad22f2b9c8c2fcc9c1
+mutation test EXIT=1
+restored apps/web/src/lib/hooks.ts f00e7aeae6075abeee76558b54606fec603246ee5e11532ce0daa06d6efccfd0
+restored apps/web/src/components/auth/RegisterForm.tsx 436231a726c75464273fe43d5bfa87080bb6b984050a908de4417de4ffd53bed
+logout test EXIT=1
+restored apps/web/src/lib/auth-api.ts e258f730b5594aedfdaff097a820bfb23832fde209c1aac5a7d7327b18a89801
+
+EXIT=0 ELAPSED_SECONDS=119

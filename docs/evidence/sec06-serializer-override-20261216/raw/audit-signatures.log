@@ -1,0 +1,9 @@
+command=npm audit signatures
+audited 986 packages in 34s
+
+986 packages have verified registry signatures
+
+132 packages have verified attestations
+(use --json --include-attestations to view attestation details)
+
+EXIT=0

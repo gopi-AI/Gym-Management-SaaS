@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "counts": {
+      "saveEventEnvelope": 44
+    },
+    "ambient": [
+      {
+        "file": "src/crm/services/crm.service.ts",
+        "line": 32,
+        "args": 4
+      },
+      {
+        "file": "src/crm/services/crm.service.ts",
+        "line": 33,
+        "args": 4
+      },
+      {
+        "file": "src/crm/services/crm.service.ts",
+        "line": 35,
+        "args": 4
+      },
+      {
+        "file": "src/crm/services/crm.service.ts",
+        "line": 67,
+        "args": 5
+      },
+      {
+        "file": "src/inventory/services/inventory.service.ts",
+        "line": 70,
+        "args": 4
+      }
+    ]
+  },
+  "candidate": {
+    "counts": {
+      "saveEventEnvelope": 44
+    },
+    "ambient": []
+  }
+}

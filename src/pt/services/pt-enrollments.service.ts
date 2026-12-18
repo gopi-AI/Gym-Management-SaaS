@@ -20,6 +20,7 @@ import { AssignEnrollmentWorkoutPlanDto } from '../dto/assign-enrollment-workout
 import { computeCommissionAmount, PT_EVENT_TYPES, PT_EVENT_VERSION } from '../pt.constants';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
+import { RELEASE_CURRENCY_MINOR_UNIT_EXPONENTS } from '../../shared/currency/release-currencies';
 import { CancelPtEnrollmentDto } from '../dto/cancel-pt-enrollment.dto';
 import { MembersService } from '../../members/services/members.service';
 import { WorkoutsService } from '../../workouts/services/workouts.service';
@@ -102,6 +103,10 @@ export class PtEnrollmentsService {
     if (!pkg.is_active) {
       throw new BadRequestException('PTPackage is not active');
     }
+    // PT-OD-01A applies at accrual. Existing bookings retain their currency and amount.
+    if (!Object.prototype.hasOwnProperty.call(RELEASE_CURRENCY_MINOR_UNIT_EXPONENTS, pkg.currency)) {
+      throw new BadRequestException('The PT package currency is unsupported for commission accrual');
+    }
 
     const trainer = await this.trainerRepository.findOne({
       where: { id: dto.trainer_id, organization_id: organizationId },
@@ -122,6 +127,7 @@ export class PtEnrollmentsService {
     const commissionAmount = computeCommissionAmount(
       pkg.price,
       effectiveCommissionPercent,
+      RELEASE_CURRENCY_MINOR_UNIT_EXPONENTS[pkg.currency],
     );
 
     const startDate = dto.start_date ?? new Date().toISOString().slice(0, 10);

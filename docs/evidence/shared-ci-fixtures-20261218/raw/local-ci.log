@@ -1,0 +1,12 @@
+shared_migrations=68 redis_before=0
+dedicated_exit=0
+historical_exit=0
+shared_and_redis_preserved=true owned_databases_removed=true
+negative_exit=1 child_exit=23 database_and_scratch_removed=true
+shared_exit=0
+Test Suites: 17 skipped, 18 passed, 18 of 35 total
+Tests:       366 skipped, 186 passed, 552 total
+api_exit=0
+RESULT: PASS (0 failed)
+all_databases_removed=true redis_after=0
+removed_containers=shared-ci-pg-49c092144a,shared-ci-redis-49c092144a

@@ -1,0 +1,9 @@
+
+up to date in 4s
+npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   @anthropic-ai/claude-code@2.1.284 (install: (install scripts present))
+npm warn install-scripts   @scarf/scarf@1.4.0 (install: (install scripts present))
+npm warn install-scripts   unrs-resolver@1.12.2 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+EXIT=0

@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, EntityManager, In } from 'typeorm';
+import { Member } from '../entities/member.entity';
+import { MemberDocument } from '../entities/member-document.entity';
 import { MemberConsent } from '../entities/consent-log.entity';
 import { ConsentType, CONSENT_TYPE_VALUES } from '../entities/consent-type.enum';
 import { GrantConsentDto } from '../dto/grant-consent.dto';
@@ -17,18 +19,25 @@ export class ConsentsService {
     private readonly dataSource: DataSource,
     private readonly tenantContextService: TenantContextService,
     private readonly outboxService: OutboxService,
+    @InjectRepository(Member)
+    private readonly memberRepository: Repository<Member>,
+    @InjectRepository(MemberDocument)
+    private readonly documentRepository: Repository<MemberDocument>,
   ) {}
 
-  private async getOrganizationId(): Promise<string> {
-    const currentOrgId = await this.tenantContextService.getCurrentOrganizationId();
-    if (currentOrgId) {
-      return currentOrgId;
+  private async requireMemberOrganization(memberId: string): Promise<string> {
+    let organizationId = await this.tenantContextService.getCurrentOrganizationId();
+    if (!organizationId) {
+      const requestedOrgId = await this.tenantContextService.getRequestedOrganizationId();
+      if (!requestedOrgId) {
+        throw new NotFoundException('Organization context not found');
+      }
+      organizationId = await this.tenantContextService.requireOrganizationAccess(requestedOrgId);
     }
-    const requestedOrgId = await this.tenantContextService.getRequestedOrganizationId();
-    if (!requestedOrgId) {
-      throw new NotFoundException('Organization context not found');
-    }
-    return this.tenantContextService.requireOrganizationAccess(requestedOrgId);
+
+    const owned = await this.memberRepository.existsBy({ id: memberId, organization_id: organizationId });
+    if (!owned) throw new NotFoundException('Member not found');
+    return organizationId;
   }
 
   /**
@@ -41,9 +50,16 @@ export class ConsentsService {
     memberId: string,
     dto: GrantConsentDto,
   ): Promise<MemberConsent> {
-    const organizationId = await this.getOrganizationId();
+    const organizationId = await this.requireMemberOrganization(memberId);
 
     return this.dataSource.transaction(async (manager) => {
+      if (dto.document_id != null) {
+        const owned = await manager.getRepository(MemberDocument).existsBy({
+          id: dto.document_id, organization_id: organizationId, member_id: memberId,
+        });
+        if (!owned) throw new NotFoundException('Document not found');
+      }
+
       const repo = manager.getRepository(MemberConsent);
 
       const consent = repo.create({
@@ -91,7 +107,7 @@ export class ConsentsService {
     memberId: string,
     dto: RevokeConsentDto,
   ): Promise<MemberConsent> {
-    const organizationId = await this.getOrganizationId();
+    const organizationId = await this.requireMemberOrganization(memberId);
 
     return this.dataSource.transaction(async (manager) => {
       const repo = manager.getRepository(MemberConsent);
@@ -150,8 +166,8 @@ export class ConsentsService {
     memberId: string,
     consentType: ConsentType,
   ): Promise<MemberConsent | null> {
-    const organizationId = await this.getOrganizationId();
-    return this.consentRepository.findOne({
+    const organizationId = await this.requireMemberOrganization(memberId);
+    const status = await this.consentRepository.findOne({
       where: {
         organization_id: organizationId,
         member_id: memberId,
@@ -159,6 +175,8 @@ export class ConsentsService {
       },
       order: { created_at: 'DESC' },
     });
+    if (status) await this.hideUnownedDocumentReferences([status], organizationId, memberId);
+    return status;
   }
 
   /**
@@ -167,7 +185,7 @@ export class ConsentsService {
   async getAllCurrentStatuses(
     memberId: string,
   ): Promise<Record<string, MemberConsent | null>> {
-    const organizationId = await this.getOrganizationId();
+    const organizationId = await this.requireMemberOrganization(memberId);
     const result: Record<string, MemberConsent | null> = {};
 
     for (const type of CONSENT_TYPE_VALUES) {
@@ -181,6 +199,11 @@ export class ConsentsService {
       });
     }
 
+    await this.hideUnownedDocumentReferences(
+      Object.values(result).filter((row): row is MemberConsent => row !== null),
+      organizationId,
+      memberId,
+    );
     return result;
   }
 
@@ -188,21 +211,42 @@ export class ConsentsService {
    * List all consent rows for a member (full ledger history).
    */
   async findAll(memberId: string): Promise<MemberConsent[]> {
-    const organizationId = await this.getOrganizationId();
-    return this.consentRepository.find({
+    const organizationId = await this.requireMemberOrganization(memberId);
+    const rows = await this.consentRepository.find({
       where: {
         organization_id: organizationId,
         member_id: memberId,
       },
       order: { created_at: 'DESC' },
     });
+    await this.hideUnownedDocumentReferences(rows, organizationId, memberId);
+    return rows;
+  }
+
+  // Older consent rows may reference documents attached before the ownership check.
+  private async hideUnownedDocumentReferences(
+    rows: MemberConsent[],
+    organizationId: string,
+    memberId: string,
+  ): Promise<void> {
+    const ids = [...new Set(rows.flatMap((row) => row.document_id ? [row.document_id] : []))];
+    if (ids.length === 0) return;
+
+    const owned = await this.documentRepository.find({
+      select: { id: true },
+      where: { id: In(ids), organization_id: organizationId, member_id: memberId },
+    });
+    const ownedIds = new Set(owned.map((document) => document.id));
+    for (const row of rows) {
+      if (row.document_id && !ownedIds.has(row.document_id)) row.document_id = null;
+    }
   }
 
   /**
    * Internal helper to query current status inside a running transaction.
    */
   private async getCurrentStatusInternal(
-    manager: any,
+    manager: EntityManager,
     organizationId: string,
     memberId: string,
     consentType: ConsentType,
@@ -218,4 +262,3 @@ export class ConsentsService {
     });
   }
 }
-

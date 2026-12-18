@@ -9,20 +9,16 @@ import Button from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import Empty from '@/components/ui/Empty';
 import Table, { TBody, TBodyRow, Td, THead, THeadRow, Th } from '@/components/ui/Table';
-import { ApiError, setOrganizationId, useOrganizations } from '@/lib';
-import { useQueryClient } from '@tanstack/react-query';
+import { ApiError, getOrganizationId, setOrganizationId, useOrganizations } from '@/lib';
 
 function OrganizationsContent() {
-  const queryClient = useQueryClient();
   const { data, isLoading, isError, error } = useOrganizations();
   const organizations = data ?? [];
-  const [activeOrgId, setActiveOrgId] = React.useState<string | null>(null);
+  const [activeOrgId, setActiveOrgId] = React.useState<string | null>(getOrganizationId);
 
   const handleSelect = (orgId: string) => {
     setOrganizationId(orgId);
     setActiveOrgId(orgId);
-    // Resource queries are tenant-scoped, so refresh everything.
-    queryClient.invalidateQueries();
   };
 
   return (

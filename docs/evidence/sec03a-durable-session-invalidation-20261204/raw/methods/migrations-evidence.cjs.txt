@@ -1,0 +1,102 @@
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const { query, create, migrate, command, env } = require('./fixture-common.cjs');
+
+const prior = 'sec03a_upgrade';
+const compiled = 'sec03a_compiled';
+const source = 'sec03a_source';
+const id = '2db5144b-628a-433a-87d5-32ef09ecef88';
+const migration = 'AddIdentityAuthenticationGeneration1796428800000';
+const table = 'public."IDENTITY_USERS"';
+const ledger = db => query(db, 'SELECT id,timestamp,name FROM public.typeorm_migrations ORDER BY id');
+const names = db => ledger(db).then(rows => rows.map(row => row.name));
+const sha = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const tables = ['IDENTITY_USERS', 'IDENTITY_ROLES', 'IDENTITY_ROLE_PERMISSIONS', 'IDENTITY_PERMISSIONS',
+  'IDENTITY_USER_ROLES', 'IDENTITY_USER_ORGANIZATIONS', 'TENANCY_ORGANIZATIONS', 'TENANCY_BRANCHES', 'MEMBERS_MEMBERS'];
+
+async function snapshot(db) {
+  const entries = await Promise.all(tables.map(async name => [name, await query(db,
+    `SELECT to_jsonb(t) - 'auth_generation' AS row FROM public."${name}" t ORDER BY id`)]));
+  return Object.fromEntries(entries.map(([tableName, rows]) => [tableName, { count: rows.length, sha256: sha(rows) }]));
+}
+
+async function schema(db) {
+  const output = command('pg-schema-' + db, ['pg_dump', '--schema-only', '--no-owner', '--no-privileges',
+    '-h', process.env.DB_HOST, '-p', process.env.DB_PORT, '-U', process.env.DB_USERNAME, db], {
+    env: { ...process.env, PGPASSWORD: process.env.DB_PASSWORD },
+  });
+  return output.replace(/^\\(?:un)?restrict .*$/gm, '');
+}
+
+async function main() {
+  await create(prior);
+  migrate(prior, 'baseline-58-migrations', { baseline: true });
+  const beforeLedger = await ledger(prior);
+  assert.equal(beforeLedger.length, 58);
+  await query(prior, `INSERT INTO ${table}(id,email,password_hash,first_name,last_name,is_active)
+    VALUES ($1,'historical-active@example.invalid','synthetic-prefixture','Historical','Active',true),
+      ('12b5144b-628a-433a-87d5-32ef09ecef88','historical-inactive@example.invalid',
+        'synthetic-prefixture','Historical','Inactive',false)`, [id]);
+  const [org] = await query(prior, `INSERT INTO public."TENANCY_ORGANIZATIONS" (name,timezone,locale,currency)
+    VALUES ('Historical fixture','UTC','en-US','USD') RETURNING id`);
+  await query(prior, `INSERT INTO public."IDENTITY_USER_ORGANIZATIONS" (user_id,organization_id,role_id)
+    SELECT $1,$2,id FROM public."IDENTITY_ROLES" WHERE name='owner'`, [id, org.id]);
+  await query(prior, `INSERT INTO public."IDENTITY_USER_ROLES" (user_id,role_id)
+    SELECT $1,id FROM public."IDENTITY_ROLES" WHERE name='owner'`, [id]);
+  await query(prior, `INSERT INTO public."TENANCY_BRANCHES" (organization_id,name,address,phone)
+    VALUES ($1,'Historical branch','1 Fixture Street','555-0100')`, [org.id]);
+  const before = await snapshot(prior);
+  migrate(prior, 'upgrade-58-to-59');
+  const afterLedger = await ledger(prior);
+  assert.equal(afterLedger.length, 59);
+  assert.deepEqual(afterLedger.slice(0, 58), beforeLedger);
+  assert.equal(afterLedger[58].name, migration);
+  assert.deepEqual(await snapshot(prior), before);
+  assert.deepEqual(await query(prior, `SELECT is_active,auth_generation FROM ${table} ORDER BY is_active`),
+    [{ is_active: false, auth_generation: 1 }, { is_active: true, auth_generation: 1 }]);
+  assert.match(migrate(prior, 'upgrade-repeat'), /No migrations are pending/);
+  assert.deepEqual(await ledger(prior), afterLedger);
+
+  await query(prior, `UPDATE ${table} SET is_active=false WHERE id=$1`, [id]);
+  migrate(prior, 'forward-only-down', { revert: true });
+  assert.match(fs.readFileSync('raw/forward-only-down.stderr', 'utf8'), /Authentication generation history must be preserved/);
+  assert.deepEqual(await ledger(prior), afterLedger);
+  assert.deepEqual(await query(prior, `SELECT auth_generation FROM ${table} WHERE id=$1`, [id]), [{ auth_generation: 2 }]);
+
+  for (const target of [compiled, source]) {
+    await create(target);
+    migrate(target, target + '-fresh', { source: target === source });
+    assert.deepEqual(await names(target), afterLedger.map(row => row.name));
+    assert.match(migrate(target, target + '-repeat', { source: target === source }), /No migrations are pending/);
+  }
+  const schemaCompiled = await schema(compiled);
+  assert.equal(await schema(source), schemaCompiled);
+  assert.equal(await schema(prior), schemaCompiled);
+  const sourceSchemaHash = sha(schemaCompiled);
+  const catalog = await query(compiled, `SELECT count(*)::int AS active_catalog,
+    (SELECT count(*)::int FROM public."IDENTITY_ROLE_PERMISSIONS") AS links,
+    (SELECT count(*)::int FROM ${table}) AS users
+    FROM public."IDENTITY_PERMISSIONS" WHERE is_active`);
+  assert.deepEqual(catalog, [{ active_catalog: 77, links: 57, users: 0 }]);
+
+  // The committed P0-03B2 verifier pins the 58-entry checkpoint. Adapt only the
+  // expected ledger count in a disposable copy, keeping all catalog assertions.
+  const fixture = 'scripts/catalog-sec03a-fixture.cjs';
+  const verifier = fs.readFileSync('scripts/verify-production-permission-catalog.cjs', 'utf8');
+  assert.equal(verifier.split('current.ledger.length, 58').length, 2);
+  fs.writeFileSync(fixture, verifier.replace('current.ledger.length, 58', 'current.ledger.length, 59'));
+  const prior57 = 'raw/catalog-57-reference.json';
+  // The verifier's database naming guard remains exercised through an authorized scratch name.
+  assert.equal(verifier.includes('/^p003b2_'), true);
+  fs.writeFileSync(fixture, fs.readFileSync(fixture, 'utf8').replace('/^p003b2_', '/^sec03a_'));
+  command('catalog-59-verifier', [process.execPath, fixture, 'verify', prior57, '--fresh'], {
+    env: { ...env(compiled), EXPECTED_PG_SYSTEM_IDENTIFIER: process.env.PG_CLUSTER },
+  });
+  const output = { prior: 58, candidate: 59, migration, repeatPending: 0,
+    preservedRows: before, sourceCompiledAndUpgradedSchemaSha256: sourceSchemaHash,
+    newDefaults: { active: 1, inactive: 1 }, afterRefusedDown: 2, catalog: catalog[0] };
+  fs.writeFileSync('raw/migration-outcomes.json', JSON.stringify(output, null, 2) + '\n');
+  console.log(JSON.stringify(output));
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

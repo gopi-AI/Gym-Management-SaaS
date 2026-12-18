@@ -1,0 +1,3 @@
+
+> test
+> jest --passWithNoTests --runInBand src/migrations/__specs__

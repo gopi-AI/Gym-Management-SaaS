@@ -1,0 +1,436 @@
+PASS src/memberships/services/memberships.service.spec.ts (20.253 s)
+PASS src/finance/services/invoices.service.spec.ts
+PASS src/diet/services/diet.service.spec.ts
+PASS src/pt/services/pt-enrollments.service.spec.ts
+PASS src/members/services/members.service.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage limit check failed for organization 11111111-1111-4111-8111-111111111111 (failing closed): AI budget counter GET: READONLY You cannot write against a read only replica.[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage limits could not be verified for organization 11111111-1111-4111-8111-111111111111 (failing closed): the Redis counter client is unavailable[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage limits could not be verified for organization 11111111-1111-4111-8111-111111111111 (failing closed): the Redis counter client is unavailable[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage counters could not be updated for organization 11111111-1111-4111-8111-111111111111: AI usage counter INCRBY: connection reset by peer[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage limits could not be verified for organization 11111111-1111-4111-8111-111111111111 (failing closed): the Redis counter client is unavailable[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage limits could not be verified for organization 11111111-1111-4111-8111-111111111111 (failing closed): the Redis counter client is unavailable[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage limit check failed for organization 11111111-1111-4111-8111-111111111111 (failing closed): AI rate limit INCR: no reply within 30 ms[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage counters could not be updated for organization 11111111-1111-4111-8111-111111111111: AI usage counter INCRBY: no reply within 30 ms[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:25 PM [31m  ERROR[39m [38;5;3m[AiUsageLimitService] [39m[31mAI usage limits could not be verified for organization 11111111-1111-4111-8111-111111111111 (failing closed): the Redis counter client is unavailable[39m
+PASS src/ai/services/ai-usage-limit.service.spec.ts
+PASS src/crm/services/follow-ups.service.spec.ts
+PASS src/shared/auth/permissions.guard.spec.ts
+PASS src/tenancy/controllers/branch-settings.controller.spec.ts
+PASS src/ai/services/plan-performance.service.spec.ts
+PASS src/crm/services/sla.service.spec.ts
+PASS src/workouts/services/workouts.service.spec.ts
+PASS src/pt/services/pt-sessions.service.spec.ts
+PASS src/identity/services/identity.service.spec.ts
+PASS src/tenancy/controllers/organizations-branch.controller.spec.ts
+PASS src/inventory/services/inventory.service.spec.ts
+PASS src/attendance/services/attendance.service.spec.ts
+PASS src/finance/services/ledger.service.spec.ts
+PASS src/diet/controllers/meal-templates.controller.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_NOT_CONFIGURED[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_DISABLED[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_INVALID_API_KEY[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_PROVIDER_UNAVAILABLE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_TIMEOUT[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_RATE_LIMITED[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_PROVIDER_ERROR[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_INVALID_REQUEST[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_EMPTY_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_MALFORMED_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_UNKNOWN_ERROR[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_UNKNOWN_ERROR[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_MALFORMED_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_MALFORMED_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_TIMEOUT[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:43:55 PM [31m  ERROR[39m [38;5;3m[AiService] [39m[31mAI retention-analysis failed for organization 11111111-1111-4111-8111-111111111111: AI_MALFORMED_RESPONSE[39m
+PASS src/ai/services/ai.service.spec.ts
+PASS src/finance/services/refunds.service.spec.ts
+PASS src/ai/services/retention.service.spec.ts
+PASS src/finance/services/credit-notes.service.spec.ts
+PASS src/members/services/member-360.service.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:05 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:05 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:05 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:05 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:06 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist write failed (failing closed)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:06 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mMFA challenge claim failed (failing closed)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:06 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+PASS src/identity/services/auth.service.spec.ts
+PASS src/members/services/consents.service.spec.ts
+PASS src/migrations/__specs__/1788965263230-ProvisionAiRetentionPermission.spec.ts
+PASS src/migrations/__specs__/1788965263231-ProvisionAiPlanPerformancePermission.spec.ts
+PASS src/shared/throttling/throttle.config.spec.ts
+PASS src/finance/services/tax-rates.service.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:17 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+PASS src/identity/services/session-security.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:18 PM [31m  ERROR[39m [38;5;3m[JwtAuthGuard] [39m[31mBlacklist check failed (failing closed)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:19 PM [31m  ERROR[39m [38;5;3m[JwtAuthGuard] [39m[31mBlacklist check failed (failing closed)[39m
+PASS src/shared/auth/jwt-auth.guard.spec.ts
+PASS scripts/api-gate.spec.ts (5.605 s)
+PASS src/pt/services/commission-payouts.service.spec.ts
+PASS src/app.boot.spec.ts (6.318 s)
+PASS src/shared/cache/bounded-cache-call.spec.ts
+PASS src/finance/money.spec.ts
+PASS src/migrations/__specs__/migration-loader.contract.spec.ts
+PASS src/members/services/documents.service.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-3 (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:116:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-5 (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:161:56)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-ok (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-bad (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mOutbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-legacy (MEMBER_CREATED)[39m
+Error: Outbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)
+    at OutboxPoller.parseEnvelope (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:147:13)
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:93:27)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:20)
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:243:23)
+PASS src/shared/outbox/outbox.poller.spec.ts
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-1)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[OutboxPoller] [39m[95mNo handler for WorkoutPlanAssigned.v1 (outbox-2) — marking processed[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-4)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-5)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-ok)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-bad)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:44:41 PM [95m  DEBUG[39m [38;5;3m[OutboxPoller] [39m[95mNo handler for AttendanceEventRecorded.v1 (outbox-late) — marking processed[39m
+PASS src/migrations/__specs__/1788965263232-ProvisionAiUsagePermission.spec.ts
+PASS src/members/services/measurement-logs.service.spec.ts
+PASS src/migrations/__specs__/1788965263253-CreateFinanceLedgerViews.spec.ts
+PASS src/migrations/__specs__/1788965263235-ProvisionAttendanceAndFinancePermissions.spec.ts
+PASS src/ai/services/ai-usage.service.spec.ts
+PASS src/shared/outbox/outbox.service.spec.ts
+PASS src/finance/services/dunning.service.spec.ts
+PASS src/migrations/__specs__/1792264431869-ProvisionMembershipExtendTransferPermission.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_INVALID_API_KEY[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 3 attempt(s): AI_RATE_LIMITED[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_PROVIDER_ERROR[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_INVALID_REQUEST[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_PROVIDER_UNAVAILABLE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_MALFORMED_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_EMPTY_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_MALFORMED_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_MALFORMED_RESPONSE[39m
+[31m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [31m  ERROR[39m [38;5;3m[OpenAiProvider] [39m[31mOpenAI request failed after 1 attempt(s): AI_MALFORMED_RESPONSE[39m
+PASS src/ai/providers/openai.provider.spec.ts
+[33m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [33m   WARN[39m [38;5;3m[OpenAiProvider] [39m[33mOpenAI request failed (AI_RATE_LIMITED); retrying in 0ms (attempt 1/3)[39m
+[33m[Nest] 67957  - [39m12/08/2026, 12:44:54 PM [33m   WARN[39m [38;5;3m[OpenAiProvider] [39m[33mOpenAI request failed (AI_RATE_LIMITED); retrying in 0ms (attempt 2/3)[39m
+PASS src/finance/finance.constants.spec.ts
+PASS src/memberships/controllers/memberships.controller.spec.ts
+PASS src/finance/services/webhook-event.processor.spec.ts
+[33m[Nest] 67957  - [39m12/08/2026, 12:44:59 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_duplicate (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 11111111-1111-4111-8111-111111111111)[39m
+[33m[Nest] 67957  - [39m12/08/2026, 12:44:59 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_duplicate (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 11111111-1111-4111-8111-111111111111)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:59 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_duplicate (charge.refunded) is not a handled event type — recorded with no state change[39m
+[33m[Nest] 67957  - [39m12/08/2026, 12:44:59 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_duplicate (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 11111111-1111-4111-8111-111111111111)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:59 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_duplicate (customer.created) is not a handled event type — recorded with no state change[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:44:59 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_duplicate (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+PASS src/ai/providers/mock.provider.spec.ts
+PASS src/app.module.spec.ts
+PASS src/migrations/__specs__/1788965263273-ProvisionLoyaltyPermission.spec.ts
+PASS src/crm/crm.constants.spec.ts
+PASS src/shared/throttling/redis-throttler.storage.spec.ts
+PASS src/ai/dto/plan-performance-response.dto.spec.ts
+PASS src/crm/services/crm.service.spec.ts
+PASS src/pt/services/pt-packages.service.spec.ts
+PASS src/pt/pt.module.spec.ts
+PASS src/migrations/__specs__/1792195200000-ProvisionLoyaltyAdjustPermission.spec.ts
+PASS src/memberships/services/membership-plans.service.spec.ts
+PASS src/finance/finance.module.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [31m  ERROR[39m [38;5;3m[MembershipExpiryWorker] [39m[31mMEMBERSHIP_EXPIRY worker tick failed: database is on fire[39m
+PASS src/shared/workers/membership-expiry.worker.spec.ts
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mExpired 1 membership(s) out of 1 due candidate(s)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker disabled (set WORKERS_ENABLED=true to enable)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [95m  DEBUG[39m [38;5;3m[MembershipExpiryWorker] [39m[95mMEMBERSHIP_EXPIRY worker tick ignored: worker is disabled[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mExpired 2 membership(s) out of 2 due candidate(s)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+[33m[Nest] 67957  - [39m12/08/2026, 12:45:20 PM [33m   WARN[39m [38;5;3m[MembershipExpiryWorker] [39m[33mMEMBERSHIP_EXPIRY worker tick skipped: previous tick still running[39m
+PASS src/migrations/__specs__/1788965263238-ProvisionMeasurementPermissions.spec.ts
+PASS src/shared/throttling/public-route-coverage.spec.ts
+PASS src/tenancy/controllers/branches.controller.spec.ts
+PASS src/ai/dto/retention-response.dto.spec.ts
+PASS src/finance/services/gateway-webhook.service.spec.ts
+PASS src/inventory/controllers/inventory.controller.spec.ts
+PASS src/members/controllers/measurements.controller.spec.ts
+PASS src/ai/controllers/plan-performance.controller.spec.ts
+PASS src/finance/ledger.constants.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:45:34 PM [31m  ERROR[39m [38;5;3m[TestWorker] [39m[31mTEST worker tick failed: boom[39m
+PASS src/shared/workers/worker-config.spec.ts
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:34 PM [32m    LOG[39m [38;5;3m[TestWorker] [39m[32mTEST worker disabled (set WORKERS_ENABLED=true to enable)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:45:34 PM [95m  DEBUG[39m [38;5;3m[TestWorker] [39m[95mTEST worker tick ignored: worker is disabled[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:34 PM [32m    LOG[39m [38;5;3m[TestWorker] [39m[32mTEST worker enabled: every 1000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:34 PM [32m    LOG[39m [38;5;3m[TestWorker] [39m[32mTEST worker enabled: every 1000ms[39m
+[33m[Nest] 67957  - [39m12/08/2026, 12:45:34 PM [33m   WARN[39m [38;5;3m[TestWorker] [39m[33mTEST worker tick skipped: previous tick still running[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:34 PM [32m    LOG[39m [38;5;3m[TestWorker] [39m[32mTEST worker enabled: every 1000ms[39m
+PASS src/ai/config/ai-usage-limits.spec.ts
+PASS src/ai/controllers/retention.controller.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:45:39 PM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31man unrelated failure[39m
+Error: an unrelated failure
+    at ProbeController.boom (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/cache/service-unavailable-retry.filter.spec.ts:60:11)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/@nestjs/core/router/router-execution-context.js:38:29
+    at InterceptorsConsumer.intercept (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/@nestjs/core/interceptors/interceptors-consumer.js:12:20)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/@nestjs/core/router/router-execution-context.js:46:60
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/@nestjs/core/router/router-proxy.js:9:23
+    at Layer.handle [as handle_request] (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/layer.js:95:5)
+    at next (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/layer.js:95:5)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:284:15
+    at router.process_params (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:280:10)
+    at urlencodedParser (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/body-parser/lib/types/urlencoded.js:95:7)
+    at Layer.handle [as handle_request] (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:328:13)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/body-parser/lib/types/json.js:117:7)
+    at Layer.handle [as handle_request] (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:328:13)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:280:10)
+    at expressInit (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/middleware/init.js:40:5)
+    at Layer.handle [as handle_request] (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:328:13)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:280:10)
+    at query (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/middleware/query.js:45:5)
+    at Layer.handle [as handle_request] (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:328:13)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:280:10)
+    at router.handle (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/router/index.js:175:3)
+    at app.handle (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/application.js:181:10)
+    at Server.app (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/express/lib/express.js:39:9)
+    at Server.emit (node:events:514:28)
+    at parserOnIncoming (node:_http_server:1293:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+PASS src/shared/cache/service-unavailable-retry.filter.spec.ts
+PASS src/shared/currency/organization-currency.spec.ts
+PASS src/finance/services/invoice-number.service.spec.ts
+  ● Console
+
+    console.log
+      [invoice-number] org-a -> INV-000001, INV-000002, INV-000003
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:83:13)
+
+    console.log
+      [invoice-number] org-b -> INV-000001, INV-000002
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:84:13)
+
+    console.log
+      [invoice-number] org-c -> INV-000001
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:85:13)
+
+PASS scripts/build-info.spec.ts
+PASS scripts/dev-db-env.spec.ts
+PASS src/pt/services/personal-trainers.service.spec.ts
+PASS src/memberships/controllers/membership-plans.controller.spec.ts
+PASS src/memberships/entities/membership-discount.entity.spec.ts
+PASS src/tenancy/controllers/organizations.controller.spec.ts
+PASS src/shared/auth/jwt-secret.spec.ts
+PASS src/finance/controllers/ledger.controller.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [31m  ERROR[39m [38;5;3m[CrmSlaMonitorWorker] [39m[31mCRM_SLA_MONITOR worker tick failed: boom[39m
+PASS src/shared/workers/crm-sla-monitor.worker.spec.ts
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mCRM_SLA_MONITOR worker disabled (set WORKERS_ENABLED=true to enable)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [95m  DEBUG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[95mCRM_SLA_MONITOR worker tick ignored: worker is disabled[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mCRM_SLA_MONITOR worker enabled: every 900000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mRecorded 3 overdue follow-up breach(es) and 1 first-response breach(es)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mEscalated 2 SLA breach(es)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mCRM_SLA_MONITOR worker enabled: every 900000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mEscalated 1 SLA breach(es)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mCRM_SLA_MONITOR worker enabled: every 900000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mCRM_SLA_MONITOR worker enabled: every 900000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:45:57 PM [32m    LOG[39m [38;5;3m[CrmSlaMonitorWorker] [39m[32mCRM_SLA_MONITOR worker enabled: every 900000ms[39m
+PASS src/members/controllers/members.controller.spec.ts
+PASS src/diet/controllers/diet-tab.controller.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [31m  ERROR[39m [38;5;3m[CrmFollowUpsWorker] [39m[31mCRM_FOLLOW_UPS worker tick failed: boom[39m
+PASS src/shared/workers/crm-follow-ups.worker.spec.ts
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mCRM_FOLLOW_UPS worker disabled (set WORKERS_ENABLED=true to enable)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [95m  DEBUG[39m [38;5;3m[CrmFollowUpsWorker] [39m[95mCRM_FOLLOW_UPS worker tick ignored: worker is disabled[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mCRM_FOLLOW_UPS worker enabled: every 1800000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mGenerated 2 follow-up(s) from 1 active policy(ies) out of 5 candidate lead(s)[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mCRM_FOLLOW_UPS worker enabled: every 1800000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mCRM_FOLLOW_UPS worker enabled: every 1800000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mCRM_FOLLOW_UPS worker disabled (set WORKERS_ENABLED=true to enable)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [95m  DEBUG[39m [38;5;3m[CrmFollowUpsWorker] [39m[95mCRM_FOLLOW_UPS worker tick ignored: worker is disabled[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mCRM_FOLLOW_UPS worker enabled: every 1800000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:01 PM [32m    LOG[39m [38;5;3m[CrmFollowUpsWorker] [39m[32mCRM_FOLLOW_UPS worker enabled: every 1800000ms[39m
+PASS src/shared/throttling/mfa-route-throttle-coverage.spec.ts
+PASS src/shared/tenant/tenant-context.service.spec.ts
+PASS src/shared/auth/auth.module.spec.ts
+PASS src/finance/controllers/tax-rates.controller.spec.ts
+PASS src/finance/services/payment-methods.service.spec.ts
+PASS src/memberships/dto/query-membership-plan.dto.spec.ts
+PASS src/finance/dto/query-tax-rate.dto.spec.ts
+PASS src/migrations/__specs__/1796386698128-ProvisionCorePermissionCatalog.spec.ts
+PASS scripts/dev-config.spec.ts
+PASS src/attendance/controllers/attendance.controller.spec.ts
+PASS src/pt/controllers/pt-tab.controller.spec.ts
+PASS src/workouts/controllers/workouts-tab.controller.spec.ts
+PASS src/shared/inbox/inbox.service.spec.ts
+PASS src/ai/controllers/ai-usage.controller.spec.ts
+PASS src/identity/controllers/auth.controller.spec.ts
+PASS src/shared/event-handler/event-handler.registry.spec.ts
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:24 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:24 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:24 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:24 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:24 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v2 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:24 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:24 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+PASS src/tenancy/services/tenant-settings.service.spec.ts
+PASS src/migrations/__specs__/1792939267116-DropRedundantBranchSettingsUniqueConstraint.spec.ts
+PASS src/finance/controllers/invoices.controller.spec.ts
+PASS src/ai/dto/plan-performance-request.dto.spec.ts
+PASS src/memberships/dto/create-membership-discount.dto.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:46:33 PM [31m  ERROR[39m [38;5;3m[DunningWorker] [39m[31mDUNNING worker tick failed: scan failed[39m
+PASS src/shared/workers/dunning.worker.spec.ts
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:33 PM [32m    LOG[39m [38;5;3m[DunningWorker] [39m[32mDUNNING worker disabled (set WORKERS_ENABLED=true to enable)[39m
+[95m[Nest] 67957  - [39m12/08/2026, 12:46:33 PM [95m  DEBUG[39m [38;5;3m[DunningWorker] [39m[95mDUNNING worker tick ignored: worker is disabled[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:33 PM [32m    LOG[39m [38;5;3m[DunningWorker] [39m[32mDUNNING worker enabled: every 86400000ms[39m
+[32m[Nest] 67957  - [39m12/08/2026, 12:46:33 PM [32m    LOG[39m [38;5;3m[DunningWorker] [39m[32mDUNNING worker enabled: every 86400000ms[39m
+PASS src/ai/dto/ai-output-validation.spec.ts
+PASS src/shared/utils/unique-violation.spec.ts
+PASS src/crm/controllers/sla.controller.spec.ts
+PASS src/ai/dto/retention-request.dto.spec.ts
+PASS src/finance/controllers/payments.controller.spec.ts
+PASS src/memberships/dto/membership-plan-price.dto.spec.ts
+PASS src/migrations/__specs__/1792264431870-AddMembershipExtendIdempotency.spec.ts
+PASS src/attendance/attendance.module.spec.ts
+PASS src/ai/config/ai-analysis-window.spec.ts
+PASS src/shared/health/health.controller.spec.ts
+PASS src/migrations/__specs__/1788965263237-CreateMeasurementLogTable.spec.ts
+PASS src/tenancy/dto/create-branch.dto.spec.ts
+PASS src/crm/controllers/crm.controller.spec.ts
+PASS src/migrations/__specs__/1792195200001-AddLoyaltyAdjustIdempotencyAndActor.spec.ts
+PASS src/memberships/memberships.module.spec.ts
+PASS src/migrations/__specs__/1792402551256-AddMemberSearchIndexes.spec.ts
+PASS src/migrations/__specs__/1788965263271-ProvisionPtPayoutPermission.spec.ts
+PASS src/shared/tenant/tenant-context.interceptor.spec.ts
+PASS src/crm/controllers/follow-ups.controller.spec.ts
+PASS src/shared/throttling/trust-proxy.spec.ts
+PASS src/pt/controllers/commission-payouts.controller.spec.ts
+PASS src/migrations/__specs__/1788965263270-CreatePtCommissionPayoutTables.spec.ts
+PASS src/pt/controllers/pt-enrollments.controller.spec.ts
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/index.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/attendance.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/crm.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/event-envelope.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/finance.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/inventory.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/loyalty.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/membership.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/pt.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+ts-jest[ts-compiler] (WARN) Got a `.js` file to compile while `allowJs` option is not set to `true` (file: /home/cyberbeast/Projects/gym-saas-campaign-20261201/packages/contracts/dist/events/workouts.events.js). To fix this:
+  - if you want TypeScript to process JS files, set `allowJs` to `true` in your TypeScript config (usually tsconfig.json)
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+PASS src/shared/contracts.spec.ts
+PASS src/memberships/dto/create-membership.dto.spec.ts
+PASS src/finance/provider-money.spec.ts
+PASS src/finance/services/payments.service.spec.ts
+PASS src/loyalty/controllers/points.controller.spec.ts
+PASS src/loyalty/loyalty.module.spec.ts
+PASS src/loyalty/services/loyalty-adjust.service.spec.ts
+PASS src/loyalty/services/loyalty-read.service.spec.ts
+PASS src/loyalty/services/loyalty-accrual.service.spec.ts
+PASS src/loyalty/controllers/loyalty-tab.controller.spec.ts
+PASS src/loyalty/dto/adjust-loyalty-points.dto.spec.ts
+[31m[Nest] 67957  - [39m12/08/2026, 12:47:21 PM [31m  ERROR[39m [38;5;3m[PaymentRetryService] [39m[31mPayment retry failed for payment payment-1: boom[39m
+PASS src/finance/services/payment-retry.service.spec.ts
+PASS src/finance/services/stripe-payment-gateway.adapter.spec.ts
+
+Test Suites: 30 skipped, 150 passed, 150 of 180 total
+Tests:       491 skipped, 1877 passed, 2368 total
+Snapshots:   0 total
+Time:        268.675 s, estimated 564 s
+Ran all test suites.

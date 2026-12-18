@@ -1,0 +1,61 @@
+FAIL src/lib/.sec02-tenant-negative.test.tsx
+  ✕ does not serve organization A data after switching to B (108 ms)
+  ○ skipped does not display an organization A response that resolves after switching to B
+  ○ skipped rejects stale A and B responses after a rapid A → B → A switch
+  ○ skipped clears the previous user cache when another user logs in with the same organization
+  ○ skipped clears the previous user cache when another user logs in with a null organization
+  ○ skipped does not display an in-flight query result after logout
+  ○ skipped aborts refresh/retry when the authenticated user changes mid-request
+  ○ skipped aborts refresh/retry when the organization changes mid-request
+  ○ skipped the Navbar sign-out discards the previous cache
+  ○ skipped the Sidebar sign-out discards the previous cache
+  ○ skipped keeps cached data across a same-user token refresh and same-org selection
+  ○ skipped does not expose organization A data when organization B fails
+  ○ skipped partitions query keys by organization and authenticated user
+  ○ skipped guards mutation effects on tenant switch with success
+  ○ skipped guards mutation effects on tenant switch with failure
+  ○ skipped guards mutation effects on logout with success
+  ○ skipped guards mutation effects on logout/login with success
+  ○ skipped guards mutation effects on logout/login with failure
+  ○ skipped guards mutation effects on no transition with success
+  ○ skipped guards mutation effects on no transition with failure
+  ○ skipped prevents an old mutation from sending a request after its onMutate wait
+  ○ skipped abandons the real registration-to-login follow-up after a session transition
+  ○ skipped binds an actual member write to A and discards its completion after switching to B
+  Navbar delayed logout
+    ○ skipped keeps real login B after old logout success
+    ○ skipped keeps real login B after old logout 401
+    ○ skipped keeps real login B after old logout transport error
+  Sidebar delayed logout
+    ○ skipped keeps real login B after old logout success
+    ○ skipped keeps real login B after old logout 401
+    ○ skipped keeps real login B after old logout transport error
+
+  ● does not serve organization A data after switching to B
+
+    expect(element).not.toBeInTheDocument()
+
+    expected document not to contain element, found <div>probe-data:A-secret</div> instead
+
+      169 |
+      170 |   expect(await screen.findByText('probe-data:B-secret')).toBeInTheDocument();
+    > 171 |   expect(screen.queryByText('probe-data:A-secret')).not.toBeInTheDocument();
+          |                                                         ^
+      172 | });
+      173 |
+      174 | /* ── B. An organization A query resolving after the switch to B ────────── */
+
+      at Object.<anonymous> (src/lib/.sec02-tenant-negative.test.tsx:171:57)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 28 skipped, 29 total
+Snapshots:   0 total
+Time:        2.663 s
+Ran all test suites within paths "src/lib/.sec02-tenant-negative.test.tsx".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /tmp/gym-sec02.blLwB6y8/candidate/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /tmp/gym-sec02.blLwB6y8/candidate/apps/web
+npm error command failed
+npm error command sh -c jest --config jest.config.js --runInBand --runTestsByPath src/lib/.sec02-tenant-negative.test.tsx '--testNamePattern=does not serve organization A data after switching to B'

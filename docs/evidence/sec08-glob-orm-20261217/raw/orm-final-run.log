@@ -1,0 +1,51 @@
+redis_before=0
+{"migrations":68,"entities":82,"rlsTables":0,"policies":0,"driftUp":480,"driftDown":480}
+physical_schema_byte_identical=true
+{
+  "entitiesMigrationsRlsEqual": true,
+  "drift": {
+    "up": {
+      "statements": 480,
+      "orderEqual": false,
+      "multisetEqual": true
+    },
+    "down": {
+      "statements": 480,
+      "orderEqual": false,
+      "multisetEqual": true
+    }
+  }
+}
+permissions exit=0
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+identity exit=0
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+mfa exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+branches exit=0
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+settings exit=1
+members exit=0
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+member_resources exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+payment_identity exit=0
+Test Suites: 1 passed, 1 total
+Tests:       23 passed, 23 total
+outbox exit=0
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+cache exit=0
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+throttle exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+/home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/verify-orm.sh: line 82: ration.spec.ts: command not found
+removed_containers=sec08-orm-pg-b4b258daac,sec08-orm-redis-b4b258daac

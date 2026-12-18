@@ -1,0 +1,2 @@
+baseline_probe_exit=0
+APP_ROOT=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164 node docs/evidence/sec05a-patches-20261216/raw/verify-cross-spawn-probe.js

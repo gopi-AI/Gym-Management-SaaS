@@ -1,0 +1,5 @@
+redis_db15_dbsize=0
+remaining_containers=
+listeners_3000_3001_3002=
+workspace_scratch_dirs=
+candidate_tracked_status=0

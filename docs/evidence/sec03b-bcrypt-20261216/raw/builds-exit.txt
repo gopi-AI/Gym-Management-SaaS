@@ -1,0 +1,2 @@
+contracts_build_exit=0
+backend_build_exit=0

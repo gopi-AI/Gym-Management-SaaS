@@ -1,0 +1,52 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const npmHome = path.dirname(path.dirname(fs.realpathSync(path.join(path.dirname(process.execPath), 'npm'))));
+const Arborist = require(require.resolve('@npmcli/arborist', { paths: [npmHome] }));
+const AuditReport = require(path.join(path.dirname(require.resolve('@npmcli/arborist', { paths: [npmHome] })), 'audit-report.js'));
+const out = 'docs/evidence/wp10-dependency-security-20261203';
+const write = (file, value) => fs.writeFileSync(path.join(out, file), JSON.stringify(value, null, 2) + '\n');
+
+function inventory(tree) {
+  return [...tree.inventory.values()].sort((a, b) => a.location.localeCompare(b.location)).map(n => ({
+    path: n.location || '.',
+    name: n.isRoot ? '(backend root)' : n.packageName,
+    version: n.version || null,
+    link: n.isLink ? n.target.location : undefined,
+    dev: n.dev || undefined,
+    devOptional: n.devOptional || undefined,
+    optional: n.optional || undefined,
+    peer: n.peer || undefined,
+    os: n.package.os,
+    cpu: n.package.cpu,
+    libc: n.package.libc,
+    install: n.package.hasInstallScript || (n.package.scripts && ['preinstall','install','postinstall','prepare'].filter(key => n.package.scripts[key]).join(',')) || undefined,
+    integrity: n.integrity || undefined,
+    edges: [...n.edgesOut.values()].sort((a,b) => a.name.localeCompare(b.name)).map(e => ({
+      name: e.name,
+      type: e.type,
+      specification: e.spec,
+      to: e.to?.location ?? null,
+      error: e.error || undefined,
+    })),
+  }));
+}
+
+(async () => {
+  const virtual = await new Arborist().loadVirtual();
+  const actual = await new Arborist().loadActual();
+  write('lock-graph.json', inventory(virtual));
+  write('installed-graph.json', inventory(actual));
+  const publicVersions = new Map();
+  for (const n of virtual.inventory.values()) {
+    if (n.isRoot || n.isLink || !n.resolved?.startsWith('https://registry.npmjs.org/')) continue;
+    if (!publicVersions.has(n.packageName)) publicVersions.set(n.packageName, new Set());
+    publicVersions.get(n.packageName).add(n.version);
+  }
+  for (const [label, omit] of [['full', []], ['production', ['dev']]]) {
+    const payload = new AuditReport(virtual, { omit }).prepareBulkData();
+    for (const [name, versions] of Object.entries(payload)) {
+      if (versions.some(version => !publicVersions.get(name)?.has(version))) throw Error('Non-public audit input');
+    }
+    fs.writeFileSync('.wp10-scratch/' + label + '-bulk-payload.json', JSON.stringify(payload));
+  }
+})().catch(e => { console.error(e); process.exitCode = 1; });

@@ -1,0 +1,2 @@
+COMMAND=npm ls body-parser proxy-addr --all --omit=dev --json
+EXIT=0 ELAPSED_SECONDS=5

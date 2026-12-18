@@ -1,0 +1,33 @@
+=== C3 start 2026-12-08T01:33:34+05:30 ===
+### C3-1-candidate EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+C3 mutation applied
+### C3 mutation diff lines: 11
+### C3-typecheck EXIT=0
+### C3-2-mutant EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+### C3-3-restored EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+=== C3 end 2026-12-08T01:34:52+05:30 ===
+=== C4 start 2026-12-08T01:34:52+05:30 ===
+### C4-1-candidate EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+C4 mutation applied to 3 call sites
+### C4 mutation diff lines: 29
+### C4-typecheck EXIT=0
+### C4-2-mutant EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+### C4-3-restored EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+=== C4 end 2026-12-08T01:36:08+05:30 ===
+=== C5 start 2026-12-08T01:36:08+05:30 ===
+### C5-1-candidate EXIT=0 :: Tests:       8 skipped, 1 passed, 9 total
+C5 mutation applied
+### C5 mutation diff lines: 12
+### C5-typecheck EXIT=0
+### C5-2-mutant EXIT=1 :: Tests:       1 failed, 8 skipped, 9 total
+### C5-3-restored EXIT=0 :: Tests:       8 skipped, 1 passed, 9 total
+=== C5 end 2026-12-08T01:37:24+05:30 ===
+=== C6 start 2026-12-08T01:37:24+05:30 ===
+### C6-1-candidate EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+C6 mutation applied
+### C6 mutation diff lines: 18
+### C6-typecheck EXIT=0
+### C6-2-mutant EXIT=1 :: Tests:       1 failed, 32 skipped, 33 total
+### C6-3-restored EXIT=0 :: Tests:       32 skipped, 1 passed, 33 total
+=== C6 end 2026-12-08T01:38:30+05:30 ===
+### C STAGES FINISHED 2026-12-08T01:38:30+05:30

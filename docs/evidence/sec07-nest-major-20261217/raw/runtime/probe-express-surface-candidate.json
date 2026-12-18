@@ -1,0 +1,468 @@
+{
+  "body_parser_version": "2.4.0",
+  "express_version": "5.2.1",
+  "query_parser": "extended",
+  "query_results": {
+    "__proto__[polluted]=yes": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {}
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "a=1&a[b]=2": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "a": [
+            "1",
+            {
+              "b": "2"
+            }
+          ]
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "arrayIndex[0]=1&arrayIndex[1]=2": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "arrayIndex": [
+            "1",
+            "2"
+          ]
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "array[]=1&array[]=2": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "array": [
+            "1",
+            "2"
+          ]
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "bracket%5Bkey%5D=v": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "bracket": {
+            "key": "v"
+          }
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "constructor[prototype][polluted]=yes": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "constructor": {
+            "prototype": {
+              "polluted": "yes"
+            }
+          }
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "deep[a][b][c]=1": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "deep": {
+            "a": {
+              "b": {
+                "c": "1"
+              }
+            }
+          }
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "empty=": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "empty": ""
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "encoded=a%2Fb": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "encoded": "a/b"
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "flag=false": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "flag": "false"
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "nested[a]=1": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "nested": {
+            "a": "1"
+          }
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "num=10": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "num": "10"
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "plus=a+b": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "plus": "a b"
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "proto[__proto__][polluted]=yes": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "proto": {}
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "repeat=a&repeat=b": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {
+          "repeat": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    }
+  },
+  "route_results": {
+    "case-sensitive": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/PROBE/items/abc",
+        "query": {}
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "encoded-param": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "a/b"
+        },
+        "path": "/probe/items/a%2Fb",
+        "query": {}
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "json-compressed-rejected": {
+      "body": {
+        "expose": true,
+        "message": "content encoding unsupported",
+        "status": 415,
+        "type": "encoding.unsupported"
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 415
+    },
+    "json-invalid": {
+      "body": {
+        "expose": true,
+        "message": "Unexpected end of JSON input",
+        "status": 400,
+        "type": "entity.parse.failed"
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 400
+    },
+    "json-valid": {
+      "body": {
+        "body": {
+          "a": 1,
+          "b": [
+            true,
+            null,
+            "x"
+          ]
+        },
+        "contentType": "application/json"
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "method-not-allowed": {
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot DELETE /probe/items/abc</pre>\n</body>\n</html>\n",
+      "contentType": "text/html",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 404
+    },
+    "nested-param": {
+      "body": {
+        "params": {
+          "childId": "def",
+          "id": "abc"
+        },
+        "path": "/probe/items/abc/child/def",
+        "query": {}
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "param": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc",
+        "query": {}
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "trailing-slash": {
+      "body": {
+        "method": "GET",
+        "params": {
+          "id": "abc"
+        },
+        "path": "/probe/items/abc/",
+        "query": {}
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    },
+    "unknown": {
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /probe/nope</pre>\n</body>\n</html>\n",
+      "contentType": "text/html",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 404
+    },
+    "urlencoded-extended": {
+      "body": {
+        "body": {
+          "a": {
+            "b": "1",
+            "c": "2"
+          },
+          "d": "false"
+        },
+        "contentType": "application/x-www-form-urlencoded"
+      },
+      "contentType": "application/json",
+      "headers": {
+        "x-powered-by": null,
+        "x-probe-middleware": "1"
+      },
+      "status": 200
+    }
+  }
+}

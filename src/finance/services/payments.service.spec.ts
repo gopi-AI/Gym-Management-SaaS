@@ -1,7 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { ProviderDispatchService } from './provider-dispatch.service';
 import { PaymentsService } from './payments.service';
+import {
+  PAYMENT_OPERATION_KIND,
+  REQUEST_BINDING_VERSION,
+  buildRequestBinding,
+} from '../payment-identity';
 import { InvoicesService } from './invoices.service';
 import { Invoice } from '../entities/invoice.entity';
 import { Payment } from '../entities/payment.entity';
@@ -25,6 +31,7 @@ import { PaymentMethodsService } from './payment-methods.service';
  * recomputed from the payments that exist rather than incremented.
  */
 describe('PaymentsService', () => {
+  let mockDispatcher: { dispatch: jest.Mock; participation: jest.Mock };
   let service: PaymentsService;
   let mockPaymentRepo: Record<string, jest.Mock>;
   let mockInvoiceRepo: Record<string, jest.Mock>;
@@ -76,6 +83,7 @@ describe('PaymentsService', () => {
     mockDataSource = {
       transaction: jest.fn().mockImplementation(async (cb: Function) =>
         cb({
+          query: jest.fn().mockResolvedValue([{ blocked: false }]),
           getRepository: jest.fn().mockImplementation((entity: unknown) => {
             if (entity === Payment) return mockPaymentRepo;
             if (entity === Invoice) return mockInvoiceRepo;
@@ -87,7 +95,9 @@ describe('PaymentsService', () => {
         select: jest.fn().mockReturnThis(),
         from: jest.fn().mockReturnThis(),
         where: jest.fn().mockReturnThis(),
-        getRawOne: jest.fn().mockResolvedValue({ '?column?': 1 }),
+        // WP-04C2-P4: the authoritative-currency lookup reads
+        // `FINANCE_INVOICES.currency`; a normal invoice carries a real code.
+        getRawOne: jest.fn().mockResolvedValue({ currency: 'USD' }),
       })),
     };
 
@@ -120,10 +130,19 @@ describe('PaymentsService', () => {
       }),
     };
     mockPaymentGateway = { charge: jest.fn().mockResolvedValue({ succeeded: true, transactionId: 'renewal-txn' }), isConfigured: true };
+    mockDispatcher = {
+      participation: jest.fn().mockResolvedValue({ population: 'P2' }),
+      dispatch: jest.fn(async (request, settle) => {
+        if (request.currency === null) return undefined;
+        const outcome = await mockPaymentGateway.charge(request);
+        return settle(mockDataSource.manager, request.payment, 1, outcome, true);
+      }),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentsService,
+        { provide: ProviderDispatchService, useValue: mockDispatcher },
         { provide: getRepositoryToken(Payment), useValue: mockPaymentRepo },
         { provide: getRepositoryToken(Invoice), useValue: mockInvoiceRepo },
         { provide: getDataSourceToken(), useValue: mockDataSource },
@@ -167,7 +186,7 @@ describe('PaymentsService', () => {
         retry_count: 0, next_retry_at: null,
       } as Payment;
       mockPaymentRepo.findOne.mockResolvedValue(pendingPayment);
-      const applySpy = jest.spyOn(service, 'applyRetryOutcome').mockResolvedValue({
+      const applySpy = jest.spyOn(service, 'applyGatewayOutcome').mockResolvedValue({
         status: PAYMENT_STATUS.SUCCEEDED, retryCount: 1, exhausted: false,
       });
       const now = new Date('2026-09-24T00:00:00.000Z');
@@ -180,14 +199,59 @@ describe('PaymentsService', () => {
         where: { id: pendingPayment.id, organization_id: orgId },
       });
       expect(mockPaymentMethodsService.getDefaultPaymentMethodForOrganization).toHaveBeenCalledWith(memberId, orgId);
-      expect(mockPaymentGateway.charge).toHaveBeenCalledWith(pendingPayment, expect.objectContaining({
-        stripe_customer_id: 'cus-1', stripe_payment_method_id: 'pm-1',
-      }));
+      // WP-04C2-P4: the provider request carries the authoritative currency the
+      // service resolved from the invoice, explicitly — not a literal and not an
+      // implicit second argument.
+      expect(mockPaymentGateway.charge).toHaveBeenCalledWith({
+        payment: pendingPayment,
+        currency: 'USD',
+        paymentMethod: expect.objectContaining({
+          stripe_customer_id: 'cus-1', stripe_payment_method_id: 'pm-1',
+        }),
+      });
+      // The currency lookup is tenant-scoped by the payment's own organization
+      // and reads the INVOICE, never the organization setting (CUR-04).
+      const builder = (mockDataSource.createQueryBuilder as jest.Mock).mock.results[0].value;
+      expect(builder.from).toHaveBeenCalledWith('FINANCE_INVOICES', 'invoice');
+      expect(builder.select).toHaveBeenCalledWith('invoice.currency', 'currency');
+      expect(builder.where).toHaveBeenCalledWith(
+        'invoice.id = :invoiceId AND invoice.organization_id = :organizationId',
+        { invoiceId, organizationId: orgId },
+      );
       expect(applySpy).toHaveBeenCalledWith(
+        mockDataSource.manager,
         pendingPayment.id,
         expect.objectContaining({ succeeded: true, transactionId: 'renewal-txn' }),
-        { maxAttempts: 1, now },
+        { generation: 1, now, dispatched: true, locked: pendingPayment },
       );
+    });
+
+    it('passes an unknown historical currency through as null instead of substituting a setting', async () => {
+      const pendingPayment = {
+        id: 'legacy-payment', organization_id: orgId, member_id: memberId,
+        invoice_id: invoiceId, amount: '65.00', status: PAYMENT_STATUS.PENDING,
+        retry_count: 0, next_retry_at: null,
+      } as Payment;
+      mockPaymentRepo.findOne.mockResolvedValue(pendingPayment);
+      mockDataSource.createQueryBuilder.mockImplementationOnce(() => ({
+        select: jest.fn().mockReturnThis(),
+        from: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        getRawOne: jest.fn().mockResolvedValue({ currency: null }),
+      }));
+      jest.spyOn(service, 'applyGatewayOutcome').mockResolvedValue({
+        status: PAYMENT_STATUS.FAILED, retryCount: 1, exhausted: true,
+      });
+
+      await service.attemptWithSavedMethod(pendingPayment, new Date(), 1);
+
+      // CUR-10: an unestablished historical denomination is reported as unknown
+      // and refused by the adapter. `TENANCY_ORGANIZATIONS.currency` (mocked as
+      // USD on the tenant context) is never used as a fallback.
+      expect(mockDispatcher.dispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: null }), expect.any(Function),
+      );
+      expect(mockPaymentGateway.charge).not.toHaveBeenCalled();
     });
   });
 
@@ -241,7 +305,23 @@ describe('PaymentsService', () => {
     });
 
     it('returns the first payment when the same idempotency key is replayed', async () => {
-      const existing = { id: 'payment-existing', idempotency_key: 'desk-key-1' } as Payment;
+      // WP-04C1A: a replay is only equivalent if the stored operation records the SAME
+      // request. Before C1A any row carrying the key was returned, whatever it was for.
+      const existing = {
+        id: 'payment-existing',
+        idempotency_key: 'desk-key-1',
+        operation_kind: PAYMENT_OPERATION_KIND.MANUAL,
+        request_binding_version: REQUEST_BINDING_VERSION,
+        request_binding: buildRequestBinding({
+          organizationId: orgId,
+          kind: PAYMENT_OPERATION_KIND.MANUAL,
+          invoiceId,
+          memberId,
+          amountCanonical: '65.00',
+          paymentMethod: 'cash',
+          paymentDate: new Date(),
+        }),
+      } as unknown as Payment;
       mockPaymentRepo.findOne.mockResolvedValue(existing);
 
       const payment = await service.recordForInvoice(invoiceId, {
@@ -253,6 +333,57 @@ describe('PaymentsService', () => {
       expect(payment).toBe(existing);
       expect(mockPaymentRepo.save).not.toHaveBeenCalled();
       expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
+    });
+
+    it('refuses a historical row with no recorded request meaning instead of returning it (PI-13)', async () => {
+      // Every pre-C1A row looks like this: the key exists, but nothing records what it
+      // was created for, so the request cannot be proven equivalent.
+      const historical = {
+        id: 'payment-historical',
+        idempotency_key: 'desk-key-legacy',
+        operation_kind: PAYMENT_OPERATION_KIND.UNKNOWN,
+        request_binding: null,
+        request_binding_version: null,
+      } as unknown as Payment;
+      mockPaymentRepo.findOne.mockResolvedValue(historical);
+
+      await expect(
+        service.recordForInvoice(invoiceId, {
+          amount: 65,
+          payment_method: 'cash',
+          idempotency_key: 'desk-key-legacy',
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(mockPaymentRepo.save).not.toHaveBeenCalled();
+      expect(mockOutboxService.saveEventEnvelope).not.toHaveBeenCalled();
+    });
+
+    it('refuses a changed amount under an existing key (PI-04)', async () => {
+      const existing = {
+        id: 'payment-existing',
+        idempotency_key: 'desk-key-2',
+        operation_kind: PAYMENT_OPERATION_KIND.MANUAL,
+        request_binding_version: REQUEST_BINDING_VERSION,
+        request_binding: buildRequestBinding({
+          organizationId: orgId,
+          kind: PAYMENT_OPERATION_KIND.MANUAL,
+          invoiceId,
+          memberId,
+          amountCanonical: '65.00',
+          paymentMethod: 'cash',
+          paymentDate: new Date(),
+        }),
+      } as unknown as Payment;
+      mockPaymentRepo.findOne.mockResolvedValue(existing);
+
+      await expect(
+        service.recordForInvoice(invoiceId, {
+          amount: 60,
+          payment_method: 'cash',
+          idempotency_key: 'desk-key-2',
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(mockPaymentRepo.save).not.toHaveBeenCalled();
     });
 
     it('generates an idempotency key when the client supplies none', async () => {
@@ -294,7 +425,23 @@ describe('PaymentsService', () => {
     });
 
     it('returns the winner of a concurrent duplicate instead of failing on the unique index', async () => {
-      const winner = { id: 'payment-winner', idempotency_key: 'race-key' } as Payment;
+      // WP-04C1A: the post-conflict lookup no longer returns whatever owns the key — it
+      // decides whether the winner IS this request. Here it is, so the loser replays it.
+      const winner = {
+        id: 'payment-winner',
+        idempotency_key: 'race-key',
+        operation_kind: PAYMENT_OPERATION_KIND.MANUAL,
+        request_binding_version: REQUEST_BINDING_VERSION,
+        request_binding: buildRequestBinding({
+          organizationId: orgId,
+          kind: PAYMENT_OPERATION_KIND.MANUAL,
+          invoiceId,
+          memberId,
+          amountCanonical: '65.00',
+          paymentMethod: 'cash',
+          paymentDate: new Date(),
+        }),
+      } as unknown as Payment;
       mockPaymentRepo.save.mockRejectedValue({ driverError: { code: '23505' } });
       mockPaymentRepo.findOne
         .mockResolvedValueOnce(null) // in-transaction replay check
@@ -307,6 +454,21 @@ describe('PaymentsService', () => {
       });
 
       expect(payment).toBe(winner);
+    });
+
+    it('answers a global collision won by another tenant with a generic 409, never a 500 (PI-08)', async () => {
+      // The winner owns the key but not in THIS organization: the scoped lookup finds
+      // nothing, so the conflict must be reported without reaching for the other tenant.
+      mockPaymentRepo.save.mockRejectedValue({ driverError: { code: '23505' } });
+      mockPaymentRepo.findOne.mockResolvedValue(null);
+
+      await expect(
+        service.recordForInvoice(invoiceId, {
+          amount: 65,
+          payment_method: 'cash',
+          idempotency_key: 'foreign-key',
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
     });
   });
 

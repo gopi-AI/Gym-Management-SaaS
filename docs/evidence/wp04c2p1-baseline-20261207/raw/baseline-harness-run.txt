@@ -1,0 +1,24 @@
+PASS src/finance/__p1_baseline.spec.ts (14.54 s)
+  WP-04C2-P1 baseline characterization (accepted source)
+    ✓ records source identity (2 ms)
+    ✓ C1: 1.15 x 3.50 line total path
+    ✓ C2: 2.50 x 1.61 line total path (2 ms)
+    ✓ C3: cross-case determinism of the two identical exact values
+    ✓ C4: 0.03 at 50% discount (createForMembershipSale arithmetic) (1 ms)
+    ✓ C5: three 0.05 lines at 10% exclusive tax (1 ms)
+    ✓ C6: inclusive 0.05 at 18% (1 ms)
+    ✓ C7: positive and negative half-cent ties (numeric symmetry, canonical zero) (1 ms)
+    ✓ C8: ten maximum numeric(15,2) amounts
+    ✓ C9: non-finite and malformed monetary input handling
+    ✓ C10: individual amount overflow beyond numeric(15,2)
+    ✓ C11: existing numeric input canonicalization
+    ✓ C12: Model A derived balance arithmetic (InvoicesService.outstanding) (1 ms)
+    ✓ C13: existing credit-note allocation behaviour (splitCredit) (1 ms)
+    ✓ C14: design characterization of the historical-credit counterexample (not runtime) (1 ms)
+    ✓ writes the observation artifact (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        15.496 s, estimated 30 s
+Ran all test suites within paths "src/finance/__p1_baseline.spec.ts".

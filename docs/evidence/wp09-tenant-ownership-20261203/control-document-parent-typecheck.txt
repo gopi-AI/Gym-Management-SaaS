@@ -1,0 +1,7 @@
+COMMAND= npm run typecheck -- --incremental --tsBuildInfoFile ../control.tsbuildinfo
+
+> typecheck
+> tsc --noEmit -p tsconfig.spec.json --incremental --tsBuildInfoFile ../control.tsbuildinfo
+
+
+EXIT=0 ELAPSED_SECONDS=19

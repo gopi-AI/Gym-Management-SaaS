@@ -1,0 +1,16 @@
+[31m[Nest] 335522  - [39m12/16/2026, 8:30:44 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 335522  - [39m12/16/2026, 8:30:44 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 335522  - [39m12/16/2026, 8:30:44 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 335522  - [39m12/16/2026, 8:30:45 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+[31m[Nest] 335522  - [39m12/16/2026, 8:30:45 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist write failed (failing closed)[39m
+[31m[Nest] 335522  - [39m12/16/2026, 8:30:46 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mMFA challenge claim failed (failing closed)[39m
+[31m[Nest] 335522  - [39m12/16/2026, 8:30:46 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+PASS src/identity/services/auth.service.spec.ts (11.671 s)
+PASS src/migrations/__specs__/migration-loader.contract.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       29 passed, 29 total
+Snapshots:   0 total
+Time:        12.576 s, estimated 118 s
+Ran all test suites matching /src\/identity\/services\/auth.service.spec.ts|src\/migrations\/__specs__\/migration-loader.contract.spec.ts/i.
+EXIT=0

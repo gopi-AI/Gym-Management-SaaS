@@ -1,0 +1,6 @@
+--- candidate/src/members/services/consents.service.ts
++++ control/src/members/services/consents.service.ts
+@@ -60 +59,0 @@
+-        if (!owned) throw new NotFoundException('Document not found');
+@@ -241 +239,0 @@
+-      if (row.document_id && !ownedIds.has(row.document_id)) row.document_id = null;

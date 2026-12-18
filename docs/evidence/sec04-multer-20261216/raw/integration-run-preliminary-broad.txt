@@ -1,0 +1,58 @@
+integration_pg_port=32794 redis_port=32795
+redis_db15_dbsize_before=0
+member_resource_ownership migrations_count=68
+member_resource_ownership exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        10.581 s
+members_service migrations_count=68
+members_service exit=0
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        11.111 s
+measurement_logs migrations_count=68
+measurement_logs exit=0
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        9.943 s
+membership_discount_ambiguity migrations_count=68
+membership_discount_ambiguity exit=0
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        10.603 s
+memberships_active_slot migrations_count=68
+memberships_active_slot exit=0
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       44 skipped, 44 total
+Snapshots:   0 total
+Time:        9.59 s
+memberships_discount_renewal migrations_count=68
+memberships_discount_renewal exit=1
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        10.953 s
+memberships_extend_transfer migrations_count=68
+memberships_extend_transfer exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        10.478 s
+memberships_lifecycle migrations_count=68
+memberships_lifecycle exit=0
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       38 skipped, 38 total
+Snapshots:   0 total
+Time:        9.698 s
+renewal_cancellation migrations_count=68
+renewal_cancellation exit=0
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       17 skipped, 17 total
+Snapshots:   0 total
+Time:        9.656 s
+exits=0,0,0,0,0,1,0,0,0
+redis_db15_dbsize_after=0

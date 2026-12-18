@@ -1,0 +1,1 @@
+IDX_branch_settings_branch_org	f	t	CREATE INDEX "IDX_branch_settings_branch_org" ON public."TENANCY_BRANCH_SETTINGS" USING btree (branch_id, organization_id)

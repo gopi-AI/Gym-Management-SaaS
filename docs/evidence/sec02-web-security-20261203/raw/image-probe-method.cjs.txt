@@ -1,0 +1,52 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {createRequire} = require('node:module');
+const web = 'http://127.0.0.1:3001';
+const root = process.argv[2];
+const requireFromEntry=createRequire(path.join(root,'apps/web/server.js'));
+const sharp=requireFromEntry('sharp');
+const publicDir=path.join(root,'apps/web/public');
+const fixtures = [
+  ['sec02-qa.png','png'],
+  ['sec02-qa.jpg','jpeg'],
+];
+async function prepare() {
+  await fs.mkdir(publicDir,{recursive:true});
+  for (const [name,format] of fixtures) {
+    const image=sharp({create:{width:128,height:64,channels:3,background:{r:39,g:74,b:116}}});
+    await image.toFormat(format).toFile(path.join(publicDir,name));
+  }
+  await fs.writeFile(path.join(publicDir,'sec02-qa.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="16"><rect width="32" height="16" fill="#275274"/></svg>');
+  await fs.writeFile(path.join(publicDir,'sec02-qa.txt'),'ordinary non-image fixture');
+}
+async function run() {
+  const opts={headers:{Accept:'image/webp'},signal:AbortSignal.timeout(10000)};
+  const optimize = (source) => fetch(web+'/_next/image?'+new URLSearchParams({url:source,w:'64',q:'75'}),opts);
+  for (const [name] of fixtures) {
+    const direct=await fetch(web+'/'+name,opts);
+    assert.equal(direct.status,200);
+    const original=await sharp(Buffer.from(await direct.arrayBuffer())).metadata();
+    assert.equal(original.width,128);
+    const response=await optimize('/'+name);
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('content-type'),/^image\/webp/);
+    const info=await sharp(Buffer.from(await response.arrayBuffer())).metadata();
+    assert.equal(info.width,64);
+    assert.equal(info.height,32);
+    assert.equal(info.format,'webp');
+    console.log(name,'direct',direct.status, 'optimizer',response.status,JSON.stringify({width:info.width,height:info.height,format:info.format}));
+  }
+  for (const source of ['/sec02-qa.svg','/sec02-qa.txt','https://sec02-image.invalid/fixture.png']) {
+    const response=await optimize(source);
+    assert.equal(response.status,400,source);
+    console.log(source,'optimizer',response.status);
+  }
+  const protectedRoute=await fetch(web+'/members',{signal:AbortSignal.timeout(10000)});
+  assert.equal(protectedRoute.status,200);
+  const html=await protectedRoute.text();
+  assert(!html.includes('SEC02-QA-Tenant-Member') && !html.includes(process.env.E2E_TEST_EMAIL));
+  console.log('SSR shell contains neither the synthetic tenant member nor the session login.',protectedRoute.headers.get('cache-control'));
+  console.log('Standalone login status', (await fetch(web+'/login',{signal:AbortSignal.timeout(10000)})).status);
+}
+(process.argv.includes('--fixtures-only') ? prepare() : run()).catch(e=>{console.error(e);process.exitCode=1});

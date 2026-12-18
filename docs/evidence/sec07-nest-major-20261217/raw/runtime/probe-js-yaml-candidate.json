@@ -1,0 +1,4179 @@
+{
+  "node_version": "v24.20.0",
+  "js_yaml_version": "5.5.0",
+  "js_yaml_path": "<APP_ROOT>/node_modules/@nestjs/swagger/node_modules/js-yaml/dist",
+  "top_level_js_yaml_version": "4.3.2",
+  "exports": [
+    "CHOMPING_CLIP",
+    "CHOMPING_KEEP",
+    "CHOMPING_MODE",
+    "CHOMPING_STRIP",
+    "COLLECTION_STYLE",
+    "COLLECTION_STYLE_BLOCK",
+    "COLLECTION_STYLE_FLOW",
+    "CORE_SCHEMA",
+    "DEFAULT_SCALAR_STYLE_RULES",
+    "DUMP_SCHEMA",
+    "EVENT_ALIAS",
+    "EVENT_DOCUMENT",
+    "EVENT_ID",
+    "EVENT_MAPPING",
+    "EVENT_POP",
+    "EVENT_SCALAR",
+    "EVENT_SEQUENCE",
+    "FAILSAFE_SCHEMA",
+    "JSON_SCHEMA",
+    "NOT_RESOLVED",
+    "SCALAR_STYLE",
+    "SCALAR_STYLE_DOUBLE_QUOTED",
+    "SCALAR_STYLE_FOLDED_BLOCK",
+    "SCALAR_STYLE_LITERAL_BLOCK",
+    "SCALAR_STYLE_PLAIN",
+    "SCALAR_STYLE_SINGLE_QUOTED",
+    "Schema",
+    "VISIT_BREAK",
+    "VISIT_SKIP",
+    "YAML11_SCHEMA",
+    "YAMLException",
+    "binaryTag",
+    "boolCoreTag",
+    "boolJsonTag",
+    "boolYaml11Tag",
+    "constructFromEvents",
+    "defineMappingTag",
+    "defineScalarTag",
+    "defineSequenceTag",
+    "dump",
+    "eventsToAst",
+    "floatCoreTag",
+    "floatJsonTag",
+    "floatYaml11Tag",
+    "getScalarValue",
+    "intCoreTag",
+    "intJsonTag",
+    "intYaml11Tag",
+    "jsToAst",
+    "legacyMapTag",
+    "load",
+    "loadAll",
+    "mapTag",
+    "mergeTag",
+    "nullCoreTag",
+    "nullJsonTag",
+    "nullYaml11Tag",
+    "omapTag",
+    "pairsTag",
+    "parseEvents",
+    "present",
+    "realMapTag",
+    "seqTag",
+    "setTag",
+    "strTag",
+    "timestampTag",
+    "visit"
+  ],
+  "load": {
+    "plain": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "string",
+                  "v": "x"
+                },
+                {
+                  "t": "string",
+                  "v": "y"
+                },
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "z",
+                      {
+                        "t": "boolean",
+                        "v": true
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "scalars": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "bools",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "boolean",
+                  "v": true
+                },
+                {
+                  "t": "boolean",
+                  "v": false
+                },
+                {
+                  "t": "string",
+                  "v": "yes"
+                },
+                {
+                  "t": "string",
+                  "v": "no"
+                },
+                {
+                  "t": "string",
+                  "v": "on"
+                },
+                {
+                  "t": "string",
+                  "v": "off"
+                }
+              ]
+            }
+          ],
+          [
+            "floats",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "number",
+                  "v": "1.5"
+                },
+                {
+                  "t": "number",
+                  "v": "Infinity"
+                },
+                {
+                  "t": "number",
+                  "v": "-Infinity"
+                },
+                {
+                  "t": "number",
+                  "v": "NaN"
+                },
+                {
+                  "t": "number",
+                  "v": "1000"
+                }
+              ]
+            }
+          ],
+          [
+            "ints",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "number",
+                  "v": "0"
+                },
+                {
+                  "t": "number",
+                  "v": "42"
+                },
+                {
+                  "t": "number",
+                  "v": "-7"
+                },
+                {
+                  "t": "number",
+                  "v": "16"
+                },
+                {
+                  "t": "number",
+                  "v": "15"
+                }
+              ]
+            }
+          ],
+          [
+            "nulls",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "null"
+                },
+                {
+                  "t": "null"
+                },
+                {
+                  "t": "null"
+                },
+                {
+                  "t": "null"
+                }
+              ]
+            }
+          ],
+          [
+            "strings",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "string",
+                  "v": "hello"
+                },
+                {
+                  "t": "string",
+                  "v": "single"
+                },
+                {
+                  "t": "string",
+                  "v": "plain"
+                },
+                {
+                  "t": "string",
+                  "v": "line\nbreak"
+                },
+                {
+                  "t": "string",
+                  "v": "tab\there"
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "unicode": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "escaped",
+            {
+              "t": "string",
+              "v": "✓️"
+            }
+          ],
+          [
+            "u",
+            {
+              "t": "string",
+              "v": "üñîçødé 😀 ✓"
+            }
+          ]
+        ]
+      }
+    },
+    "anchors_aliases": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "base",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "a",
+                  {
+                    "t": "number",
+                    "v": "1"
+                  }
+                ],
+                [
+                  "b",
+                  {
+                    "t": "array",
+                    "v": [
+                      {
+                        "t": "number",
+                        "v": "2"
+                      },
+                      {
+                        "t": "number",
+                        "v": "3"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "left",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "a",
+                  {
+                    "t": "number",
+                    "v": "1"
+                  }
+                ],
+                [
+                  "b",
+                  {
+                    "t": "array",
+                    "v": [
+                      {
+                        "t": "number",
+                        "v": "2"
+                      },
+                      {
+                        "t": "number",
+                        "v": "3"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "right",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "a",
+                        {
+                          "t": "number",
+                          "v": "1"
+                        }
+                      ],
+                      [
+                        "b",
+                        {
+                          "t": "array",
+                          "v": [
+                            {
+                              "t": "number",
+                              "v": "2"
+                            },
+                            {
+                              "t": "number",
+                              "v": "3"
+                            }
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "c",
+                  {
+                    "t": "number",
+                    "v": "4"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "merge_sequence": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "x",
+                  {
+                    "t": "number",
+                    "v": "1"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "y",
+                  {
+                    "t": "number",
+                    "v": "2"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "c",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "array",
+                    "v": [
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "x",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "y",
+                            {
+                              "t": "number",
+                              "v": "2"
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "z",
+                  {
+                    "t": "number",
+                    "v": "3"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "tagged_types": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "unknown scalar tag !<tag:yaml.org,2002:binary>",
+      "line": 2,
+      "column": 5,
+      "message": "unknown scalar tag !<tag:yaml.org,2002:binary> (3:6)"
+    },
+    "json_schema": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "date",
+            {
+              "t": "string",
+              "v": "2020-01-02"
+            }
+          ],
+          [
+            "num",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ]
+        ]
+      }
+    },
+    "core_schema": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "date",
+            {
+              "t": "string",
+              "v": "2020-01-02"
+            }
+          ],
+          [
+            "num",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ]
+        ]
+      }
+    },
+    "failsafe_schema": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "string",
+              "v": "1"
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "string",
+              "v": "true"
+            }
+          ]
+        ]
+      }
+    },
+    "json_option": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "null"
+            }
+          ],
+          [
+            "c",
+            {
+              "t": "string",
+              "v": "x"
+            }
+          ]
+        ]
+      }
+    },
+    "circular_alias": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "self",
+                  {
+                    "t": "ref"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "unicode_surrogate": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "s",
+            {
+              "t": "string",
+              "v": "😀"
+            }
+          ]
+        ]
+      }
+    },
+    "empty_document": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "expected a document, but the input is empty",
+      "line": null,
+      "column": null,
+      "message": "expected a document, but the input is empty"
+    },
+    "comment_only": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "expected a document, but the input is empty",
+      "line": null,
+      "column": null,
+      "message": "expected a document, but the input is empty"
+    },
+    "omap_1000": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "unknown sequence tag !<tag:yaml.org,2002:omap>",
+      "line": 0,
+      "column": 0,
+      "message": "unknown sequence tag !<tag:yaml.org,2002:omap> (1:1)"
+    }
+  },
+  "load_all": {
+    "multi_doc": {
+      "threw": false,
+      "value": {
+        "t": "array",
+        "v": [
+          {
+            "t": "object",
+            "proto": "Object.prototype",
+            "keys": [
+              [
+                "a",
+                {
+                  "t": "number",
+                  "v": "1"
+                }
+              ]
+            ]
+          },
+          {
+            "t": "object",
+            "proto": "Object.prototype",
+            "keys": [
+              [
+                "b",
+                {
+                  "t": "number",
+                  "v": "2"
+                }
+              ]
+            ]
+          },
+          {
+            "t": "array",
+            "v": [
+              {
+                "t": "string",
+                "v": "x"
+              },
+              {
+                "t": "string",
+                "v": "y"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "multi_with_empty": {
+      "threw": false,
+      "value": {
+        "t": "array",
+        "v": [
+          {
+            "t": "object",
+            "proto": "Object.prototype",
+            "keys": [
+              [
+                "a",
+                {
+                  "t": "number",
+                  "v": "1"
+                }
+              ]
+            ]
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "object",
+            "proto": "Object.prototype",
+            "keys": [
+              [
+                "b",
+                {
+                  "t": "number",
+                  "v": "2"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "malformed": {
+    "unterminated_flow_seq": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "deficient indentation",
+      "line": 1,
+      "column": 0,
+      "message": "deficient indentation (2:1)"
+    },
+    "unterminated_flow_map": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "deficient indentation",
+      "line": 1,
+      "column": 0,
+      "message": "deficient indentation (2:1)"
+    },
+    "tab_indentation": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "end of the stream or a document separator is expected",
+      "line": 0,
+      "column": 2,
+      "message": "end of the stream or a document separator is expected (1:3)"
+    },
+    "unknown_alias": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "unidentified alias \"missing\"",
+      "line": 0,
+      "column": 4,
+      "message": "unidentified alias \"missing\" (1:5)"
+    },
+    "duplicate_key": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "duplicated mapping key",
+      "line": 1,
+      "column": 0,
+      "message": "duplicated mapping key (2:1)"
+    },
+    "unknown_tag": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "unknown scalar tag !<tag:yaml.org,2002:unknown>",
+      "line": 0,
+      "column": 3,
+      "message": "unknown scalar tag !<tag:yaml.org,2002:unknown> (1:4)"
+    },
+    "unterminated_quote": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "deficient indentation",
+      "line": 1,
+      "column": 0,
+      "message": "deficient indentation (2:1)"
+    },
+    "invalid_int_tag": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "cannot resolve a node with !<tag:yaml.org,2002:int> explicit tag",
+      "line": 0,
+      "column": 3,
+      "message": "cannot resolve a node with !<tag:yaml.org,2002:int> explicit tag (1:4)"
+    },
+    "extra_flow_bracket": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "bad indentation of a mapping entry",
+      "line": 0,
+      "column": 12,
+      "message": "bad indentation of a mapping entry (1:13)"
+    },
+    "omap_duplicate_key": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "unknown sequence tag !<tag:yaml.org,2002:omap>",
+      "line": 0,
+      "column": 0,
+      "message": "unknown sequence tag !<tag:yaml.org,2002:omap> (1:1)"
+    },
+    "nested_array_key": {
+      "threw": true,
+      "name": "YAMLException",
+      "reason": "object-based map does not support complex keys",
+      "line": 0,
+      "column": 0,
+      "message": "object-based map does not support complex keys (1:1)"
+    },
+    "merge_non_object": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "number",
+                    "v": "1"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "merge_seq_too_large": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "k",
+                  {
+                    "t": "number",
+                    "v": "1"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "array",
+                    "v": [
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k",
+                            {
+                              "t": "number",
+                              "v": "1"
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "hostile_merge": {
+    "empty_merge_sources_max3": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "arr",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": []
+                },
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": []
+                },
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": []
+                },
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": []
+                }
+              ]
+            }
+          ],
+          [
+            "targets",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "<<",
+                      {
+                        "t": "array",
+                        "v": [
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          },
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          },
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          },
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "<<",
+                      {
+                        "t": "array",
+                        "v": [
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          },
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          },
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          },
+                          {
+                            "t": "object",
+                            "proto": "Object.prototype",
+                            "keys": []
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "repeated_alias_merge_max4": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "k0",
+                  {
+                    "t": "number",
+                    "v": "0"
+                  }
+                ],
+                [
+                  "k1",
+                  {
+                    "t": "number",
+                    "v": "0"
+                  }
+                ],
+                [
+                  "k2",
+                  {
+                    "t": "number",
+                    "v": "0"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "<<",
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k0",
+                            {
+                              "t": "number",
+                              "v": "0"
+                            }
+                          ],
+                          [
+                            "k1",
+                            {
+                              "t": "number",
+                              "v": "0"
+                            }
+                          ],
+                          [
+                            "k2",
+                            {
+                              "t": "number",
+                              "v": "0"
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "<<",
+                      {
+                        "t": "object",
+                        "proto": "Object.prototype",
+                        "keys": [
+                          [
+                            "k0",
+                            {
+                              "t": "number",
+                              "v": "0"
+                            }
+                          ],
+                          [
+                            "k1",
+                            {
+                              "t": "number",
+                              "v": "0"
+                            }
+                          ],
+                          [
+                            "k2",
+                            {
+                              "t": "number",
+                              "v": "0"
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "merge_chain_max5": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a0",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "k0",
+                  {
+                    "t": "number",
+                    "v": "0"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "a1",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "k0",
+                        {
+                          "t": "number",
+                          "v": "0"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "k1",
+                  {
+                    "t": "number",
+                    "v": "1"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "a2",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "<<",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "k0",
+                              {
+                                "t": "number",
+                                "v": "0"
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "k1",
+                        {
+                          "t": "number",
+                          "v": "1"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "k2",
+                  {
+                    "t": "number",
+                    "v": "2"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "a3",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "<<",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "<<",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "k0",
+                                    {
+                                      "t": "number",
+                                      "v": "0"
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "k1",
+                              {
+                                "t": "number",
+                                "v": "1"
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "k2",
+                        {
+                          "t": "number",
+                          "v": "2"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "k3",
+                  {
+                    "t": "number",
+                    "v": "3"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "<<",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "<<",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "k0",
+                                    {
+                                      "t": "number",
+                                      "v": "0"
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "k1",
+                              {
+                                "t": "number",
+                                "v": "1"
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "k2",
+                        {
+                          "t": "number",
+                          "v": "2"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "k3",
+                  {
+                    "t": "number",
+                    "v": "3"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "merge_control_within_budget": {
+      "threw": false,
+      "value": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "k0",
+                  {
+                    "t": "number",
+                    "v": "0"
+                  }
+                ],
+                [
+                  "k1",
+                  {
+                    "t": "number",
+                    "v": "0"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "<<",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "k0",
+                        {
+                          "t": "number",
+                          "v": "0"
+                        }
+                      ],
+                      [
+                        "k1",
+                        {
+                          "t": "number",
+                          "v": "0"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "k2",
+                  {
+                    "t": "number",
+                    "v": "2"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "hostile_prototype": {
+    "merge_proto_key_into_b": {
+      "threw": false,
+      "object_prototype_polluted": false,
+      "result_proto": "Object.prototype",
+      "has_own_proto": false,
+      "inherits_polluted": false,
+      "own_keys": [
+        "<<"
+      ]
+    },
+    "merge_inline_proto_key_into_a": {
+      "threw": false,
+      "object_prototype_polluted": false,
+      "result_proto": "Object.prototype",
+      "has_own_proto": false,
+      "inherits_polluted": false,
+      "own_keys": [
+        "<<",
+        "k"
+      ]
+    },
+    "direct_proto_key_control": {
+      "threw": false,
+      "object_prototype_polluted": false,
+      "result_proto": "Object.prototype",
+      "has_own_proto": true,
+      "inherits_polluted": false,
+      "own_keys": [
+        "__proto__",
+        "b"
+      ]
+    }
+  },
+  "dump": {
+    "plain__default": {
+      "threw": false,
+      "length": 62,
+      "sha256": "809f149b265311e713c224f2d228c75d257103b0d3a04012c7b929a9164a9d24",
+      "output": "a: 1\nb: x\nc: true\nd: null\ne:\n  - 1\n  - 2\n  - 3\nnested:\n  k: v\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "string",
+              "v": "x"
+            }
+          ],
+          [
+            "c",
+            {
+              "t": "boolean",
+              "v": true
+            }
+          ],
+          [
+            "d",
+            {
+              "t": "null"
+            }
+          ],
+          [
+            "e",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "number",
+                  "v": "1"
+                },
+                {
+                  "t": "number",
+                  "v": "2"
+                },
+                {
+                  "t": "number",
+                  "v": "3"
+                }
+              ]
+            }
+          ],
+          [
+            "nested",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "k",
+                  {
+                    "t": "string",
+                    "v": "v"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "plain__swagger_yaml_route": {
+      "threw": false,
+      "length": 62,
+      "sha256": "809f149b265311e713c224f2d228c75d257103b0d3a04012c7b929a9164a9d24",
+      "output": "a: 1\nb: x\nc: true\nd: null\ne:\n  - 1\n  - 2\n  - 3\nnested:\n  k: v\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "string",
+              "v": "x"
+            }
+          ],
+          [
+            "c",
+            {
+              "t": "boolean",
+              "v": true
+            }
+          ],
+          [
+            "d",
+            {
+              "t": "null"
+            }
+          ],
+          [
+            "e",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "number",
+                  "v": "1"
+                },
+                {
+                  "t": "number",
+                  "v": "2"
+                },
+                {
+                  "t": "number",
+                  "v": "3"
+                }
+              ]
+            }
+          ],
+          [
+            "nested",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "k",
+                  {
+                    "t": "string",
+                    "v": "v"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "plain__sorted": {
+      "threw": false,
+      "length": 62,
+      "sha256": "809f149b265311e713c224f2d228c75d257103b0d3a04012c7b929a9164a9d24",
+      "output": "a: 1\nb: x\nc: true\nd: null\ne:\n  - 1\n  - 2\n  - 3\nnested:\n  k: v\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "a",
+            {
+              "t": "number",
+              "v": "1"
+            }
+          ],
+          [
+            "b",
+            {
+              "t": "string",
+              "v": "x"
+            }
+          ],
+          [
+            "c",
+            {
+              "t": "boolean",
+              "v": true
+            }
+          ],
+          [
+            "d",
+            {
+              "t": "null"
+            }
+          ],
+          [
+            "e",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "number",
+                  "v": "1"
+                },
+                {
+                  "t": "number",
+                  "v": "2"
+                },
+                {
+                  "t": "number",
+                  "v": "3"
+                }
+              ]
+            }
+          ],
+          [
+            "nested",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "k",
+                  {
+                    "t": "string",
+                    "v": "v"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "strings__default": {
+      "threw": false,
+      "length": 109,
+      "sha256": "1bcd37a9eefddf3dcbc4393431725f3fc8f93ef1d943fe91b5aa9f8d92e7f7d5",
+      "output": "s1: 'hello: world'\ns2: |-\n  line1\n  line2\ns3: üñîçødé 😀\ns4: '[bracket] {brace}'\ns5: 'yes'\ns6: quote ' and \"\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "s1",
+            {
+              "t": "string",
+              "v": "hello: world"
+            }
+          ],
+          [
+            "s2",
+            {
+              "t": "string",
+              "v": "line1\nline2"
+            }
+          ],
+          [
+            "s3",
+            {
+              "t": "string",
+              "v": "üñîçødé 😀"
+            }
+          ],
+          [
+            "s4",
+            {
+              "t": "string",
+              "v": "[bracket] {brace}"
+            }
+          ],
+          [
+            "s5",
+            {
+              "t": "string",
+              "v": "yes"
+            }
+          ],
+          [
+            "s6",
+            {
+              "t": "string",
+              "v": "quote ' and \""
+            }
+          ]
+        ]
+      }
+    },
+    "strings__swagger_yaml_route": {
+      "threw": false,
+      "length": 109,
+      "sha256": "1bcd37a9eefddf3dcbc4393431725f3fc8f93ef1d943fe91b5aa9f8d92e7f7d5",
+      "output": "s1: 'hello: world'\ns2: |-\n  line1\n  line2\ns3: üñîçødé 😀\ns4: '[bracket] {brace}'\ns5: 'yes'\ns6: quote ' and \"\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "s1",
+            {
+              "t": "string",
+              "v": "hello: world"
+            }
+          ],
+          [
+            "s2",
+            {
+              "t": "string",
+              "v": "line1\nline2"
+            }
+          ],
+          [
+            "s3",
+            {
+              "t": "string",
+              "v": "üñîçødé 😀"
+            }
+          ],
+          [
+            "s4",
+            {
+              "t": "string",
+              "v": "[bracket] {brace}"
+            }
+          ],
+          [
+            "s5",
+            {
+              "t": "string",
+              "v": "yes"
+            }
+          ],
+          [
+            "s6",
+            {
+              "t": "string",
+              "v": "quote ' and \""
+            }
+          ]
+        ]
+      }
+    },
+    "strings__sorted": {
+      "threw": false,
+      "length": 109,
+      "sha256": "1bcd37a9eefddf3dcbc4393431725f3fc8f93ef1d943fe91b5aa9f8d92e7f7d5",
+      "output": "s1: 'hello: world'\ns2: |-\n  line1\n  line2\ns3: üñîçødé 😀\ns4: '[bracket] {brace}'\ns5: 'yes'\ns6: quote ' and \"\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "s1",
+            {
+              "t": "string",
+              "v": "hello: world"
+            }
+          ],
+          [
+            "s2",
+            {
+              "t": "string",
+              "v": "line1\nline2"
+            }
+          ],
+          [
+            "s3",
+            {
+              "t": "string",
+              "v": "üñîçødé 😀"
+            }
+          ],
+          [
+            "s4",
+            {
+              "t": "string",
+              "v": "[bracket] {brace}"
+            }
+          ],
+          [
+            "s5",
+            {
+              "t": "string",
+              "v": "yes"
+            }
+          ],
+          [
+            "s6",
+            {
+              "t": "string",
+              "v": "quote ' and \""
+            }
+          ]
+        ]
+      }
+    },
+    "dates__default": {
+      "threw": false,
+      "length": 28,
+      "sha256": "efd065f70a77a85f84fe150f64729edfdd621b199edbd0f3446ff43fd00fd6d6",
+      "output": "d: 2020-01-02T03:04:05.000Z\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "d",
+            {
+              "t": "string",
+              "v": "2020-01-02T03:04:05.000Z"
+            }
+          ]
+        ]
+      }
+    },
+    "dates__swagger_yaml_route": {
+      "threw": false,
+      "length": 28,
+      "sha256": "efd065f70a77a85f84fe150f64729edfdd621b199edbd0f3446ff43fd00fd6d6",
+      "output": "d: 2020-01-02T03:04:05.000Z\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "d",
+            {
+              "t": "string",
+              "v": "2020-01-02T03:04:05.000Z"
+            }
+          ]
+        ]
+      }
+    },
+    "dates__sorted": {
+      "threw": false,
+      "length": 28,
+      "sha256": "efd065f70a77a85f84fe150f64729edfdd621b199edbd0f3446ff43fd00fd6d6",
+      "output": "d: 2020-01-02T03:04:05.000Z\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "d",
+            {
+              "t": "string",
+              "v": "2020-01-02T03:04:05.000Z"
+            }
+          ]
+        ]
+      }
+    },
+    "special__default": {
+      "threw": false,
+      "length": 57,
+      "sha256": "dbeb7548f89dfe779a2e74ef1ef9c3ebf3132204cdc190eacf4c7ace3f9bee6b",
+      "output": "empty: {}\narr: []\nnum: 1.5\nneg: -0.0\nnan: .nan\ninf: .inf\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "arr",
+            {
+              "t": "array",
+              "v": []
+            }
+          ],
+          [
+            "empty",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": []
+            }
+          ],
+          [
+            "inf",
+            {
+              "t": "number",
+              "v": "Infinity"
+            }
+          ],
+          [
+            "nan",
+            {
+              "t": "number",
+              "v": "NaN"
+            }
+          ],
+          [
+            "neg",
+            {
+              "t": "number",
+              "v": "-0"
+            }
+          ],
+          [
+            "num",
+            {
+              "t": "number",
+              "v": "1.5"
+            }
+          ]
+        ]
+      }
+    },
+    "special__swagger_yaml_route": {
+      "threw": false,
+      "length": 57,
+      "sha256": "dbeb7548f89dfe779a2e74ef1ef9c3ebf3132204cdc190eacf4c7ace3f9bee6b",
+      "output": "empty: {}\narr: []\nnum: 1.5\nneg: -0.0\nnan: .nan\ninf: .inf\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "arr",
+            {
+              "t": "array",
+              "v": []
+            }
+          ],
+          [
+            "empty",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": []
+            }
+          ],
+          [
+            "inf",
+            {
+              "t": "number",
+              "v": "Infinity"
+            }
+          ],
+          [
+            "nan",
+            {
+              "t": "number",
+              "v": "NaN"
+            }
+          ],
+          [
+            "neg",
+            {
+              "t": "number",
+              "v": "-0"
+            }
+          ],
+          [
+            "num",
+            {
+              "t": "number",
+              "v": "1.5"
+            }
+          ]
+        ]
+      }
+    },
+    "special__sorted": {
+      "threw": false,
+      "length": 57,
+      "sha256": "a9fef43b060a86970a5f7a77fdd9590fd0ab8ede397e505d8014be582b489905",
+      "output": "arr: []\nempty: {}\ninf: .inf\nnan: .nan\nneg: -0.0\nnum: 1.5\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "arr",
+            {
+              "t": "array",
+              "v": []
+            }
+          ],
+          [
+            "empty",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": []
+            }
+          ],
+          [
+            "inf",
+            {
+              "t": "number",
+              "v": "Infinity"
+            }
+          ],
+          [
+            "nan",
+            {
+              "t": "number",
+              "v": "NaN"
+            }
+          ],
+          [
+            "neg",
+            {
+              "t": "number",
+              "v": "-0"
+            }
+          ],
+          [
+            "num",
+            {
+              "t": "number",
+              "v": "1.5"
+            }
+          ]
+        ]
+      }
+    },
+    "openapi_like__default": {
+      "threw": false,
+      "length": 475,
+      "sha256": "e212cf04c8d64b05f717cfe899170a42f1d5eb9888af4dbd1e74fbb70e676463",
+      "output": "openapi: 3.0.0\ninfo:\n  title: Probe\n  version: 1.0.0\npaths:\n  /members/{memberId}/consents:\n    post:\n      summary: Grant consent\n      parameters:\n        - name: memberId\n          in: path\n          required: true\n          schema:\n            type: string\n      responses:\n        '201':\n          description: Created\ncomponents:\n  schemas:\n    GrantConsentDto:\n      type: object\n      properties:\n        consent_type:\n          type: string\nsecurity:\n  - bearer: []\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "components",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "schemas",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "GrantConsentDto",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "properties",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "consent_type",
+                                    {
+                                      "t": "object",
+                                      "proto": "Object.prototype",
+                                      "keys": [
+                                        [
+                                          "type",
+                                          {
+                                            "t": "string",
+                                            "v": "string"
+                                          }
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "type",
+                              {
+                                "t": "string",
+                                "v": "object"
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "info",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "title",
+                  {
+                    "t": "string",
+                    "v": "Probe"
+                  }
+                ],
+                [
+                  "version",
+                  {
+                    "t": "string",
+                    "v": "1.0.0"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "openapi",
+            {
+              "t": "string",
+              "v": "3.0.0"
+            }
+          ],
+          [
+            "paths",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "/members/{memberId}/consents",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "post",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "parameters",
+                              {
+                                "t": "array",
+                                "v": [
+                                  {
+                                    "t": "object",
+                                    "proto": "Object.prototype",
+                                    "keys": [
+                                      [
+                                        "in",
+                                        {
+                                          "t": "string",
+                                          "v": "path"
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "t": "string",
+                                          "v": "memberId"
+                                        }
+                                      ],
+                                      [
+                                        "required",
+                                        {
+                                          "t": "boolean",
+                                          "v": true
+                                        }
+                                      ],
+                                      [
+                                        "schema",
+                                        {
+                                          "t": "object",
+                                          "proto": "Object.prototype",
+                                          "keys": [
+                                            [
+                                              "type",
+                                              {
+                                                "t": "string",
+                                                "v": "string"
+                                              }
+                                            ]
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            [
+                              "responses",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "201",
+                                    {
+                                      "t": "object",
+                                      "proto": "Object.prototype",
+                                      "keys": [
+                                        [
+                                          "description",
+                                          {
+                                            "t": "string",
+                                            "v": "Created"
+                                          }
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "summary",
+                              {
+                                "t": "string",
+                                "v": "Grant consent"
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "security",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "bearer",
+                      {
+                        "t": "array",
+                        "v": []
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "openapi_like__swagger_yaml_route": {
+      "threw": false,
+      "length": 475,
+      "sha256": "e212cf04c8d64b05f717cfe899170a42f1d5eb9888af4dbd1e74fbb70e676463",
+      "output": "openapi: 3.0.0\ninfo:\n  title: Probe\n  version: 1.0.0\npaths:\n  /members/{memberId}/consents:\n    post:\n      summary: Grant consent\n      parameters:\n        - name: memberId\n          in: path\n          required: true\n          schema:\n            type: string\n      responses:\n        '201':\n          description: Created\ncomponents:\n  schemas:\n    GrantConsentDto:\n      type: object\n      properties:\n        consent_type:\n          type: string\nsecurity:\n  - bearer: []\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "components",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "schemas",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "GrantConsentDto",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "properties",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "consent_type",
+                                    {
+                                      "t": "object",
+                                      "proto": "Object.prototype",
+                                      "keys": [
+                                        [
+                                          "type",
+                                          {
+                                            "t": "string",
+                                            "v": "string"
+                                          }
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "type",
+                              {
+                                "t": "string",
+                                "v": "object"
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "info",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "title",
+                  {
+                    "t": "string",
+                    "v": "Probe"
+                  }
+                ],
+                [
+                  "version",
+                  {
+                    "t": "string",
+                    "v": "1.0.0"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "openapi",
+            {
+              "t": "string",
+              "v": "3.0.0"
+            }
+          ],
+          [
+            "paths",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "/members/{memberId}/consents",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "post",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "parameters",
+                              {
+                                "t": "array",
+                                "v": [
+                                  {
+                                    "t": "object",
+                                    "proto": "Object.prototype",
+                                    "keys": [
+                                      [
+                                        "in",
+                                        {
+                                          "t": "string",
+                                          "v": "path"
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "t": "string",
+                                          "v": "memberId"
+                                        }
+                                      ],
+                                      [
+                                        "required",
+                                        {
+                                          "t": "boolean",
+                                          "v": true
+                                        }
+                                      ],
+                                      [
+                                        "schema",
+                                        {
+                                          "t": "object",
+                                          "proto": "Object.prototype",
+                                          "keys": [
+                                            [
+                                              "type",
+                                              {
+                                                "t": "string",
+                                                "v": "string"
+                                              }
+                                            ]
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            [
+                              "responses",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "201",
+                                    {
+                                      "t": "object",
+                                      "proto": "Object.prototype",
+                                      "keys": [
+                                        [
+                                          "description",
+                                          {
+                                            "t": "string",
+                                            "v": "Created"
+                                          }
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "summary",
+                              {
+                                "t": "string",
+                                "v": "Grant consent"
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "security",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "bearer",
+                      {
+                        "t": "array",
+                        "v": []
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "openapi_like__sorted": {
+      "threw": false,
+      "length": 475,
+      "sha256": "1b0c4454392e5cd538e2aca8b79109626cd8782fe8a0ff9f921bc531d2bed960",
+      "output": "components:\n  schemas:\n    GrantConsentDto:\n      properties:\n        consent_type:\n          type: string\n      type: object\ninfo:\n  title: Probe\n  version: 1.0.0\nopenapi: 3.0.0\npaths:\n  /members/{memberId}/consents:\n    post:\n      parameters:\n        - in: path\n          name: memberId\n          required: true\n          schema:\n            type: string\n      responses:\n        '201':\n          description: Created\n      summary: Grant consent\nsecurity:\n  - bearer: []\n",
+      "roundtrip": {
+        "t": "object",
+        "proto": "Object.prototype",
+        "keys": [
+          [
+            "components",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "schemas",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "GrantConsentDto",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "properties",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "consent_type",
+                                    {
+                                      "t": "object",
+                                      "proto": "Object.prototype",
+                                      "keys": [
+                                        [
+                                          "type",
+                                          {
+                                            "t": "string",
+                                            "v": "string"
+                                          }
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "type",
+                              {
+                                "t": "string",
+                                "v": "object"
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "info",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "title",
+                  {
+                    "t": "string",
+                    "v": "Probe"
+                  }
+                ],
+                [
+                  "version",
+                  {
+                    "t": "string",
+                    "v": "1.0.0"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "openapi",
+            {
+              "t": "string",
+              "v": "3.0.0"
+            }
+          ],
+          [
+            "paths",
+            {
+              "t": "object",
+              "proto": "Object.prototype",
+              "keys": [
+                [
+                  "/members/{memberId}/consents",
+                  {
+                    "t": "object",
+                    "proto": "Object.prototype",
+                    "keys": [
+                      [
+                        "post",
+                        {
+                          "t": "object",
+                          "proto": "Object.prototype",
+                          "keys": [
+                            [
+                              "parameters",
+                              {
+                                "t": "array",
+                                "v": [
+                                  {
+                                    "t": "object",
+                                    "proto": "Object.prototype",
+                                    "keys": [
+                                      [
+                                        "in",
+                                        {
+                                          "t": "string",
+                                          "v": "path"
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "t": "string",
+                                          "v": "memberId"
+                                        }
+                                      ],
+                                      [
+                                        "required",
+                                        {
+                                          "t": "boolean",
+                                          "v": true
+                                        }
+                                      ],
+                                      [
+                                        "schema",
+                                        {
+                                          "t": "object",
+                                          "proto": "Object.prototype",
+                                          "keys": [
+                                            [
+                                              "type",
+                                              {
+                                                "t": "string",
+                                                "v": "string"
+                                              }
+                                            ]
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            [
+                              "responses",
+                              {
+                                "t": "object",
+                                "proto": "Object.prototype",
+                                "keys": [
+                                  [
+                                    "201",
+                                    {
+                                      "t": "object",
+                                      "proto": "Object.prototype",
+                                      "keys": [
+                                        [
+                                          "description",
+                                          {
+                                            "t": "string",
+                                            "v": "Created"
+                                          }
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "summary",
+                              {
+                                "t": "string",
+                                "v": "Grant consent"
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "security",
+            {
+              "t": "array",
+              "v": [
+                {
+                  "t": "object",
+                  "proto": "Object.prototype",
+                  "keys": [
+                    [
+                      "bearer",
+                      {
+                        "t": "array",
+                        "v": []
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "dump_invalid": {
+    "undefined_value_skipInvalid": {
+      "threw": false,
+      "value": {
+        "t": "string",
+        "v": "b: 1\n"
+      }
+    },
+    "function_value_skipInvalid": {
+      "threw": false,
+      "value": {
+        "t": "string",
+        "v": "b: 1\n"
+      }
+    },
+    "undefined_without_skipInvalid": {
+      "threw": false,
+      "value": {
+        "t": "string",
+        "v": "{}\n"
+      }
+    }
+  },
+  "dump_anchors": {
+    "output": "x: &ref_0\n  shared: true\n'y': *ref_0\n",
+    "sha256": "c9e862123597faabe5ce4fbd579af2a3ba36adc6e45904dbb133d43893e1de59",
+    "roundtrip": {
+      "t": "object",
+      "proto": "Object.prototype",
+      "keys": [
+        [
+          "x",
+          {
+            "t": "object",
+            "proto": "Object.prototype",
+            "keys": [
+              [
+                "shared",
+                {
+                  "t": "boolean",
+                  "v": true
+                }
+              ]
+            ]
+          }
+        ],
+        [
+          "y",
+          {
+            "t": "object",
+            "proto": "Object.prototype",
+            "keys": [
+              [
+                "shared",
+                {
+                  "t": "boolean",
+                  "v": true
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  }
+}

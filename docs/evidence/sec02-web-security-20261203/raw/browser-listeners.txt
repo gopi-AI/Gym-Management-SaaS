@@ -1,0 +1,6 @@
+LISTEN 0      511    127.0.0.1:3000 0.0.0.0:* users:(("MainThread",pid=100192,fd=23))
+LISTEN 0      511    127.0.0.1:3001 0.0.0.0:* users:(("next-server (v1",pid=101146,fd=21))
+LISTEN 0      511    127.0.0.1:3000 0.0.0.0:* users:(("MainThread",pid=102441,fd=23))
+LISTEN 0      511    127.0.0.1:3001 0.0.0.0:* users:(("next-server (v1",pid=102744,fd=21))
+LISTEN 0      511    127.0.0.1:3000 0.0.0.0:* users:(("MainThread",pid=104469,fd=23))
+LISTEN 0      511    127.0.0.1:3001 0.0.0.0:* users:(("next-server (v1",pid=104568,fd=21))

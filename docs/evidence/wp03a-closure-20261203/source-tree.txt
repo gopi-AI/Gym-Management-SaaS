@@ -1,0 +1,21 @@
+Candidate tree from git read-tree b0377d1a, explicit web path staging in a disposable index, and git write-tree.
+b78414351788835f24d7d2d320b23780c9478e91
+Candidate source/test SHA256 manifest (campaign and production build source copy).
+0efe0615a804a31da719ab2085a2116fb7617816ae573196c80a718f7b1eb5e1  apps/web/src/app/providers.tsx
+a8c59813d7ecf639a0a9f5245835dd77b3388dc4d283ea155d3c0d70cb795668  apps/web/src/components/auth/AuthGuard.tsx
+436231a726c75464273fe43d5bfa87080bb6b984050a908de4417de4ffd53bed  apps/web/src/components/auth/RegisterForm.tsx
+f0e155ba6648dea6cab4fb532ad8a626e30591a84a0588820f8d7441d781cb7b  apps/web/src/components/layout/Navbar.tsx
+e6fff4ae223dfd81c4a25400409013c25961192a3841b76adcda139af873614c  apps/web/src/components/layout/Sidebar.tsx
+634266ec18a75f2775eac27e57adb72440bec3831d2d71df8565660f5a0ff1ee  apps/web/src/lib/api.ts
+bbd81f0f0241cc414e3ec33592fc90c6880c2f7f78726019f6a92eb530197b98  apps/web/src/lib/auth-api.ts
+f00e7aeae6075abeee76558b54606fec603246ee5e11532ce0daa06d6efccfd0  apps/web/src/lib/hooks.ts
+b471d5b34078984e57c504a5c0a71a5b2ee38130beec02bb17494c721e580da7  apps/web/src/lib/request-lifecycle.test.ts
+8e7d95a643adf10d36c8775659a0d5efa3ec28ffc5cc57d8d21cc98f0a21f400  apps/web/src/lib/tenant-cache.test.tsx
+4f83c89f3b6f4f136ecdee2c6b18637e312d4fd8717ca2082c24d1a2c68ec8ad  apps/web/src/lib/token-store.ts
+77d569c2ed0e36cccb577ac8457e65855aaa56f6dee49531f0be8924e98d04f9  apps/web/tests/e2e/wp03a-context.e2e.ts
+Source copy comparison EXIT=0
+git diff --check EXIT=0
+v24.20.0
+11.19.0
+1.63.0
+Google Chrome for Testing 153.0.8010.12

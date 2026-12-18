@@ -1,0 +1,802 @@
+FAIL src/members/services/members.service.integration.spec.ts (17.638 s)
+  MembersService search/sort/indexes (real Postgres)
+    findAll search (ILike across first_name/last_name/email/phone)
+      ✕ matches case-insensitively across first_name (2 ms)
+      ✕ matches case-insensitively across last_name
+      ✕ matches case-insensitively across email
+      ✕ matches case-insensitively across phone
+      ✕ applies org scoping to every OR branch (excludes other tenants)
+      ✕ applies is_active scoping to every OR branch (excludes inactive)
+      ✕ applies branch scoping to every OR branch
+      ✕ returns zero rows when nothing matches (1 ms)
+    findAll org / active scoping (non-search branch)
+      ✕ lists only active members of the authorized organization
+    findAll sort_by / sort_dir
+      ✕ defaults to created_at DESC when neither sort param is given
+      ✕ sorts by first_name ASC
+      ✕ sorts by last_name DESC (Smiths first, Jones last)
+      ✕ sorts by local_id ASC
+      ✕ sorts by created_at ASC
+      ✕ sort_dir defaults to asc when sort_by is given alone
+    P1-07 indexes
+      ✕ the three btree indexes exist on MEMBERS_MEMBERS
+      ✕ EXPLAIN shows the org-scoped list query can use an index (seqscan disabled for eligibility)
+      ✕ EXPLAIN shows the email filter is served by the (organization_id, email) index
+      ✕ EXPLAIN shows the phone filter is served by the (organization_id, phone) index
+      ✕ EXPLAIN shows the duplicate-contact OR predicate is served by both new indexes
+      ✕ org-scoped list query returns correct rows under the default planner
+    P1-09: member deactivation and reactivation (update with is_active)
+      ✕ deactivates an active member (is_active: false) and returns the updated member (1 ms)
+      ✕ reactivates an inactive member (is_active: true) and returns the updated member
+      ✕ returns 404 when updating an inactive member with ordinary fields (no is_active change)
+      ✕ returns 404 when updating a nonexistent member
+      ✕ returns 404 for cross-organization deactivation attempt
+      ✕ returns 404 for cross-organization reactivation attempt
+      ✕ rolls back member update when outbox persistence fails
+    P1-09b: member deactivation rollback (softDelete with outbox failure)
+      ✕ rolls back member deactivation when outbox persistence fails at the database level
+      ✕ successfully deactivates a member and commits the outbox event
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › matches case-insensitively across first_name
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › matches case-insensitively across last_name
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › matches case-insensitively across email
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › matches case-insensitively across phone
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › applies org scoping to every OR branch (excludes other tenants)
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › applies is_active scoping to every OR branch (excludes inactive)
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › applies branch scoping to every OR branch
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll search (ILike across first_name/last_name/email/phone) › returns zero rows when nothing matches
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll org / active scoping (non-search branch) › lists only active members of the authorized organization
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll sort_by / sort_dir › defaults to created_at DESC when neither sort param is given
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll sort_by / sort_dir › sorts by first_name ASC
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll sort_by / sort_dir › sorts by last_name DESC (Smiths first, Jones last)
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll sort_by / sort_dir › sorts by local_id ASC
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll sort_by / sort_dir › sorts by created_at ASC
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › findAll sort_by / sort_dir › sort_dir defaults to asc when sort_by is given alone
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-07 indexes › the three btree indexes exist on MEMBERS_MEMBERS
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-07 indexes › EXPLAIN shows the org-scoped list query can use an index (seqscan disabled for eligibility)
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-07 indexes › EXPLAIN shows the email filter is served by the (organization_id, email) index
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-07 indexes › EXPLAIN shows the phone filter is served by the (organization_id, phone) index
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-07 indexes › EXPLAIN shows the duplicate-contact OR predicate is served by both new indexes
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-07 indexes › org-scoped list query returns correct rows under the default planner
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › deactivates an active member (is_active: false) and returns the updated member
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › deactivates an active member (is_active: false) and returns the updated member
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      552 |
+      553 |     beforeAll(() => {
+    > 554 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      555 |     });
+      556 |
+      557 |     beforeEach(async () => {
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:554:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › reactivates an inactive member (is_active: true) and returns the updated member
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › reactivates an inactive member (is_active: true) and returns the updated member
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      552 |
+      553 |     beforeAll(() => {
+    > 554 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      555 |     });
+      556 |
+      557 |     beforeEach(async () => {
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:554:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 when updating an inactive member with ordinary fields (no is_active change)
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 when updating an inactive member with ordinary fields (no is_active change)
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      552 |
+      553 |     beforeAll(() => {
+    > 554 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      555 |     });
+      556 |
+      557 |     beforeEach(async () => {
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:554:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 when updating a nonexistent member
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 when updating a nonexistent member
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      552 |
+      553 |     beforeAll(() => {
+    > 554 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      555 |     });
+      556 |
+      557 |     beforeEach(async () => {
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:554:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 for cross-organization deactivation attempt
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 for cross-organization deactivation attempt
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      552 |
+      553 |     beforeAll(() => {
+    > 554 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      555 |     });
+      556 |
+      557 |     beforeEach(async () => {
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:554:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 for cross-organization reactivation attempt
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › returns 404 for cross-organization reactivation attempt
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      552 |
+      553 |     beforeAll(() => {
+    > 554 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      555 |     });
+      556 |
+      557 |     beforeEach(async () => {
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:554:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › rolls back member update when outbox persistence fails
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09: member deactivation and reactivation (update with is_active) › rolls back member update when outbox persistence fails
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      552 |
+      553 |     beforeAll(() => {
+    > 554 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      555 |     });
+      556 |
+      557 |     beforeEach(async () => {
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:554:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09b: member deactivation rollback (softDelete with outbox failure) › rolls back member deactivation when outbox persistence fails at the database level
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09b: member deactivation rollback (softDelete with outbox failure) › rolls back member deactivation when outbox persistence fails at the database level
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      676 |
+      677 |     beforeAll(async () => {
+    > 678 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      679 |       const memberRepo = dataSource.getRepository(Member);
+      680 |
+      681 |       // Member for rollback test — stays active because transaction rolls back
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:678:31)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09b: member deactivation rollback (softDelete with outbox failure) › successfully deactivates a member and commits the outbox event
+
+    [members.service.integration.spec] Refusing to run integration tests against database 'c2p1_membership': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.
+
+      87 |     }
+      88 |     if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |       throw new Error(
+         |             ^
+      90 |         `[members.service.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |           `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. ` +
+      92 |           'Create a dedicated scratch database (e.g. gym_scratch_p107_tier2, gym_gate_<runid> or gym_ci_<run>_<attempt>) and point DB_DATABASE at it.',
+
+      at assertTestDatabase (src/members/services/members.service.integration.spec.ts:89:13)
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:102:5)
+
+  ● MembersService search/sort/indexes (real Postgres) › P1-09b: member deactivation rollback (softDelete with outbox failure) › successfully deactivates a member and commits the outbox event
+
+    TypeError: Cannot read properties of undefined (reading 'getRepository')
+
+      676 |
+      677 |     beforeAll(async () => {
+    > 678 |       outboxRepo = dataSource.getRepository(OutboxEntity);
+          |                               ^
+      679 |       const memberRepo = dataSource.getRepository(Member);
+      680 |
+      681 |       // Member for rollback test — stays active because transaction rolls back
+
+      at Object.<anonymous> (src/members/services/members.service.integration.spec.ts:678:31)
+
+PASS src/inventory/services/inventory-tenancy.integration.spec.ts (11.394 s)
+  InventoryService tenant isolation (real Postgres)
+    ✓ returns org A's own item and hides org B's (120 ms)
+    ✓ lists only the requested branch's lots — never another branch's or another org's (93 ms)
+    ✓ returns org A's purchase order with its lines and hides org B's (9 ms)
+    ✓ refuses to update another org's item and leaves that row untouched (8 ms)
+    ✓ updates only the whitelisted fields of the caller's own item (204 ms)
+    ✓ a PATCH body carrying organization_id / quantity / an unknown key cannot move or restock the row (112 ms)
+    ✓ maps a duplicate SKU on PATCH to a 409 and leaves the row's sku unchanged (18 ms)
+    ✓ maps a duplicate SKU on CREATE to a 409 and writes no row (31 ms)
+    ✓ allows the SAME sku in a different org and in a different branch of the same org (406 ms)
+    ✓ rejects duplicate inventory_item_id lines with a 400 and creates no purchase order (11 ms)
+    ✓ creates a purchase order when the lines reference distinct items (276 ms)
+    ✓ allows a by-id item read in another branch of the SAME org (requireBranchAccess admits any active org branch) (12 ms)
+    ✓ returns a purchase order in another branch of the same org (18 ms)
+    ✓ lists only the requested branch of items, and 403s a branch from another org (39 ms)
+    ✓ returns only the requested branch of stock, and 403s a branch from another org (61 ms)
+    ✓ lists only the requested branch of purchase orders, and 403s a branch from another org (42 ms)
+
+FAIL src/members/services/measurement-logs.integration.spec.ts
+  MeasurementLogsService (real Postgres, tenant-scoped writes)
+    ✕ returns the same refusal for foreign and missing measurement reads (1 ms)
+    ✕ refuses forged attribution without writing a log or updating the profile (1 ms)
+    ✕ refuses new measurements for an inactive member and retains readable history
+    ✕ persists a same-organization measurement and updates that member profile
+    ✕ ignores a conflicting body member_id and writes only to the URL member
+    ✕ rejects an Org-A caller targeting an Org-B member and performs no write
+    ✕ rejects a missing member and performs no write
+    ✕ rejects an Org-B caller targeting an Org-A member and performs no write
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › returns the same refusal for foreign and missing measurement reads
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › refuses forged attribution without writing a log or updating the profile
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › refuses new measurements for an inactive member and retains readable history
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › persists a same-organization measurement and updates that member profile
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › ignores a conflicting body member_id and writes only to the URL member
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › rejects an Org-A caller targeting an Org-B member and performs no write
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › rejects a missing member and performs no write
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+  ● MeasurementLogsService (real Postgres, tenant-scoped writes) › rejects an Org-B caller targeting an Org-A member and performs no write
+
+    [measurement-logs.integration.spec] Refusing to run against database "c2p1_membership". DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).
+
+      83 | function assertTestDatabase(database: string): void {
+      84 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 85 |     throw new Error(
+         |           ^
+      86 |       `[measurement-logs.integration.spec] Refusing to run against database "${database}". ` +
+      87 |         'DB_DATABASE must be a scratch/test database (e.g. gym_p2_07_measurement_scratch_*).',
+      88 |     );
+
+      at assertTestDatabase (src/members/services/measurement-logs.integration.spec.ts:85:11)
+      at Object.<anonymous> (src/members/services/measurement-logs.integration.spec.ts:114:7)
+
+PASS src/tenancy/services/branch-settings.service.integration.spec.ts (8.393 s)
+  BranchSettingsService upsert semantics (real DB)
+    ✓ two sequential PATCH calls to the same branch produce exactly one row (update, not insert) (558 ms)
+    ✓ PATCH to different branches in same org produce separate rows (763 ms)
+    ✓ PATCH to branch in different org produces separate row (569 ms)
+    ✓ explicit null clears override back to inherited value (1132 ms)
+    ✓ refuses a branch owned by another organization in both directions (754 ms)
+    ✓ refuses an inactive or unknown branch instead of answering from the org defaults (460 ms)
+  ValidationPipe integration for UpdateBranchSettingsDto (Fix 1)
+    ✓ preserves decorated DTO properties through ValidationPipe with whitelist: true (16 ms)
+    ✓ allows explicit null to clear an override (2 ms)
+    ✓ strips unknown properties (1 ms)
+
+PASS src/identity/services/mfa-enable-reauth.integration.spec.ts (5.001 s)
+  MfaService.startEnrollment re-authentication (real Postgres)
+    MFA already enabled
+      ✓ refuses with no code and leaves the stored secret unchanged (651 ms)
+      ✓ refuses a wrong code and leaves the stored secret unchanged (333 ms)
+      ✓ replaces the secret when the current code verifies (314 ms)
+      ✓ accepts a code from inside the ±1 step window (existing verifyTotp semantics) (276 ms)
+      ✓ accepts the SAME code twice from verifyTotp (characterization, not a guarantee) (448 ms)
+    MFA not enabled (the ruled, accepted gap)
+      ✓ enrolls with no code and stores a new secret without enabling MFA (425 ms)
+      ✓ replaces a stored-but-unverified secret with no code (reachable state: enrollment that never verified) (391 ms)
+
+PASS src/tenancy/services/branches.service.integration.spec.ts
+  BranchesService.create — organization authorization (real DB)
+    ✓ A. rejects a header/body organization mismatch and writes nothing (the P0-05 defect) (17 ms)
+    ✓ B. creates the branch in the authorized organization when header and body match (123 ms)
+    ✓ E. rejects creation when the user has no active membership in the selected organization (10 ms)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       38 failed, 35 passed, 73 total
+Snapshots:   0 total
+Time:        47.774 s
+Ran all test suites within paths "src/inventory/services/inventory-tenancy.integration.spec.ts", "src/tenancy/services/branches.service.integration.spec.ts", "src/tenancy/services/branch-settings.service.integration.spec.ts", "src/members/services/members.service.integration.spec.ts", "src/members/services/measurement-logs.integration.spec.ts", "src/identity/services/mfa-enable-reauth.integration.spec.ts".
+EXIT=1

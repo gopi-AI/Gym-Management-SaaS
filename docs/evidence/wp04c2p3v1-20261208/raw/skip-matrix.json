@@ -1,0 +1,152 @@
+{
+  "total_pending": 481,
+  "total_passed": 1797,
+  "non_gated_pending": 0,
+  "suites": [
+    {
+      "suite": "src/memberships/services/memberships-active-slot.integration.spec.ts",
+      "skipped": 44,
+      "gated": true
+    },
+    {
+      "suite": "src/loyalty/services/loyalty-accrual.integration.spec.ts",
+      "skipped": 37,
+      "gated": true
+    },
+    {
+      "suite": "src/memberships/services/memberships-lifecycle.integration.spec.ts",
+      "skipped": 37,
+      "gated": true
+    },
+    {
+      "suite": "src/finance/services/invoice-numbering.integration.spec.ts",
+      "skipped": 36,
+      "gated": true
+    },
+    {
+      "suite": "src/crm/services/transactional-publication.integration.spec.ts",
+      "skipped": 36,
+      "gated": true
+    },
+    {
+      "suite": "src/finance/services/manual-settlement.integration.spec.ts",
+      "skipped": 30,
+      "gated": true
+    },
+    {
+      "suite": "src/members/services/members.service.integration.spec.ts",
+      "skipped": 30,
+      "gated": true
+    },
+    {
+      "suite": "src/crm/services/conversion-integrity.integration.spec.ts",
+      "skipped": 29,
+      "gated": true
+    },
+    {
+      "suite": "src/identity/services/identity-authorization.integration.spec.ts",
+      "skipped": 22,
+      "gated": true
+    },
+    {
+      "suite": "src/diet/services/diet-meal-templates.integration.spec.ts",
+      "skipped": 22,
+      "gated": true
+    },
+    {
+      "suite": "src/finance/services/webhook-event-lease.integration.spec.ts",
+      "skipped": 21,
+      "gated": true
+    },
+    {
+      "suite": "src/inventory/services/inventory-tenancy.integration.spec.ts",
+      "skipped": 16,
+      "gated": true
+    },
+    {
+      "suite": "src/shared/auth/permissions.guard.integration.spec.ts",
+      "skipped": 13,
+      "gated": true
+    },
+    {
+      "suite": "src/finance/services/currency-representation.integration.spec.ts",
+      "skipped": 11,
+      "gated": true
+    },
+    {
+      "suite": "src/finance/services/monetary-precision.integration.spec.ts",
+      "skipped": 9,
+      "gated": true
+    },
+    {
+      "suite": "src/finance/services/currency-freeze.integration.spec.ts",
+      "skipped": 9,
+      "gated": true
+    },
+    {
+      "suite": "src/shared/auth/def-15-cache-hang.integration.spec.ts",
+      "skipped": 9,
+      "gated": true
+    },
+    {
+      "suite": "src/tenancy/services/branch-settings.service.integration.spec.ts",
+      "skipped": 9,
+      "gated": true
+    },
+    {
+      "suite": "src/members/services/measurement-logs.integration.spec.ts",
+      "skipped": 8,
+      "gated": true
+    },
+    {
+      "suite": "src/memberships/services/memberships-extend-transfer.integration.spec.ts",
+      "skipped": 7,
+      "gated": true
+    },
+    {
+      "suite": "src/shared/throttling/redis-throttler-storage.integration.spec.ts",
+      "skipped": 7,
+      "gated": true
+    },
+    {
+      "suite": "src/members/services/member-resource-ownership.integration.spec.ts",
+      "skipped": 7,
+      "gated": true
+    },
+    {
+      "suite": "src/identity/services/mfa-enable-reauth.integration.spec.ts",
+      "skipped": 7,
+      "gated": true
+    },
+    {
+      "suite": "src/memberships/services/membership-discount-ambiguity.integration.spec.ts",
+      "skipped": 5,
+      "gated": true
+    },
+    {
+      "suite": "src/loyalty/services/loyalty-adjust.integration.spec.ts",
+      "skipped": 5,
+      "gated": true
+    },
+    {
+      "suite": "src/diet/services/diet-tab.integration.spec.ts",
+      "skipped": 5,
+      "gated": true
+    },
+    {
+      "suite": "src/shared/outbox/outbox-lease.integration.spec.ts",
+      "skipped": 4,
+      "gated": true
+    },
+    {
+      "suite": "src/memberships/services/memberships-discount-renewal.integration.spec.ts",
+      "skipped": 3,
+      "gated": true
+    },
+    {
+      "suite": "src/tenancy/services/branches.service.integration.spec.ts",
+      "skipped": 3,
+      "gated": true
+    }
+  ]
+}

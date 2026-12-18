@@ -1,0 +1,1 @@
+src/loyalty/services/loyalty-accrual.integration.spec.ts

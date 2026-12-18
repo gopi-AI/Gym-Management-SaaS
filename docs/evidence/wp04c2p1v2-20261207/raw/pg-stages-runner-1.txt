@@ -1,0 +1,24 @@
+### START pg-webhook 2026-12-07T18:03:54+05:30
+### END pg-webhook Tests:       21 passed, 21 total EXIT=0
+### START pg-renewal 2026-12-07T18:04:38+05:30
+### END pg-renewal Tests:       13 passed, 13 total EXIT=0
+### START pg-active-slot 2026-12-07T18:05:26+05:30
+### END pg-active-slot Tests:       44 passed, 44 total EXIT=0
+### START pg-lifecycle 2026-12-07T18:06:06+05:30
+### END pg-lifecycle Tests:       37 passed, 37 total EXIT=0
+### START pg-extend 2026-12-07T18:06:53+05:30
+### END pg-extend Tests:       7 passed, 7 total EXIT=0
+### START pg-crm 2026-12-07T18:07:30+05:30
+### END pg-crm Tests:       60 passed, 60 total EXIT=0
+### START pg-transactional 2026-12-07T18:08:10+05:30
+### END pg-transactional Tests:       36 failed, 36 total EXIT=1
+### START pg-loyalty 2026-12-07T18:08:27+05:30
+### END pg-loyalty Tests:       37 failed, 53 passed, 90 total EXIT=1
+### START pg-authz 2026-12-07T18:09:13+05:30
+### END pg-authz Tests:       42 failed, 22 passed, 64 total EXIT=1
+### START pg-outbox 2026-12-07T18:09:41+05:30
+### END pg-outbox Tests:       4 failed, 28 passed, 32 total EXIT=1
+### START pg-tenancy 2026-12-07T18:10:05+05:30
+### END pg-tenancy Tests:       38 failed, 35 passed, 73 total EXIT=1
+### ALL PG STAGES FINISHED
+EXIT=0

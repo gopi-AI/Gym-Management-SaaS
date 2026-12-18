@@ -1,0 +1,8 @@
+PASS src/diet/services/diet-meal-templates.integration.spec.ts (11.249 s)
+PASS src/diet/services/diet-tab.integration.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       27 passed, 27 total
+Snapshots:   0 total
+Time:        12.323 s
+Ran all test suites matching /(diet-meal-templates|diet-tab)\.integration\.spec\.ts$/i.

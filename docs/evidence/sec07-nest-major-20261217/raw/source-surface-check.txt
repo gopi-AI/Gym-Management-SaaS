@@ -1,0 +1,197 @@
+SEC-07 source surface checks (2026-12-17)
+controller_decorators=41
+route_decorators=131
+wildcard_route_decorators=0
+regex_or_optional_route_decorators=0
+all_decorator_route_paths:
+src/ai/controllers/ai-usage.controller.ts:@Controller('v1/organizations')
+src/ai/controllers/ai-usage.controller.ts:  @Get(':orgId/ai/usage')
+src/ai/controllers/plan-performance.controller.ts:@Controller('v1/organizations')
+src/ai/controllers/plan-performance.controller.ts:  @Post(':orgId/ai/plan-performance')
+src/ai/controllers/retention.controller.ts:@Controller('v1/organizations')
+src/ai/controllers/retention.controller.ts:  @Post(':orgId/ai/retention-analysis')
+src/attendance/controllers/attendance.controller.ts:@Controller('v1/attendance')
+src/attendance/controllers/attendance.controller.ts:  @Get('access-decisions')
+src/attendance/controllers/attendance.controller.ts:  @Get('members/:memberId/history')
+src/attendance/controllers/attendance.controller.ts:  @Get('members/:memberId/streak')
+src/attendance/controllers/attendance.controller.ts:  @Get('members/:memberId/summary')
+src/attendance/controllers/attendance.controller.ts:  @Get('members/:memberId/trends')
+src/attendance/controllers/attendance.controller.ts:  @Get('records')
+src/attendance/controllers/attendance.controller.ts:  @Get('records/:id')
+src/attendance/controllers/attendance.controller.ts:  @Post('check-out')
+src/attendance/controllers/attendance.controller.ts:  @Post('events')
+src/crm/controllers/crm.controller.ts:@Controller('v1/leads') export class CrmController { constructor(private readonly service: CrmService, private readonly followUps: FollowUpsService) {} @Get() @RequirePermissions({ resource:'crm', action:'read' }) list(@Query() dto: ListLeadsDto) { return this.service.list(dto); } @Get('pipeline') @RequirePermissions({ resource:'crm', action:'read' }) pipeline() { return this.service.pipeline(); } @Get(':id') @RequirePermissions({ resource:'crm', action:'read' }) find(@Param('id', new ParseUUIDPipe({version:'4'})) id:string) { return this.service.findOne(id); } @Post() @RequirePermissions({ resource:'crm', action:'create' }) create(@Body() dto:CreateLeadDto) { return this.service.create(dto); } @Patch(':id') @RequirePermissions({ resource:'crm', action:'update' }) update(@Param('id', new ParseUUIDPipe({version:'4'})) id:string,@Body() dto:UpdateLeadDto) { return this.service.update(id,dto); } @Post(':id/activities') @RequirePermissions({ resource:'crm', action:'update' }) activity(@Param('id', new ParseUUIDPipe({version:'4'})) id:string,@Body() dto:CreateActivityDto) { return this.service.addActivity(id,dto); } @Post(':id/convert') @RequirePermissions({ resource:'crm', action:'convert' }) convert(@Param('id', new ParseUUIDPipe({version:'4'})) id:string) { return this.service.convert(id); } @Post(':id/follow-ups') @RequirePermissions({ resource:'crm', action:'update' }) scheduleFollowUp(@Param('id', new ParseUUIDPipe({version:'4'})) id:string,@Body() dto:CreateFollowUpDto) { return this.followUps.schedule(id,dto); } }
+src/crm/controllers/follow-ups.controller.ts:@Controller('v1/follow-ups')
+src/crm/controllers/follow-ups.controller.ts:  @Get('due')
+src/crm/controllers/follow-ups.controller.ts:  @Post(':id/complete')
+src/crm/controllers/sla.controller.ts:@Controller("v1/sla")
+src/crm/controllers/sla.controller.ts:  @Get("policies")
+src/crm/controllers/sla.controller.ts:  @Get("reports")
+src/crm/controllers/sla.controller.ts:  @Patch("policies/:id")
+src/crm/controllers/sla.controller.ts:  @Post("policies")
+src/diet/controllers/diet-tab.controller.ts:@Controller('v1/members/:memberId/diet')
+src/diet/controllers/diet-tab.controller.ts:  @Get()
+src/diet/controllers/meal-templates.controller.ts:@Controller('v1/meal-templates')
+src/diet/controllers/meal-templates.controller.ts:  @Delete(':id')
+src/diet/controllers/meal-templates.controller.ts:  @Get()
+src/diet/controllers/meal-templates.controller.ts:  @Get(':id')
+src/diet/controllers/meal-templates.controller.ts:  @Patch(':id')
+src/diet/controllers/meal-templates.controller.ts:  @Post()
+src/finance/controllers/credit-notes.controller.ts:@Controller('v1')
+src/finance/controllers/credit-notes.controller.ts:  @Get('credit-notes')
+src/finance/controllers/credit-notes.controller.ts:  @Get('credit-notes/:id')
+src/finance/controllers/credit-notes.controller.ts:  @Post('invoices/:id/credit-notes')
+src/finance/controllers/financial-reports.controller.ts:@Controller('v1/financial-reports')
+src/finance/controllers/financial-reports.controller.ts:  @Get('outstanding-by-status')
+src/finance/controllers/financial-reports.controller.ts:  @Get('revenue-summary')
+src/finance/controllers/gateway-webhook.controller.ts:@Controller('v1/webhooks')
+src/finance/controllers/gateway-webhook.controller.ts:  @Post('payment-gateway')
+src/finance/controllers/invoices.controller.ts:@Controller('v1/invoices')
+src/finance/controllers/invoices.controller.ts:  @Get()
+src/finance/controllers/invoices.controller.ts:  @Get(':id')
+src/finance/controllers/invoices.controller.ts:  @Post()
+src/finance/controllers/invoices.controller.ts:  @Post(':id/void')
+src/finance/controllers/member-outstanding-balance.controller.ts:@Controller('v1/members')
+src/finance/controllers/member-outstanding-balance.controller.ts:  @Get(':id/outstanding-balance')
+src/finance/controllers/payment-methods.controller.ts:@Controller('v1/members')
+src/finance/controllers/payment-methods.controller.ts:  @Post(':id/payment-methods')
+src/finance/controllers/payments.controller.ts:@Controller('v1')
+src/finance/controllers/payments.controller.ts:  @Get('payments')
+src/finance/controllers/payments.controller.ts:  @Get('payments/:id')
+src/finance/controllers/payments.controller.ts:  @Post('invoices/:id/payments')
+src/finance/controllers/payments.controller.ts:  @Post('payments/:id/process')
+src/finance/controllers/refunds.controller.ts:@Controller('v1')
+src/finance/controllers/refunds.controller.ts:  @Get('refunds')
+src/finance/controllers/refunds.controller.ts:  @Get('refunds/:id')
+src/finance/controllers/refunds.controller.ts:  @Post('payments/:id/refunds')
+src/finance/controllers/settlement-discrepancies.controller.ts:@Controller('v1/finance/settlement-discrepancies')
+src/finance/controllers/settlement-discrepancies.controller.ts:  @Get()
+src/finance/controllers/settlement-discrepancies.controller.ts:  @Get(':id')
+src/finance/controllers/settlement-discrepancies.controller.ts:  @Post(':id/resolution')
+src/finance/controllers/tax-rates.controller.ts:@Controller('v1/tax-rates')
+src/finance/controllers/tax-rates.controller.ts:  @Get()
+src/finance/controllers/tax-rates.controller.ts:  @Get(':id')
+src/finance/controllers/tax-rates.controller.ts:  @Post()
+src/identity/controllers/auth.controller.ts:@Controller('v1/auth')
+src/identity/controllers/auth.controller.ts:  @Post('login')
+src/identity/controllers/auth.controller.ts:  @Post('logout')
+src/identity/controllers/auth.controller.ts:  @Post('mfa-check')
+src/identity/controllers/auth.controller.ts:  @Post('mfa-disable')
+src/identity/controllers/auth.controller.ts:  @Post('mfa-enable')
+src/identity/controllers/auth.controller.ts:  @Post('mfa-verify')
+src/identity/controllers/auth.controller.ts:  @Post('refresh')
+src/identity/controllers/auth.controller.ts:  @Post('register')
+src/identity/controllers/auth.controller.ts:  @Post('verify-mfa')
+src/inventory/controllers/inventory.controller.ts:@Controller('v1/inventory')
+src/inventory/controllers/inventory.controller.ts:  @Get('items/:id') @RequirePermissions({ resource: 'inventory', action: 'read' }) getItem(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) { return this.service.getItem(id); }
+src/inventory/controllers/inventory.controller.ts:  @Get('items') @RequirePermissions({ resource: 'inventory', action: 'read' }) listItems(@Query() query: QueryInventoryItemDto) { return this.service.listItems(query.branch_id); }
+src/inventory/controllers/inventory.controller.ts:  @Get('lots') @RequirePermissions({ resource: 'inventory', action: 'read' }) listLots(@Query() query: QueryInventoryLotDto) { return this.service.listLots(query); }
+src/inventory/controllers/inventory.controller.ts:  @Get('purchase-orders/:id') @RequirePermissions({ resource: 'inventory', action: 'read' }) getPurchaseOrder(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) { return this.service.getPurchaseOrder(id); }
+src/inventory/controllers/inventory.controller.ts:  @Get('purchase-orders') @RequirePermissions({ resource: 'inventory', action: 'read' }) listPurchaseOrders(@Query() query: QueryPurchaseOrderDto) { return this.service.listPurchaseOrders(query.branch_id); }
+src/inventory/controllers/inventory.controller.ts:  @Get('stock') @RequirePermissions({ resource: 'inventory', action: 'read' }) stock(@Query() query: QueryInventoryStockDto) { return this.service.stock(query.branch_id); }
+src/inventory/controllers/inventory.controller.ts:  @Get('suppliers') @RequirePermissions({ resource: 'inventory', action: 'read' }) listSuppliers() { return this.service.listSuppliers(); }
+src/inventory/controllers/inventory.controller.ts:  @Patch('items/:id') @RequirePermissions({ resource: 'inventory', action: 'update' }) updateItem(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @Body() dto: UpdateInventoryItemDto) { return this.service.updateItem(id, dto); }
+src/inventory/controllers/inventory.controller.ts:  @Post('items') @RequirePermissions({ resource: 'inventory', action: 'create' }) createItem(@Body() dto: CreateInventoryItemDto) { return this.service.createItem(dto); }
+src/inventory/controllers/inventory.controller.ts:  @Post('purchase-orders/:id/receive') @RequirePermissions({ resource: 'inventory', action: 'receive' }) receive(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @Body() dto: ReceivePurchaseOrderDto) { return this.service.receivePurchaseOrder(id, dto); }
+src/inventory/controllers/inventory.controller.ts:  @Post('purchase-orders') @RequirePermissions({ resource: 'inventory', action: 'create' }) createPurchaseOrder(@Body() dto: CreatePurchaseOrderDto) { return this.service.createPurchaseOrder(dto); }
+src/inventory/controllers/inventory.controller.ts:  @Post('suppliers') @RequirePermissions({ resource: 'inventory', action: 'create' }) createSupplier(@Body() dto: CreateSupplierDto) { return this.service.createSupplier(dto); }
+src/inventory/controllers/inventory.controller.ts:  @Post('transactions/consume') @RequirePermissions({ resource: 'inventory', action: 'update' }) consume(@Body() dto: ConsumeStockDto) { return this.service.consumeStock(dto); }
+src/loyalty/controllers/loyalty-tab.controller.ts:@Controller('v1/members/:memberId/loyalty')
+src/loyalty/controllers/loyalty-tab.controller.ts:  @Get()
+src/loyalty/controllers/points.controller.ts:@Controller('v1/members/:memberId/points')
+src/loyalty/controllers/points.controller.ts:  @Post('adjust')
+src/members/controllers/consents.controller.ts:@Controller('v1/members')
+src/members/controllers/consents.controller.ts:  @Get(':memberId/consents')
+src/members/controllers/consents.controller.ts:  @Get(':memberId/consents/current')
+src/members/controllers/consents.controller.ts:  @Post(':memberId/consents')
+src/members/controllers/consents.controller.ts:  @Post(':memberId/consents/revoke')
+src/members/controllers/documents.controller.ts:@Controller('v1/members')
+src/members/controllers/documents.controller.ts:  @Delete(':memberId/documents/:documentId')
+src/members/controllers/documents.controller.ts:  @Get(':memberId/documents')
+src/members/controllers/documents.controller.ts:  @Get(':memberId/documents/:documentId')
+src/members/controllers/documents.controller.ts:  @Post(':memberId/documents')
+src/members/controllers/measurements.controller.ts:@Controller('v1/members')
+src/members/controllers/measurements.controller.ts:  @Get(':memberId/measurements')
+src/members/controllers/measurements.controller.ts:  @Post(':memberId/measurements')
+src/members/controllers/member-360.controller.ts:@Controller('v1/members/:memberId/360')
+src/members/controllers/member-360.controller.ts:  @Get('header')
+src/members/controllers/member-identifiers.controller.ts:@Controller('v1/members/:memberId/identifiers')
+src/members/controllers/member-identifiers.controller.ts:  @Delete(':identifierId')
+src/members/controllers/member-identifiers.controller.ts:  @Get()
+src/members/controllers/member-identifiers.controller.ts:  @Post()
+src/members/controllers/members.controller.ts:@Controller('v1/members')
+src/members/controllers/members.controller.ts:  @Get()
+src/members/controllers/members.controller.ts:  @Get(':id')
+src/members/controllers/members.controller.ts:  @Patch(':id')
+src/members/controllers/members.controller.ts:  @Post()
+src/memberships/controllers/membership-plans.controller.ts:@Controller('v1/membership-plans')
+src/memberships/controllers/membership-plans.controller.ts:  @Get()
+src/memberships/controllers/membership-plans.controller.ts:  @Get(':id')
+src/memberships/controllers/membership-plans.controller.ts:  @Patch(':id')
+src/memberships/controllers/membership-plans.controller.ts:  @Post()
+src/memberships/controllers/memberships.controller.ts:@Controller('v1/memberships')
+src/memberships/controllers/memberships.controller.ts:  @Get()
+src/memberships/controllers/memberships.controller.ts:  @Get(':id')
+src/memberships/controllers/memberships.controller.ts:@Get('/member/:memberId')
+src/memberships/controllers/memberships.controller.ts:  @Patch(':id')
+src/memberships/controllers/memberships.controller.ts:  @Post()
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/cancel')
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/discount')
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/extend')
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/freeze')
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/pause')
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/resume')
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/transfer')
+src/memberships/controllers/memberships.controller.ts:  @Post(':id/unfreeze')
+src/pt/controllers/commission-payouts.controller.ts:@Controller('v1/pt/commission-payouts')
+src/pt/controllers/commission-payouts.controller.ts:  @Get(':id')
+src/pt/controllers/commission-payouts.controller.ts:  @Post()
+src/pt/controllers/commission-payouts.controller.ts:  @Post(':id/process')
+src/pt/controllers/pt-enrollments.controller.ts:@Controller('v1/pt/enrollments')
+src/pt/controllers/pt-enrollments.controller.ts:  @Post(':id/cancel')
+src/pt/controllers/pt-tab.controller.ts:@Controller('v1/members/:memberId/pt')
+src/pt/controllers/pt-tab.controller.ts:  @Get()
+src/shared/health/health.controller.ts:@Controller('v1/health')
+src/shared/health/health.controller.ts:  @Get()
+src/tenancy/controllers/branches.controller.ts:@Controller('v1/branches')
+src/tenancy/controllers/branches.controller.ts:  @Get()
+src/tenancy/controllers/branches.controller.ts:  @Get(':id')
+src/tenancy/controllers/branches.controller.ts:  @Patch(':id')
+src/tenancy/controllers/branches.controller.ts:  @Post()
+src/tenancy/controllers/branch-settings.controller.ts:@Controller('v1/branches')
+src/tenancy/controllers/branch-settings.controller.ts:  @Get(':id/settings')
+src/tenancy/controllers/branch-settings.controller.ts:  @Patch(':id/settings')
+src/tenancy/controllers/organizations-branch.controller.ts:@Controller('v1/organizations')
+src/tenancy/controllers/organizations-branch.controller.ts:  @Get(':orgId/branches')
+src/tenancy/controllers/organizations-branch.controller.ts:  @Post(':orgId/branches')
+src/tenancy/controllers/organizations.controller.ts:@Controller('v1/organizations')
+src/tenancy/controllers/organizations.controller.ts:  @Get()
+src/tenancy/controllers/organizations.controller.ts:  @Get(':id')
+src/tenancy/controllers/organizations.controller.ts:  @Patch(':id')
+src/tenancy/controllers/organizations.controller.ts:  @Post()
+src/tenancy/controllers/tenant-settings.controller.ts:@Controller('v1/organizations')
+src/tenancy/controllers/tenant-settings.controller.ts:  @Get(':orgId/tenant-settings')
+src/tenancy/controllers/tenant-settings.controller.ts:  @Patch(':orgId/tenant-settings')
+src/tenancy/controllers/tenant-settings.controller.ts:  @Post(':orgId/tenant-settings')
+src/workouts/controllers/workouts-tab.controller.ts:@Controller('v1/members/:memberId/workouts')
+src/workouts/controllers/workouts-tab.controller.ts:  @Get()
+app_middleware_registrations:
+18:  app.useLogger(app.get(PinoLogger));
+19:  app.useGlobalPipes(new ValidationPipe({
+34:    app.set('trust proxy', trustProxy);
+50:  app.set('query parser', 'extended');
+56:  app.enableCors({
+64:  app.useBodyParser('json', { inflate: false });
+65:  app.useBodyParser('urlencoded', { extended: true, inflate: false });
+cookie_usage_lines=0
+rls_policy_or_enable_lines=0
+non_rls_set_local_lines=4 (test fixtures session_replication_role; migration lock_timeout)
+raw_body_lines:
+src/main.ts:16:    rawBody: true,
+src/main.ts:64:  app.useBodyParser('json', { inflate: false });
+src/main.ts:65:  app.useBodyParser('urlencoded', { extended: true, inflate: false });
+src/finance/controllers/gateway-webhook.controller.ts:7:type RawRequest = Request & { rawBody?: Buffer };
+src/finance/controllers/gateway-webhook.controller.ts:17:    return this.service.receive(request.rawBody ?? Buffer.alloc(0), signature);
+src/finance/services/gateway-webhook.service.ts:30:  async receive(rawBody: Buffer, signature: string | undefined): Promise<{ received: true }> {
+src/finance/services/gateway-webhook.service.ts:33:    try { event = this.stripe.webhooks.constructEvent(rawBody, signature, this.secret); }
+src/finance/services/gateway-webhook.service.ts:35:    const payload = JSON.parse(rawBody.toString('utf8')) as Record<string, unknown>;

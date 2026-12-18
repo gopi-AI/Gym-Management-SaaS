@@ -1,0 +1,33 @@
+const net = require('node:net');
+
+const allowed = new Set(['localhost', '127.0.0.1', '::1']);
+const connect = net.Socket.prototype.connect;
+net.Socket.prototype.connect = function (...args) {
+  const options = Array.isArray(args[0]) ? args[0][0] : args[0];
+  const host = options && typeof options === 'object'
+    ? options.host
+    : typeof options === 'number' && typeof args[1] === 'string' ? args[1] : undefined;
+  if (host && !allowed.has(host)) throw new Error('SEC-01 blocked an outbound connection outside loopback');
+  return connect.apply(this, args);
+};
+
+const listen = net.Server.prototype.listen;
+net.Server.prototype.listen = function (...args) {
+  const first = args[0];
+  if (typeof first === 'number' || (typeof first === 'string' && /^\d+$/.test(first))) {
+    args[0] = Number(first);
+    if (typeof args[1] !== 'string') args.splice(1, 0, '127.0.0.1');
+    if (!allowed.has(args[1])) throw new Error('SEC-01 refused non-loopback TCP listener');
+  } else if (first && typeof first === 'object' && first.port !== undefined) {
+    if (first.host && !allowed.has(first.host)) throw new Error('SEC-01 refused non-loopback TCP listener');
+    args[0] = { ...first, host: first.host || '127.0.0.1' };
+  }
+  this.once('listening', () => {
+    const endpoint = this.address();
+    if (endpoint && typeof endpoint !== 'string') {
+      if (!allowed.has(endpoint.address)) throw new Error('SEC-01 listener was bound outside loopback');
+      process.stderr.write('[SEC-01 local bind] ' + endpoint.address + ':' + endpoint.port + '\n');
+    }
+  });
+  return listen.apply(this, args);
+};

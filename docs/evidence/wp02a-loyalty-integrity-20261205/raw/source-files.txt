@@ -1,0 +1,13 @@
+M	scripts/api-gate.js
+M	src/loyalty/entities/loyalty-transaction.entity.ts
+M	src/loyalty/loyalty.module.ts
+M	src/loyalty/services/loyalty-accrual.integration.spec.ts
+M	src/loyalty/services/loyalty-accrual.service.spec.ts
+M	src/loyalty/services/loyalty-accrual.service.ts
+M	src/loyalty/services/loyalty-adjust.integration.spec.ts
+M	src/loyalty/services/loyalty-adjust.service.spec.ts
+M	src/loyalty/services/loyalty-adjust.service.ts
+M	src/loyalty/services/loyalty-expiry.service.ts
+A	src/loyalty/services/loyalty-ledger.ts
+A	src/migrations/1796428800001-AddLoyaltyIntegrity.ts
+M	src/migrations/__specs__/published-migrations.sha256

@@ -1,0 +1,18 @@
+{
+  "passed": 39,
+  "failed": [
+    "tests/e2e/members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member",
+    "tests/e2e/members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id",
+    "tests/e2e/membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan",
+    "tests/e2e/membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id",
+    "tests/e2e/memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership",
+    "tests/e2e/memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id"
+  ],
+  "skipped": [
+    "tests/e2e/members-detail.e2e.ts:87:7 › Member detail authenticated behavior › shows an error alert when the API returns a non-404 error",
+    "tests/e2e/membership-plans-detail.e2e.ts:86:7 › Membership plan detail authenticated behavior › shows an error alert when the API returns a non-404 error",
+    "tests/e2e/memberships-detail.e2e.ts:84:7 › Membership detail authenticated behavior › shows an error alert when the API returns a non-404 error"
+  ],
+  "status429": 0,
+  "outcomesMatchAcceptedControl": true
+}

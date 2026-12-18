@@ -1,0 +1,140 @@
+install
+COMMAND npm ci --offline --ignore-scripts --no-audit --no-fund
+EXIT=0 DURATION_SECONDS=72
+
+contracts
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0 DURATION_SECONDS=11
+
+migration-init
+COMMAND env DB_DATABASE=wp04b_template node -r ts-node/register/transpile-only node_modules/typeorm/cli.js -d src/data-source.ts migration:run
+EXIT=0 DURATION_SECONDS=29
+
+baseline-fixture-di
+COMMAND env DB_DATABASE=gym_test_wp04b_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Time:        27.557 s
+EXIT=1 DURATION_SECONDS=33
+
+baseline-reproduction
+COMMAND env DB_DATABASE=gym_test_wp04b_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Time:        15.619 s, estimated 27 s
+EXIT=0 DURATION_SECONDS=17
+
+manual
+COMMAND env DB_DATABASE=gym_test_wp04b_manual RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Time:        32.412 s
+EXIT=0 DURATION_SECONDS=37
+
+typecheck
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=18
+
+lint
+COMMAND npm run lint
+EXIT=0 DURATION_SECONDS=14
+
+build
+COMMAND npm run build
+[build-info] sha256:61134c76a16aff161e55aa7e670f8ec23ae901dc45d4691879db8e5797c6612d (413 source files, revision unknown)
+EXIT=0 DURATION_SECONDS=12
+
+gate-initial-missing-binding
+COMMAND npm run api:gate -- --env-path=../fixture.env --scratch-name=gym_gate_wp04b --redis-db=15 --built --boot-timeout-ms=120000 --log=../results/app.log --json
+EXIT=3 DURATION_SECONDS=8
+
+api-gate
+COMMAND npm run api:gate -- --env-path=../fixture.env --scratch-name=gym_gate_wp04b_retry --redis-db=15 --built --boot-timeout-ms=120000 --log=../results/app.log --json
+EXIT=0 DURATION_SECONDS=142
+
+finance
+COMMAND env DB_DATABASE=gym_test_wp04b_manual RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=18000 src/finance
+Test Suites: 23 passed, 23 total
+Tests:       290 passed, 290 total
+Time:        66.373 s
+EXIT=0 DURATION_SECONDS=67
+
+renewal
+COMMAND env DB_DATABASE=gym_test_wp02d_slots RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=18000 --runTestsByPath src/memberships/services/memberships-discount-renewal.integration.spec.ts src/memberships/services/membership-discount-ambiguity.integration.spec.ts src/shared/workers/membership-expiry.worker.spec.ts
+Test Suites: 3 passed, 3 total
+Tests:       13 passed, 13 total
+Time:        20.16 s
+EXIT=0 DURATION_SECONDS=21
+
+wp02d
+COMMAND env DB_DATABASE=gym_test_wp02d_slots RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       44 passed, 44 total
+Time:        27.765 s
+EXIT=0 DURATION_SECONDS=29
+
+wp02c
+COMMAND env DB_DATABASE=gym_test_wp02c_regress RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       37 passed, 37 total
+Time:        10319.783 s
+EXIT=0 DURATION_SECONDS=10321
+
+wp02e
+COMMAND env DB_DATABASE=gym_test_wp02e_convert RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts src/members/services/members.service.spec.ts
+Test Suites: 2 passed, 2 total
+Tests:       60 passed, 60 total
+Time:        51.303 s
+EXIT=0 DURATION_SECONDS=53
+
+wp02b-overlap-diagnostic
+COMMAND env DB_DATABASE=gym_test_wp02b_atomic RUN_DB_INTEGRATION=1 WP02B_ONE_CONNECTION=1 npm test -- --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Time:        46.236 s
+EXIT=0 DURATION_SECONDS=51
+
+wp02b
+COMMAND env DB_DATABASE=gym_test_wp02b_atomic RUN_DB_INTEGRATION=1 WP02B_ONE_CONNECTION=1 npm test -- --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Time:        20.752 s, estimated 46 s
+EXIT=0 DURATION_SECONDS=21
+
+wp02a
+COMMAND env DB_DATABASE=gym_test_wp02a_loyalty RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=20000 src/loyalty
+Test Suites: 9 passed, 9 total
+Tests:       90 passed, 90 total
+Time:        69.969 s
+EXIT=0 DURATION_SECONDS=71
+
+authorization
+COMMAND env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/identity/services/session-security.spec.ts src/shared/tenant/tenant-context.service.spec.ts
+Test Suites: 5 passed, 5 total
+Tests:       64 passed, 64 total
+Time:        39.673 s
+EXIT=0 DURATION_SECONDS=41
+
+outbox
+COMMAND env DB_DATABASE=gym_test_outbox_wp04b OUTBOX_TEST_DATABASE=gym_test_outbox_wp04b RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox.service.spec.ts src/shared/outbox/outbox.poller.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts src/shared/inbox/inbox.service.spec.ts
+Test Suites: 4 passed, 4 total
+Tests:       32 passed, 32 total
+Time:        19.627 s
+EXIT=0 DURATION_SECONDS=21
+
+migration-fitness
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Time:        14.02 s
+EXIT=0 DURATION_SECONDS=15
+
+catalog
+COMMAND env DB_DATABASE=p003b2_wp04b EXPECTED_PG_SYSTEM_IDENTIFIER=7716114922062614562 node scripts/catalog-wp04b-fixture.cjs verify ../catalog-reference.json --fresh
+EXIT=0 DURATION_SECONDS=0
+
+Fixture diagnostics
+Baseline fixture DI missed BranchRepository. Corrected the harness and ran the unchanged accepted service. The first compiled gate exited before health due to a missing bcrypt binary in the isolated install. Verified the copied existing binary and repeated on separate scratch. The WP-02C wall clock spans an observed session pause. Jest runtime is retained next to wall time.
+
+WP-02A prior timing concern
+Earlier evidence contains two harness timeouts using the original five-second case limit. This run uses the previously successful explicit 20-second limit. No performance cause or remediation was established.

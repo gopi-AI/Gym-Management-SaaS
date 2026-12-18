@@ -1,0 +1,27 @@
+Campaign branch integration/continuation-20261201
+Accepted WP-02D source 4949b74ed1aca20872819384fe59214fbfa91dcf tree 1eb35320616ccb8bab859ea00c1a1d55f7023939
+Accepted starting evidence 267e52f3aed6ed472d50cafdab84b50a2cd6b7bb tree e203bf262f7a0382a2b6b9efc39b30db1dc84b6d
+Policy checkpoint 26c02ad45f854a21c26201eeca2add49770c7ae1 tree a9c48220385b773b9c764d817fe55541ac50959f
+Preflight clean. Protected-worktree fingerprints compared successfully at preflight and source checkpoint.
+source commit afb1384f02a2f1a44d502729e02b5a4647b2fe1b
+source tree 9ea8fae055a53f53a17a0b0eb7b8c0882707e6f6
+1713 tracked files matched the scratch candidate by Git blob identity.
+Archive build had no .git and stamped the build input hash. Source-tree verification independently identifies its contents.
+Protected-worktree reference hash
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02b-transactional-publication-20261205/raw/preservation-after.json
+Pre-existing PostgreSQL and Redis identities
+21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 gym-postgres
+ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 gym-redis
+Published migration manifest verified. Count: 61
+Production lockfile and scratch lockfile SHA-256
+83911f9a64d5a07946da8608111d0473f5b791c432554218ad00ae0f3f36507a
+83911f9a64d5a07946da8608111d0473f5b791c432554218ad00ae0f3f36507a
+Toolchain Node.js and npm
+v24.20.0
+11.19.0
+Source inventory
+M	scripts/api-gate.js
+A	src/crm/services/conversion-integrity.integration.spec.ts
+M	src/crm/services/crm.service.spec.ts
+M	src/crm/services/crm.service.ts
+M	src/members/services/local-id.service.ts

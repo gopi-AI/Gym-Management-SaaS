@@ -1,0 +1,4 @@
+--- candidate/src/members/services/consents.service.ts
++++ control/src/members/services/consents.service.ts
+@@ -39 +38,0 @@
+-    if (!owned) throw new NotFoundException('Member not found');

@@ -5,33 +5,44 @@
     "apps/*"
   ],
   "overrides": {
-    "tar": "7.5.22",
     "lodash": "4.18.1",
     "file-type": "21.3.4",
-    "body-parser": "1.20.8",
-    "multer": "2.3.0",
-    "qs": "6.16.0",
+    "qs": "6.16.1",
     "uuid": "11.1.1",
-    "postcss": "8.5.26"
+    "postcss": "8.5.26",
+    "handlebars": "4.7.10",
+    "cross-spawn": "7.1.1",
+    "source-map-js": "1.2.2",
+    "ws": "8.23.0",
+    "zod": "4.6.6",
+    "@typescript-eslint/typescript-estree@6.21.0": {
+      "minimatch": "9.0.9"
+    },
+    "typeorm": {
+      ".": "$typeorm",
+      "glob": "14.0.9"
+    }
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1132.0",
-    "@nestjs/cache-manager": "^2.0.0",
-    "@nestjs/common": "^10.0.0",
-    "@nestjs/config": "^3.0.0",
-    "@nestjs/core": "^10.0.0",
-    "@nestjs/jwt": "^10.0.0",
-    "@nestjs/platform-express": "^10.0.0",
-    "@nestjs/schedule": "^4.1.2",
-    "@nestjs/swagger": "^8.1.0",
+    "@nestjs/cache-manager": "^3.1.3",
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/config": "^4.0.4",
+    "@nestjs/core": "^11.2.14",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/platform-express": "^11.2.14",
+    "@nestjs/schedule": "^5.0.1",
+    "@nestjs/swagger": "^11.4.8",
     "@nestjs/throttler": "^6.7.1",
-    "@nestjs/typeorm": "^10.0.0",
+    "@nestjs/typeorm": "^11.0.3",
     "@sentry/nestjs": "^10.75.0",
-    "bcrypt": "^5.1.0",
-    "cache-manager": "^5.0.0",
+    "bcrypt": "6.0.0",
+    "cache-manager": "^6.4.3",
     "cache-manager-redis-yet": "^5.1.5",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
+    "decimal.js": "10.6.0",
+    "keyv": "^5.6.0",
     "nestjs-pino": "^4.6.1",
     "pg": "^8.11.0",
     "pino": "^10.3.1",
@@ -45,7 +56,7 @@
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "^2.1.284",
-    "@nestjs/testing": "^10.0.0",
+    "@nestjs/testing": "^11.2.14",
     "@types/bcrypt": "^5.0.2",
     "@types/jest": "^29.5.0",
     "@types/multer": "^2.2.0",
@@ -77,7 +88,7 @@
     "api:gate": "node scripts/api-gate.js"
   },
   "allowScripts": {
-    "@nestjs/core@10.4.22": true,
-    "bcrypt@5.1.1": true
+    "@nestjs/core@11.2.14": true,
+    "bcrypt@6.0.0": true
   }
 }

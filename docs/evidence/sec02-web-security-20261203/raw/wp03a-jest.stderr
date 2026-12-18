@@ -1,0 +1,74 @@
+PASS src/lib/tenant-cache.test.tsx
+  ✓ does not serve organization A data after switching to B (115 ms)
+  ✓ does not display an organization A response that resolves after switching to B (16 ms)
+  ✓ rejects stale A and B responses after a rapid A → B → A switch (25 ms)
+  ✓ clears the previous user cache when another user logs in with the same organization (24 ms)
+  ✓ clears the previous user cache when another user logs in with a null organization (21 ms)
+  ✓ does not display an in-flight query result after logout (12 ms)
+  ✓ aborts refresh/retry when the authenticated user changes mid-request (11 ms)
+  ✓ aborts refresh/retry when the organization changes mid-request (2 ms)
+  ✓ the Navbar sign-out discards the previous cache (59 ms)
+  ✓ the Sidebar sign-out discards the previous cache (174 ms)
+  ✓ keeps cached data across a same-user token refresh and same-org selection (14 ms)
+  ✓ does not expose organization A data when organization B fails (19 ms)
+  ✓ partitions query keys by organization and authenticated user (4 ms)
+  ✓ guards mutation effects on tenant switch with success (171 ms)
+  ✓ guards mutation effects on tenant switch with failure (80 ms)
+  ✓ guards mutation effects on logout with success (93 ms)
+  ✓ guards mutation effects on logout/login with success (80 ms)
+  ✓ guards mutation effects on logout/login with failure (80 ms)
+  ✓ guards mutation effects on no transition with success (82 ms)
+  ✓ guards mutation effects on no transition with failure (77 ms)
+  ✓ prevents an old mutation from sending a request after its onMutate wait (25 ms)
+  ✓ abandons the real registration-to-login follow-up after a session transition (69 ms)
+  ✓ binds an actual member write to A and discards its completion after switching to B (65 ms)
+  Navbar delayed logout
+    ✓ keeps real login B after old logout success (113 ms)
+    ✓ keeps real login B after old logout 401 (91 ms)
+    ✓ keeps real login B after old logout transport error (94 ms)
+  Sidebar delayed logout
+    ✓ keeps real login B after old logout success (215 ms)
+    ✓ keeps real login B after old logout 401 (198 ms)
+    ✓ keeps real login B after old logout transport error (176 ms)
+
+PASS src/lib/api.test.ts
+  refresh accepted
+    ✓ stores the new pair and retries the original request (9 ms)
+  refresh rejected (401 — the token itself is refused)
+    ✓ clears both tokens and surfaces the original 401 (3 ms)
+    ✓ clears the leftover session and reports the original 401 when no refresh token is stored (3 ms)
+  refresh unavailable (the backend could not answer)
+    ✓ keeps the session and reports the 503, not the stale 401 (2 ms)
+    ✓ keeps the session when the backend throttles the refresh (2 ms)
+    ✓ keeps the session on a 5xx that is not a 503 (1 ms)
+    ✓ keeps the session when a non-401 answer is not a rejection (2 ms)
+    ✓ keeps the session when the refresh request never reaches the server (1 ms)
+    ✓ keeps the session when a 200 refresh carries no usable token pair (2 ms)
+  concurrent 401s
+    ✓ shares one refresh, gives both callers the same outcome, and resets afterwards (2 ms)
+  a valid access token on an unavailable route
+    ✓ is unchanged: no refresh is attempted, tokens are kept (2 ms)
+
+PASS src/lib/request-lifecycle.test.ts
+  ✓ rejects an original A HTTP 200 after A→B→A (7 ms)
+  ✓ rejects an original A HTTP 204 after A→B→A (5 ms)
+  ✓ rejects an original A HTTP 401 after A→B→A (5 ms)
+  ✓ rejects an original A HTTP 403 after A→B→A (3 ms)
+  ✓ rejects a stale success body (2 ms)
+  ✓ rejects a stale error body (2 ms)
+  ✓ rejects a stale network error (1 ms)
+  ✓ abandons the original request when refresh returns 200 after tenant ABA (3 ms)
+  ✓ abandons the original request when refresh returns 401 after tenant ABA (5 ms)
+  ✓ abandons the original request when refresh returns 503 after tenant ABA (5 ms)
+  ✓ discards a retry response if A→B→A occurs during the retry itself (5 ms)
+  ✓ keeps a same-principal replacement session when the old refresh returns 200 (3 ms)
+  ✓ keeps a same-principal replacement session when the old refresh returns 401 (2 ms)
+  ✓ keeps a same-principal replacement session when the old refresh returns 503 (2 ms)
+  ✓ does not overwrite or clear a newer token rotation after an old refresh returns 200 (3 ms)
+  ✓ does not overwrite or clear a newer token rotation after an old refresh returns 401 (2 ms)
+
+Test Suites: 3 passed, 3 total
+Tests:       56 passed, 56 total
+Snapshots:   0 total
+Time:        4.231 s, estimated 9 s
+Ran all test suites within paths "src/lib/tenant-cache.test.tsx", "src/lib/request-lifecycle.test.ts", "src/lib/api.test.ts".

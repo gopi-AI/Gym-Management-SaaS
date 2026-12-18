@@ -103,6 +103,7 @@ describeIntegration(
     const organizationB = randomUUID();
     const branchA = randomUUID();
     const branchB = randomUUID();
+    const actorId = randomUUID();
     const memberA = randomUUID();
     const memberB = randomUUID();
     const profileA = randomUUID();
@@ -132,6 +133,7 @@ describeIntegration(
       // it here. It returns the fixture organization; the repositories and
       // DataSource are real.
       const tenantContext = {
+        assertAuthenticated: jest.fn(async () => actorId),
         getCurrentOrganizationId: jest.fn(async () => currentOrganizationId),
         getRequestedOrganizationId: jest.fn(async () => null),
         requireOrganizationAccess: jest.fn(async () => currentOrganizationId),
@@ -217,6 +219,27 @@ describeIntegration(
       };
     }
 
+    it('returns the same refusal for foreign and missing measurement reads', async () => {
+      for (const member_id of [memberB, randomUUID()]) {
+        await expect(service.findAll({ member_id })).rejects.toThrow('Member not found');
+      }
+    });
+
+    it('refuses forged attribution without writing a log or updating the profile', async () => {
+      await expect(service.create(memberA, { ...measurementDto(91), measured_by: randomUUID() }))
+        .rejects.toThrow('Measurement actor must match the authenticated user');
+      expect(await measurementRepository.countBy({ member_id: memberA })).toBe(0);
+      expect((await profileRepository.findOneByOrFail({ member_id: memberA })).weight).toBe('70.00');
+    });
+
+    it('refuses new measurements for an inactive member and retains readable history', async () => {
+      const saved = await service.create(memberA, { ...measurementDto(80), measured_by: actorId });
+      await memberRepository.update({ id: memberA }, { is_active: false });
+      await expect(service.create(memberA, measurementDto(91))).rejects.toThrow('inactive members');
+      expect((await service.findAll({ member_id: memberA })).data.map((row) => row.id)).toEqual([saved.id]);
+      expect((await profileRepository.findOneByOrFail({ member_id: memberA })).weight).toBe('80');
+    });
+
     it('persists a same-organization measurement and updates that member profile', async () => {
       const saved = await service.create(memberA, measurementDto(80));
 
@@ -231,6 +254,7 @@ describeIntegration(
       expect(Number(rows[0].value)).toBe(80);
       expect(rows[0].unit).toBe('kg');
       expect(rows[0].notes).toBe('P2-07 integration');
+      expect(rows[0].measured_by).toBe(actorId);
 
       const profile = await profileRepository.findOne({
         where: { member_id: memberA },

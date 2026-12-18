@@ -1,0 +1,2 @@
+COMMAND=npm run typecheck
+EXIT=0 ELAPSED_SECONDS=53

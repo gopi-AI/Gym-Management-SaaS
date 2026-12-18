@@ -1,0 +1,2 @@
+COMMAND=npm ci --omit=dev --offline --ignore-scripts --no-audit --no-fund
+EXIT=0 ELAPSED_SECONDS=63

@@ -1,0 +1,12 @@
+PASS src/members/services/members.service.integration.spec.ts (14.309 s)
+PASS src/members/services/measurement-logs.integration.spec.ts
+PASS src/inventory/services/inventory-tenancy.integration.spec.ts
+PASS src/tenancy/services/branch-settings.service.integration.spec.ts
+PASS src/identity/services/mfa-enable-reauth.integration.spec.ts
+PASS src/tenancy/services/branches.service.integration.spec.ts (6.651 s)
+
+Test Suites: 6 passed, 6 total
+Tests:       73 passed, 73 total
+Snapshots:   0 total
+Time:        33.338 s
+Ran all test suites matching /(inventory-tenancy|branches\.service|branch-settings\.service|members\.service|measurement-logs|mfa-enable-reauth)\.integration\.spec\.ts$/i.

@@ -1,0 +1,29 @@
+--- /tmp/wp04c2p3v2/raw/c2-C4-pristine.ts	2026-12-07 23:32:38.908651535 +0530
++++ src/inventory/services/inventory.service.ts	2026-12-08 01:40:46.539903310 +0530
+@@ -99,7 +99,7 @@
+     return this.dataSource.transaction(async manager => {
+       // WP-04C2-P3 (D-2): a purchase order is applicable monetary history, so it
+       // participates in the organization-currency coordination boundary.
+-      await lockOrganizationBillingCurrencyForWrite(manager, org);
++      void 0; // C4 mutant: inventory writer coordination removed
+       const order = await manager.getRepository(InventoryPurchaseOrder).save(manager.getRepository(InventoryPurchaseOrder).create({ organization_id: org, branch_id: dto.branch_id, supplier_id: dto.supplier_id, expected_delivery: dto.expected_delivery ? new Date(dto.expected_delivery) : null, order_date: new Date(), total_amount: money(total), status: 'open' }));
+       await manager.getRepository(InventoryPurchaseOrderItem).save(dto.items.map(line => manager.getRepository(InventoryPurchaseOrderItem).create({ po_id: order.id, ...line, quantity_ordered: String(line.quantity_ordered), unit_cost: money(line.unit_cost), quantity_received: '0' })));
+       return order;
+@@ -119,7 +119,7 @@
+       // WP-04C2-P3 (D-2): receiving stock writes lots (valuation) and receipt
+       // transactions (cost of goods) — applicable monetary history, so it
+       // participates in the organization-currency coordination boundary.
+-      await lockOrganizationBillingCurrencyForWrite(manager, org);
++      void 0; // C4 mutant: inventory writer coordination removed
+       const orderRepo = manager.getRepository(InventoryPurchaseOrder); const itemRepo = manager.getRepository(InventoryPurchaseOrderItem); const lotRepo = manager.getRepository(InventoryLot); const txRepo = manager.getRepository(InventoryTransaction);
+       const order = await orderRepo.findOne({ where: { id, organization_id: org }, lock: { mode: 'pessimistic_write' } }); if (!order) throw new NotFoundException('Purchase order not found'); await this.branch(org, order.branch_id);
+       const lines = await itemRepo.find({ where: { po_id: id } });
+@@ -229,7 +229,7 @@
+       // WP-04C2-P3 (D-2): a sale transaction with FIFO unit_cost is cost-of-goods
+       // history (applicable monetary history), so it participates in the
+       // organization-currency coordination boundary.
+-      await lockOrganizationBillingCurrencyForWrite(manager, org);
++      void 0; // C4 mutant: inventory writer coordination removed
+       const item = await manager.getRepository(InventoryItem).findOne({ where: { id: dto.inventory_item_id, organization_id: org, branch_id: dto.branch_id } }); if (!item) throw new ForbiddenException('Item is not in the authorized branch');
+       const lotRows = await manager.getRepository(InventoryLot).createQueryBuilder('lot').setLock('pessimistic_write').where('lot.organization_id = :org AND lot.inventory_item_id = :item AND lot.quantity > 0', { org, item: item.id }).orderBy('lot.received_at', 'ASC').addOrderBy('lot.id', 'ASC').getMany();
+       const fifo = InventoryService.consumeFifo(lotRows.map(lot => ({ id: lot.id, quantity: n(lot.quantity), unit_cost: n(lot.unit_cost) })), dto.quantity);

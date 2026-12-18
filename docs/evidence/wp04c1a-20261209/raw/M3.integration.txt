@@ -1,0 +1,53 @@
+FAIL src/finance/services/payment-identity.integration.spec.ts (27.547 s)
+  WP-04C1A payment identity on PostgreSQL
+    durable identity of a new operation (PI-02, PI-03, PI-11)
+      ✓ stamps the trusted kind and a complete version-1 binding on the row it writes (448 ms)
+      ✓ records explicit date intent when the request carries a timestamp (344 ms)
+      ✓ generates a `manual:` identity when the request supplies no key (PI-11) (327 ms)
+      ✓ trims a supplied key and keeps its case (516 ms)
+    duplicate submission and equivalent replay (PI-07)
+      ✓ replays an identical request without writing or publishing again (358 ms)
+      ✓ replays after settlement without changing the settled invoice (476 ms)
+      ✓ replays an omitted reference against an explicit null, and both spellings of one instant (416 ms)
+      ✓ serializes two concurrent identical requests into one payment and one event (605 ms)
+    changed request under an existing key (PI-04, PI-05, PI-06, PI-08)
+      ✓ refuses a changed amount, writing nothing (346 ms)
+      ✓ refuses a changed payment method (471 ms)
+      ✓ refuses a changed reference (1071 ms)
+      ✓ refuses a changed date intent (455 ms)
+      ✓ refuses a changed currency, because the key is bound to the invoice that carries it (741 ms)
+    tenant-scoped identity and cross-tenant collision (PI-01, PI-08)
+      ✓ refuses another tenant key with one generic message and no disclosure (659 ms)
+      ✓ keeps two tenants independent when their keys differ (655 ms)
+      ✓ refuses a key probe against an invoice of another tenant, before the key is read (PI-09) (747 ms)
+    interruption and ambiguous outcomes (PI-10, PI-13)
+      ✓ leaves no identity behind when the request fails before any write, and a retry creates exactly one (370 ms)
+      ✓ answers a lost response with the stored payment instead of a second charge (411 ms)
+    ambiguous and historical operations stay unresolved (PI-12, PI-13)
+      ✓ keeps an ambiguous pending renewal on its own key and never reissues it (309 ms)
+      ✕ refuses a historical pending payment without inferring what it was (PI-13) (305 ms)
+    manual payment preservation and no false settlement (PI-07, PI-14)
+      ✓ keeps a manual recording succeeded with one event (332 ms)
+      ✓ leaves invoice state untouched when a replay is refused (367 ms)
+      ✓ still accepts a second, different payment on the same invoice under a new key (429 ms)
+
+  ● WP-04C1A payment identity on PostgreSQL › ambiguous and historical operations stay unresolved (PI-12, PI-13) › refuses a historical pending payment without inferring what it was (PI-13)
+
+    expected the request to be refused, but it succeeded
+
+      163 |       return failure.message ?? '';
+      164 |     }
+    > 165 |     throw new Error('expected the request to be refused, but it succeeded');
+          |           ^
+      166 |   }
+      167 |
+      168 |   describe('durable identity of a new operation (PI-02, PI-03, PI-11)', () => {
+
+      at refusal (src/finance/services/payment-identity.integration.spec.ts:165:11)
+      at Object.<anonymous> (src/finance/services/payment-identity.integration.spec.ts:386:7)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 22 passed, 23 total
+Snapshots:   0 total
+Time:        27.985 s, estimated 28 s
+Ran all test suites within paths "src/finance/services/payment-identity.integration.spec.ts".

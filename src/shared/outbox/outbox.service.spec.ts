@@ -173,86 +173,38 @@ describe('OutboxService — EventEnvelope persistence', () => {
     });
   });
 
-  describe('claimNextBatch — max-attempts ceiling', () => {
-    it('filters out rows that have reached the maxAttempts threshold', async () => {
-      const qb = {
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        orderBy: jest.fn().mockReturnThis(),
-        limit: jest.fn().mockReturnThis(),
-        getMany: jest.fn().mockResolvedValue([]),
-      };
-      mockRepo.createQueryBuilder.mockReturnValue(qb);
+  it.each([[0, 1000], [10, 0], [-1, 1000], [1.5, 1000]])(
+    'rejects invalid batch size %s or lease duration %s before taking locks',
+    async (limit, duration) => {
+      await expect(service.claimNextBatch(limit, duration, 'worker')).rejects.toThrow(RangeError);
+    },
+  );
 
-      await service.claimNextBatch(10, 30_000, 'worker-1', 5);
-
-      expect(qb.andWhere).toHaveBeenCalledWith(
-        'outbox.attempts < :maxAttempts',
-        { maxAttempts: 5 },
-      );
-      expect(qb.andWhere).toHaveBeenCalledWith(
-        'outbox.deadLettered = :deadLettered',
-        { deadLettered: false },
-      );
-    });
+  it('reports an acknowledgement only when this lease still owns the row', async () => {
+    const lease = { id: 'event-1', lockedBy: 'worker:claim-1' };
+    mockRepo.update.mockResolvedValueOnce({ affected: 0 }).mockResolvedValueOnce({ affected: 1 });
+    expect(await service.markAsProcessed(lease)).toBe(false);
+    expect(await service.markAsProcessed(lease)).toBe(true);
+    expect(mockRepo.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: lease.id, lockedBy: lease.lockedBy, processed: false, deadLettered: false }),
+      { processed: true, lockedAt: null, lockedBy: null },
+    );
   });
 
-  describe('markAsFailed — dead-letter escalation', () => {
-    let qb: Record<string, jest.Mock>;
-
-    beforeEach(() => {
-      qb = {
-        update: jest.fn().mockReturnThis(),
-        set: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        execute: jest.fn().mockResolvedValue(undefined),
-      };
-      mockRepo.createQueryBuilder.mockReturnValue(qb);
-    });
-
-    it('increments attempts and releases the lock when below maxAttempts', async () => {
-      mockRepo.findOne.mockResolvedValue({
-        id: 'outbox-1',
-        attempts: 2,
-      } as OutboxEntity);
-
-      await service.markAsFailed('outbox-1', 5);
-
-      expect(qb.execute).toHaveBeenCalled();
-      expect(mockRepo.findOne).toHaveBeenCalledWith({ where: { id: 'outbox-1' } });
-      // attempts (2) < maxAttempts (5) → NOT dead-lettered
-      expect(mockRepo.update).not.toHaveBeenCalled();
-    });
-
-    it('marks dead-lettered when attempts >= maxAttempts after increment', async () => {
-      mockRepo.findOne.mockResolvedValue({
-        id: 'outbox-1',
-        attempts: 5, // post-increment value: 5 >= 5
-      } as OutboxEntity);
-
-      await service.markAsFailed('outbox-1', 5);
-
-      expect(mockRepo.update).toHaveBeenCalledWith('outbox-1', {
-        processed: true,
-        deadLettered: true,
-        lockedAt: null,
-        lockedBy: null,
-      });
-    });
+  it('reports a lost failure acknowledgement without a second unguarded write', async () => {
+    const query = {
+      update: jest.fn().mockReturnThis(), set: jest.fn().mockReturnThis(),
+      setParameter: jest.fn().mockReturnThis(), where: jest.fn().mockReturnThis(),
+      execute: jest.fn().mockResolvedValue({ affected: 0 }),
+    };
+    mockRepo.createQueryBuilder.mockReturnValue(query);
+    expect(await service.markAsFailed({ id: 'event-1', lockedBy: 'worker:claim-1' }, 3)).toBe(false);
+    expect(query.where).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'event-1', lockedBy: 'worker:claim-1', processed: false, deadLettered: false,
+    }));
+    expect(query.setParameter).toHaveBeenCalledWith('maxAttempts', 3);
+    expect(mockRepo.findOne).not.toHaveBeenCalled();
+    expect(mockRepo.update).not.toHaveBeenCalled();
   });
 
-  describe('markAsDeadLettered', () => {
-    it('sets processed=true, deadLettered=true, and releases lock', async () => {
-      mockRepo.update.mockResolvedValue(undefined);
-
-      await service.markAsDeadLettered('outbox-dl');
-
-      expect(mockRepo.update).toHaveBeenCalledWith('outbox-dl', {
-        processed: true,
-        deadLettered: true,
-        lockedAt: null,
-        lockedBy: null,
-      });
-    });
-  });
 });

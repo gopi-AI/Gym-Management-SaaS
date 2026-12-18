@@ -1,0 +1,7 @@
+CWD /home/cyberbeast/Projects/gym-saas-campaign-20261201
+CMD npm run build -w @gym-management/contracts
+
+> @gym-management/contracts@0.1.0 build
+> tsc
+
+EXIT=0

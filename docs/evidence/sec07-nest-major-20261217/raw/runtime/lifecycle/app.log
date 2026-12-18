@@ -1,0 +1,246 @@
+{"level":30,"time":1797450192729,"pid":187189,"hostname":"fedora","context":"NestFactory","msg":"Starting Nest application..."}
+{"level":30,"time":1797450192729,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"SentryModule dependencies initialized"}
+{"level":30,"time":1797450192729,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"S3Module dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"EventHandlerModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"ConfigHostModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"DiscoveryModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"HealthModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"ConfigModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"ConfigModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"ScheduleModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"LoggerModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"CryptoModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"JwtModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"AppModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"CacheModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"ThrottlerModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"ThrottlingModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmCoreModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TypeOrmModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"IdentityMfaModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"AuthModule dependencies initialized"}
+{"level":30,"time":1797450192730,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"OutboxModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"WorkoutsModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"DietModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"InventoryModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"LoyaltyModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"AiModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"TenancyModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"CrmModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"PtModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"IdentityModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"WorkersModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"MembershipsModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"AttendanceModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"FinanceModule dependencies initialized"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"InstanceLoader","msg":"MembersModule dependencies initialized"}
+{"level":40,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"Sentry","msg":"SENTRY_DSN is not set — Sentry error tracking is DISABLED. Set SENTRY_DSN in your environment to enable error tracking."}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"AuthController {/v1/auth}:"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/register, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/login, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/refresh, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/verify-mfa, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/mfa-enable, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/mfa-verify, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/mfa-disable, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/mfa-check, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/auth/logout, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"MembersController {/v1/members}:"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members, GET} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:id, GET} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members, POST} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:id, PATCH} route"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"MemberIdentifiersController {/v1/members/:memberId/identifiers}:"}
+{"level":30,"time":1797450192731,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/identifiers, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/identifiers, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/identifiers/:identifierId, DELETE} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"MeasurementsController {/v1/members}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/measurements, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/measurements, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"ConsentsController {/v1/members}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/consents, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/consents/revoke, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/consents, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/consents/current, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"DocumentsController {/v1/members}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/documents, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/documents, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/documents/:documentId, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/documents/:documentId, DELETE} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"Member360Controller {/v1/members/:memberId/360}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/360/header, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"OrganizationsController {/v1/organizations}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:id, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:id, PATCH} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"OrganizationsBranchController {/v1/organizations}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/branches, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/branches, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"BranchesController {/v1/branches}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/branches, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/branches/:id, GET} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/branches, POST} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/branches/:id, PATCH} route"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"TenantSettingsController {/v1/organizations}:"}
+{"level":30,"time":1797450192732,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/tenant-settings, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/tenant-settings, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/tenant-settings, PATCH} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"BranchSettingsController {/v1/branches}:"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/branches/:id/settings, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/branches/:id/settings, PATCH} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"MembershipPlansController {/v1/membership-plans}:"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/membership-plans, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/membership-plans/:id, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/membership-plans, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/membership-plans/:id, PATCH} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"MembershipsController {/v1/memberships}:"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/member/:memberId, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id, PATCH} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/discount, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/pause, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/resume, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/freeze, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/unfreeze, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/cancel, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/extend, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/memberships/:id/transfer, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"InvoicesController {/v1/invoices}:"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/invoices, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/invoices/:id, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/invoices, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/invoices/:id/void, POST} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"TaxRatesController {/v1/tax-rates}:"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/tax-rates, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/tax-rates/:id, GET} route"}
+{"level":30,"time":1797450192733,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/tax-rates, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"PaymentsController {/v1}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/payments, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/payments/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/payments/:id/process, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/invoices/:id/payments, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"RefundsController {/v1}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/refunds, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/refunds/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/payments/:id/refunds, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"CreditNotesController {/v1}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/credit-notes, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/credit-notes/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/invoices/:id/credit-notes, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"MemberOutstandingBalanceController {/v1/members}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:id/outstanding-balance, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"FinancialReportsController {/v1/financial-reports}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/financial-reports/revenue-summary, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/financial-reports/outstanding-by-status, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"GatewayWebhookController {/v1/webhooks}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/webhooks/payment-gateway, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"PaymentMethodsController {/v1/members}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:id/payment-methods, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"SettlementDiscrepanciesController {/v1/finance/settlement-discrepancies}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/finance/settlement-discrepancies, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/finance/settlement-discrepancies/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/finance/settlement-discrepancies/:id/resolution, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"AttendanceController {/v1/attendance}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/events, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/check-out, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/records, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/records/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/access-decisions, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/members/:memberId/history, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/members/:memberId/trends, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/members/:memberId/streak, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/attendance/members/:memberId/summary, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"PtEnrollmentsController {/v1/pt/enrollments}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/pt/enrollments/:id/cancel, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"CommissionPayoutsController {/v1/pt/commission-payouts}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/pt/commission-payouts, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/pt/commission-payouts/:id/process, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/pt/commission-payouts/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"PtTabController {/v1/members/:memberId/pt}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/pt, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"WorkoutsTabController {/v1/members/:memberId/workouts}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/workouts, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"DietTabController {/v1/members/:memberId/diet}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/diet, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"MealTemplatesController {/v1/meal-templates}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/meal-templates, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/meal-templates/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/meal-templates, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/meal-templates/:id, PATCH} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/meal-templates/:id, DELETE} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"CrmController {/v1/leads}:"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads/pipeline, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads/:id, GET} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads/:id, PATCH} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads/:id/activities, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads/:id/convert, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/leads/:id/follow-ups, POST} route"}
+{"level":30,"time":1797450192734,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"FollowUpsController {/v1/follow-ups}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/follow-ups/due, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/follow-ups/:id/complete, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"SlaController {/v1/sla}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/sla/reports, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/sla/policies, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/sla/policies, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/sla/policies/:id, PATCH} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"LoyaltyTabController {/v1/members/:memberId/loyalty}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/loyalty, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"PointsController {/v1/members/:memberId/points}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/members/:memberId/points/adjust, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"RetentionController {/v1/organizations}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/ai/retention-analysis, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"PlanPerformanceController {/v1/organizations}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/ai/plan-performance, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"AiUsageController {/v1/organizations}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/organizations/:orgId/ai/usage, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"HealthController {/v1/health}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/health, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RoutesResolver","msg":"InventoryController {/v1/inventory}:"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/suppliers, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/suppliers, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/items, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/items, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/items/:id, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/items/:id, PATCH} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/lots, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/purchase-orders, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/purchase-orders/:id, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/purchase-orders, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/purchase-orders/:id/receive, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/stock, GET} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"RouterExplorer","msg":"Mapped {/v1/inventory/transactions/consume, POST} route"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"OutboxWorker","msg":"OUTBOX worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"MembershipExpiryWorker","msg":"MEMBERSHIP_EXPIRY worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"PaymentRetryWorker","msg":"PAYMENT_RETRY worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"WebhookEventWorker","msg":"WEBHOOK worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"CrmFollowUpsWorker","msg":"CRM_FOLLOW_UPS worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"CrmSlaMonitorWorker","msg":"CRM_SLA_MONITOR worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"DunningWorker","msg":"DUNNING worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192735,"pid":187189,"hostname":"fedora","context":"LoyaltyExpiryWorker","msg":"EXPIRY worker disabled (set WORKERS_ENABLED=true to enable)"}
+{"level":30,"time":1797450192736,"pid":187189,"hostname":"fedora","context":"LoyaltyModule","msg":"Registered handler for AttendanceEventRecorded.v1 (LoyaltyAccrualService.handleCheckIn)"}
+{"level":30,"time":1797450192736,"pid":187189,"hostname":"fedora","context":"NestApplication","msg":"Nest application successfully started"}
+{"level":30,"time":1797450192877,"pid":187189,"hostname":"fedora","req":{"id":1,"method":"GET","url":"/v1/health","query":{},"params":{"path":["v1","health"]},"headers":{"host":"127.0.0.1:34605","user-agent":"curl/8.18.0","accept":"*/*"},"remoteAddress":"127.0.0.1","remotePort":60170},"res":{"statusCode":200,"headers":{"x-powered-by":"Express","vary":"Origin","access-control-allow-credentials":"true","content-type":"application/json; charset=utf-8","content-length":"246","etag":"W/\"f6-zBPFbmuku8fz4PnFG3zOJQ5bfD8\""}},"responseTime":17,"msg":"request completed"}
+{"level":30,"time":1797450192891,"pid":187189,"hostname":"fedora","req":{"id":2,"method":"GET","url":"/v1/health","query":{},"params":{"path":["v1","health"]},"headers":{"host":"127.0.0.1:34605","user-agent":"curl/8.18.0","accept":"*/*"},"remoteAddress":"127.0.0.1","remotePort":60174},"res":{"statusCode":200,"headers":{"x-powered-by":"Express","vary":"Origin","access-control-allow-credentials":"true","content-type":"application/json; charset=utf-8","content-length":"246","etag":"W/\"f6-zBPFbmuku8fz4PnFG3zOJQ5bfD8\""}},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1797450193196,"pid":187189,"hostname":"fedora","req":{"id":3,"method":"POST","url":"/v1/auth/register","query":{},"params":{"path":["v1","auth","register"]},"headers":{"host":"127.0.0.1:34605","connection":"keep-alive","content-type":"application/json","accept":"*/*","accept-language":"*","sec-fetch-mode":"cors","user-agent":"node","accept-encoding":"gzip, deflate","content-length":"109"},"remoteAddress":"127.0.0.1","remotePort":60176},"res":{"statusCode":201,"headers":{"x-powered-by":"Express","vary":"Origin","access-control-allow-credentials":"true","x-ratelimit-limit-register-ip":"10","x-ratelimit-remaining-register-ip":"9","x-ratelimit-reset-register-ip":"3600","content-type":"application/json; charset=utf-8","content-length":"276","etag":"W/\"114-yO0IelB6ILAbBJCTI/gi2Yt4td4\""}},"responseTime":127,"msg":"request completed"}
+{"level":30,"time":1797450193312,"pid":187189,"hostname":"fedora","req":{"id":4,"method":"POST","url":"/v1/auth/login","query":{},"params":{"path":["v1","auth","login"]},"headers":{"host":"127.0.0.1:34605","connection":"keep-alive","content-type":"application/json","accept":"*/*","accept-language":"*","sec-fetch-mode":"cors","user-agent":"node","accept-encoding":"gzip, deflate","content-length":"69"},"remoteAddress":"127.0.0.1","remotePort":60180},"res":{"statusCode":200,"headers":{"x-powered-by":"Express","vary":"Origin","access-control-allow-credentials":"true","x-ratelimit-limit-login-ip":"30","x-ratelimit-remaining-login-ip":"29","x-ratelimit-reset-login-ip":"60","x-ratelimit-limit-login-pair":"10","x-ratelimit-remaining-login-pair":"9","x-ratelimit-reset-login-pair":"900","content-type":"application/json; charset=utf-8","content-length":"613","etag":"W/\"265-NMeB4VWknIcINwSovtHx+WGQLY4\""}},"responseTime":109,"msg":"request completed"}
+{"level":30,"time":1797450193320,"pid":187189,"hostname":"fedora","req":{"id":5,"method":"GET","url":"/v1/members","query":{},"params":{"path":["v1","members"]},"headers":{"host":"127.0.0.1:34605","connection":"keep-alive","accept":"*/*","accept-language":"*","sec-fetch-mode":"cors","user-agent":"node","accept-encoding":"gzip, deflate"},"remoteAddress":"127.0.0.1","remotePort":60176},"res":{"statusCode":401,"headers":{"x-powered-by":"Express","vary":"Origin","access-control-allow-credentials":"true","content-type":"application/json; charset=utf-8","content-length":"95","etag":"W/\"5f-elBeqsuYdfylq2LlgeARvMPqH7Q\""}},"responseTime":3,"msg":"request completed"}

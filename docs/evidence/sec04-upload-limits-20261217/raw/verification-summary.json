@@ -1,0 +1,9 @@
+{
+  "isolatedHttpPolicyCases": 18,
+  "hermeticTests": 156,
+  "hermeticSkipped": 45,
+  "postgresqlMemberTests": 45,
+  "compiledHttpGate": 147,
+  "productionFindings": 0,
+  "webProductionFindings": 0
+}

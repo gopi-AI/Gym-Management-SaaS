@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const { catalogCheck }=require('./pg-method.cjs');
+const { start, stop }=require('./authorization.cjs');
+
+async function main() {
+  const db='p003b2_fresh_verified';
+  const verify=(label)=>catalogCheck(db,label,['verify','raw/baseline-capture.stdout','--fresh']);
+  const before=await verify('fresh-runtime-before');
+  const app=await start(db,'production','fresh-runtime-app');
+  try {
+    const response=await fetch(app.url+'/v1/health',{signal:AbortSignal.timeout(4000)});
+    assert.equal(response.status,200);
+    assert.equal((await response.json()).status,'ok');
+    assert.deepEqual(await verify('fresh-runtime-after'),before);
+    console.log('Compiled production-config startup healthy on the 58-migration catalog; pre/post snapshots match with zero synthetic users or development bootstrap.');
+  } finally {
+    await stop(app);
+  }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

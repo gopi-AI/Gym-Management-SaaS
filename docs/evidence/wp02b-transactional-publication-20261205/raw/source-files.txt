@@ -1,0 +1,10 @@
+M	scripts/api-gate.js
+M	src/crm/services/crm.service.spec.ts
+M	src/crm/services/crm.service.ts
+A	src/crm/services/transactional-publication.integration.spec.ts
+M	src/identity/services/identity.service.ts
+M	src/inventory/services/inventory.service.spec.ts
+M	src/inventory/services/inventory.service.ts
+M	src/members/services/local-id.service.ts
+M	src/members/services/members.service.ts
+M	src/shared/tenant/tenant-context.service.ts

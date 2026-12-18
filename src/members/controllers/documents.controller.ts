@@ -10,11 +10,13 @@ import {
   UploadedFile,
   Delete,
   Body,
+  UseFilters,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { DocumentsService } from '../services/documents.service';
 import { UploadDocumentDto } from '../dto/upload-document.dto';
 import { RequirePermissions } from '../../shared/auth/permissions.guard';
+import { MulterUploadErrorFilter } from './multer-upload-error.filter';
 
 @Controller('v1/members')
 export class DocumentsController {
@@ -24,7 +26,11 @@ export class DocumentsController {
 
   @Post(':memberId/documents')
   @HttpCode(HttpStatus.CREATED)
-  @UseInterceptors(FileInterceptor('file', { storage: require('multer').memoryStorage() }))
+  @UseInterceptors(FileInterceptor('file', {
+    storage: require('multer').memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024, fields: 10, parts: 20 },
+  }))
+  @UseFilters(MulterUploadErrorFilter)
   @RequirePermissions({ resource: 'member', action: 'document-upload' })
   async upload(
     @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,

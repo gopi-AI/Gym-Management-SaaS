@@ -1,0 +1,66 @@
+FAIL src/memberships/services/renewal-cancellation.integration.spec.ts (24.854 s)
+  WP-04E ML-08 renewal and cancellation on owned PostgreSQL
+    ✕ keeps a cancellation terminal after a successful in-flight manual renewal (564 ms)
+    ✕ keeps a cancellation terminal after a successful in-flight worker renewal (216 ms)
+    ✓ allows ordinary renewal to complete when it wins before cancellation (258 ms)
+    ✓ refuses renewal after cancellation before preparation without financial or provider writes (54 ms)
+    ✓ preserves cancellation and financial uncertainty when the in-flight renewal times out (234 ms)
+
+  ● WP-04E ML-08 renewal and cancellation on owned PostgreSQL › keeps a cancellation terminal after a successful in-flight manual renewal
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "cancellation_reason": "Synthetic cancellation",
+    -   "end_date": "2020-02-01",
+    -   "renewal_date": "2020-02-01",
+    +   "end_date": "2020-03-02",
+    +   "renewal_date": "2020-03-02",
+        "status": "cancelled",
+      }
+
+      185 |     expect(after.refunds).toEqual([]);
+      186 |     expect(after.credits).toEqual([]);
+    > 187 |     expect(after.membership).toMatchObject({ status: 'cancelled', end_date: cycleDate, renewal_date: cycleDate,
+          |                              ^
+      188 |       cancellation_reason: 'Synthetic cancellation' });
+      189 |     expect(after.history.map(row => row.transition)).toEqual(['cancel']);
+      190 |     expect(after.membershipEvents.map(row => row.eventType)).toEqual(['MembershipCancelled']);
+
+      at src/memberships/services/renewal-cancellation.integration.spec.ts:187:30
+
+  ● WP-04E ML-08 renewal and cancellation on owned PostgreSQL › keeps a cancellation terminal after a successful in-flight worker renewal
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "cancellation_reason": "Synthetic cancellation",
+    -   "end_date": "2020-02-01",
+    -   "renewal_date": "2020-02-01",
+    +   "end_date": "2020-03-02",
+    +   "renewal_date": "2020-03-02",
+        "status": "cancelled",
+      }
+
+      185 |     expect(after.refunds).toEqual([]);
+      186 |     expect(after.credits).toEqual([]);
+    > 187 |     expect(after.membership).toMatchObject({ status: 'cancelled', end_date: cycleDate, renewal_date: cycleDate,
+          |                              ^
+      188 |       cancellation_reason: 'Synthetic cancellation' });
+      189 |     expect(after.history.map(row => row.transition)).toEqual(['cancel']);
+      190 |     expect(after.membershipEvents.map(row => row.eventType)).toEqual(['MembershipCancelled']);
+
+      at src/memberships/services/renewal-cancellation.integration.spec.ts:187:30
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        25.557 s
+Ran all test suites within paths "src/memberships/services/renewal-cancellation.integration.spec.ts".
+Test results written to: docs/evidence/wp04e-fd9ba43/raw/delivered-baseline.json

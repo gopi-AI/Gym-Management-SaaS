@@ -1,0 +1,41 @@
+PURPOSE owned throwaway PostgreSQL/Redis resources for this package (pre-existing services untouched)
+
+--- resources created by this run ---
+gym-c2p1v2-pg	postgres:16-alpine	127.0.0.1:55432->5432/tcp	Up 7 minutes
+gym-c2p1v2-redis	redis:7-alpine	127.0.0.1:56379->6379/tcp	Up 8 minutes
+
+--- resource identities (IDs) ---
+/gym-c2p1v2-pg f6bd145362b393bce4dec70c19c53563c87d5213d0323f3c8486a1c4c4d3af3b
+/gym-c2p1v2-redis 2058a3d779466ce1b3e7353c3c0c19c48c85a52fa568e7e86b9098c3d0528d7b
+
+--- pre-existing services: identity recorded, never contacted for data ---
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 Created=2026-09-13T18:18:53.187458015Z
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 Created=2026-09-12T09:14:26.02751473Z
+
+--- readiness ---
+scratch_main|scratch
+PONG
+
+--- scratch redis db15 DBSIZE before the campaign suites ---
+0
+--- scratch redis keyspace ---
+# Keyspace
+
+--- guard verification (published-port override; no contact with the pre-existing container) ---
+[dev-db] host target     : 127.0.0.1:55432/scratch_main (user scratch)
+[dev-db] container target: gym-postgres:5432 (published on host port 55432)
+[dev-db] nothing executed (target verified only)
+
+--- scratch env file keys (values redacted: throwaway local credentials, never persisted) ---
+# WP-04C2-P1-V2 scratch-only environment (owned throwaway resources).
+# Contains NO application secrets: only the coordinates of this run's scratch
+# PostgreSQL and Redis containers. The API gate injects its own random secrets.
+DB_HOST=<redacted>
+DB_PORT=<redacted>
+DB_USERNAME=<redacted>
+DB_PASSWORD=<redacted>
+DB_DATABASE=<redacted>
+
+REDIS_HOST=<redacted>
+REDIS_PORT=<redacted>
+REDIS_DATABASE=<redacted>

@@ -1,0 +1,8 @@
+runtime_settlement migrations_count=68
+runtime_settlement_exit=0
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        15.696 s
+redis_db15_dbsize_after=0
+reconciliation_script_exit=0

@@ -1,0 +1,10 @@
+PayloadTooLargeError: too many parameters
+    at parse (/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/node_modules/body-parser/lib/types/urlencoded.js:90:13)
+    at /home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/node_modules/body-parser/lib/read.js:194:18
+    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    at invokeCallback (/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/node_modules/raw-body/index.js:238:16)
+    at done (/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/home/cyberbeast/Projects/gym-saas-sec07-nest-4987e4fd/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:514:28)
+    at endReadableNT (node:internal/streams/readable:1757:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)

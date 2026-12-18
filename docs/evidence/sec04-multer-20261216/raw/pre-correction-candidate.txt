@@ -1,0 +1,11 @@
+candidate_head=b37efb876933be93ddb10efaed1c5ce9103e0f79
+candidate_tree=b41e8a8ed57b5459233230153d4750c449b17886
+candidate_branch=fix/sec04-multer-feeb80a1
+baseline_head=feeb80a1f6a8dafd202cfbc06779edd54e20e71e
+baseline_tree=89a0959534fc7e238b66ff279c88b038c2ace88a
+pre_edit_untracked_nonignored_status_lines=27
+pre_edit_untracked_nonignored_evidence_count=27
+pre_edit_ignored_evidence_count=9
+pre_edit_evidence_manifest=docs/evidence/sec04-multer-20261216/raw/pre-correction-evidence.sha256 (36 files: 27 untracked + 9 ignored)
+pre_edit_manifest_sha256=1acb0b23e452597edd70ae834c43b323a1ab5e7ff19daefed9088518be7ca11c
+candidate_diff_files=package-lock.json package.json

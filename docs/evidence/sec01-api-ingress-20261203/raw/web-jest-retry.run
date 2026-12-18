@@ -1,0 +1,2 @@
+COMMAND=env NODE_OPTIONS=--require=/tmp/gym-sec01.k90sdfcP/loopback.cjs npm test -- --runInBand
+EXIT=0 ELAPSED_SECONDS=7

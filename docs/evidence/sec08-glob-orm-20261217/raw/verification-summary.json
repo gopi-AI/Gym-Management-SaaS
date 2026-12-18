@@ -1,0 +1,24 @@
+{
+  "gate": {
+    "passed": 147,
+    "failed": 0,
+    "skipped": 0
+  },
+  "backendHermetic": {
+    "suites": 161,
+    "passed": 2112,
+    "skipped": 675
+  },
+  "webUnit": 83,
+  "postgresAndRedis": 134,
+  "correctedFixtures": {
+    "control": 54,
+    "candidate": 54
+  },
+  "reconciliation": 12,
+  "browser": {
+    "passed": 39,
+    "failed": 6,
+    "skipped": 3
+  }
+}

@@ -1,0 +1,6 @@
+# Owned scratch resources removed by this package
+containers: wp04c2p5b-pg, wp04c2p5b-redis (none remain)
+databases on the owned cluster: gym_test_p5_reporting, gym_test_p5_backstops, gym_test_p5_upgrade, gym_test_p2_currency, gym_test_p3_currency, gym_test_p4_provider, gym_test_wp02a_loyalty, gym_test_wp02b_atomic, gym_test_wp02c_baseline, gym_test_wp02d_baseline, gym_test_wp02e_baseline, gym_test_wp04b_baseline, gym_test_wp04b_base62, gym_test_wp04d_baseline, gym_test_p1_precision, gym_test_outbox_p5b, gym_test_p5b_permcatalog (cluster removed with its container)
+worktree: /tmp/p5b-baseline (removed; node_modules symlink unlinked first)
+ports 55434 / 56379: closed
+gym_gate_p5b: dropped by the gate itself

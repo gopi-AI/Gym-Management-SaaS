@@ -1,0 +1,14 @@
+Owned Redis index 14 post-verification keys 0
+Owned Redis index 15 post-verification keys 0
+Gate databases remaining 0
+Gate storage absent /tmp/gym-api-gate-storage-PWFZkK
+Gate storage absent /tmp/gym-api-gate-storage-imisGg
+Remaining verification processes 0
+gym-wp02b-pg
+gym-wp02b-redis
+Owned container absent gym-wp02b-pg
+Owned container absent gym-wp02b-redis
+Owned volume absent 366d3e3a4bcf7df347f54e71c65b5cb996b5b5eed5f4d11647e9065d7032ffec
+Owned volume absent 8a5d49eb9679ce3ffcaa6c11ef75734c3c1bc07cf9d65463d395b69a76026f4e
+Pre-existing service identity, start time and published ports match preflight.
+Owned scratch workspace removed /tmp/gym-wp02b.4E8G4O5a

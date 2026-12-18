@@ -1,0 +1,37 @@
+SEC-05 pre-implementation verification (2026-12-16)
+baseline=2e9c9164 campaign baseline
+registry_check=registry.npmjs.org direct metadata files saved for each approved target
+
+Approved targets and registry identity:
+handlebars@4.7.10 tarball=https://registry.npmjs.org/handlebars/-/handlebars-4.7.10.tgz integrity=sha512-P5VJMVM7qgBn6vjXMw8WG9uVI+ncf2pi72j4de4yz5ZULLj2RGqLYaKOYGsgyrViQ0tePOVlN1tDCCXXtFqXKg== shasum=12419ea1b41391b3ffcf003f2164dcbce090c417 signatures=2 attestations=none engines.node=">=0.4.7" publish_time=2026-10-05T22:37:37.837Z registry_latest=4.7.10 install_scripts=none
+cross-spawn@7.1.0 tarball=https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz integrity=sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw== shasum=b19da74cccf572e2fdba839bf02b72c895dc2074 signatures=2 attestations=none engines.node=">= 8" publish_time=2026-11-28T18:48:48.179Z registry_latest=8.0.0 (7.1.1, 7.1.2 exist; 7.1.0 is the approved target) install_scripts=none
+source-map-js@1.2.2 tarball=https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz integrity=sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw== shasum=79fb88d97535a21cb27162cb05d211b67acea4ab signatures=2 attestations=none engines.node=">=0.10.0" publish_time=2026-09-30T14:08:09.382Z registry_latest=1.3.0 install_scripts=none
+ws@8.23.0 tarball=https://registry.npmjs.org/ws/-/ws-8.23.0.tgz integrity=sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ== shasum=e1af4314ad9d4cfde4684d08a9f09b322830e84e signatures=2 attestations=none engines.node=">=10.0.0" publish_time=2026-11-12T21:39:13.861Z registry_latest=8.23.3 install_scripts=none
+zod@4.6.6 tarball=https://registry.npmjs.org/zod/-/zod-4.6.6.tgz integrity=sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA== shasum=0bb0cf57b87011a71ec28ed2e1b51f6455563f9a signatures=1 attestations=present(provenance slsa.dev/provenance/v1) publish_time=2026-10-11T16:18:23.878Z registry_latest=4.6.7 install_scripts=none
+
+Dependency reachability (baseline lock):
+handlebars: node_modules/ts-jest (dev) -> node_modules/handlebars (dev-only; ts-jest CLI config init template)
+cross-spawn: production root -> typeorm@0.3.31 -> typeorm/node_modules/glob@10.5.0 -> foreground-child@3.3.1 -> cross-spawn; dev paths via eslint/execa/foreground-child (root eslint@8.57.1, apps/web eslint@9.39.5, jest->execa)
+source-map-js: apps/web -> next@16.5.2 -> postcss@8.5.26 (root override) -> source-map-js (production web path)
+ws: node_modules/jest-environment-jsdom -> jsdom@20.0.3 -> ws (dev-only)
+zod: apps/web/node_modules/eslint-config-next -> node_modules/eslint-plugin-react-hooks@7.1.1 -> zod (dev-only web lint toolchain; zod-validation-error peer)
+
+Parent range compatibility (semver):
+handlebars 4.7.10 satisfies ts-jest ^4.7.9 = true
+cross-spawn 7.1.0 satisfies apps/web/node_modules/eslint ^7.0.6 = true; node_modules/eslint ^7.0.2 = true; node_modules/execa ^7.0.3 = true; node_modules/foreground-child ^7.0.6 = true
+source-map-js 1.2.2 satisfies postcss ^1.2.1 = true
+ws 8.23.0 satisfies jsdom ^8.11.0 = true
+zod 4.6.6 satisfies eslint-plugin-react-hooks ^3.25.0 || ^4.0.0 = true; zod-validation-error ^3.25.0 || ^4.0.0 = true
+
+Advisory applicability (OSV ranges evaluated against baseline and approved target):
+handlebars GHSA-8r5x-fm3f-whwj (critical): 4.7.9 affected=true; 4.7.10 affected=false (fixed 4.7.10)
+handlebars GHSA-p8wg-vrv2-v86f (critical): 4.7.9 affected=true; 4.7.10 affected=false (fixed 4.7.10)
+handlebars GHSA-xw65-4hp5-5hc7 (moderate): 4.7.9 affected=true; 4.7.10 affected=false (fixed 4.7.10)
+cross-spawn GHSA-ghv9-86vm-4v8m (critical): 7.0.6 affected=true; 7.1.0 affected=false (fixed 7.1.0)
+cross-spawn GHSA-m6qr-m48x-3xhh (high): 7.0.6 affected=true; 7.1.0 affected=false (fixed 7.1.0)
+cross-spawn GHSA-w3gc-668g-rf8f (high): 7.0.6 affected=true; 7.1.0 affected=TRUE (fixed 7.1.1). Residual advisory at the approved 7.1.0 target; no substitution to 7.1.1+ is authorized.
+source-map-js GHSA-68fv-2mgg-jv7q (high): 1.2.1 affected=true; 1.2.2 affected=false (fixed 1.2.2)
+ws GHSA-37g9-w4hg-h9qr (high): 8.22.0 affected=true; 8.23.0 affected=false (fixed 8.23.0)
+zod GHSA-mrhx-c7xc-m3w5 (high): 4.6.5 affected=true; 4.6.6 affected=false (fixed 4.6.6)
+
+No substitution, unrelated upgrade or fallback selected.

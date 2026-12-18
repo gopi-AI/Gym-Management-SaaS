@@ -9,6 +9,13 @@ import { TaxRate } from './entities/tax-rate.entity';
 import { TaxLine } from './entities/tax-line.entity';
 import { InvoiceDiscount } from './entities/invoice-discount.entity';
 import { Payment } from './entities/payment.entity';
+import { PaymentProviderOperation } from './entities/payment-provider-operation.entity';
+import { PaymentDispatchAttempt } from './entities/payment-dispatch-attempt.entity';
+import { PaymentProviderObservation } from './entities/payment-provider-observation.entity';
+import { RenewalReconciliationObservation } from './entities/renewal-reconciliation-observation.entity';
+import { ProviderInvariantDetectorService } from './services/provider-invariant-detector.service';
+import { ProviderDispatchService } from './services/provider-dispatch.service';
+import { ProviderRestoreAdmissionService } from './services/provider-restore-admission.service';
 import { Refund } from './entities/refund.entity';
 import { WebhookEvent } from './entities/webhook-event.entity';
 import { PaymentMethod } from './entities/payment-method.entity';
@@ -37,6 +44,8 @@ import { CreditNotesController } from './controllers/credit-notes.controller';
 import { MemberOutstandingBalanceController } from './controllers/member-outstanding-balance.controller';
 import { FinancialReportsController } from './controllers/financial-reports.controller';
 import { GatewayWebhookController } from './controllers/gateway-webhook.controller';
+import { SettlementDiscrepanciesController } from './controllers/settlement-discrepancies.controller';
+import { SettlementDiscrepanciesService } from './services/settlement-discrepancies.service';
 import { PaymentMethodsController } from './controllers/payment-methods.controller';
 
 /**
@@ -60,6 +69,10 @@ import { PaymentMethodsController } from './controllers/payment-methods.controll
       Invoice,
       InvoiceItem,
       Payment,
+      PaymentProviderOperation,
+      PaymentDispatchAttempt,
+      PaymentProviderObservation,
+      RenewalReconciliationObservation,
       InvoiceNumberCounter,
       TaxRate,
       TaxLine,
@@ -94,12 +107,17 @@ import { PaymentMethodsController } from './controllers/payment-methods.controll
     FinancialReportsController,
     GatewayWebhookController,
     PaymentMethodsController,
+    SettlementDiscrepanciesController,
   ],
   providers: [
     InvoiceNumberService,
     InvoicesService,
     TaxRatesService,
     PaymentsService,
+    ProviderDispatchService,
+    SettlementDiscrepanciesService,
+    ProviderRestoreAdmissionService,
+    ProviderInvariantDetectorService,
     RefundsService,
     CreditNotesService,
     PaymentRetryService,

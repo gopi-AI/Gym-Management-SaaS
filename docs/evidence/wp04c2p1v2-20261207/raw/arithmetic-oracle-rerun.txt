@@ -1,0 +1,32 @@
+  console.log
+    [oracle] min distance to a half-cent tie: 2.210e-7 cents; worst 40-digit division error: 5.0e-25 cents; ratio 4.420e+17
+
+      at Object.<anonymous> (src/finance/c2p1v2-oracle.spec.ts:400:13)
+
+PASS src/finance/c2p1v2-oracle.spec.ts (36.987 s)
+  WP-04C2-P1-V2 independent BigInt oracle
+    ✓ line product: exact for every magnitude/scale pair in the supported domain (32 ms)
+    ✓ line product: 400 deterministic random 2 dp pairs agree with the oracle (17 ms)
+    ✓ C-15 discount: applied amount and derived net match the oracle exactly (17 ms)
+    ✓ discount: half-cent ties round half away from zero, never to even (3 ms)
+    ✓ exclusive tax: per-line tax matches the oracle and leaves net = gross (20 ms)
+    ✓ inclusive tax: share matches the oracle and net + tax = gross exactly (20 ms)
+    ✓ invoice header totals: sum of rounded lines, never recomputed from an aggregate (2 ms)
+    ✓ credit-note proportional allocation matches a quotient/remainder oracle (2 ms)
+    ✓ credit-note allocation: 300 deterministic random invoices agree with the oracle (32 ms)
+    ✓ Model A outstanding balance is exact at every magnitude, floored at zero (22 ms)
+    ✓ refundable and creditable differences are exact (no float subtraction) (3 ms)
+    ✓ payment / refund / credit ceilings compare exactly at 2 dp (4 ms)
+    ✓ rounding ties (positive and negative) match the oracle, symmetric in sign (6 ms)
+    ✓ near-zero values collapse to the oracle result and never to exponential form (3 ms)
+    ✓ large aggregates are exact and stay inside the reported domain (17 ms)
+    ✓ guard-digit analysis: measured distance to a rounding boundary exceeds the division error (204 ms)
+    ✓ supported operand bounds: the storage bound is the client-input boundary (74 ms)
+    ✓ malformed stored money is refused rather than coerced (7 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        38.891 s
+Ran all test suites within paths "src/finance/c2p1v2-oracle.spec.ts".
+EXIT=0

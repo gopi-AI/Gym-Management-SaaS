@@ -1,0 +1,24 @@
+PASS src/finance/money.spec.ts (33.875 s)
+  WP-04C2-P1 exact money arithmetic
+    ✓ has the declared scale (4 ms)
+    ✓ C-06: the two identical exact products agree, and match the oracle (3 ms)
+    ✓ C-06: agrees with the oracle across an adversarial grid (9 ms)
+    ✓ C-07: half-cent ties round half away from zero, symmetrically (2 ms)
+    ✓ R-01: ten maximum numeric(15,2) amounts aggregate exactly (1 ms)
+    ✓ R-01: accumulation is exact against an integer oracle (1 ms)
+    ✓ R-05: malformed or non-finite values are refused, never coerced to zero (58 ms)
+    ✓ R-04: out-of-range amounts are refused with the correct error class (4 ms)
+    ✓ emits canonical 2 dp strings and never exponential notation (20 ms)
+    ✓ C-15: the discount is rounded once and the net is derived (2 ms)
+    ✓ C1: authoritative Model A balance is exact (GAP-A/GAP-B) (1 ms)
+    ✓ C1: malformed stored money is refused, never coerced to zero (1 ms)
+    ✓ C1: credit-note proportional allocation matches a quotient/remainder oracle (4 ms)
+    ✓ C1: refundable and creditable differences are exact
+    ✓ isolation: mutating the decimal.js globals does not change Finance arithmetic (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        35.46 s
+Ran all test suites within paths "src/finance/money.spec.ts".
+EXIT=0

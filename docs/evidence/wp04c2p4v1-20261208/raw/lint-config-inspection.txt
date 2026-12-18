@@ -1,0 +1,71 @@
+# Root lint scope inspection (read-only; eslint configuration NOT modified)
+
+## package.json lint script
+"eslint . --ext .ts"
+
+## .eslintrc.js (unmodified, blob at HEAD:) f6c72db4e58839ef3af4db3561f5f72397fc25a6
+module.exports = {
+  root: true,
+  env: {
+    node: true,
+    jest: true,
+  },
+  ignorePatterns: [
+    'dist/',
+    'node_modules/',
+    'coverage/',
+    '*.js',
+    'apps/',
+  ],
+  overrides: [
+    {
+      files: ['src/**/*.ts', 'packages/**/*.ts', 'scripts/**/*.ts'],
+      parser: '@typescript-eslint/parser',
+      parserOptions: {
+        sourceType: 'module',
+      },
+      plugins: ['@typescript-eslint'],
+      extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended'],
+      rules: {
+        // Legacy exemptions — see follow-up ticket ESLINT-001.
+        //
+        // Not auto-fixable, requires manual refactor across the codebase:
+        //   - Replace `any` with proper types
+        //   - Remove or prefix unused variables/imports
+        //   - Replace `object`/`Function` with specific interfaces
+        //   - Convert `require()` to `import`
+        //
+        // These rules should be re-enabled incrementally, starting with
+        // `no-var-requires` and `ban-types` as they have the fewest violations.
+        '@typescript-eslint/no-explicit-any': 'off',
+        '@typescript-eslint/ban-types': 'off',
+        '@typescript-eslint/no-unused-vars': 'off',
+        '@typescript-eslint/no-var-requires': 'off',
+      },
+    },
+  ],
+};
+
+
+## .eslintignore
+(none — scope is defined by --ext .ts plus ignorePatterns above)
+
+## TypeScript files outside src/, packages/, scripts/ before the rename
+find docs -name "*.ts" (at 671dad99):
+docs/evidence/wp04c2p3v2-20261208/raw/c-C3-pristine.ts
+docs/evidence/wp04c2p3v2-20261208/raw/c-C4-pristine.ts
+docs/evidence/wp04c2p3v2-20261208/raw/c-C5-pristine.ts
+docs/evidence/wp04c2p3v2-20261208/raw/c-C6-pristine.ts
+docs/evidence/wp04c2p3v2-20261208/raw/c2-C3-pristine.ts
+docs/evidence/wp04c2p3v2-20261208/raw/c2-C4-pristine.ts
+count=6
+
+## TypeScript files outside src/, packages/, scripts/ after the rename
+find docs -name "*.ts" (working tree):
+count=0
+
+## Why six parse errors and nothing else
+The six paths are outside the parser override files:[src/**,packages/**,scripts/**], so ESLint
+parsed them with the default espree parser and sourceType script, which rejects the leading
+import statement. Renaming to *.ts.txt makes the file extension .txt, which --ext .ts does not
+match, so no ignore rule, rule change, parser change or file deletion is required.

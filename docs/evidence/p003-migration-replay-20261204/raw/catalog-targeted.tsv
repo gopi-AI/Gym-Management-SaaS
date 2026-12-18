@@ -1,0 +1,250 @@
+extensions
+plpgsql	1.0
+uuid-ossp	1.1
+relation-types
+m	1
+r	77
+v	3
+targeted-columns
+FINANCE_PAYMENTS	1	id	uuid	NO	uuid_generate_v4()
+FINANCE_PAYMENTS	2	organization_id	uuid	NO
+FINANCE_PAYMENTS	3	branch_id	uuid	YES
+FINANCE_PAYMENTS	4	member_id	uuid	NO
+FINANCE_PAYMENTS	5	invoice_id	uuid	NO
+FINANCE_PAYMENTS	6	payment_method	character varying	NO
+FINANCE_PAYMENTS	7	transaction_id	character varying	YES
+FINANCE_PAYMENTS	8	amount	numeric	NO		15	2
+FINANCE_PAYMENTS	9	payment_date	timestamp with time zone	NO
+FINANCE_PAYMENTS	10	status	character varying	NO	'pending'::character varying
+FINANCE_PAYMENTS	11	idempotency_key	character varying	NO
+FINANCE_PAYMENTS	12	retry_count	integer	NO	0	32	0
+FINANCE_PAYMENTS	13	last_attempt_at	timestamp with time zone	YES
+FINANCE_PAYMENTS	14	next_retry_at	timestamp with time zone	YES
+FINANCE_PAYMENTS	15	last_failure_reason	character varying	YES
+FINANCE_PAYMENTS	16	created_at	timestamp with time zone	NO	now()
+FINANCE_PAYMENTS	17	gateway_reference	character varying	YES
+FINANCE_PAYMENTS	18	gateway_status	character varying	YES
+FINANCE_PAYMENTS	19	gateway_response	text	YES
+IDENTITY_USERS	1	id	uuid	NO	uuid_generate_v4()
+IDENTITY_USERS	2	email	character varying	NO
+IDENTITY_USERS	3	password_hash	character varying	NO
+IDENTITY_USERS	4	first_name	character varying	NO
+IDENTITY_USERS	5	last_name	character varying	NO
+IDENTITY_USERS	6	phone	character varying	YES
+IDENTITY_USERS	7	created_at	timestamp with time zone	NO	now()
+IDENTITY_USERS	8	updated_at	timestamp with time zone	NO	now()
+IDENTITY_USERS	9	is_active	boolean	NO	true
+IDENTITY_USERS	10	email_verified	boolean	NO	false
+IDENTITY_USERS	11	is_mfa_enabled	boolean	NO	false
+LOYALTY_TRANSACTIONS	1	id	uuid	NO	gen_random_uuid()
+LOYALTY_TRANSACTIONS	2	account_id	uuid	NO
+LOYALTY_TRANSACTIONS	3	transaction_type	character varying	NO
+LOYALTY_TRANSACTIONS	4	points	integer	NO		32	0
+LOYALTY_TRANSACTIONS	5	remaining_points	integer	NO		32	0
+LOYALTY_TRANSACTIONS	6	reference_type	character varying	YES
+LOYALTY_TRANSACTIONS	7	reference_id	character varying	YES
+LOYALTY_TRANSACTIONS	8	description	text	YES
+LOYALTY_TRANSACTIONS	9	expires_at	timestamp with time zone	YES
+LOYALTY_TRANSACTIONS	10	created_at	timestamp with time zone	NO	now()
+LOYALTY_TRANSACTIONS	11	created_by	uuid	YES
+MEMBERSHIPS_MEMBERSHIPS	1	id	uuid	NO	uuid_generate_v4()
+MEMBERSHIPS_MEMBERSHIPS	2	organization_id	uuid	NO
+MEMBERSHIPS_MEMBERSHIPS	3	member_id	uuid	NO
+MEMBERSHIPS_MEMBERSHIPS	4	plan_id	uuid	YES
+MEMBERSHIPS_MEMBERSHIPS	5	branch_id	uuid	YES
+MEMBERSHIPS_MEMBERSHIPS	6	status	character varying	NO	'active'::character varying
+MEMBERSHIPS_MEMBERSHIPS	7	start_date	date	NO	now()
+MEMBERSHIPS_MEMBERSHIPS	8	end_date	date	YES
+MEMBERSHIPS_MEMBERSHIPS	9	renewal_date	date	YES
+MEMBERSHIPS_MEMBERSHIPS	10	cancelled_at	timestamp with time zone	YES
+MEMBERSHIPS_MEMBERSHIPS	11	cancellation_reason	text	YES
+MEMBERSHIPS_MEMBERSHIPS	12	paused_at	timestamp with time zone	YES
+MEMBERSHIPS_MEMBERSHIPS	13	pause_end_at	timestamp with time zone	YES
+MEMBERSHIPS_MEMBERSHIPS	14	frozen_at	timestamp with time zone	YES
+MEMBERSHIPS_MEMBERSHIPS	15	price_at_signup	numeric	YES		10	2
+MEMBERSHIPS_MEMBERSHIPS	16	currency_at_signup	character varying	YES
+MEMBERSHIPS_MEMBERSHIPS	17	created_at	timestamp with time zone	NO	now()
+MEMBERSHIPS_MEMBERSHIPS	18	updated_at	timestamp with time zone	NO	now()
+TENANCY_BRANCH_SETTINGS	1	id	uuid	NO	gen_random_uuid()
+TENANCY_BRANCH_SETTINGS	2	branch_id	uuid	NO
+TENANCY_BRANCH_SETTINGS	3	organization_id	uuid	NO
+TENANCY_BRANCH_SETTINGS	4	time_zone	character varying	YES
+TENANCY_BRANCH_SETTINGS	5	locale	character varying	YES
+TENANCY_BRANCH_SETTINGS	6	currency	character varying	YES
+TENANCY_BRANCH_SETTINGS	7	created_at	timestamp with time zone	NO	now()
+TENANCY_BRANCH_SETTINGS	8	updated_at	timestamp with time zone	NO	now()
+TENANCY_TENANT_SETTINGS	1	id	uuid	NO	uuid_generate_v4()
+TENANCY_TENANT_SETTINGS	2	organization_id	uuid	NO
+TENANCY_TENANT_SETTINGS	3	time_zone	character varying	NO
+TENANCY_TENANT_SETTINGS	4	locale	character varying	NO
+TENANCY_TENANT_SETTINGS	5	currency	character varying	NO
+TENANCY_TENANT_SETTINGS	6	created_at	timestamp with time zone	NO	now()
+TENANCY_TENANT_SETTINGS	7	updated_at	timestamp with time zone	NO	now()
+TENANCY_TENANT_SETTINGS	8	is_active	boolean	NO	true
+targeted-indexes
+FINANCE_PAYMENTS	IDX_finance_payments_invoice_id	CREATE INDEX "IDX_finance_payments_invoice_id" ON public."FINANCE_PAYMENTS" USING btree (invoice_id)
+FINANCE_PAYMENTS	IDX_finance_payments_member_id	CREATE INDEX "IDX_finance_payments_member_id" ON public."FINANCE_PAYMENTS" USING btree (member_id)
+FINANCE_PAYMENTS	IDX_finance_payments_org_status	CREATE INDEX "IDX_finance_payments_org_status" ON public."FINANCE_PAYMENTS" USING btree (organization_id, status)
+FINANCE_PAYMENTS	IDX_finance_payments_organization_id	CREATE INDEX "IDX_finance_payments_organization_id" ON public."FINANCE_PAYMENTS" USING btree (organization_id)
+FINANCE_PAYMENTS	IDX_finance_payments_status_retry	CREATE INDEX "IDX_finance_payments_status_retry" ON public."FINANCE_PAYMENTS" USING btree (status, next_retry_at)
+FINANCE_PAYMENTS	IDX_payments_member_time	CREATE INDEX "IDX_payments_member_time" ON public."FINANCE_PAYMENTS" USING btree (member_id, payment_date)
+FINANCE_PAYMENTS	PK_finance_payments	CREATE UNIQUE INDEX "PK_finance_payments" ON public."FINANCE_PAYMENTS" USING btree (id)
+FINANCE_PAYMENTS	UQ_finance_payments_idempotency_key	CREATE UNIQUE INDEX "UQ_finance_payments_idempotency_key" ON public."FINANCE_PAYMENTS" USING btree (idempotency_key)
+IDENTITY_USERS	PK_5b0db5ab78aca60c44a8e7eb93a	CREATE UNIQUE INDEX "PK_5b0db5ab78aca60c44a8e7eb93a" ON public."IDENTITY_USERS" USING btree (id)
+LOYALTY_TRANSACTIONS	IDX_LOYALTY_TRANSACTIONS_ACCOUNT_CREATED	CREATE INDEX "IDX_LOYALTY_TRANSACTIONS_ACCOUNT_CREATED" ON public."LOYALTY_TRANSACTIONS" USING btree (account_id, created_at)
+LOYALTY_TRANSACTIONS	IDX_LOYALTY_TRANSACTIONS_ACCOUNT_EXPIRES	CREATE INDEX "IDX_LOYALTY_TRANSACTIONS_ACCOUNT_EXPIRES" ON public."LOYALTY_TRANSACTIONS" USING btree (account_id, expires_at)
+LOYALTY_TRANSACTIONS	IDX_LOYALTY_TRANSACTIONS_EXPIRES_REMAINING	CREATE INDEX "IDX_LOYALTY_TRANSACTIONS_EXPIRES_REMAINING" ON public."LOYALTY_TRANSACTIONS" USING btree (expires_at, remaining_points)
+LOYALTY_TRANSACTIONS	LOYALTY_TRANSACTIONS_pkey	CREATE UNIQUE INDEX "LOYALTY_TRANSACTIONS_pkey" ON public."LOYALTY_TRANSACTIONS" USING btree (id)
+LOYALTY_TRANSACTIONS	UQ_loyalty_admin_adjust_key	CREATE UNIQUE INDEX "UQ_loyalty_admin_adjust_key" ON public."LOYALTY_TRANSACTIONS" USING btree (account_id, reference_type, reference_id) WHERE ((reference_type)::text = 'admin_adjust'::text)
+MEMBERSHIPS_MEMBERSHIPS	IDX_memberships_member_id	CREATE INDEX "IDX_memberships_member_id" ON public."MEMBERSHIPS_MEMBERSHIPS" USING btree (member_id)
+MEMBERSHIPS_MEMBERSHIPS	IDX_memberships_org_status	CREATE INDEX "IDX_memberships_org_status" ON public."MEMBERSHIPS_MEMBERSHIPS" USING btree (organization_id, status)
+MEMBERSHIPS_MEMBERSHIPS	IDX_memberships_organization_id	CREATE INDEX "IDX_memberships_organization_id" ON public."MEMBERSHIPS_MEMBERSHIPS" USING btree (organization_id)
+MEMBERSHIPS_MEMBERSHIPS	IDX_memberships_plan_id	CREATE INDEX "IDX_memberships_plan_id" ON public."MEMBERSHIPS_MEMBERSHIPS" USING btree (plan_id)
+MEMBERSHIPS_MEMBERSHIPS	PK_memberships	CREATE UNIQUE INDEX "PK_memberships" ON public."MEMBERSHIPS_MEMBERSHIPS" USING btree (id)
+MEMBERS_MEMBERS	IDX_63fc5ffffaa664a193e4be8242	CREATE UNIQUE INDEX "IDX_63fc5ffffaa664a193e4be8242" ON public."MEMBERS_MEMBERS" USING btree (organization_id, local_id)
+MEMBERS_MEMBERS	IDX_bdea480a79fb6d23787d354bc5	CREATE INDEX "IDX_bdea480a79fb6d23787d354bc5" ON public."MEMBERS_MEMBERS" USING btree (global_uuid)
+MEMBERS_MEMBERS	IDX_members_members_organization_id	CREATE INDEX "IDX_members_members_organization_id" ON public."MEMBERS_MEMBERS" USING btree (organization_id)
+MEMBERS_MEMBERS	IDX_members_members_organization_id_email	CREATE INDEX "IDX_members_members_organization_id_email" ON public."MEMBERS_MEMBERS" USING btree (organization_id, email)
+MEMBERS_MEMBERS	IDX_members_members_organization_id_phone	CREATE INDEX "IDX_members_members_organization_id_phone" ON public."MEMBERS_MEMBERS" USING btree (organization_id, phone)
+MEMBERS_MEMBERS	PK_3eba9d5cc17b939f2f7a2d861f7	CREATE UNIQUE INDEX "PK_3eba9d5cc17b939f2f7a2d861f7" ON public."MEMBERS_MEMBERS" USING btree (id)
+TENANCY_BRANCH_SETTINGS	IDX_branch_settings_branch_org	CREATE UNIQUE INDEX "IDX_branch_settings_branch_org" ON public."TENANCY_BRANCH_SETTINGS" USING btree (branch_id, organization_id)
+TENANCY_BRANCH_SETTINGS	PK_branch_settings	CREATE UNIQUE INDEX "PK_branch_settings" ON public."TENANCY_BRANCH_SETTINGS" USING btree (id)
+TENANCY_TENANT_SETTINGS	PK_ef189a96772fbcb01ce9f524689	CREATE UNIQUE INDEX "PK_ef189a96772fbcb01ce9f524689" ON public."TENANCY_TENANT_SETTINGS" USING btree (id)
+public-foreign-and-check-constraints
+AI_AUDIT_EVENTS	FK_ai_audit_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+AI_AUDIT_EVENTS	FK_ai_audit_user	f	FOREIGN KEY (user_id) REFERENCES "IDENTITY_USERS"(id)
+AI_USAGE	FK_ai_usage_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+AI_USAGE	FK_ai_usage_user	f	FOREIGN KEY (user_id) REFERENCES "IDENTITY_USERS"(id)
+ATTENDANCE_ACCESS_DECISIONS	FK_attendance_decisions_event	f	FOREIGN KEY (attendance_event_id) REFERENCES "ATTENDANCE_ATTENDANCE_EVENTS"(id)
+ATTENDANCE_ATTENDANCE_EVENTS	FK_attendance_events_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+ATTENDANCE_ATTENDANCE_EVENTS	FK_attendance_events_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+ATTENDANCE_ATTENDANCE_EVENTS	FK_attendance_events_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+ATTENDANCE_ATTENDANCE_RECORDS	FK_attendance_records_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+ATTENDANCE_ATTENDANCE_RECORDS	FK_attendance_records_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+ATTENDANCE_ATTENDANCE_RECORDS	FK_attendance_records_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_CONVERSIONS	FK_CRM_CONVERSIONS_lead_id	f	FOREIGN KEY (lead_id) REFERENCES "CRM_LEADS"(id)
+CRM_CONVERSIONS	FK_CRM_CONVERSIONS_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_FOLLOW_UPS	FK_CRM_FOLLOW_UPS_lead_id	f	FOREIGN KEY (lead_id) REFERENCES "CRM_LEADS"(id)
+CRM_FOLLOW_UPS	FK_CRM_FOLLOW_UPS_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_FOLLOW_UPS	FK_CRM_FOLLOW_UPS_sla_policy_id	f	FOREIGN KEY (sla_policy_id) REFERENCES "CRM_SLA_POLICIES"(id)
+CRM_LEADS	FK_CRM_LEADS_branch_id	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+CRM_LEADS	FK_CRM_LEADS_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_LEADS	FK_crm_leads_source	f	FOREIGN KEY (source_id) REFERENCES "CRM_LEAD_SOURCES"(id)
+CRM_LEADS	FK_crm_leads_stage	f	FOREIGN KEY (stage_id) REFERENCES "CRM_LEAD_STAGES"(id)
+CRM_LEAD_ACTIVITIES	FK_CRM_LEAD_ACTIVITIES_lead_id	f	FOREIGN KEY (lead_id) REFERENCES "CRM_LEADS"(id)
+CRM_LEAD_ACTIVITIES	FK_CRM_LEAD_ACTIVITIES_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_LEAD_SOURCES	FK_CRM_LEAD_SOURCES_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_LEAD_STAGES	FK_CRM_LEAD_STAGES_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_SLA_BREACHES	FK_CRM_SLA_BREACHES_follow_up_id	f	FOREIGN KEY (follow_up_id) REFERENCES "CRM_FOLLOW_UPS"(id)
+CRM_SLA_BREACHES	FK_CRM_SLA_BREACHES_lead_id	f	FOREIGN KEY (lead_id) REFERENCES "CRM_LEADS"(id)
+CRM_SLA_BREACHES	FK_CRM_SLA_BREACHES_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+CRM_SLA_BREACHES	FK_CRM_SLA_BREACHES_sla_policy_id	f	FOREIGN KEY (sla_policy_id) REFERENCES "CRM_SLA_POLICIES"(id)
+CRM_SLA_POLICIES	FK_CRM_SLA_POLICIES_organization_id	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+DIET_DIET_PLAN_ASSIGNMENTS	DIET_DIET_PLAN_ASSIGNMENTS_diet_plan_id_fkey	f	FOREIGN KEY (diet_plan_id) REFERENCES "DIET_DIET_PLANS"(id) ON DELETE CASCADE
+DIET_MEAL_TEMPLATES	DIET_MEAL_TEMPLATES_diet_plan_id_fkey	f	FOREIGN KEY (diet_plan_id) REFERENCES "DIET_DIET_PLANS"(id) ON DELETE CASCADE
+DIET_NUTRITION_LOGS	DIET_NUTRITION_LOGS_assignment_id_fkey	f	FOREIGN KEY (assignment_id) REFERENCES "DIET_DIET_PLAN_ASSIGNMENTS"(id) ON DELETE SET NULL
+DIET_NUTRITION_LOGS	DIET_NUTRITION_LOGS_meal_template_id_fkey	f	FOREIGN KEY (meal_template_id) REFERENCES "DIET_MEAL_TEMPLATES"(id) ON DELETE SET NULL
+FINANCE_CREDIT_NOTES	CHK_finance_credit_notes_amounts_balance	c	CHECK (((gross_amount = (net_amount + tax_amount)) AND (gross_amount > (0)::numeric)))
+FINANCE_CREDIT_NOTES	FK_finance_credit_notes_invoice	f	FOREIGN KEY (invoice_id) REFERENCES "FINANCE_INVOICES"(id)
+FINANCE_CREDIT_NOTES	FK_finance_credit_notes_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_DUNNING_ATTEMPTS	FK_finance_dunning_invoice	f	FOREIGN KEY (invoice_id) REFERENCES "FINANCE_INVOICES"(id)
+FINANCE_DUNNING_ATTEMPTS	FK_finance_dunning_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_INVOICES	FK_finance_invoices_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+FINANCE_INVOICES	FK_finance_invoices_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+FINANCE_INVOICES	FK_finance_invoices_membership	f	FOREIGN KEY (membership_id) REFERENCES "MEMBERSHIPS_MEMBERSHIPS"(id)
+FINANCE_INVOICES	FK_finance_invoices_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_INVOICE_DISCOUNTS	FK_finance_invoice_discounts_invoice	f	FOREIGN KEY (invoice_id) REFERENCES "FINANCE_INVOICES"(id) ON DELETE CASCADE
+FINANCE_INVOICE_ITEMS	FK_finance_invoice_items_invoice	f	FOREIGN KEY (invoice_id) REFERENCES "FINANCE_INVOICES"(id) ON DELETE CASCADE
+FINANCE_INVOICE_NUMBER_COUNTERS	FK_finance_invoice_number_counters_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_PAYMENTS	FK_finance_payments_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+FINANCE_PAYMENTS	FK_finance_payments_invoice	f	FOREIGN KEY (invoice_id) REFERENCES "FINANCE_INVOICES"(id)
+FINANCE_PAYMENTS	FK_finance_payments_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+FINANCE_PAYMENTS	FK_finance_payments_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_PAYMENT_METHODS	FK_finance_payment_methods_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+FINANCE_PAYMENT_METHODS	FK_finance_payment_methods_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_REFUNDS	CHK_finance_refunds_amount_positive	c	CHECK ((amount > (0)::numeric))
+FINANCE_REFUNDS	FK_finance_refunds_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_REFUNDS	FK_finance_refunds_payment	f	FOREIGN KEY (payment_id) REFERENCES "FINANCE_PAYMENTS"(id)
+FINANCE_TAX_LINES	FK_finance_tax_lines_invoice_item	f	FOREIGN KEY (invoice_item_id) REFERENCES "FINANCE_INVOICE_ITEMS"(id) ON DELETE CASCADE
+FINANCE_TAX_LINES	FK_finance_tax_lines_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+FINANCE_TAX_RATES	CHK_finance_tax_rates_rate_range	c	CHECK (((rate >= (0)::numeric) AND ((is_inclusive = false) OR (rate < (100)::numeric))))
+FINANCE_TAX_RATES	FK_finance_tax_rates_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+IDENTITY_ROLE_PERMISSIONS	FK_a39adbe0cc1e4b8cb066df2fc87	f	FOREIGN KEY (role_id) REFERENCES "IDENTITY_ROLES"(id)
+IDENTITY_ROLE_PERMISSIONS	FK_ed77b99b7e1a0e9e545c00fe800	f	FOREIGN KEY (permission_id) REFERENCES "IDENTITY_PERMISSIONS"(id)
+IDENTITY_USER_ORGANIZATIONS	FK_6ced60bd3a15e0b0d9a0c1d2515	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+IDENTITY_USER_ORGANIZATIONS	FK_8ca9bb13ada839c1f4355f82b67	f	FOREIGN KEY (user_id) REFERENCES "IDENTITY_USERS"(id)
+IDENTITY_USER_ORGANIZATIONS	FK_c950a5d1c1cbce432d0f1dba2ff	f	FOREIGN KEY (role_id) REFERENCES "IDENTITY_ROLES"(id)
+IDENTITY_USER_ORGANIZATIONS	UQ_0b49357136163bbe37c68015512	u	UNIQUE (user_id, organization_id)
+IDENTITY_USER_ROLES	FK_88b31f5f5f09bed7cee0ea85658	f	FOREIGN KEY (role_id) REFERENCES "IDENTITY_ROLES"(id)
+INVENTORY_ITEMS	FK_inventory_items_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+INVENTORY_ITEMS	FK_inventory_items_org	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+INVENTORY_ITEMS	UQ_inventory_items_org_branch_sku	u	UNIQUE (organization_id, branch_id, sku)
+INVENTORY_LOTS	FK_inventory_lots_item	f	FOREIGN KEY (inventory_item_id) REFERENCES "INVENTORY_ITEMS"(id)
+INVENTORY_LOTS	FK_inventory_lots_org	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+INVENTORY_PURCHASE_ORDERS	FK_inventory_pos_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+INVENTORY_PURCHASE_ORDERS	FK_inventory_pos_org	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+INVENTORY_PURCHASE_ORDERS	FK_inventory_pos_supplier	f	FOREIGN KEY (supplier_id) REFERENCES "INVENTORY_SUPPLIERS"(id)
+INVENTORY_PURCHASE_ORDER_ITEMS	FK_inventory_poi_item	f	FOREIGN KEY (inventory_item_id) REFERENCES "INVENTORY_ITEMS"(id)
+INVENTORY_PURCHASE_ORDER_ITEMS	FK_inventory_poi_po	f	FOREIGN KEY (po_id) REFERENCES "INVENTORY_PURCHASE_ORDERS"(id) ON DELETE CASCADE
+INVENTORY_PURCHASE_ORDER_ITEMS	UQ_inventory_po_item	u	UNIQUE (po_id, inventory_item_id)
+INVENTORY_SUPPLIERS	FK_inventory_suppliers_org	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+INVENTORY_TRANSACTIONS	FK_inventory_tx_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+INVENTORY_TRANSACTIONS	FK_inventory_tx_item	f	FOREIGN KEY (inventory_item_id) REFERENCES "INVENTORY_ITEMS"(id)
+INVENTORY_TRANSACTIONS	FK_inventory_tx_org	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+LOYALTY_REWARDS	LOYALTY_REWARDS_reward_type_check	c	CHECK (((reward_type)::text = ANY ((ARRAY['discount'::character varying, 'item'::character varying, 'free_session'::character varying])::text[])))
+LOYALTY_RULES	LOYALTY_RULES_trigger_event_check	c	CHECK (((trigger_event)::text = ANY ((ARRAY['check_in'::character varying, 'workout_logged'::character varying])::text[])))
+LOYALTY_TRANSACTIONS	LOYALTY_TRANSACTIONS_account_id_fkey	f	FOREIGN KEY (account_id) REFERENCES "LOYALTY_ACCOUNTS"(id) ON DELETE CASCADE
+LOYALTY_TRANSACTIONS	LOYALTY_TRANSACTIONS_transaction_type_check	c	CHECK (((transaction_type)::text = ANY ((ARRAY['earn'::character varying, 'adjust'::character varying, 'expire'::character varying, 'redeem'::character varying])::text[])))
+MEMBERSHIPS_MEMBERSHIPS	FK_memberships_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+MEMBERSHIPS_MEMBERSHIPS	FK_memberships_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+MEMBERSHIPS_MEMBERSHIPS	FK_memberships_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+MEMBERSHIPS_MEMBERSHIPS	FK_memberships_plan	f	FOREIGN KEY (plan_id) REFERENCES "MEMBERSHIPS_MEMBERSHIP_PLANS"(id)
+MEMBERSHIPS_MEMBERSHIP_HISTORY	FK_membership_history_changed_by	f	FOREIGN KEY (changed_by) REFERENCES "IDENTITY_USERS"(id)
+MEMBERSHIPS_MEMBERSHIP_HISTORY	FK_membership_history_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+MEMBERSHIPS_MEMBERSHIP_HISTORY	FK_membership_history_membership	f	FOREIGN KEY (membership_id) REFERENCES "MEMBERSHIPS_MEMBERSHIPS"(id)
+MEMBERSHIPS_MEMBERSHIP_HISTORY	FK_membership_history_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+MEMBERSHIPS_MEMBERSHIP_PLANS	FK_membership_plans_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+MEMBERSHIP_MEMBERSHIP_DISCOUNTS	CHK_membership_discounts_amount	c	CHECK (((amount > (0)::numeric) AND (((discount_type)::text <> 'percentage'::text) OR (amount <= (100)::numeric))))
+MEMBERSHIP_MEMBERSHIP_DISCOUNTS	CHK_membership_discounts_dates	c	CHECK (((ends_at IS NULL) OR (ends_at > starts_at)))
+MEMBERSHIP_MEMBERSHIP_DISCOUNTS	CHK_membership_discounts_type	c	CHECK (((discount_type)::text = ANY ((ARRAY['fixed'::character varying, 'percentage'::character varying])::text[])))
+MEMBERSHIP_MEMBERSHIP_DISCOUNTS	FK_membership_discounts_membership	f	FOREIGN KEY (membership_id) REFERENCES "MEMBERSHIPS_MEMBERSHIPS"(id) ON DELETE CASCADE
+MEMBERSHIP_MEMBERSHIP_DISCOUNTS	FK_membership_discounts_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+MEMBERS_MEMBER_CONSENTS	FK_consents_document_id	f	FOREIGN KEY (document_id) REFERENCES "MEMBERS_MEMBER_DOCUMENTS"(id) ON DELETE SET NULL
+MEMBERS_MEMBER_CONSENTS	FK_consents_member_id	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id) ON DELETE CASCADE
+MEMBERS_MEMBER_DOCUMENTS	FK_documents_member_id	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id) ON DELETE CASCADE
+MEMBERS_MEMBER_IDENTIFIERS	FK_63fc8930f4b231a5fc31d599f83	f	FOREIGN KEY ("memberId") REFERENCES "MEMBERS_MEMBERS"(id)
+MEMBERS_MEMBER_MEASUREMENTS	FK_measurements_member_id	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id) ON DELETE CASCADE
+MEMBERS_MEMBER_PROFILES	FK_8c8bd26bdfffac9b44cbd1e56d6	f	FOREIGN KEY ("memberId") REFERENCES "MEMBERS_MEMBERS"(id)
+PT_COMMISSION_PAYOUT_ITEMS	FK_pt_payout_items_commission	f	FOREIGN KEY (trainer_commission_id) REFERENCES "PT_TRAINER_COMMISSIONS"(id)
+PT_COMMISSION_PAYOUT_ITEMS	FK_pt_payout_items_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+PT_COMMISSION_PAYOUT_ITEMS	FK_pt_payout_items_run	f	FOREIGN KEY (payout_run_id) REFERENCES "PT_COMMISSION_PAYOUT_RUNS"(id)
+PT_COMMISSION_PAYOUT_RUNS	FK_pt_payout_runs_created_by	f	FOREIGN KEY (created_by) REFERENCES "IDENTITY_USERS"(id)
+PT_COMMISSION_PAYOUT_RUNS	FK_pt_payout_runs_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+PT_PACKAGES	FK_pt_packages_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+PT_PT_ENROLLMENTS	CHK_pt_enrollments_sessions_used_non_negative	c	CHECK ((sessions_used >= 0))
+PT_PT_ENROLLMENTS	FK_pt_enrollments_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+PT_PT_ENROLLMENTS	FK_pt_enrollments_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+PT_PT_ENROLLMENTS	FK_pt_enrollments_package	f	FOREIGN KEY (package_id) REFERENCES "PT_PACKAGES"(id)
+PT_PT_ENROLLMENTS	FK_pt_enrollments_trainer	f	FOREIGN KEY (trainer_id) REFERENCES "PT_TRAINERS"(id)
+PT_PT_SESSIONS	FK_pt_sessions_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+PT_PT_SESSIONS	FK_pt_sessions_enrollment	f	FOREIGN KEY (enrollment_id) REFERENCES "PT_PT_ENROLLMENTS"(id)
+PT_PT_SESSIONS	FK_pt_sessions_member	f	FOREIGN KEY (member_id) REFERENCES "MEMBERS_MEMBERS"(id)
+PT_PT_SESSIONS	FK_pt_sessions_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+PT_PT_SESSIONS	FK_pt_sessions_trainer	f	FOREIGN KEY (trainer_id) REFERENCES "PT_TRAINERS"(id)
+PT_PT_SESSIONS	FK_pt_sessions_workout_session	f	FOREIGN KEY (workout_session_id) REFERENCES "WORKOUTS_WORKOUT_SESSIONS"(id) ON DELETE SET NULL
+PT_TRAINERS	FK_pt_trainers_branch	f	FOREIGN KEY (branch_id) REFERENCES "TENANCY_BRANCHES"(id)
+PT_TRAINERS	FK_pt_trainers_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+PT_TRAINERS	FK_pt_trainers_user	f	FOREIGN KEY (user_id) REFERENCES "IDENTITY_USERS"(id) ON DELETE SET NULL
+PT_TRAINER_COMMISSIONS	FK_pt_commissions_enrollment	f	FOREIGN KEY (pt_enrollment_id) REFERENCES "PT_PT_ENROLLMENTS"(id)
+PT_TRAINER_COMMISSIONS	FK_pt_commissions_organization	f	FOREIGN KEY (organization_id) REFERENCES "TENANCY_ORGANIZATIONS"(id)
+PT_TRAINER_COMMISSIONS	FK_pt_commissions_trainer	f	FOREIGN KEY (trainer_id) REFERENCES "PT_TRAINERS"(id)
+WORKOUTS_WORKOUT_SESSIONS	WORKOUTS_WORKOUT_SESSIONS_assignment_id_fkey	f	FOREIGN KEY (assignment_id) REFERENCES "WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS"(id) ON DELETE SET NULL
+WORKOUTS_WORKOUT_SESSIONS	WORKOUTS_WORKOUT_SESSIONS_template_id_fkey	f	FOREIGN KEY (template_id) REFERENCES "WORKOUTS_WORKOUT_TEMPLATES"(id) ON DELETE SET NULL
+WORKOUTS_WORKOUT_SESSION_EXERCISES	WORKOUTS_WORKOUT_SESSION_EXERCISES_exercise_id_fkey	f	FOREIGN KEY (exercise_id) REFERENCES "WORKOUTS_EXERCISES"(id) ON DELETE RESTRICT
+WORKOUTS_WORKOUT_SESSION_EXERCISES	WORKOUTS_WORKOUT_SESSION_EXERCISES_session_id_fkey	f	FOREIGN KEY (session_id) REFERENCES "WORKOUTS_WORKOUT_SESSIONS"(id) ON DELETE CASCADE
+WORKOUTS_WORKOUT_TEMPLATE_EXERCISES	WORKOUTS_WORKOUT_TEMPLATE_EXERCISES_exercise_id_fkey	f	FOREIGN KEY (exercise_id) REFERENCES "WORKOUTS_EXERCISES"(id) ON DELETE RESTRICT
+WORKOUTS_WORKOUT_TEMPLATE_EXERCISES	WORKOUTS_WORKOUT_TEMPLATE_EXERCISES_template_id_fkey	f	FOREIGN KEY (template_id) REFERENCES "WORKOUTS_WORKOUT_TEMPLATES"(id) ON DELETE CASCADE
+tenant-tables-with-composite-foreign-keys
+permission-duplicates
+RLS
+0

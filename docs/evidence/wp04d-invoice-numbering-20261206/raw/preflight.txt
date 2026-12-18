@@ -1,0 +1,19 @@
+git branch --show-current
+integration/continuation-20261201
+git log -4 --format='%H %T %P'
+cb2d8f6dc088645cf26d0917d0fc40e89ac98aa5 ea20883037429ea17f053f9c0d13d5e0780940c4 1828846bf5683cc7fc82ae21042dc858fcb4fcdf
+1828846bf5683cc7fc82ae21042dc858fcb4fcdf cafc65842bfd44e6c5f2270cea6119af8a4e6092 f0533b660c63a457f475d5ed8959995e9784c537
+f0533b660c63a457f475d5ed8959995e9784c537 989b29c1c79648696fd0ee870f21d069a74fce9d 18b182674e0e7be3723d911eb7e818d5f7cedbe1
+18b182674e0e7be3723d911eb7e818d5f7cedbe1 126dce9a03e6201c3705474c0840f905c223b5ac 4c396cebf331513f47eee40f648027e4724ff4c2
+git diff-tree --no-commit-id --name-only -r 1828846bf5683cc7fc82ae21042dc858fcb4fcdf
+docs/evidence/p003b1-permission-provisioning-20261204/owner-decisions.md
+git diff --exit-code 18b182674e0e7be3723d911eb7e818d5f7cedbe1 1828846bf5683cc7fc82ae21042dc858fcb4fcdf -- src scripts apps packages package.json package-lock.json
+Policy-only checkpoint and source-preservation comparison exit 0.
+Original preflight porcelain status was empty. Initial migration inventory 61 and HTTP inventory 143.
+Protected worktree snapshot reference SHA-256:
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02b-transactional-publication-20261205/raw/preservation-after.json
+Gym-Management-SaaS 3312dcf2b4c1a9372de02808ab127ab6265ac46a531e69d08e63e13c464510f1
+gym-saas-campaign-frontend-cache 0812da33925400adb1f49ce2a27762847fc09eeb1cce5d72fb8313ba638b1b03
+gym-saas-campaign-p006-20261201 2f3fafe3c8cb3bfab0f8ac2f2741ea497c1649e2908aa3df347e430d85b4debe
+gym-saas-def-26-implementation aac1c845debe08125813447c259f0db29529559447fa9ef8450fc5727b85d7a3
+gym-saas-def-26-organization-deactivation 3afcc1e8f582e7a356133124f1ae62f7ee59094313eb5d97103a3016af2a91dc

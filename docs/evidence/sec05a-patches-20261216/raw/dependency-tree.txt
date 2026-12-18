@@ -1,0 +1,24 @@
+=== npm ls cross-spawn --all ===
+gym-saas-sec05a-patches-ef3bcd10@ /home/cyberbeast/Projects/gym-saas-sec05a-patches-ef3bcd10
+├─┬ @gym-management/web@0.1.0 -> ./apps/web
+│ └─┬ eslint@9.39.5
+│   └── cross-spawn@7.1.1 deduped
+├─┬ eslint@8.57.1
+│ └── cross-spawn@7.1.1 overridden
+├─┬ jest@29.7.0
+│ └─┬ @jest/core@29.7.0
+│   └─┬ jest-changed-files@29.7.0
+│     └─┬ execa@5.1.1
+│       └── cross-spawn@7.1.1 deduped
+└─┬ typeorm@0.3.31
+  └─┬ glob@10.5.0
+    └─┬ foreground-child@3.3.1
+      └── cross-spawn@7.1.1 deduped
+
+EXIT=0
+=== resolved copies ===
+node_modules/cross-spawn
+=== versions of targets ===
+cross-spawn=7.1.1
+qs=6.16.0
+@nestjs/swagger=8.1.0

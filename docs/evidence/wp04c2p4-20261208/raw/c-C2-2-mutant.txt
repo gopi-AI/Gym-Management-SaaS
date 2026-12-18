@@ -1,0 +1,45 @@
+FAIL src/finance/services/payments.service.spec.ts (16.682 s)
+  PaymentsService
+    process
+      ✓ rejects a pending payment when the member has no saved payment method (68 ms)
+    attemptWithSavedMethod (worker renewal/retry)
+      ✕ scopes the payment and saved method to its organization and applies outcome through shared path (11 ms)
+      ✓ passes an unknown historical currency through as null instead of substituting a setting (36 ms)
+    recordForInvoice
+      ✓ records a succeeded payment, settles the invoice and emits PaymentSucceeded.v1 (11 ms)
+      ✓ moves the invoice to partially_paid and leaves paid_at null on a partial payment (6 ms)
+      ✓ returns the first payment when the same idempotency key is replayed (6 ms)
+      ✓ generates an idempotency key when the client supplies none (4 ms)
+      ✓ rejects a payment larger than the outstanding balance (4 ms)
+      ✓ rejects a payment against an invoice that is already settled (5 ms)
+      ✓ rejects a payment against a draft or voided invoice (5 ms)
+      ✓ returns the winner of a concurrent duplicate instead of failing on the unique index (3 ms)
+    P3-02 — the balance is measured net of credit notes
+      ✓ rejects a payment that would over-pay an invoice already reduced by a credit note (4 ms)
+      ✓ settles a credited invoice once payments cover the REMAINING balance (5 ms)
+      ✓ reaches paid through the full sequence: partial payment -> credit note -> remainder (8 ms)
+
+  ● PaymentsService › attemptWithSavedMethod (worker renewal/retry) › scopes the payment and saved method to its organization and applies outcome through shared path
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "FINANCE_INVOICES", "invoice"
+    Received: "TENANCY_ORGANIZATIONS", "organization"
+
+    Number of calls: 1
+
+      196 |       // and reads the INVOICE, never the organization setting (CUR-04).
+      197 |       const builder = (mockDataSource.createQueryBuilder as jest.Mock).mock.results[0].value;
+    > 198 |       expect(builder.from).toHaveBeenCalledWith('FINANCE_INVOICES', 'invoice');
+          |                            ^
+      199 |       expect(builder.select).toHaveBeenCalledWith('invoice.currency', 'currency');
+      200 |       expect(builder.where).toHaveBeenCalledWith(
+      201 |         'invoice.id = :invoiceId AND invoice.organization_id = :organizationId',
+
+      at Object.<anonymous> (src/finance/services/payments.service.spec.ts:198:28)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 13 passed, 14 total
+Snapshots:   0 total
+Time:        17.158 s, estimated 21 s
+Ran all test suites within paths "src/finance/services/payments.service.spec.ts".

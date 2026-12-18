@@ -1,0 +1,5 @@
+accepted_boot_control_passed=5 control_process_terminated_after_results_due_to_known_open_handle=true
+Test Suites: 40 skipped, 161 passed, 161 of 201 total
+Tests:       675 skipped, 2112 passed, 2787 total
+Time:        103.208 s, estimated 656 s
+removed_redis_container=sec08-hermetic-retry-95d0935c82

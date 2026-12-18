@@ -1,0 +1,22 @@
+{
+  "candidate_head": "7a54a9af1223f8dc211be0d1cb30db974e39c963",
+  "candidate_branch": "fix/sec05-patches-2e9c9164",
+  "baseline": "2e9c91646935df17e6d8fc34fc53462b5f151924",
+  "protected_pretty_sha256": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_canonical_sha256": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_matches_pre_edit": true,
+  "other_worktrees_match_pre_edit": {
+    "Gym-Management-SaaS": true,
+    "gym-saas-campaign-active-20261215": true,
+    "gym-saas-campaign-frontend-cache": true,
+    "gym-saas-campaign-p006-20261201": true,
+    "gym-saas-def-26-implementation": true,
+    "gym-saas-def-26-organization-deactivation": true,
+    "gym-saas-sec02b-remediation-47dbd88f": true,
+    "gym-saas-sec03b-bcrypt-a6d8e39f": true,
+    "gym-saas-sec04-multer-feeb80a1": true,
+    "gym-saas-wp04c3-reconciliation-9001ed51": true
+  },
+  "candidate_untracked_evidence_nonignored": 80,
+  "recorded_at": "2026-12-16"
+}

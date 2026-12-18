@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { DocumentsService } from './documents.service';
+import { Member } from '../entities/member.entity';
 import { MemberDocument } from '../entities/member-document.entity';
 import { DocumentType } from '../entities/document-type.enum';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
@@ -9,6 +10,7 @@ import { S3Service } from '../../shared/storage/s3.service';
 
 describe('DocumentsService', () => {
   let service: DocumentsService;
+  let mockMemberRepo: { existsBy: jest.Mock };
   let mockDocumentRepo: Record<string, jest.Mock>;
   let mockTenantContext: Record<string, jest.Mock>;
   let mockS3Service: Record<string, jest.Mock>;
@@ -26,6 +28,7 @@ describe('DocumentsService', () => {
   const fileBuffer = Buffer.from('fake-file-content');
 
   beforeEach(async () => {
+    mockMemberRepo = { existsBy: jest.fn().mockResolvedValue(true) };
     mockDocumentRepo = {
       create: jest.fn().mockImplementation((dto) => ({ id: 'doc-1', ...dto })),
       save: jest.fn().mockResolvedValue({ id: 'doc-1' }),
@@ -48,12 +51,13 @@ describe('DocumentsService', () => {
       requireOrganizationAccess: jest.fn(),
       getCurrentBranchId: jest.fn().mockResolvedValue(null),
       validateBranchAccess: jest.fn().mockResolvedValue(true),
-      getCurrentUserId: jest.fn().mockResolvedValue('user-1'),
+      assertAuthenticated: jest.fn().mockResolvedValue('user-1'),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DocumentsService,
+        { provide: getRepositoryToken(Member), useValue: mockMemberRepo },
         { provide: getRepositoryToken(MemberDocument), useValue: mockDocumentRepo },
         { provide: TenantContextService, useValue: mockTenantContext },
         { provide: S3Service, useValue: mockS3Service },
@@ -62,6 +66,23 @@ describe('DocumentsService', () => {
 
     service = module.get<DocumentsService>(DocumentsService);
   });
+  it('rejects a member outside the tenant before building a key or writing anything', async () => {
+    mockMemberRepo.existsBy.mockResolvedValueOnce(false);
+    await expect(service.upload(memberId, uploadDto, fileBuffer)).rejects.toThrow('Member not found');
+    expect(mockMemberRepo.existsBy).toHaveBeenCalledWith({ id: memberId, organization_id: orgId });
+    expect(mockS3Service.buildKey).not.toHaveBeenCalled();
+    expect(mockS3Service.upload).not.toHaveBeenCalled();
+    expect(mockS3Service.delete).not.toHaveBeenCalled();
+    expect(mockDocumentRepo.save).not.toHaveBeenCalled();
+  });
+
+  it('rejects a filename that is not a single storage-key segment before writing', async () => {
+    await expect(service.upload(memberId, { ...uploadDto, file_name: '../report.pdf' }, fileBuffer))
+      .rejects.toThrow('Invalid document file name');
+    expect(mockS3Service.buildKey).not.toHaveBeenCalled();
+    expect(mockS3Service.upload).not.toHaveBeenCalled();
+  });
+
 // --------------------------------------------------------------------------
   // S3/DB atomicity (the real cross-system risk)
   // --------------------------------------------------------------------------

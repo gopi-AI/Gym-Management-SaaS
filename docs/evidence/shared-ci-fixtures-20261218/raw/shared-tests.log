@@ -1,0 +1,33 @@
+PASS src/members/services/members.service.integration.spec.ts (6.21 s)
+PASS src/memberships/services/memberships-discount-renewal.integration.spec.ts
+PASS src/diet/services/diet-meal-templates.integration.spec.ts
+PASS src/identity/services/identity-authorization.integration.spec.ts
+PASS src/memberships/services/membership-discount-ambiguity.integration.spec.ts
+  ● Console
+
+    console.log
+      [evidence] un-ordered read (the pre-fix guard's query shape) -> EXPIRED (stale) (5eaf479f-2770-4c18-ae51-c16364e63c9c)
+
+      at Object.<anonymous> (src/memberships/services/membership-discount-ambiguity.integration.spec.ts:335:13)
+
+PASS src/inventory/services/inventory-tenancy.integration.spec.ts
+PASS src/shared/auth/permissions.guard.integration.spec.ts
+PASS src/memberships/services/memberships-extend-transfer.integration.spec.ts
+[Nest] 126951  - 12/18/2026, 3:17:23 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed)
+PASS src/shared/auth/def-15-cache-hang.integration.spec.ts (6.768 s)
+PASS src/shared/throttling/redis-throttler-storage.integration.spec.ts
+PASS src/members/services/measurement-logs.integration.spec.ts
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+PASS src/tenancy/services/branch-settings.service.integration.spec.ts
+PASS src/identity/services/mfa-enable-reauth.integration.spec.ts
+PASS src/diet/services/diet-tab.integration.spec.ts
+PASS src/loyalty/services/loyalty-adjust.integration.spec.ts
+PASS src/tenancy/services/branches.service.integration.spec.ts
+PASS src/finance/services/provider-transport.integration.spec.ts
+
+Test Suites: 17 skipped, 18 passed, 18 of 35 total
+Tests:       366 skipped, 186 passed, 552 total
+Snapshots:   0 total
+Time:        105.089 s
+Ran all test suites matching /^(?!.*[/]src[/](finance[/]services[/](manual-settlement|webhook-event-lease)|loyalty[/]services[/]loyalty-accrual|crm[/]services[/]transactional-publication|shared[/]outbox[/]outbox-lease)\.integration\.spec\.ts$).*\.integration\.spec\.ts$/i.
+Test results written to: docs/evidence/shared-ci-fixtures-20261218/raw/shared-tests.json

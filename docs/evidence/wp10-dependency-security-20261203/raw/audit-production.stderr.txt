@@ -1,0 +1,2 @@
+npm warn Unknown env config "audit-registry". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WP-10 registry guard] bulk UTC 2026-12-03T12:45:43.077Z public names=408 name/version pairs=429

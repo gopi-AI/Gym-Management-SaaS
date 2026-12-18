@@ -1,0 +1,11 @@
+--- candidate/apps/web/src/lib/api.ts
++++ control/apps/web/src/lib/api.ts
+@@ -68,7 +68,7 @@
+ /** Partition by the current session and the specific visit to the selected tenant. */
+ export function getTenantCacheKey(): string {
+   const { id, generation } = getOrganizationContext();
+-  return JSON.stringify([getSessionCacheKey(), generation, id]);
++  return JSON.stringify([getSessionCacheKey(), id]);
+ }
+
+ /** Subscribe to either half of the tenant cache key. */

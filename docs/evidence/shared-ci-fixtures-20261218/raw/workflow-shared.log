@@ -1,0 +1,6 @@
+shared_migrations=68 redis_before=0
+workflow_shared_exit=0
+Test Suites: 17 skipped, 18 passed, 18 of 35 total
+Tests:       366 skipped, 186 passed, 552 total
+dropped gym_ci_1797587359_1; gym_ci_* databases remaining: 0
+removed_containers=shared-ci-pg-430487003d,shared-ci-redis-430487003d

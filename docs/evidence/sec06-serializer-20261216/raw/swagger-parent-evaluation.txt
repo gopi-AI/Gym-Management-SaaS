@@ -1,0 +1,22 @@
+SEC-06 Swagger parent evaluation (2026-12-16)
+installed_nest_core=10.4.22
+installed_nest_common=10.4.22
+installed_nest_platform_express=10.4.22
+installed_nest_swagger=8.1.0
+installed_nest_swagger_js_yaml_dependency=4.1.0
+installed_nested_js_yaml=4.1.0
+installed_top_level_js_yaml=4.3.2
+target_js_yaml=4.3.2
+stable_swagger_versions=235
+nest10_compatible_versions=47
+nest10_compatible_range=7.0.0..8.1.1
+nest10_latest=8.1.1 peer_core="^9.0.0 || ^10.0.0" js_yaml="4.1.0"
+nest10_distinct_js_yaml_pins=["4.1.0"]
+nest10_parents_resolving_js_yaml_to_4.3.2=0
+nest10_parents_with_js_yaml_pin_not_4.1.0=0
+first_nest11_requiring_version=11.0.0 peer_core="^11.0.1" js_yaml="4.1.0"
+nest11_or_newer_requiring_versions=45
+registry_latest=12.1.3
+supported_parent_resolving_js_yaml=NO_COMPATIBLE_NEST10_PARENT
+verdict=STOP_FOR_OWNER_APPROVAL_NO_FORCED_OVERRIDE_OR_FRAMEWORK_UPGRADE
+result=PASS

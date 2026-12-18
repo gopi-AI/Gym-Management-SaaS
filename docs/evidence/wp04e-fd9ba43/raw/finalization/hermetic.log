@@ -1,0 +1,93 @@
+PASS src/memberships/services/memberships.service.spec.ts (42.209 s)
+  MembershipsService
+    ○ skipped should be defined
+    renew (P3-09)
+      ✓ scopes the target membership to the authorized organization and extends only after a succeeded payment (57 ms)
+      ✓ passes an active membership discount into the renewal invoice (P3-04b regression) (15 ms)
+      ✓ still renews at full price when the membership has no discount (10 ms)
+      ✓ does not extend or expire a membership when the renewal charge fails (9 ms)
+      ✓ rejects membership ids outside the authorized organization before opening a transaction (115 ms)
+      ✓ publishes MembershipRenewed.v1 on the extending transaction, with the documented payload (11 ms)
+      ✓ does not extend or re-publish when the cycle was already settled by a concurrent run (10 ms)
+    findAll
+      ○ skipped should return paginated memberships
+      ○ skipped should filter by status
+    findOne
+      ○ skipped should return membership by id
+      ○ skipped should throw NotFoundException when membership not found
+    findByMember
+      ○ skipped should return memberships for a member
+    discounts
+      ○ skipped rejects a membership from another organization before creating a discount
+      ○ skipped locks the membership before checking for an active discount
+      ○ skipped puts the validity window in the duplicate-guard query instead of testing activity after the read
+      ○ skipped maps an insert-time unique violation to the guard's 409 instead of leaking a 500
+      ○ skipped does not swallow an insert error that is not a unique violation
+      ○ skipped rejects a percentage discount above 100 before it can reach the database
+      ○ skipped accepts the 100% boundary, which the table constraint allows exactly
+    create
+      ○ skipped should create a membership successfully
+      ○ skipped writes MembershipStarted through the open transaction manager (atomicity regression)
+      ○ skipped should emit a MembershipStarted envelope conforming to EventEnvelope
+      ○ skipped should use the authorized org for organizationId and ignore any client-supplied org
+      ○ skipped should throw ConflictException if member already has an active membership
+      ○ skipped translates only the active-slot unique violation after rollback (UQ_memberships_org_member_active)
+      ○ skipped translates only the active-slot unique violation after rollback (UQ_finance_invoice_number_counters_org)
+      ○ skipped generates the sale invoice inside the membership transaction
+      ○ skipped runs the real membership sale path and persists discounted invoice totals and snapshot
+      ○ skipped creates no invoice for a free plan (nothing to charge)
+      ○ skipped should throw BadRequestException if member does not belong to org and emit no event
+      ○ skipped should throw BadRequestException if plan does not belong to org and emit no event
+    lifecycle transitions
+      ✓ should cancel an active membership (11 ms)
+      ○ skipped should pause an active membership
+      ○ skipped should resume a paused membership
+      ○ skipped should freeze an active membership
+      ○ skipped should unfreeze a frozen membership
+      ○ skipped extends end_date by the whole days frozen when unfreezing
+      ○ skipped writes lifecycle events through the open transaction manager (atomicity regression)
+      ○ skipped should throw BadRequestException for invalid transition
+      ○ skipped writes neither history nor an event if the scoped update affects no membership
+      ○ skipped should throw NotFoundException if membership does not exist
+    extend (P1-03)
+      ○ skipped applies a signed day delta, writes one history row and emits MembershipExtended
+      ○ skipped replays an existing idempotency key without writing or emitting
+      ○ skipped turns a duplicate-key 23505 into the same replay instead of a 500
+      ○ skipped rejects a cancelled membership with 400 and writes nothing
+      ○ skipped rejects an expired membership with 400
+      ○ skipped rejects a membership with no end date with 400
+      ○ skipped rejects an extension that would end before the start date with 409
+      ○ skipped allows a shortening that leaves end_date after start_date (narrow default)
+      ○ skipped returns 404 for an unknown membership and emits nothing
+    transfer (P1-03)
+      ○ skipped moves the membership, writes one history row and emits MembershipTransferred
+      ○ skipped is a no-op when the target is the current branch
+      ○ skipped rejects a cancelled membership with 400 and writes nothing
+      ○ skipped returns 404 for an unknown or cross-org branch and writes nothing
+      ○ skipped returns 409 for an inactive target branch and writes nothing
+      ○ skipped rejects a membership with no current branch with 400
+      ○ skipped returns 404 for an unknown membership
+    lifecycle event payloads (documented schema conformance)
+      ○ skipped resume -> MembershipResumed.v1 matches the documented payload field-for-field
+      ○ skipped freeze -> MembershipFreezeStarted.v1 matches the documented payload field-for-field
+      ○ skipped unfreeze -> MembershipFreezeEnded.v1 matches the documented payload field-for-field
+      ○ skipped every documented membership schema matches the committed contract interface
+      ○ skipped MembershipTransferred.v1 is produced by transfer() with the documented payload
+      ○ skipped MembershipExtended.v1 is produced by extend() with the documented payload
+    expireDueMemberships (MembershipExpired.v1)
+      ○ skipped transitions active -> expired and publishes a contract-complete MembershipExpired.v1
+      ○ skipped scans only non-terminal memberships whose end date is before today
+      ○ skipped leaves a membership whose end date has not passed untouched
+      ○ skipped does not expire a membership whose renewal charge is still open (dunning owns the debt)
+      ○ skipped still expires a past-due membership once its renewal debt is settled (the guard is not over-broad)
+      ○ skipped never double-publishes when a concurrent run already expired the row
+      ○ skipped ignores a candidate that disappeared between the scan and the locked re-read
+      lifecycle transition envelope conformance
+        ○ skipped each lifecycle event is written as a full EventEnvelope (version v1, org, correlationId)
+
+Test Suites: 1 passed, 1 total
+Tests:       64 skipped, 8 passed, 72 total
+Snapshots:   0 total
+Time:        42.786 s
+Ran all test suites within paths "src/memberships/services/memberships.service.spec.ts".
+Test results written to: docs/evidence/wp04e-fd9ba43/raw/finalization/hermetic.json

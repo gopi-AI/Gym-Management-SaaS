@@ -1,0 +1,4 @@
+/tmp/gym-p003b2.J1v2CL6A/raw/fresh-runtime-app.fixture.log:1:[P0-03B2 verified PostgreSQL identity] {"db":"p003b2_fresh_verified","username":"p003b2","system":"7715422073567633441","version":"160015"}
+/tmp/gym-p003b2.J1v2CL6A/raw/fresh-runtime-app.fixture.log:2:[P0-03B2 local bind] 127.0.0.1:39357
+/tmp/gym-p003b2.J1v2CL6A/raw/authorization-app.fixture.log:1:[P0-03B2 verified PostgreSQL identity] {"db":"p003b2_auth_verified","username":"p003b2","system":"7715422073567633441","version":"160015"}
+/tmp/gym-p003b2.J1v2CL6A/raw/authorization-app.fixture.log:2:[P0-03B2 local bind] 127.0.0.1:36215

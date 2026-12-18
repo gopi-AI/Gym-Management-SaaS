@@ -1,0 +1,3 @@
+Prior 143 source definitions match byte-for-byte and keep the original order.
+New unique checks are fin-number-01 and fin-number-02, in that order.
+Compiled gate results match all 145 source IDs in order. 145 PASS, 0 FAIL, 0 SKIP.

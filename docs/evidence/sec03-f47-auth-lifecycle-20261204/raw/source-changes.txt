@@ -1,0 +1,11 @@
+M	scripts/api-gate.js
+M	src/app.module.ts
+M	src/identity/controllers/auth.controller.ts
+M	src/identity/services/auth.service.spec.ts
+M	src/identity/services/auth.service.ts
+M	src/identity/services/identity.service.spec.ts
+M	src/identity/services/identity.service.ts
+M	src/identity/services/session-security.spec.ts
+M	src/shared/auth/def-15-cache-hang.integration.spec.ts
+M	src/shared/auth/jwt-auth.guard.spec.ts
+M	src/shared/auth/jwt-auth.guard.ts

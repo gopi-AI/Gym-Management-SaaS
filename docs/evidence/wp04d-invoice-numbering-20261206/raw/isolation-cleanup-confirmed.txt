@@ -1,0 +1,3 @@
+Follow-up Docker inspect confirmed both owned containers were removed after the initial auto-removal race.
+Pre-existing service IDs match byte-for-byte.
+No scratch listeners remained on ports 32774, 32775, 35063, 41211, 42933, 44155

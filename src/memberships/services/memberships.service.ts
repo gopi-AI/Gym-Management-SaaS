@@ -6,8 +6,9 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { Repository, DataSource, LessThanOrEqual, MoreThan, IsNull, Or, FindOptionsOrder } from 'typeorm';
-import { Membership } from '../entities/membership.entity';
+import { Repository, DataSource, EntityManager, LessThanOrEqual, MoreThan, IsNull, Or, FindOptionsOrder } from 'typeorm';
+import { ACTIVE_MEMBERSHIP_INDEX, Membership } from '../entities/membership.entity';
+import { Member } from '../../members/entities/member.entity';
 import { MembershipHistory } from '../entities/membership-history.entity';
 import { MembershipPlan } from '../entities/membership-plan.entity';
 import { MembershipDiscount } from '../entities/membership-discount.entity';
@@ -19,6 +20,7 @@ import { MembershipLifecycleDto } from '../dto/membership-lifecycle.dto';
 import { ExtendMembershipDto } from '../dto/extend-membership.dto';
 import { TransferMembershipDto } from '../dto/transfer-membership.dto';
 import { Branch } from '../../tenancy/entities/branch.entity';
+import { Organization } from '../../tenancy/entities/organization.entity';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
 import { InvoicesService } from '../../finance/services/invoices.service';
@@ -26,8 +28,20 @@ import { PaymentsService } from '../../finance/services/payments.service';
 import { Payment } from '../../finance/entities/payment.entity';
 import { Invoice } from '../../finance/entities/invoice.entity';
 import { InvoiceItem } from '../../finance/entities/invoice-item.entity';
-import { PAYMENT_STATUS } from '../../finance/finance.constants';
+import { INVOICE_STATUS, PAYABLE_INVOICE_STATUSES, PAYMENT_STATUS } from '../../finance/finance.constants';
+import {
+  PAYMENT_OPERATION_KIND,
+  PaymentRequestFacts,
+  REQUEST_BINDING_VERSION,
+  buildRequestBinding,
+} from '../../finance/payment-identity';
+import * as money from '../../finance/money';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
+import {
+  assertKnownCurrencyCompatible,
+  isKnownCurrencyIncompatible,
+  lockOrganizationBillingCurrencyForWrite,
+} from '../../shared/currency/organization-currency';
 
 /**
  * Deterministic tie-break for the three "in force" discount reads
@@ -54,6 +68,20 @@ const MEMBERSHIP_STATUS = {
 } as const;
 
 type MembershipStatus = (typeof MEMBERSHIP_STATUS)[keyof typeof MEMBERSHIP_STATUS];
+
+const ACTIVE_MEMBERSHIP_CONFLICT = 'Member already has an active membership';
+const NO_CHARGE_RENEWAL_REFERENCE = 'renew_no_charge';
+
+type RenewalResult = { membership: Membership; payment: Payment | null };
+
+function rethrowActiveSlotConflict(error: unknown): never {
+  const failure = error as { constraint?: string; driverError?: { constraint?: string } };
+  const constraint = failure?.driverError?.constraint ?? failure?.constraint;
+  if (isUniqueViolation(error) && constraint === ACTIVE_MEMBERSHIP_INDEX) {
+    throw new ConflictException(ACTIVE_MEMBERSHIP_CONFLICT);
+  }
+  throw error;
+}
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   [MEMBERSHIP_STATUS.ACTIVE]: [MEMBERSHIP_STATUS.PAUSED, MEMBERSHIP_STATUS.FROZEN, MEMBERSHIP_STATUS.CANCELLED, MEMBERSHIP_STATUS.EXPIRED],
@@ -235,8 +263,16 @@ interface MembershipExtendedPayloadShape extends Record<string, unknown> {
   extendedBy: string | null;
 }
 
+interface MembershipScanCursor {
+  date: string;
+  id: string;
+}
+
 @Injectable()
 export class MembershipsService {
+  private renewalCursor?: MembershipScanCursor;
+  private expiryCursor?: MembershipScanCursor;
+
   constructor(
     @InjectRepository(Membership)
     private readonly membershipRepository: Repository<Membership>,
@@ -282,16 +318,28 @@ export class MembershipsService {
     return resource;
   }
 
-  private async ensureMemberBelongsToOrg(memberId: string, organizationId: string): Promise<void> {
-    const result = await this.dataSource
-      .createQueryBuilder()
-      .select('1')
-      .from('MEMBERS_MEMBERS', 'm')
-      .where('m.id = :id AND m.organization_id = :orgId AND m.is_active = :active', {
-        id: memberId, orgId: organizationId, active: true,
-      })
-      .getRawOne();
-    if (!result) throw new BadRequestException('Member not found or does not belong to the authorized organization');
+  private async lockSlotOwner(
+    manager: EntityManager, organizationId: string, memberId: string, activeOnly: boolean,
+  ): Promise<void> {
+    const member = await manager.getRepository(Member).findOne({
+      select: { id: true },
+      where: { id: memberId, organization_id: organizationId, ...(activeOnly ? { is_active: true } : {}) },
+      // Serialize slot acquirers while allowing the foreign-key key-share
+      // checks of existing membership-first writers.
+      lock: { mode: 'for_no_key_update' },
+    });
+    if (member) return;
+    if (activeOnly) throw new BadRequestException('Member not found or does not belong to the authorized organization');
+    throw new NotFoundException('Membership not found');
+  }
+
+  private async assertActiveSlotAvailable(
+    repository: Repository<Membership>, organizationId: string, memberId: string,
+  ): Promise<void> {
+    const occupied = await repository.existsBy({
+      organization_id: organizationId, member_id: memberId, status: MEMBERSHIP_STATUS.ACTIVE,
+    });
+    if (occupied) throw new ConflictException(ACTIVE_MEMBERSHIP_CONFLICT);
   }
 
   async findAll(query: QueryMembershipDto): Promise<{ data: Membership[]; total: number; page: number; limit: number }> {
@@ -369,14 +417,17 @@ export class MembershipsService {
     const limit = options.limit ?? 200;
     const today = options.today ?? new Date().toISOString().split('T')[0];
 
-    const candidates = await this.membershipRepository
-      .createQueryBuilder('membership')
+    const scan = this.membershipRepository.createQueryBuilder('membership')
       .where('membership.status IN (:...statuses)', { statuses: NON_TERMINAL_STATUSES })
       .andWhere('membership.end_date IS NOT NULL')
-      .andWhere('membership.end_date < :today', { today })
-      .orderBy('membership.end_date', 'ASC')
-      .limit(limit)
-      .getMany();
+      .andWhere('membership.end_date < :today', { today });
+    if (this.expiryCursor) {
+      scan.andWhere('(membership.end_date, membership.id) > (:date, :id)', this.expiryCursor);
+    }
+    const candidates = await scan.orderBy('membership.end_date', 'ASC').addOrderBy('membership.id', 'ASC')
+      .limit(limit).getMany();
+    const last = candidates.at(-1);
+    this.expiryCursor = candidates.length === limit && last?.end_date ? { date: last.end_date, id: last.id } : undefined;
 
     const membershipIds: string[] = [];
     for (const candidate of candidates) {
@@ -404,15 +455,17 @@ export class MembershipsService {
    * `active` (not expired, not extended) and the `pending` payment is handed to
    * the existing retry/dunning flow by `PaymentRetryService.retryDuePayments()`,
    * which picks it up through `findDueRetries()` (next_retry_at IS NULL OR <=
-   * now). The membership is only extended once a charge actually succeeds.
+   * now). A fully discounted cycle closes its invoice and advances the term in
+   * one transaction, with a null payment result.
    */
-  async renew(id: string): Promise<{ membership: Membership; payment: Payment }> {
+  async renew(id: string): Promise<RenewalResult> {
     const organizationId = await this.resolveAuthorizedOrg();
     const membership = await this.membershipRepository.findOne({
       where: { id, organization_id: organizationId },
     });
     if (!membership) throw new NotFoundException('Membership not found');
-    return this.renewOne(membership, new Date().toISOString().slice(0, 10));
+    const { payment, membership: renewed } = await this.renewOne(membership, new Date().toISOString().slice(0, 10));
+    return { membership: renewed, payment };
   }
 
   /** WORKER-ONLY scan. Each candidate is revalidated under a row lock. */
@@ -423,18 +476,22 @@ export class MembershipsService {
   }> {
     const limit = options.limit ?? 200;
     const today = options.today ?? new Date().toISOString().slice(0, 10);
-    const candidates = await this.membershipRepository.createQueryBuilder('membership')
+    const scan = this.membershipRepository.createQueryBuilder('membership')
       .where('membership.status = :active', { active: MEMBERSHIP_STATUS.ACTIVE })
       .andWhere('membership.renewal_date IS NOT NULL')
-      .andWhere('membership.renewal_date <= :today', { today })
-      .orderBy('membership.renewal_date', 'ASC')
-      .limit(limit)
-      .getMany();
+      .andWhere('membership.renewal_date <= :today', { today });
+    if (this.renewalCursor) {
+      scan.andWhere('(membership.renewal_date, membership.id) > (:date, :id)', this.renewalCursor);
+    }
+    const candidates = await scan.orderBy('membership.renewal_date', 'ASC').addOrderBy('membership.id', 'ASC')
+      .limit(limit).getMany();
+    const last = candidates.at(-1);
+    this.renewalCursor = candidates.length === limit && last?.renewal_date ? { date: last.renewal_date, id: last.id } : undefined;
     const membershipIds: string[] = [];
     for (const candidate of candidates) {
       try {
         const result = await this.renewOne(candidate, today);
-        if (result.payment.status === PAYMENT_STATUS.SUCCEEDED) membershipIds.push(candidate.id);
+        if (result.fulfilled) membershipIds.push(candidate.id);
       } catch {
         // Isolate a bad renewal so one member cannot prevent the remainder of
         // the cross-organization batch from being considered.
@@ -446,15 +503,20 @@ export class MembershipsService {
   private async renewOne(
     candidate: Membership,
     today: string,
-  ): Promise<{ membership: Membership; payment: Payment }> {
+  ): Promise<RenewalResult & { fulfilled: boolean }> {
     const created = await this.dataSource.transaction(async (manager) => {
+      // WP-04C2-P3 — coordinate with the organization currency (freeze atomicity);
+      // acquired before the membership row lock so organization is outermost.
+      const orgCurrency = await lockOrganizationBillingCurrencyForWrite(manager, candidate.organization_id);
       const memberships = manager.getRepository(Membership);
       const membership = await memberships.findOne({
         where: { id: candidate.id, organization_id: candidate.organization_id },
-        lock: { mode: 'pessimistic_write' },
+        // Serialize lifecycle writers while allowing linked invoice foreign-key checks.
+        lock: { mode: 'for_no_key_update' },
       });
       if (!membership || membership.status !== MEMBERSHIP_STATUS.ACTIVE ||
-          !membership.end_date || !membership.renewal_date || membership.renewal_date > today) {
+          !membership.end_date || !membership.renewal_date || membership.renewal_date > today ||
+          membership.renewal_date !== candidate.renewal_date) {
         throw new ConflictException('Membership is not due for renewal');
       }
       if (!membership.price_at_signup || Number(membership.price_at_signup) <= 0 || !membership.currency_at_signup) {
@@ -468,28 +530,41 @@ export class MembershipsService {
         : null;
       const durationDays = plan?.duration_days;
       if (!durationDays || durationDays < 1) throw new BadRequestException('Membership plan duration is unavailable');
-      const idempotencyKey = `membership-renewal:${membership.id}:${membership.renewal_date}`;
+      const cycleDate = membership.renewal_date;
+      const completed = await manager.getRepository(MembershipHistory).findOneBy({
+        membership_id: membership.id,
+        organization_id: membership.organization_id,
+        reference_type: NO_CHARGE_RENEWAL_REFERENCE,
+        reference_id: cycleDate,
+      });
+      if (completed) throw new ConflictException('Membership renewal cycle is already fulfilled');
+      const idempotencyKey = `membership-renewal:${membership.id}:${cycleDate}`;
       const existingPayment = await manager.getRepository(Payment).findOne({
         where: { organization_id: membership.organization_id, idempotency_key: idempotencyKey },
       });
-      const dueInvoice = await invoices.createQueryBuilder('invoice')
-        .innerJoin(InvoiceItem, 'item', 'item.invoice_id = invoice.id AND item.organization_id = invoice.organization_id')
-        .where('invoice.organization_id = :organizationId', { organizationId: membership.organization_id })
-        .andWhere('invoice.membership_id = :membershipId', { membershipId: membership.id })
-        .andWhere('item.description LIKE :renewalDescription', { renewalDescription: 'Membership renewal%' })
-        .andWhere('invoice.invoice_date >= :cycleStart', {
-          cycleStart: new Date(`${membership.renewal_date}T00:00:00.000Z`),
-        })
-        .andWhere('invoice.status IN (:...statuses)', { statuses: ['sent', 'partially_paid', 'paid'] })
-        .orderBy('invoice.invoice_date', 'DESC')
-        .getOne();
+      const dueInvoice = await this.findRenewalInvoice(manager, membership, membership.renewal_date);
       let invoice = dueInvoice;
       if (!invoice && existingPayment) {
         invoice = await invoices.findOne({
           where: { id: existingPayment.invoice_id, organization_id: membership.organization_id },
         });
       }
+      if (invoice) {
+        invoice = await this.invoicesService.loadInvoiceForUpdate(manager, invoice.id, membership.organization_id);
+        if (invoice.member_id !== membership.member_id || (existingPayment && existingPayment.invoice_id !== invoice.id)) {
+          throw new ConflictException('Renewal invoice does not match this cycle');
+        }
+        if (existingPayment?.status !== PAYMENT_STATUS.SUCCEEDED &&
+            !await InvoicesService.isEligibleForAutomaticCollection(manager, invoice, existingPayment?.id)) {
+          throw new ConflictException('Renewal deferred: invoice is ineligible for automatic collection');
+        }
+      }
       if (!invoice) {
+        // WP-04C2-P3 (D-3): refuse a NEW renewal invoice whose known snapshot
+        // currency is incompatible with the authoritative billing currency, before
+        // any financial write. A replayed cycle (invoice already exists) settles
+        // exactly as before — this never blocks settling a historical invoice.
+        assertKnownCurrencyCompatible(membership.currency_at_signup, orgCurrency);
         // D5 fix — the renewal invoice must reflect an active discount.
         //
         // This is the only place a discount can reach an invoice at all: the
@@ -535,23 +610,68 @@ export class MembershipsService {
       let payment = existingPayment ?? await payments.findOne({
         where: { organization_id: membership.organization_id, invoice_id: invoice.id, idempotency_key: idempotencyKey },
       });
+      const invoiceTotal = money.parseMoney(invoice.total_amount, 'invoice total');
+      if (invoiceTotal.isZero()) {
+        if (payment || invoice.membership_id !== membership.id) {
+          throw new ConflictException('Invoice does not match an unfunded zero-value renewal');
+        }
+        await this.invoicesService.closeNoChargeRenewal(manager, invoice, membership.price_at_signup);
+        await this.fulfillRenewal(manager, membership, cycleDate, durationDays, invoice, null);
+        return { membership, payment: null, fulfilled: true } as const;
+      }
+      if (payment) {
+        // WP-04C1A (PI-12) — verify trusted classification before renewal reuse.
+        //
+        // The key is client-writable text, so a manual recording may legitimately own a
+        // string that looks like a renewal key. A manual recording is never a renewal
+        // collection, so reusing it here would report a cycle as collected when no money
+        // was ever asked for. Refuse instead of adopting it.
+        //
+        // A row classified `unknown` (every pre-C1A renewal payment) is NOT refused:
+        // PI-13 forbids inferring provenance, and refusing would strand a legitimate
+        // interrupted historical cycle. `unknown` keeps the behaviour it always had.
+        if (payment.operation_kind === PAYMENT_OPERATION_KIND.MANUAL) {
+          throw new ConflictException(
+            'This renewal key is owned by a manual recording and cannot be reused for a renewal collection',
+          );
+        }
+      }
       if (!payment) {
-        payment = await payments.save(payments.create({
+        const renewalAt = new Date();
+        const renewalFacts: PaymentRequestFacts = {
+          organizationId: membership.organization_id,
+          kind: PAYMENT_OPERATION_KIND.RENEWAL,
+          invoiceId: invoice.id,
+          memberId: membership.member_id,
+          // The authoritative amount is the invoice's own persisted total (a
+          // `numeric(15,2)` string); it is canonicalised through the money module so the
+          // binding compares like with like and inherits P1's precision rules unchanged.
+          amountCanonical: money.canonical(invoiceTotal),
+          paymentMethod: 'card',
+          reference: undefined,
+          paymentDateInput: undefined,
+          paymentDate: renewalAt,
+        };
+        payment = await this.paymentsService.prepareRenewalPayment(manager, payments.create({
           organization_id: membership.organization_id,
           branch_id: membership.branch_id ?? null,
           member_id: membership.member_id,
           invoice_id: invoice.id,
           payment_method: 'card',
           amount: invoice.total_amount,
-          payment_date: new Date(),
+          payment_date: renewalAt,
           status: PAYMENT_STATUS.PENDING,
           idempotency_key: idempotencyKey,
+          operation_kind: PAYMENT_OPERATION_KIND.RENEWAL,
+          request_binding: buildRequestBinding(renewalFacts),
+          request_binding_version: REQUEST_BINDING_VERSION,
           retry_count: 0,
           next_retry_at: null,
         }));
       }
-      return { membership, payment, durationDays, cycleDate: membership.renewal_date };
+      return { membership, payment, durationDays, cycleDate };
     });
+    if (created.payment === null) return created;
 
     // The gateway attempt happens OUTSIDE the transaction above: a network call
     // must never hold a row lock. A payment that is still pending after this has
@@ -564,72 +684,117 @@ export class MembershipsService {
       where: { id: created.payment.id, organization_id: created.membership.organization_id },
     });
     if (!payment) throw new NotFoundException('Renewal payment not found');
-    if (payment.status === PAYMENT_STATUS.SUCCEEDED) {
-      const updatedMembership = await this.dataSource.transaction(async (manager) => {
-        const memberships = manager.getRepository(Membership);
-        const membership = await memberships.findOne({
-          where: { id: created.membership.id, organization_id: created.membership.organization_id },
-          lock: { mode: 'pessimistic_write' },
-        });
-        if (!membership) throw new NotFoundException('Membership not found');
-        if (membership.renewal_date === created.membership.renewal_date) {
-          const nextEndDate = addDaysToDate(membership.end_date!, created.durationDays);
-          await memberships.update(
-            { id: membership.id, organization_id: membership.organization_id },
-            { end_date: nextEndDate, renewal_date: nextEndDate },
-          );
-          const history = manager.getRepository(MembershipHistory);
-          await history.save(history.create({
-            membership_id: membership.id,
-            organization_id: membership.organization_id,
-            member_id: membership.member_id,
-            from_status: membership.status,
-            to_status: membership.status,
-            transition: 'renew',
-            reason: 'Membership renewed after successful payment',
-            metadata: { invoice_id: payment.invoice_id, payment_id: payment.id, end_date: nextEndDate },
-          }));
-          // Renewal is a membership state change, so it publishes an event like
-          // every other transition — written on THIS transaction so the event and
-          // the date extension commit or roll back together.
-          //
-          // `MembershipRenewed.v1` rather than the plan §5 suggestion of reusing
-          // `MembershipExpired.v1`: §5 (line 448) assumed both names were net-new
-          // contracts, but `MembershipRenewedPayload` is declared at
-          // packages/contracts/src/events/membership.events.ts:17 and documented at
-          // docs/event-contracts.md:44, both pre-dating Phase 3 — so no new event is
-          // created either way. `MembershipExpired` additionally describes the
-          // terminal expiry state ("transitioned to the terminal `expired` state",
-          // membership.events.ts:46-47), which is the exact state this branch
-          // avoided by extending the membership; emitting it would be false.
-          //
-          // Emitted inside the idempotency guard above, so a second scan of the
-          // same cycle cannot publish it twice.
-          await this.outboxService.saveEventEnvelope(
-            'MembershipRenewed',          // EVENT_TYPES.MEMBERSHIP_RENEWED (membership.events.ts:111)
-            MEMBERSHIP_EVENT_VERSION,     // EVENT_VERSIONS.V1
-            membership.organization_id,   // from the row itself: org-pinned, never client-supplied
-            {
-              membershipId: membership.id,
-              // `cycleDate` is the phase-1 lock's renewal_date, already narrowed to
-              // a non-nullable string by the due-check guard above; re-reading it
-              // here would widen it back to `string | undefined`.
-              renewalDate: created.cycleDate,
-              nextPaymentDate: nextEndDate,
-              renewalFee: payment.amount,
-            } as MembershipRenewedPayloadShape,
-            membership.id,                // correlationId = membership id (existing convention)
-            undefined,                    // causationId: not used for this event
-            manager,                      // transaction-scoped: atomic with the date extension
-          );
-          membership.end_date = nextEndDate;
-          membership.renewal_date = nextEndDate;
-        }
-        return membership;
-      });
-      return { membership: updatedMembership, payment };
+    if (payment.status !== PAYMENT_STATUS.SUCCEEDED) {
+      return { membership: created.membership, payment, fulfilled: false };
     }
-    return { membership: created.membership, payment };
+
+    return this.dataSource.transaction(async (manager) => {
+      const membership = await manager.getRepository(Membership).findOne({
+        where: { id: created.membership.id, organization_id: created.membership.organization_id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!membership) throw new NotFoundException('Membership not found');
+      // A committed cancellation remains terminal even when a real payment settles.
+      if (membership.status === MEMBERSHIP_STATUS.CANCELLED || membership.renewal_date !== created.cycleDate) {
+        return { membership, payment, fulfilled: false };
+      }
+      await this.fulfillRenewal(manager, membership, created.cycleDate, created.durationDays,
+        { id: payment.invoice_id, total_amount: payment.amount }, payment);
+      return { membership, payment, fulfilled: true };
+    });
+  }
+
+  private async fulfillRenewal(
+    manager: EntityManager,
+    membership: Membership,
+    cycleDate: string,
+    durationDays: number,
+    invoice: Pick<Invoice, 'id' | 'total_amount'>,
+    payment: Payment | null,
+  ): Promise<void> {
+    const nextEndDate = addDaysToDate(membership.end_date!, durationDays);
+    await manager.getRepository(Membership).update(
+      { id: membership.id, organization_id: membership.organization_id },
+      { end_date: nextEndDate, renewal_date: nextEndDate },
+    );
+    const history = manager.getRepository(MembershipHistory);
+    await history.save(history.create({
+      membership_id: membership.id,
+      organization_id: membership.organization_id,
+      member_id: membership.member_id,
+      from_status: membership.status,
+      to_status: membership.status,
+      transition: 'renew',
+      reason: payment ? 'Membership renewed after successful payment' : 'Fully discounted membership renewal',
+      ...(payment ? {} : { reference_type: NO_CHARGE_RENEWAL_REFERENCE, reference_id: cycleDate }),
+      metadata: {
+        invoice_id: invoice.id,
+        ...(payment ? { payment_id: payment.id } : {}),
+        end_date: nextEndDate,
+      },
+    }));
+    await this.outboxService.saveEventEnvelope(
+      'MembershipRenewed',
+      MEMBERSHIP_EVENT_VERSION,
+      membership.organization_id,
+      {
+        membershipId: membership.id,
+        renewalDate: cycleDate,
+        nextPaymentDate: nextEndDate,
+        renewalFee: invoice.total_amount,
+      } satisfies MembershipRenewedPayloadShape,
+      membership.id,
+      undefined,
+      manager,
+    );
+    membership.end_date = nextEndDate;
+    membership.renewal_date = nextEndDate;
+  }
+
+  private findRenewalInvoice(manager: EntityManager, membership: Membership, cycle: string, statuses?: string[]) {
+    const statement = manager.getRepository(Invoice).createQueryBuilder('invoice')
+      .innerJoin(InvoiceItem, 'item', 'item.invoice_id = invoice.id AND item.organization_id = invoice.organization_id')
+      .where('invoice.organization_id = :organizationId', { organizationId: membership.organization_id })
+      .andWhere('invoice.membership_id = :membershipId', { membershipId: membership.id })
+      .andWhere('invoice.status <> :closedNoCharge', { closedNoCharge: INVOICE_STATUS.CLOSED_NO_CHARGE })
+      .andWhere('item.description LIKE :renewalDescription', { renewalDescription: 'Membership renewal%' })
+      .andWhere('invoice.invoice_date >= :cycleStart', { cycleStart: new Date(`${cycle}T00:00:00.000Z`) })
+      // An already fulfilled cycle's late-issued invoice can postdate this cycle.
+      .andWhere(query => {
+        const fulfilled = query.subQuery().select('1').from(MembershipHistory, 'fulfilled')
+          .where('fulfilled.organization_id = invoice.organization_id')
+          .andWhere('fulfilled.membership_id = invoice.membership_id')
+          .andWhere("fulfilled.transition = 'renew'")
+          .andWhere("fulfilled.metadata ->> 'invoice_id' = invoice.id::text");
+        return `NOT EXISTS ${fulfilled.getQuery()}`;
+      })
+      .orderBy('invoice.invoice_date', 'DESC').addOrderBy('invoice.id', 'DESC');
+    if (statuses) statement.andWhere('invoice.status IN (:...statuses)', { statuses });
+    return statement.getOne();
+  }
+
+  private async hasUnconsumedRenewalCycle(manager: EntityManager, membership: Membership, today: string) {
+    if (membership.status !== MEMBERSHIP_STATUS.ACTIVE || !membership.renewal_date ||
+        membership.renewal_date > today || !membership.price_at_signup ||
+        Number(membership.price_at_signup) <= 0 || !membership.currency_at_signup || !membership.plan_id) return false;
+    const plan = await manager.getRepository(MembershipPlan).findOne({
+      where: { id: membership.plan_id, organization_id: membership.organization_id },
+    });
+    if (!plan?.duration_days || plan.duration_days < 1) return false;
+    const payment = await manager.getRepository(Payment).findOne({
+      where: {
+        organization_id: membership.organization_id,
+        idempotency_key: `membership-renewal:${membership.id}:${membership.renewal_date}`,
+      },
+    });
+    if (payment) return false;
+    // Expiry already holds the membership lock. Read the billing snapshot
+    // without taking the organization lock in the reverse acquisition order.
+    const organization = await manager.getRepository(Organization).findOne({
+      where: { id: membership.organization_id }, select: ['currency'],
+    });
+    if (!isKnownCurrencyIncompatible(membership.currency_at_signup, organization?.currency)) return true;
+    return Boolean(await this.findRenewalInvoice(manager, membership, membership.renewal_date, ['paid']));
   }
 
   /** Expire a single membership atomically, emitting MembershipExpired.v1. */
@@ -656,22 +821,12 @@ export class MembershipsService {
       }
       if (!membership.end_date || membership.end_date >= today) return false;
 
-      // A due renewal invoice is the dunning hand-off. Do not expire a member
-      // while its renewal debt is still open; P3-08 owns the subsequent chase.
-      if (membership.renewal_date) {
-        const openRenewal = await manager.getRepository(Invoice).createQueryBuilder('invoice')
-          .innerJoin(InvoiceItem, 'item', 'item.invoice_id = invoice.id AND item.organization_id = invoice.organization_id')
-          .where('invoice.organization_id = :organizationId', { organizationId })
-          .andWhere('invoice.membership_id = :membershipId', { membershipId: membership.id })
-          .andWhere('item.description LIKE :renewalDescription', { renewalDescription: 'Membership renewal%' })
-          .andWhere('invoice.invoice_date >= :cycleStart', {
-            cycleStart: new Date(`${membership.renewal_date}T00:00:00.000Z`),
-          })
-          .andWhere('invoice.status IN (:...statuses)', { statuses: ['sent', 'partially_paid'] })
-          .getOne();
-        if (openRenewal) return false;
-      }
+      // Existing open renewal debt retains its lifecycle protection.
+      if (membership.renewal_date && await this.findRenewalInvoice(manager, membership, membership.renewal_date,
+        PAYABLE_INVOICE_STATUSES)) return false;
+      if (await this.hasUnconsumedRenewalCycle(manager, membership, today)) return false;
 
+      const expiredAt = new Date();
       await membershipRepo.update({ id, organization_id: organizationId } as any, {
         status: MEMBERSHIP_STATUS.EXPIRED,
       });
@@ -684,13 +839,14 @@ export class MembershipsService {
         to_status: MEMBERSHIP_STATUS.EXPIRED,
         transition: 'expire',
         reason: 'Membership end date reached',
+        occurred_at: expiredAt,
       });
       await historyRepo.save(history);
 
       const payload: MembershipExpiredPayloadShape = {
         membershipId: membership.id,
         memberId: membership.member_id,
-        expiredAt: new Date().toISOString(),
+        expiredAt: expiredAt.toISOString(),
         endDate: membership.end_date,
       };
       await this.outboxService.saveEventEnvelope(
@@ -710,21 +866,29 @@ export class MembershipsService {
   async create(dto: CreateMembershipDto): Promise<Membership> {
     const organizationId = await this.resolveAuthorizedOrg();
     const userId = await this.tenantContextService.getCurrentUserId();
-    await this.ensureMemberBelongsToOrg(dto.member_id, organizationId);
-    const plan = await this.ensureResourceBelongsToOrg(this.planRepository, dto.plan_id, organizationId, 'Membership plan', true);
-    if (dto.branch_id) {
-      const ok = await this.tenantContextService.validateBranchAccess(organizationId, dto.branch_id);
-      if (!ok) throw new BadRequestException('Branch does not belong to the authorized organization');
-    }
-    const existingActive = await this.membershipRepository.findOne({
-      where: { member_id: dto.member_id, organization_id: organizationId, status: MEMBERSHIP_STATUS.ACTIVE } as any,
-    });
-    if (existingActive) throw new ConflictException('Member already has an active membership');
-    const startDate = dto.start_date || new Date().toISOString().split('T')[0];
-    const endDate = dto.end_date || this.calculateEndDate(startDate, plan.duration_days);
     return this.dataSource.transaction(async (manager) => {
+      // WP-04C2-P3 — coordinate with the organization currency (freeze atomicity);
+      // acquired before the member-slot lock so organization is outermost.
+      const orgCurrency = await lockOrganizationBillingCurrencyForWrite(manager, organizationId);
+      await this.lockSlotOwner(manager, organizationId, dto.member_id, true);
+      const plan = await this.ensureResourceBelongsToOrg(
+        manager.getRepository(MembershipPlan), dto.plan_id, organizationId, 'Membership plan', true,
+      );
+      if (dto.branch_id) {
+        const ok = await this.tenantContextService.validateBranchAccess(organizationId, dto.branch_id, manager);
+        if (!ok) throw new BadRequestException('Branch does not belong to the authorized organization');
+      }
+      // WP-04C2-P3 (D-3): refuse a new membership SALE whose known plan currency is
+      // incompatible with the authoritative billing currency, before any write. A
+      // zero-price plan produces no financial activity and is not refused.
+      if (Number(plan.price) > 0) {
+        assertKnownCurrencyCompatible(plan.currency, orgCurrency);
+      }
       const membershipRepo = manager.getRepository(Membership);
       const historyRepo = manager.getRepository(MembershipHistory);
+      await this.assertActiveSlotAvailable(membershipRepo, organizationId, dto.member_id);
+      const startDate = dto.start_date || new Date().toISOString().split('T')[0];
+      const endDate = dto.end_date || this.calculateEndDate(startDate, plan.duration_days);
       const membership = membershipRepo.create({
         member_id: dto.member_id, plan_id: dto.plan_id,
         branch_id: dto.branch_id || undefined, organization_id: organizationId,
@@ -761,7 +925,7 @@ export class MembershipsService {
         // means loosening `addDiscount`'s precondition), and deleting this
         // read would prejudge that. Do not read its presence as evidence that
         // sale-time discounts work.
-        const discount = await this.discountRepository.findOne({
+        const discount = await manager.getRepository(MembershipDiscount).findOne({
           where: {
             membership_id: saved.id,
             organization_id: organizationId,
@@ -798,7 +962,7 @@ export class MembershipsService {
         manager,                                                 // transaction-scoped: event commits/rolls back with the membership
       );
       return saved;
-    });
+    }).catch(rethrowActiveSlotConflict);
   }
 
   async update(id: string, dto: UpdateMembershipDto): Promise<Membership> {
@@ -903,19 +1067,55 @@ export class MembershipsService {
     });
   }
 
-  private async transitionState(id: string, targetStatus: MembershipStatus, dto: MembershipLifecycleDto): Promise<Membership> {
+  private async transitionState(
+    id: string,
+    targetStatus: MembershipStatus,
+    dto: MembershipLifecycleDto,
+    requiredSource?: MembershipStatus,
+  ): Promise<Membership> {
     const organizationId = await this.resolveAuthorizedOrg();
     const userId = await this.tenantContextService.getCurrentUserId();
-    const membership = await this.membershipRepository.findOne({ where: { id, organization_id: organizationId } as any });
-    if (!membership) throw new NotFoundException('Membership not found');
-    const currentStatus = membership.status;
-    const allowed = VALID_TRANSITIONS[currentStatus];
-    if (!allowed || !allowed.includes(targetStatus)) throw new BadRequestException(`Invalid transition from '${currentStatus}' to '${targetStatus}'`);
-    const transitionKey = `${currentStatus}->${targetStatus}`;
-    const transitionName = TRANSITION_NAMES[transitionKey] || targetStatus;
     return this.dataSource.transaction(async (manager) => {
       const membershipRepo = manager.getRepository(Membership);
       const historyRepo = manager.getRepository(MembershipHistory);
+      const scope = { id, organization_id: organizationId };
+      const acquiringSlot = targetStatus === MEMBERSHIP_STATUS.ACTIVE;
+      let memberId: string | undefined;
+      if (acquiringSlot) {
+        // Use the scoped lookup only to identify the parent. Revalidate the
+        // target after taking the parent lock, then the membership lock.
+        const target = await membershipRepo.findOneBy(scope);
+        if (!target) throw new NotFoundException('Membership not found');
+        memberId = target.member_id;
+        await this.lockSlotOwner(manager, organizationId, memberId, false);
+      }
+      const membership = await membershipRepo.findOne({
+        where: { ...scope, ...(memberId === undefined ? {} : { member_id: memberId }) },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!membership) throw new NotFoundException('Membership not found');
+      const currentStatus = membership.status;
+      if (!VALID_TRANSITIONS[currentStatus]?.includes(targetStatus) ||
+          (requiredSource !== undefined && currentStatus !== requiredSource)) {
+        throw new BadRequestException(`Invalid transition from '${currentStatus}' to '${targetStatus}'`);
+      }
+      if (acquiringSlot) {
+        await this.assertActiveSlotAvailable(membershipRepo, organizationId, membership.member_id);
+      }
+      if (targetStatus === MEMBERSHIP_STATUS.CANCELLED) {
+        // Serialize with settlement on any linked invoice that has an in-flight
+        // provider payment. Preparation cannot add one while we hold this membership.
+        await manager.getRepository(Invoice).createQueryBuilder('invoice')
+          .innerJoin(Payment, 'payment', 'payment.invoice_id = invoice.id AND payment.organization_id = invoice.organization_id')
+          .where('invoice.membership_id = :id AND invoice.organization_id = :organizationId', { id, organizationId })
+          .andWhere('payment.status = :pending AND payment.operation_kind <> :manual', {
+            pending: PAYMENT_STATUS.PENDING, manual: PAYMENT_OPERATION_KIND.MANUAL,
+          })
+          .orderBy('invoice.id', 'ASC')
+          .setLock('pessimistic_write', undefined, ['invoice'])
+          .getMany();
+      }
+      const transitionName = TRANSITION_NAMES[`${currentStatus}->${targetStatus}`] || targetStatus;
       const updates: Partial<Membership> = { status: targetStatus };
       const now = new Date();
       if (targetStatus === MEMBERSHIP_STATUS.CANCELLED) { updates.cancelled_at = now; updates.cancellation_reason = dto.reason || undefined; }
@@ -938,14 +1138,15 @@ export class MembershipsService {
         // Both resume and unfreeze report the corrected end_date (extended term).
         effectiveEndDate = updates.end_date || membership.end_date;
       }
-      await membershipRepo.update({ id, organization_id: organizationId } as any, updates);
+      const result = await membershipRepo.update({ ...scope, status: currentStatus }, updates);
+      if (result.affected !== 1) throw new ConflictException('Membership changed during transition');
       const history = historyRepo.create({
         membership_id: id, organization_id: organizationId, member_id: membership.member_id,
         from_status: currentStatus, to_status: targetStatus, transition: transitionName,
-        reason: dto.reason || undefined, changed_by: userId || undefined,
+        reason: dto.reason || undefined, changed_by: userId || undefined, occurred_at: now,
       });
       await historyRepo.save(history);
-      const eventPayload = this.buildLifecycleEventPayload(transitionName, membership, dto, effectiveEndDate);
+      const eventPayload = this.buildLifecycleEventPayload(transitionName, membership, dto, now, effectiveEndDate);
       if (eventPayload) {
         await this.outboxService.saveEventEnvelope(
           eventPayload.eventType,
@@ -957,14 +1158,18 @@ export class MembershipsService {
           manager,
         );
       }
-      return membershipRepo.findOne({ where: { id, organization_id: organizationId } as any }) as Promise<Membership>;
-    });
+      return membershipRepo.findOneByOrFail(scope);
+    }).catch(rethrowActiveSlotConflict);
   }
 
   async pause(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.PAUSED as MembershipStatus, dto); }
-  async resume(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE as MembershipStatus, dto); }
+  async resume(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> {
+    return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE, dto, MEMBERSHIP_STATUS.PAUSED);
+  }
   async freeze(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.FROZEN as MembershipStatus, dto); }
-  async unfreeze(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE as MembershipStatus, dto); }
+  async unfreeze(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> {
+    return this.transitionState(id, MEMBERSHIP_STATUS.ACTIVE, dto, MEMBERSHIP_STATUS.FROZEN);
+  }
   async cancel(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.CANCELLED as MembershipStatus, dto); }
   async expire(id: string, dto: MembershipLifecycleDto = {}): Promise<Membership> { return this.transitionState(id, MEMBERSHIP_STATUS.EXPIRED as MembershipStatus, dto); }
 
@@ -1206,30 +1411,28 @@ export class MembershipsService {
     return start.toISOString().split('T')[0];
   }
 
-  private buildLifecycleEventPayload(transitionName: string, membership: Membership, dto: MembershipLifecycleDto, effectiveEndDate?: string): { eventType: string; payload: Record<string, any> } | null {
+  private buildLifecycleEventPayload(transitionName: string, membership: Membership, dto: MembershipLifecycleDto, now: Date, effectiveEndDate?: string): { eventType: string; payload: Record<string, any> } | null {
+    const transitionedAt = now.toISOString();
     switch (transitionName) {
-      case 'pause': return { eventType: 'MembershipPaused', payload: { membershipId: membership.id, pauseStartDate: new Date().toISOString(), pauseFee: '0' } };
+      case 'pause': return { eventType: 'MembershipPaused', payload: { membershipId: membership.id, pauseStartDate: transitionedAt, pauseFee: '0' } };
       case 'resume': {
-        const resumeDate = new Date().toISOString();
         const endDate = effectiveEndDate || membership.end_date;
-        const remainingDays = endDate ? diffDays(new Date(resumeDate), new Date(endDate + 'T00:00:00Z')) : 0;
-        return { eventType: 'MembershipResumed', payload: { membershipId: membership.id, resumeDate, remainingDays } };
+        const remainingDays = endDate ? diffDays(now, new Date(endDate + 'T00:00:00Z')) : 0;
+        return { eventType: 'MembershipResumed', payload: { membershipId: membership.id, resumeDate: transitionedAt, remainingDays } };
       }
       case 'freeze': {
-        const freezeStartDate = new Date().toISOString();
         // freezeDurationDays is a placeholder until the freeze-duration feature is implemented.
         // Currently all freezes are open-ended (see docs/event-contracts.md — freezeEndDate
         // is documented as optional for this reason).
-        return { eventType: 'MembershipFreezeStarted', payload: { membershipId: membership.id, freezeStartDate, freezeDurationDays: 0 } };
+        return { eventType: 'MembershipFreezeStarted', payload: { membershipId: membership.id, freezeStartDate: transitionedAt, freezeDurationDays: 0 } };
       }
       case 'unfreeze': {
-        const freezeEndDate = new Date().toISOString();
         const endDate = effectiveEndDate || membership.end_date;
-        const daysRemaining = endDate ? diffDays(new Date(freezeEndDate), new Date(endDate + 'T00:00:00Z')) : 0;
-        return { eventType: 'MembershipFreezeEnded', payload: { membershipId: membership.id, freezeEndDate, actualEndDate: endDate, daysRemaining } };
+        const daysRemaining = endDate ? diffDays(now, new Date(endDate + 'T00:00:00Z')) : 0;
+        return { eventType: 'MembershipFreezeEnded', payload: { membershipId: membership.id, freezeEndDate: transitionedAt, actualEndDate: endDate, daysRemaining } };
       }
-      case 'cancel': return { eventType: 'MembershipCancelled', payload: { membershipId: membership.id, cancellationDate: new Date().toISOString(), reason: dto.reason } };
-      case 'expire': return { eventType: 'MembershipExpired', payload: { membershipId: membership.id, memberId: membership.member_id, expiredAt: new Date().toISOString(), endDate: membership.end_date } };
+      case 'cancel': return { eventType: 'MembershipCancelled', payload: { membershipId: membership.id, cancellationDate: transitionedAt, reason: dto.reason } };
+      case 'expire': return { eventType: 'MembershipExpired', payload: { membershipId: membership.id, memberId: membership.member_id, expiredAt: transitionedAt, endDate: membership.end_date } };
       default: return null;
     }
   }

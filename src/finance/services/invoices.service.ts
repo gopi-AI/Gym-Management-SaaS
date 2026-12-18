@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
@@ -17,8 +18,10 @@ import { CreateInvoiceDto, InvoiceLineItemDto } from '../dto/create-invoice.dto'
 import { QueryInvoiceDto } from '../dto/query-invoice.dto';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
+import { lockOrganizationBillingCurrencyForWrite } from '../../shared/currency/organization-currency';
 import { endOfRange } from '../../shared/utils/date-range';
 import { InvoiceNumberService } from './invoice-number.service';
+import * as money from '../money';
 import { TaxRatesService } from './tax-rates.service';
 import {
   CREDIT_NOTE_STATUS,
@@ -79,6 +82,11 @@ export interface MembershipSaleInvoiceInput {
   dueDate?: Date;
   /** Caller's transaction: the invoice must commit with the membership. */
   manager: EntityManager;
+}
+
+function appliedMembershipDiscount(price: money.Money, type: string, amount: money.Money): money.Money {
+  const raw = type === 'percentage' ? price.times(amount).dividedBy(money.hundred()) : amount;
+  return money.round2(money.minimum(price, raw));
 }
 
 /** An invoice together with its lines, its applied tax and its derived payment balance. */
@@ -307,7 +315,8 @@ export class InvoicesService {
    * tests `<= 0` rather than comparing an amount sum to the total.
    */
   public static outstanding(total: string, paid: string, credited: string): string {
-    return toMoney(Math.max(0, Number(total) - Number(paid) - Number(credited)));
+    // Delegates to the single authoritative exact implementation (WP-04C2-P1-C1).
+    return money.outstandingBalance(total, paid, credited);
   }
 
   /** Paginated invoice list (tenant-scoped, newest first). */
@@ -458,6 +467,60 @@ export class InvoicesService {
     return invoice;
   }
 
+  /** Use under the scoped invoice lock. A spent identity is released only by its terminal evidence. */
+  static async hasUnresolvedProviderIntent(
+    manager: EntityManager, invoice: Invoice, exceptPaymentId?: string,
+  ): Promise<boolean> {
+    const [{ blocked }]: { blocked: boolean }[] = await manager.query(`
+      SELECT EXISTS (
+        SELECT 1 FROM "FINANCE_PAYMENTS" p
+        JOIN "FINANCE_PAYMENT_PROVIDER_OPERATIONS" b ON b.payment_id = p.id
+        WHERE p.organization_id = $1 AND p.invoice_id = $2 AND p.id IS DISTINCT FROM $3::uuid
+          AND b.state <> 'prepared' AND NOT (
+            c1b_binding_matches(b, p)
+            AND (SELECT count(*) FROM "FINANCE_PAYMENT_PROVIDER_OPERATIONS" all_b WHERE all_b.payment_id = p.id) = 1
+            AND ((p.status = 'succeeded' AND b.state = 'observed_terminal_success')
+              OR (p.status = 'failed' AND b.state = 'observed_terminal_decline'))
+            AND EXISTS (
+              SELECT 1 FROM "FINANCE_PAYMENT_DISPATCH_ATTEMPTS" c
+              JOIN "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS" d
+                ON d.attempt_id = c.id AND d.organization_id = c.organization_id
+                AND d.provider_operation_id = c.provider_operation_id
+              WHERE c.organization_id = b.organization_id AND c.provider_operation_id = b.id
+                AND c.ownership_generation = b.ownership_generation
+                AND d.outcome_class = CASE p.status WHEN 'succeeded' THEN 'terminal_success' ELSE 'terminal_decline' END
+                AND NOT d.evidence_conflict
+            )
+          )
+      ) AS blocked
+    `, [invoice.organization_id, invoice.id, exceptPaymentId ?? null]);
+    return blocked;
+  }
+
+  static async assertNoUnresolvedProviderIntent(manager: EntityManager, invoice: Invoice): Promise<void> {
+    if (await InvoicesService.hasUnresolvedProviderIntent(manager, invoice)) {
+      throw new ConflictException('Invoice has an unresolved provider payment');
+    }
+  }
+
+  /** A full-amount automatic collection is eligible only while completely unfunded. */
+  static async isEligibleForAutomaticCollection(
+    manager: EntityManager, invoice: Invoice, exceptPaymentId?: string,
+  ): Promise<boolean> {
+    if (invoice.status !== INVOICE_STATUS.SENT) return false;
+    const [{ blocked }]: { blocked: boolean }[] = await manager.query(`
+      SELECT EXISTS (
+        SELECT 1 FROM "FINANCE_PAYMENTS" p
+        WHERE p.organization_id = $1 AND p.invoice_id = $2 AND p.id IS DISTINCT FROM $3::uuid
+          AND (p.status = 'succeeded' OR (p.status = 'pending' AND p.operation_kind <> 'manual'))
+      ) OR EXISTS (
+        SELECT 1 FROM "FINANCE_CREDIT_NOTES" c
+        WHERE c.organization_id = $1 AND c.invoice_id = $2 AND c.status = 'issued'
+      ) AS blocked
+    `, [invoice.organization_id, invoice.id, exceptPaymentId ?? null]);
+    return !blocked && !await InvoicesService.hasUnresolvedProviderIntent(manager, invoice, exceptPaymentId);
+  }
+
   /**
    * Create an invoice explicitly (`POST /v1/invoices`).
    *
@@ -467,6 +530,36 @@ export class InvoicesService {
    */
   async create(dto: CreateInvoiceDto): Promise<InvoiceWithDetail> {
     const organizationId = await this.resolveAuthorizedOrg();
+    // R-04 (WP-04C2-P1-C1/C2): a monetary amount that cannot be persisted is a
+    // CLIENT error when the only reason it is too large is what the caller put in
+    // this request. Checked before any write and before the transaction opens, so
+    // a refused request cannot allocate a number or emit an event.
+    //
+    // Two client-attributable cases are refused here:
+    //   1. a submitted operand beyond the bound (`quantity` / `unit_price`);
+    //   2. a line whose OWN persisted amount — `round2(quantity x unit_price)`,
+    //      exactly the value `persistInvoice` stores as `line_total` — is beyond
+    //      it. The running sum of those same rounded line amounts is the invoice's
+    //      `subtotal` for an exclusive/no-tax invoice and is never greater than
+    //      the header total, so a request refused here could never have been
+    //      persisted.
+    //
+    // Every OTHER computed amount keeps its server-integrity classification in
+    // `persistInvoice` (`assertPersistable`): stored-data defects, internal
+    // invariants and amounts made unrepresentable by configuration (for example a
+    // header total pushed over the bound by an org tax rate) remain HTTP 500.
+    try {
+      let grossLineTotal = money.zero();
+      for (const line of dto.line_items) {
+        const quantity = money.parseMoneyInput(line.quantity, 'quantity');
+        const unitPrice = money.parseMoneyInput(line.unit_price, 'unit_price');
+        grossLineTotal = grossLineTotal.plus(money.round2(money.multiply(quantity, unitPrice)));
+        money.assertClientPersistable(grossLineTotal, 'invoice subtotal');
+      }
+    } catch (error) {
+      if (error instanceof money.MoneyInputError) throw new BadRequestException(error.message);
+      throw error;
+    }
     await this.ensureMemberBelongsToOrg(dto.member_id, organizationId);
     if (dto.membership_id) {
       await this.ensureMembershipBelongsToOrg(dto.membership_id, dto.member_id, organizationId);
@@ -533,13 +626,16 @@ export class InvoicesService {
   async createForMembershipSale(
     input: MembershipSaleInvoiceInput,
   ): Promise<{ invoice: Invoice; items: InvoiceItem[]; taxLines: TaxLine[] }> {
-    const price = Number(input.amount);
-    const discountAmount = input.discount
-      ? input.discount.discount_type === 'percentage'
-        ? Math.min(price, price * Number(input.discount.amount) / 100)
-        : Math.min(price, Number(input.discount.amount))
-      : 0;
-    const netAmount = toMoney(price - discountAmount);
+    // WP-04C2-P1 (C-15): the applied discount is rounded ONCE and the net is
+    // DERIVED from that rounded discount, so `applied + net === price` exactly.
+    // Rounding the discount and the net independently is what let a 0.03 line at
+    // 50% record an applied discount of 0.02 against a net of 0.02 — one cent
+    // more than the pre-discount price.
+    const price = money.parseMoney(input.amount, 'membership price');
+    const applied = input.discount
+      ? appliedMembershipDiscount(price, input.discount.discount_type, money.parseMoney(input.discount.amount, 'discount'))
+      : money.zero();
+    const netAmount = money.canonical(money.subtract(price, applied));
     return this.persistInvoice(input.manager, {
       organizationId: input.organizationId,
       memberId: input.memberId,
@@ -556,8 +652,29 @@ export class InvoicesService {
       // A counter sale is due on receipt, not on 14-day terms.
       dueDate: input.dueDate ?? new Date(),
       causationId: input.membershipId,
-      discount: input.discount ? { ...input.discount, applied_amount: toMoney(discountAmount) } : undefined,
+      discount: input.discount ? { ...input.discount, applied_amount: money.canonical(applied) } : undefined,
     });
+  }
+
+  /** Close a fully discounted renewal under the caller's invoice and membership locks. */
+  async closeNoChargeRenewal(manager: EntityManager, invoice: Invoice, priceAtSignup: string): Promise<void> {
+    const scope = { organization_id: invoice.organization_id, invoice_id: invoice.id };
+    const snapshot = await manager.getRepository(InvoiceDiscount).findOneBy(scope);
+    const price = money.parseMoney(priceAtSignup, 'membership price');
+    const amount = snapshot ? money.parseMoney(snapshot.amount, 'discount') : money.zero();
+    const validTerms = snapshot && amount.greaterThan(0) &&
+      (snapshot.discount_type === 'fixed' || (snapshot.discount_type === 'percentage' && amount.lessThanOrEqualTo(100)));
+    if (!validTerms || !money.parseMoney(invoice.total_amount, 'invoice total').isZero() ||
+        !money.parseMoney(snapshot.applied_amount, 'applied discount').equals(price) ||
+        !appliedMembershipDiscount(price, snapshot.discount_type, amount).equals(price) ||
+        invoice.paid_at || !await InvoicesService.isEligibleForAutomaticCollection(manager, invoice) ||
+        await manager.getRepository(Payment).existsBy(scope)) {
+      throw new ConflictException('Invoice is ineligible for no-charge renewal');
+    }
+    await manager.getRepository(Invoice).update(
+      { id: invoice.id, organization_id: invoice.organization_id },
+      { status: INVOICE_STATUS.CLOSED_NO_CHARGE },
+    );
   }
 
   /**
@@ -585,9 +702,13 @@ export class InvoicesService {
 
     return this.dataSource.transaction(async (manager) => {
       const invoice = await this.loadInvoiceForUpdate(manager, id, organizationId);
+      await InvoicesService.assertNoUnresolvedProviderIntent(manager, invoice);
 
       if (invoice.status === INVOICE_STATUS.VOID) {
         throw new BadRequestException('Invoice is already void');
+      }
+      if (invoice.status === INVOICE_STATUS.CLOSED_NO_CHARGE) {
+        throw new BadRequestException('A closed no-charge invoice cannot be voided');
       }
       if (invoice.status === INVOICE_STATUS.PAID) {
         throw new BadRequestException(
@@ -599,7 +720,7 @@ export class InvoicesService {
 
       const totals = await this.paymentTotalsByInvoice(organizationId, [invoice.id], manager);
       const amountPaid = totals.get(invoice.id) ?? '0.00';
-      if (Number(amountPaid) > 0) {
+      if (money.greaterThan(money.parseMoney(amountPaid, 'amount paid'), money.zero())) {
         throw new BadRequestException(
           `Invoice already has ${amountPaid} collected against it; refund the payment or issue a credit note before voiding it`,
         );
@@ -611,6 +732,50 @@ export class InvoicesService {
 
       return { ...invoice, status: INVOICE_STATUS.VOID };
     });
+  }
+
+  /**
+   * WP-04C2-P2 — the authoritative currency for a NEW invoice.
+   *
+   * Read on the caller's transaction with the same cross-domain pattern as
+   * {@link isMemberTaxExempt}: a scoped column read, no new module dependency.
+   *
+   * - A membership-linked invoice takes the **membership's own** currency snapshot
+   *   (`currency_at_signup`, tenant-scoped). That snapshot is the transaction that
+   *   priced the sale, and it is what makes the invoice currency independent of the
+   *   organization's current setting. A legacy membership that carries no snapshot
+   *   leaves the invoice currency **unknown (NULL)** rather than inventing a
+   *   denomination from a setting that may have changed since (CUR-04, CUR-10).
+   * - A standalone (desk) invoice takes the organization's billing currency, the
+   *   only currency truth that exists for it (CUR-01). It is read once here and
+   *   stored on the row, so later changes to the setting cannot re-denominate it.
+   *
+   * No validation, rejection or FX is performed: this package is representation.
+   */
+  private async resolveTransactionCurrency(
+    organizationId: string,
+    membershipId: string | null,
+    manager: EntityManager,
+  ): Promise<string | null> {
+    if (membershipId) {
+      const membership: { currency: string | null } | undefined = await manager
+        .createQueryBuilder()
+        .select('m.currency_at_signup', 'currency')
+        .from('MEMBERSHIPS_MEMBERSHIPS', 'm')
+        .where('m.id = :id AND m.organization_id = :orgId', {
+          id: membershipId,
+          orgId: organizationId,
+        })
+        .getRawOne();
+      return membership?.currency ?? null;
+    }
+    const organization: { currency: string | null } | undefined = await manager
+      .createQueryBuilder()
+      .select('o.currency', 'currency')
+      .from('TENANCY_ORGANIZATIONS', 'o')
+      .where('o.id = :orgId', { orgId: organizationId })
+      .getRawOne();
+    return organization?.currency ?? null;
   }
 
   /**
@@ -640,7 +805,11 @@ export class InvoicesService {
     at: Date,
     manager: EntityManager,
     taxRatesService: TaxRatesService,
-  ): Promise<{ lines: TaxedLineAmounts[]; taxLines: Array<{ lineIndex: number; taxLine: Partial<TaxLine> }> }> {
+  ): Promise<{
+    lines: TaxedLineAmounts[];
+    taxLines: Array<{ lineIndex: number; taxLine: Partial<TaxLine> }>;
+    lineTotals: string[];
+  }> {
     const requestedCodes = lineItems.map((line) => line.tax_code ?? '');
     const rates = await taxRatesService.resolveActiveRates(
       organizationId,
@@ -657,13 +826,24 @@ export class InvoicesService {
     }
 
     const lines: TaxedLineAmounts[] = [];
+    /** Finalized 2dp line amount per line index — the single source for tax and persistence. */
+    const lineTotals: string[] = [];
     // Paired with the index of the line item it belongs to: a tax row cannot be
     // written until its invoice item has an id, so the association is resolved
     // after the items are saved rather than guessed from array positions.
     const taxLines: Array<{ lineIndex: number; taxLine: Partial<TaxLine> }> = [];
 
     for (const [lineIndex, line] of lineItems.entries()) {
-      const lineTotal = Number(line.quantity) * Number(line.unit_price);
+      // WP-04C2-P1 (C-06): the finalized line amount is computed EXACTLY and
+      // rounded ONCE, then used for BOTH the tax calculation and persistence, so
+      // the two can never disagree.
+      const lineTotal = money.canonical(
+        money.multiply(
+          money.parseMoney(line.quantity, 'quantity'),
+          money.parseMoney(line.unit_price, 'unit_price'),
+        ),
+      );
+      lineTotals.push(lineTotal);
       const code = (line.tax_code ?? '').toUpperCase();
       const rate = code ? rates.get(code) : undefined;
 
@@ -694,7 +874,7 @@ export class InvoicesService {
       });
     }
 
-    return { lines, taxLines };
+    return { lines, taxLines, lineTotals };
   }
 
 
@@ -736,6 +916,13 @@ export class InvoicesService {
       discount?: { id: string; discount_type: string; amount: string; applied_amount: string };
     },
   ): Promise<{ invoice: Invoice; items: InvoiceItem[]; taxLines: TaxLine[] }> {
+    // WP-04C2-P3 — take the shared organization lock FIRST, for the duration of
+    // this transaction. A concurrent currency change (FOR UPDATE) therefore
+    // serialises against this invoice write, which is what makes the freeze
+    // atomic with the first financial transaction. Acquired before the invoice
+    // number counter (below) and before any linked-record write, preserving the
+    // established organization -> counter lock order.
+    await lockOrganizationBillingCurrencyForWrite(manager, input.organizationId);
     const invoiceDate = new Date();
     const memberTaxExempt = await this.isMemberTaxExempt(
       input.memberId,
@@ -743,7 +930,7 @@ export class InvoicesService {
       manager,
     );
 
-    const { lines, taxLines } = await InvoicesService.computeTaxedLines(
+    const { lines, taxLines, lineTotals } = await InvoicesService.computeTaxedLines(
       input.organizationId,
       input.lineItems,
       memberTaxExempt,
@@ -752,6 +939,11 @@ export class InvoicesService {
       this.taxRatesService,
     );
     const { subtotal, taxAmount, totalAmount } = computeInvoiceTotals(lines);
+    // WP-04C2-P1 (CUR-12): a computed amount that cannot be stored is an
+    // integrity failure, not a silent truncation by PostgreSQL.
+    money.assertPersistable(money.parseMoney(subtotal), 'invoice subtotal');
+    money.assertPersistable(money.parseMoney(taxAmount), 'invoice tax_amount');
+    money.assertPersistable(money.parseMoney(totalAmount), 'invoice total_amount');
 
     // Allocated on the caller's connection, under a row lock on the counter
     // (see InvoiceNumberService), so concurrent sales cannot share a number.
@@ -763,7 +955,17 @@ export class InvoicesService {
     const invoiceRepository = manager.getRepository(Invoice);
     const invoiceItemRepository = manager.getRepository(InvoiceItem);
 
-    const invoice = await invoiceRepository.save(
+    // WP-04C2-P2 — the transaction currency is resolved from the authoritative
+    // context and written ONCE, in this transaction, on the row that owns it.
+    // Every linked record (items, tax lines, discounts, payments, credit notes,
+    // refunds, dunning) reaches this value through its NOT NULL parent key.
+    const currency = await this.resolveTransactionCurrency(
+      input.organizationId,
+      input.membershipId ?? null,
+      manager,
+    );
+
+    const savedInvoice = await invoiceRepository.save(
       invoiceRepository.create({
         organization_id: input.organizationId,
         branch_id: input.branchId ?? null,
@@ -775,10 +977,19 @@ export class InvoicesService {
         subtotal,
         tax_amount: taxAmount,
         total_amount: totalAmount,
+        currency,
         status: input.status,
         paid_at: null,
       }),
     );
+
+    // WP-04C2-P2 — hand back the DEFAULT projection. `currency` is `select: false`
+    // in the entity and this copy drops the value that was just written, so the
+    // entity returned to callers — and therefore the HTTP response and the ledger
+    // reads — keeps exactly the pre-P2 shape. Returning a spread copy of a loaded
+    // invoice is the pattern `voidInvoice` already uses.
+    const invoice = { ...savedInvoice } as Invoice;
+    delete invoice.currency;
 
     // `line_total` stays quantity x unit_price (the line amount as entered), which
     // is what Phase 1 wrote and what `InvoiceCreated.v1.lineItems[].lineTotal`
@@ -788,14 +999,14 @@ export class InvoicesService {
     // sum(line_total) === subtotal, and an inclusive-rate one does not, which is
     // exactly the definition of inclusive tax.
     const items = await invoiceItemRepository.save(
-      input.lineItems.map((line) =>
+      input.lineItems.map((line, lineIndex) =>
         invoiceItemRepository.create({
           invoice_id: invoice.id,
           organization_id: input.organizationId,
           description: line.description,
           quantity: toMoney(line.quantity),
           unit_price: toMoney(line.unit_price),
-          line_total: toMoney(Number(line.quantity) * Number(line.unit_price)),
+          line_total: lineTotals[lineIndex],
           tax_code: line.tax_code ?? null,
         }),
       ),

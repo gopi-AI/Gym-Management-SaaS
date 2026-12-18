@@ -1,0 +1,328 @@
+{
+  "app_root": "/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164",
+  "node": "v24.20.0",
+  "platform": "linux",
+  "handlebars": {
+    "version": "4.7.10",
+    "rendered": {
+      "escaped": "Hello &lt;b&gt;&amp;&quot;&#x27;&#x60;!",
+      "raw": "<b>&",
+      "each_index": "0:a;1:b;",
+      "if_else": "yes",
+      "helper": "GYM",
+      "partial": "[x]",
+      "whitespace": "A",
+      "missing": "[]"
+    },
+    "invalid_template": {
+      "threw": false
+    },
+    "precompile_sha256": "97cfc4e230254a82aeeea358d93d59dd8b9ec37a279b6b93c08995f1034e80a2",
+    "ts_jest_config_init": {
+      "exit": 0,
+      "file_created": true,
+      "content_sha256": "1de4e4f9ae83453b542a9b2ac54663bc783f3bc66283b44981cbb3f376e5f829",
+      "content": "const { createDefaultPreset } = require(\"ts-jest\");\n\nconst tsJestTransformCfg = createDefaultPreset().transform;\n\n/** @type {import(\"jest\").Config} **/\nmodule.exports = {\n  testEnvironment: \"node\",\n  transform: {\n    ...tsJestTransformCfg,\n  },\n};",
+      "stderr_has_written": true
+    }
+  },
+  "cross_spawn": {
+    "version": "7.1.0",
+    "results": {
+      "sync_args_env": {
+        "status": 0,
+        "stdout": "{\"argv\":[\"hello world\",\"quote\\\"here\",\"semi;colon\",\"$HOME\",\"back\\\\slash\",\"single'quote\"],\"env\":\"probe-env\"}",
+        "stderr": "",
+        "error": null
+      },
+      "exit_code": {
+        "status": 7,
+        "stdout": "out",
+        "stderr": "err"
+      },
+      "missing_command": {
+        "status": null,
+        "error": "ENOENT"
+      },
+      "shell_true": {
+        "status": 0,
+        "stdout": "shell-ok\n",
+        "stderr": ""
+      },
+      "shebang_executable": {
+        "status": 0,
+        "stdout": "[\"from-shebang\",\"two words\"]",
+        "stderr": "",
+        "error": null
+      },
+      "platform": "linux",
+      "windows_batch_path_exercised": false
+    }
+  },
+  "source_map_js": {
+    "version": "1.2.2",
+    "flat": {
+      "map": {
+        "version": 3,
+        "sources": [
+          "a.ts"
+        ],
+        "names": [
+          "alpha"
+        ],
+        "mappings": "AAAAA;IAAU",
+        "file": "out.js",
+        "sourcesContent": [
+          "const alpha = 1;\nconst beta = alpha + 1;\n"
+        ]
+      },
+      "queries": [
+        {
+          "source": "a.ts",
+          "line": 1,
+          "column": 0,
+          "name": "alpha"
+        },
+        {
+          "source": "a.ts",
+          "line": 1,
+          "column": 10,
+          "name": null
+        },
+        {
+          "source": null,
+          "line": null,
+          "column": null,
+          "name": null
+        }
+      ],
+      "content": "const alpha = 1;\nconst beta = alpha + 1;\n"
+    },
+    "indexed": {
+      "sources": [
+        "a.ts",
+        "a.ts"
+      ],
+      "source_content": "const alpha = 1;\nconst beta = alpha + 1;\n",
+      "queries": [
+        {
+          "source": null,
+          "line": null,
+          "column": null,
+          "name": null
+        },
+        {
+          "source": "a.ts",
+          "line": 1,
+          "column": 10,
+          "name": null
+        }
+      ]
+    },
+    "postcss_pipeline": {
+      "css": ":root{--c:#123456}.btn{color:var(--c);margin:0 auto}@media (min-width:600px){.btn{padding:4px 8px}}\n",
+      "map_version": 3,
+      "map_file": "app.css",
+      "map_sources": [
+        "../src/app.css"
+      ],
+      "map_names": [],
+      "map_mappings_sha256": "63c1dd951ffedf6f7fd968ad4efa39b8ed584f162f46e715114ee184f8de9201",
+      "map_sources_content": [
+        ":root{--c:#123456}.btn{color:var(--c);margin:0 auto}@media (min-width:600px){.btn{padding:4px 8px}}\n"
+      ],
+      "consumer_queries": [
+        {
+          "source": "../src/app.css",
+          "line": 1,
+          "column": 0,
+          "name": null
+        },
+        {
+          "source": null,
+          "line": null,
+          "column": null,
+          "name": null
+        }
+      ],
+      "consumer_source_content": ":root{--c:#123456}.btn{color:var(--c);margin:0 auto}@media (min-width:600px){.btn{padding:4px 8px}}\n"
+    },
+    "security_fix_probe": {
+      "oversized_section_offset": {
+        "threw": true,
+        "message": "Section offset line must not exceed 10000000."
+      },
+      "negative_section_offset": {
+        "threw": true,
+        "message": "Section offset line and column must be non-negative integers."
+      }
+    }
+  },
+  "ws": {
+    "version": "8.23.0",
+    "events": {
+      "primary": {
+        "messages": [
+          {
+            "text": "hello"
+          },
+          {
+            "binary": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "server_messages": [
+          {
+            "text": "hello"
+          },
+          {
+            "binary": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "ping_payload": "ping-1",
+        "pong_payload": "ping-1",
+        "client_close": {
+          "code": 1000,
+          "reason": "bye"
+        },
+        "server_close": {
+          "code": 1000,
+          "reason": "bye"
+        }
+      },
+      "max_payload": {
+        "close_code": 1009,
+        "server_error": "WS_ERR_UNSUPPORTED_MESSAGE_LENGTH"
+      }
+    },
+    "error": null
+  },
+  "zod": {
+    "version": "4.6.6",
+    "object_valid": {
+      "success": true,
+      "data": {
+        "name": "Gym",
+        "email": "a@example.test",
+        "tags": [
+          "x"
+        ],
+        "meta": {
+          "a": 1
+        }
+      },
+      "issues": []
+    },
+    "object_invalid": {
+      "success": false,
+      "data": null,
+      "issues": [
+        {
+          "origin": "string",
+          "code": "too_small",
+          "minimum": 2,
+          "inclusive": true,
+          "path": [
+            "name"
+          ],
+          "message": "Too small: expected string to have >=2 characters"
+        },
+        {
+          "origin": "string",
+          "code": "invalid_format",
+          "format": "email",
+          "pattern": "/^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$/",
+          "path": [
+            "email"
+          ],
+          "message": "Invalid email address"
+        },
+        {
+          "origin": "array",
+          "code": "too_big",
+          "maximum": 3,
+          "inclusive": true,
+          "path": [
+            "tags"
+          ],
+          "message": "Too big: expected array to have <=3 items"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "meta",
+            "a"
+          ],
+          "message": "Invalid input: expected number, received string"
+        }
+      ]
+    },
+    "constrained_array": {
+      "success": false,
+      "issues": [
+        {
+          "origin": "array",
+          "code": "too_big",
+          "maximum": 1,
+          "inclusive": true,
+          "path": [],
+          "message": "Too big: expected array to have <=1 items"
+        }
+      ],
+      "element_transform_calls": 0
+    },
+    "constrained_set": {
+      "success": false,
+      "issues": [
+        {
+          "origin": "set",
+          "code": "too_big",
+          "maximum": 1,
+          "inclusive": true,
+          "path": [],
+          "message": "Too big: expected set to have <=1 items"
+        }
+      ],
+      "element_transform_calls": 0
+    },
+    "constrained_map": {
+      "success": false,
+      "issues": [
+        {
+          "origin": "map",
+          "code": "too_big",
+          "maximum": 1,
+          "inclusive": true,
+          "path": [],
+          "message": "Too big: expected map to have <=1 entries"
+        }
+      ],
+      "element_transform_calls": 0
+    },
+    "boundary_over": {
+      "success": false,
+      "data": null,
+      "issues": [
+        {
+          "origin": "array",
+          "code": "too_big",
+          "maximum": 1000,
+          "inclusive": true,
+          "path": [],
+          "message": "Too big: expected array to have <=1000 items"
+        }
+      ]
+    },
+    "boundary_at_limit": {
+      "success": true
+    }
+  }
+}

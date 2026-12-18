@@ -1,0 +1,20 @@
+PostgreSQL 127.0.0.1:32772
+Redis 127.0.0.1:32773
+PostgreSQL identity and version checked at connect; names are restricted to the owned cluster and scratch databases.
+[WP-02C local bind] 127.0.0.1:44093
+[WP-02C local bind] 127.0.0.1:44737
+[WP-02C verified PostgreSQL identity] {"db":"gym_gate_wp02c","username":"wp02c_fixture","system":"7715904675353751586","version":"160015"}
+[WP-02C verified PostgreSQL identity] {"db":"postgres","username":"wp02c_fixture","system":"7715904675353751586","version":"160015"}
+The gate Redis DB 15 size was zero before and after the run. Only the scratch Redis container was used.
+Gate bootstrap, API, worker and PostgreSQL traffic were confined to loopback.
+The gate removed its application processes and its scratch database before exit.
+Owned scratch database ledgers
+gym_test_wp02c_lifecycle 60
+gym_test_wp02c_baseline 60
+gym_test_wp02c_regress 60
+gym_test_wp02a_loyalty 60
+gym_test_wp02b_atomic 60
+gym_test_outbox_wp02c 60
+p003b2_wp02c 60
+HTTP gate scratch database absent after its teardown
+Scratch Redis DB 15 empty after the gate

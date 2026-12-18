@@ -1,0 +1,13 @@
+PASS src/shared/outbox/outbox-lease.integration.spec.ts (9.027 s)
+  Outbox leases on PostgreSQL
+    ✓ skips a held row lock and splits pending rows across concurrent claimants (80 ms)
+    ✓ rejects expired, foreign, and older same-worker grants before mutating state (65 ms)
+    ✓ increments once per lease and atomically dead-letters the last failure (27 ms)
+    ✓ rolls back transactional envelope writes and permits one inbox acknowledgement (47 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        9.453 s
+Ran all test suites matching /src\/shared\/outbox\/outbox-lease.integration.spec.ts/i.
+Test results written to: docs/evidence/sec07-nest-major-20261217/raw/runtime/integration-outbox/jest-outbox-lease.json

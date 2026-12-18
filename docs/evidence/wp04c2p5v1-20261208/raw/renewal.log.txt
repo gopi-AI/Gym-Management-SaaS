@@ -1,0 +1,15 @@
+PASS src/memberships/services/memberships-discount-renewal.integration.spec.ts (11.441 s)
+PASS src/memberships/services/membership-discount-ambiguity.integration.spec.ts
+  ● Console
+
+    console.log
+      [evidence] un-ordered read (the pre-fix guard's query shape) -> EXPIRED (stale) (6f28e3a3-5ce6-4ac5-905c-cd4e96f4c19c)
+
+      at Object.<anonymous> (src/memberships/services/membership-discount-ambiguity.integration.spec.ts:335:13)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        14.698 s
+Ran all test suites matching /(memberships-discount-renewal|membership-discount-ambiguity)\.integration\.spec\.ts$/i.

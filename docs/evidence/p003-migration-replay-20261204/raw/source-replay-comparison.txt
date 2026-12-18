@@ -1,0 +1,1 @@
+Both independent source instances and both repeats match for canonical schema, ledger order and permission invariants.

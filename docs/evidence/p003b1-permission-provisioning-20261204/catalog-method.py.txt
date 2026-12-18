@@ -1,0 +1,163 @@
+import collections
+import csv
+import gzip
+import json
+import re
+import subprocess
+from pathlib import Path
+
+root=Path('docs/evidence/p003b1-permission-provisioning-20261204')
+old=Path('docs/evidence/p003-migration-replay-20261204/raw')
+previous=Path('docs/evidence/p003a-historical-compatibility-20261204/raw/captured-results.tar.gz')
+census=json.loads((root/'source-inventory.json').read_text())
+historical=json.loads(gzip.decompress((old/'permissions-runtime-final.stdout.json.gz').read_bytes()))
+def snapshot(label):
+    return json.loads(subprocess.check_output(['tar','-xOzf',str(previous),f'./{label}.snapshot.json']))
+snapshots={label:snapshot(label) for label in ['fresh','previous-before','original-before','original-after']}
+fresh=snapshots['fresh']['business']
+keys=census['keys']
+def key(p):
+    return p['resource']+':'+p['action']
+permissions={key(p):p for p in fresh['IDENTITY_PERMISSIONS']}
+roles={r['id']:r for r in fresh['IDENTITY_ROLES']}
+grants=fresh['IDENTITY_ROLE_PERMISSIONS']
+perm_ids={p['id'] for p in permissions.values()}
+assert len(permissions)==len(fresh['IDENTITY_PERMISSIONS'])==len(grants)==57
+assert len(roles)==1 and all(r['name']=='owner' and r['is_active'] for r in roles.values())
+assert len({(g['role_id'],g['permission_id']) for g in grants})==57
+assert all(g['role_id'] in roles and g['permission_id'] in perm_ids for g in grants)
+assert all(p['is_active'] and p['name']==key(p) for p in permissions.values())
+assert len({p['name'] for p in permissions.values()})==57
+assert {g['permission_id'] for g in grants}==perm_ids
+for variant in ['previous-before','original-after']:
+    assert sorted((p['name'],p['description'],key(p),p['is_active']) for p in snapshots[variant]['business']['IDENTITY_PERMISSIONS'])==sorted((p['name'],p['description'],key(p),p['is_active']) for p in permissions.values())
+before, after=(snapshots[x]['business'] for x in ['original-before','original-after'])
+for k in ['IDENTITY_PERMISSIONS','IDENTITY_ROLES','IDENTITY_ROLE_PERMISSIONS']:
+    assert before[k]==after[k]
+assert len(snapshots['fresh']['ledger'])==57 and len(snapshots['previous-before']['ledger'])==56
+migration_files={p.stem.split('-',1)[1]+p.stem.split('-',1)[0]:p.name for p in Path('src/migrations').glob('*.ts')}
+assert len(migration_files)==57 and set(migration_files)=={r['name'] for r in snapshots['fresh']['ledger']}
+seed_sql=gzip.decompress((old/'source-a-bootstrap.stdout.gz').read_bytes()).decode()
+provision={}; pos=0
+for m in re.finditer(r'^Migration (\w+) has been executed successfully\.',seed_sql,re.M):
+    segment=seed_sql[pos:m.start()];pos=m.end()
+    for match in re.finditer(r'^query: INSERT INTO "IDENTITY_PERMISSIONS"[^\n]*(?:\n(?!query:|Migration )[\s\S]*?)? -- PARAMETERS: (\[[^\n]+\])$',segment,re.M):
+        name,description,resource,action=json.loads(match[1])
+        k=resource+':'+action
+        assert k not in provision
+        assert (name,description)==(permissions[k]['name'],permissions[k]['description'])
+        provision[k]=migration_files[m[1]]
+assert set(provision)==set(permissions)
+bootstrap={key(p):p for p in census['bootstrapPermissions']}
+missing=sorted(set(keys)-set(permissions))
+assert missing==historical['missing'] and len(missing)==20 and set(missing)<=set(bootstrap)
+routes=census['routes']
+by_key={k:[r for r in routes if k in r['keys']] for k in keys}
+assert len(keys)==63
+assert {(r['method'],r['path']) for r in routes if not r['keys'] and not r['publicRoute']}=={
+    ('POST','/v1/auth/'+suffix) for suffix in ['mfa-enable','mfa-verify','mfa-disable','mfa-check','logout']
+} | {('GET','/v1/members'),('GET','/v1/members/:id'),('POST','/v1/members'),('PATCH','/v1/members/:id'),
+    ('GET','/v1/members/:memberId/identifiers'),('POST','/v1/members/:memberId/identifiers'),
+    ('DELETE','/v1/members/:memberId/identifiers/:identifierId'),('GET','/v1/members/:memberId/360/header')}
+assert len([r for r in routes if r['publicRoute']])==6
+assert len([r for r in routes if r['systemWide']])==4
+
+def reference(k):
+    if k.startswith('organization:'):return 'P0-05-C-1'
+    if k in ('measurement:create','measurement:read') or k.startswith(('member:consent-','member:document-')):return 'P0-05-D1/D2; WP-09; R07/R09/R17'
+    if k.startswith(('branch:','branch-settings:')): return 'P0-05-D1/D2; R07/R17; OD-03 unresolved'
+    return 'P0-05-D1/D2; R07/R17; route metadata'
+
+def write_tsv(name, fields, lines):
+    with (root/name).open('w', newline='') as f:
+        w=csv.writer(f,delimiter='\t',lineterminator='\n')
+        w.writerow(fields)
+        w.writerows(lines)
+
+def table_cell(v):
+    return str(v).replace('|','\\|').replace('\n',' ')
+
+def table(title, intro, headers, lines):
+    yield '# '+title+'\n'
+    yield intro+'\n'
+    yield '| '+' | '.join(headers)+' |'
+    yield '| '+' | '.join('---' for _ in headers)+' |'
+    for row in lines:
+        yield '| '+' | '.join(table_cell(v) for v in row)+' |'
+
+catalog=[]
+decisions=[]
+matrix=[]
+missing_org_ids={}
+for n,k in enumerate(keys,1):
+    system=any(r['systemWide'] for r in by_key[k])
+    assert all(r['systemWide']==system for r in by_key[k])
+    scope='System-wide' if system else 'Organization-scoped'
+    p=permissions.get(k)
+    b=bootstrap.get(k)
+    record=p or b
+    status='Already provisioned' if p else 'Missing'
+    boot=f"Yes ({b['description']})" if b else 'Absent'
+    observation='Description differs in bootstrap; retain migration-only definition' if p and b and b['description']!=p['description'] else 'Catalog entry and role grant need distinct approval' if not p else 'One active matching row and one owner grant in scratch'
+    catalog.append((k,record['name'],record['resource'],record['action'],record['description'],scope,status,
+        'Active in retained snapshot' if p else 'Proposed active on new insert; inactive existing row blocks',
+        provision[k] if p else 'bootstrap:dev only',boot,'owner (one grant)' if p else 'None; catalog missing',observation,reference(k)))
+
+    routes_for_key='; '.join(sorted(r['method']+' '+r['path'] for r in by_key[k]))
+    if system:
+        ticket='SG-'+record['action'].upper()
+        matrix.append((k,scope,'DENY','ALLOW by C-1 for the authorized principal class; exact grant UNRESOLVED','None',ticket,reference(k)))
+        decisions.append((ticket,'Exact approved global role identity for '+k,reference(k),
+            'Approve only an independently verified platform role ID in that deployment; otherwise leave the catalog key unattached',
+            'Defer platform operation; propose a separately approved role lifecycle; reject generic owner name matching',
+            f'Global authority over {routes_for_key}; ordinary tenant owners remain denied',
+            f'Without a validated grant, {routes_for_key} stay unavailable to production platform operators',
+            'Blocks this grant and live platform workflow; catalog-only work independent'))
+    else:
+        ticket=f'OG-{n:02d}'
+        matrix.append((k,scope,'UNRESOLVED','NOT APPLICABLE as a global grant','owner present in snapshot' if p else 'None',ticket,reference(k)))
+        if p:
+            recommendation='Preserve existing mapping; defer any new grant, revocation or role split'
+            alternatives='Ratify the exact current mapping by role identity; approve a separately scoped change'
+            blocking='Blocks changes to this grant; existing-row preservation and catalog-only work independent'
+            compat=f'Current route authority remains stable under preservation; revocation can block {routes_for_key}'
+        else:
+            missing_org_ids[k]=ticket
+            recommendation='Review the exact organization-only role identity and authority for this key; leave the key ungranted pending approval'
+            alternatives='Approve for a proven organization-only owner role; approve another existing tenant role by verified identity; defer workflow'
+            blocking='Blocks this grant and its positive production workflow; catalog-only work independent'
+            compat=f'Without an approved grant, {routes_for_key} return permission denial for eligible tenant members'
+        effect=f'Controls {routes_for_key} across authorized membership organizations'
+        if k=='membership:update':effect+='; includes discount creation and general update'
+        if k in ('finance:refund','finance:credit-note','finance:admin','pt:payout','loyalty:adjust','crm:convert'):
+            effect+='; financially or operationally sensitive mutation'
+        decisions.append((ticket,'Organization owner role × '+k,reference(k),recommendation,alternatives,effect,compat,blocking))
+
+write_tsv('permission-catalog.tsv',['key','name','resource','action','description (observed or candidate)','scope','status','active expectation','provisioning source','bootstrap delta','observed role mapping','finding','governing authority'],catalog)
+write_tsv('role-grant-matrix.tsv',['key','scope','Existing owner via organization membership','Platform principal policy (no named role identified)','Migration-only evidence','owner decision','authority'],matrix)
+write_tsv('grant-decisions.tsv',['id','role and permission','authority','recommendation','alternatives','security consequences','compatibility consequences','blocking status'],decisions)
+with (root/'missing-permissions.md').open('w') as f:
+    rows=[]
+    for k in missing:
+        b=bootstrap[k]
+        ids=missing_org_ids.get(k,'SG-'+b['action'].upper())
+        affected='; '.join(sorted(r['method']+' '+r['path'] for r in by_key[k]))
+        rows.append((k,b['description'],'System-wide' if k.startswith('organization:') else 'Organization-scoped',affected,ids))
+    print(*table('20 missing catalog entries','Descriptions are development values proposed for catalog approval. Grant decisions require separate approval.',
+        ['Key','Candidate description','Scope','Registered route(s)','Grant decision'],rows),sep='\n',file=f)
+write_tsv('catalog-only-existing.tsv',['key','name','description','provisioning','observed grant','disposition'],[
+    (k,p['name'],p['description'],provision[k],'owner','No registered route requires the key; preserve and review separately') for k,p in sorted(permissions.items()) if k not in keys
+])
+with (root/'migration-and-catalog-audit.txt').open('w') as f:
+    print('Tracked migration identities matched to P0-03A fresh ordered ledger = 57',file=f)
+    for r in snapshots['fresh']['ledger']: print(f"{r['id']}\t{r['timestamp']}\t{migration_files[r['name']]}",file=f)
+    print('\nCatalog rows = 57 active, unique exact resource/action and name; 57 unique non-orphan links; 1 active role named owner.',file=f)
+    print('Historical P0-03 runtime evidence contains 0 clean tenant memberships. P0-03A fresh snapshot contains 0 organizations.',file=f)
+    print('Primary key duplicate or missing link findings = none in retained synthetic snapshots; live inventory unknown.',file=f)
+    print('Exact historical permission, role and grant row equality checked across original 54 to 57 upgrade.',file=f)
+    print(f'Bootstrap definitions = {len(bootstrap)}; missing required = {len(missing)}; bootstrap/migration overlap = {len(set(bootstrap)&set(permissions))}; existing catalog-only = {len(set(permissions)-set(keys))}.',file=f)
+    print('Rows with description drift between migration-only and bootstrap definitions:',file=f)
+    for k in sorted(set(bootstrap)&set(permissions)):
+        if bootstrap[k]['description']!=permissions[k]['description']:
+            print(k,permissions[k]['description'],bootstrap[k]['description'],sep='\t',file=f)
+print('Verified artifact joins for 57 permission rows, 63 required keys, exact 20 missing, 63 grant-decision records.')

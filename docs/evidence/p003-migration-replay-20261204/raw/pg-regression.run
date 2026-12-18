@@ -1,0 +1,3 @@
+TARGET=gym_test_p003_regression HOST=127.0.0.1:32772
+COMMAND=npm test -- --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=60

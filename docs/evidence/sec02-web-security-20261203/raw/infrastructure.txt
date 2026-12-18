@@ -1,0 +1,3 @@
+/gym-sec02-pg-bllwb6y8 sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"32770"}]}
+/gym-sec02-redis-bllwb6y8 sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf {"6379/tcp":[{"HostIp":"127.0.0.1","HostPort":"32771"}]}
+[SEC-02 local bind] 127.0.0.1:36683

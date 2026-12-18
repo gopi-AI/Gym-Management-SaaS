@@ -1,0 +1,11 @@
+### build (before)
+EXIT=0
+### probe gate (before)
+PASS  r04-probe-01 R-04: a client-supplied unit price beyond the storage bound is a 400 and writes nothing status=400; body=unit_price exceeds the maximum supported amount; invoices=9->9; counters=1->1; outbox=27->27
+PASS  r04-probe-02 R-04: valid operands whose product is unrepresentable are refused with no side effects status=500; body=Internal server error; invoices=9->9; counters=1->1; outbox=27->27
+PASS  r04-probe-03 R-04: the maximum representable amount still persists exactly  detail=200; line=9999999999999.99; total=9999999999999.99
+TOTAL      pass 35  fail 0  skip 0
+RESULT: PASS (0 failed)
+EXIT=0
+### R04 before DONE
+EXIT=0

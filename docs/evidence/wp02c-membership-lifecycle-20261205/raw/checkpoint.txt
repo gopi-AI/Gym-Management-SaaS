@@ -1,0 +1,20 @@
+Campaign branch integration/continuation-20261201
+Accepted baseline was clean
+approved baseline commit 537a4fce8dfedb8079b9ee56017fc2976fd300cc
+approved baseline tree 09ee384c065c6b4f44d4f5205383d4431c782b9c
+verified WP-02B evidence parent 1a03ee1bef1dfba793b2c1328edded2d610a97cf tree cb2eb1b26a141257ec03ff804f28cd618781eec4
+verified WP-02B source ancestor 9b8c7e9a8453589a91279b774904a7c9872a8a71 tree ce4f6749a26d4778919b01e5399c2ac4e5ea3a41
+All 60 migration names and bytes preserved. Migration subtree and root lockfile object
+100644 blob f0101441a872720c72353f256730357258b02ebc	package-lock.json
+040000 tree f2e0c4e2606d94ffc85e7b70ae14c7f73d46d831	src/migrations
+compiled gate tree 790e9b36a9abf4363cff11db413d75a547bdfa6d
+Only dedicated test selection changed after the compiled gate run. The final version of that suite passed all 37 checks.
+source commit 3f213e6266d7965e72a85ef5aa60647c4fba661f
+source tree 7896eb90879c3d8eee8ccef737e70639c06167a2
+parent 537a4fce8dfedb8079b9ee56017fc2976fd300cc
+All 1685 scratch candidate files matched the committed source tree by Git blob hash.
+The archive build stamped an unknown Git revision. The tree and file comparison independently fix its production inputs.
+Existing worktree fingerprints matched before implementation and immediately before source checkpoint.
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02b-transactional-publication-20261205/raw/preservation-after.json
+Existing preflight gate 129 verified passes, zero failures, zero skips. Final compiled gate 133 passes.
+All 129 old gate check bodies and ordering match. Four new membership lifecycle checks were appended.

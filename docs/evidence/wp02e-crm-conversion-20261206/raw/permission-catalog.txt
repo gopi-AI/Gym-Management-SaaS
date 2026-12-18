@@ -1,0 +1,36 @@
+COMMAND env DB_DATABASE=p003b2_wp02e EXPECTED_PG_SYSTEM_IDENTIFIER=7716095208353005602 node scripts/catalog-wp02e-fixture.cjs verify ../catalog-reference.json --fresh
+EXIT=0 DURATION_SECONDS=0
+{
+  "permissionRows": 77,
+  "migrationLedgerRows": 61,
+  "grantKeys": 57,
+  "roleDefinitions": [
+    [
+      "owner",
+      "Owner role",
+      true
+    ]
+  ],
+  "authorization": {
+    "grants": {
+      "count": 57,
+      "sha256": "4ed1177385badc8266f57dcbe4198fd3cb10c3b47d7274bfb67463a1e51c15ac"
+    },
+    "roles": {
+      "count": 1,
+      "sha256": "e5cad1fe3bcd661bf2f2e926ddd2009330a054e4374bf2207ffe21e9c71b31c2"
+    },
+    "userRoles": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "memberships": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "users": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  }
+}

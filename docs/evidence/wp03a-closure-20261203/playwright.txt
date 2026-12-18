@@ -1,0 +1,25 @@
+COMMAND= env -u CI npm run test:e2e -w @gym-management/web -- wp03a-context.e2e.ts --retries=0 --workers=1
+
+> @gym-management/web@0.1.0 test:e2e
+> playwright test wp03a-context.e2e.ts --retries=0 --workers=1
+
+
+Running 11 tests using 1 worker
+
+(node:130337) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/wp03a-context.e2e.ts:219:1 › organization switch reuses a resource identifier without reusing its data and survives reload (3.9s)
+  ✓   2 tests/e2e/wp03a-context.e2e.ts:241:1 › delayed tenant A query cannot appear after a cross-tab switch to B (2.8s)
+  ✓   3 tests/e2e/wp03a-context.e2e.ts:261:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry (3.1s)
+  ✓   4 tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in and selects the same organization (3.7s)
+  ✓   5 tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in with no organization selected (2.8s)
+  ✓   6 tests/e2e/wp03a-context.e2e.ts:302:1 › cross-tab logout clears the peer and guards its protected route (3.1s)
+  ✓   7 tests/e2e/wp03a-context.e2e.ts:317:3 › Sidebar delayed logout 200 cannot disturb a login in a peer tab (3.7s)
+  ✓   8 tests/e2e/wp03a-context.e2e.ts:317:3 › Navbar delayed logout 401 cannot disturb a login in a peer tab (3.9s)
+  ✓   9 tests/e2e/wp03a-context.e2e.ts:317:3 › Sidebar delayed logout transport cannot disturb a login in a peer tab (3.7s)
+  ✓  10 tests/e2e/wp03a-context.e2e.ts:356:1 › peer refresh rotates the same user’s tokens without discarding the current cache (3.1s)
+  ✓  11 tests/e2e/wp03a-context.e2e.ts:381:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens (3.2s)
+
+  11 passed (39.0s)
+
+EXIT=0 ELAPSED_SECONDS=41

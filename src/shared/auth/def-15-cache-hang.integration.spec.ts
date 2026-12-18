@@ -40,7 +40,8 @@ import { ExecutionContext, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Reflector } from '@nestjs/core';
-import { Cache, caching } from 'cache-manager';
+import { Cache, KeyvAdapter, createCache } from 'cache-manager';
+import Keyv from 'keyv';
 import { redisStore } from 'cache-manager-redis-yet';
 import { randomUUID } from 'crypto';
 import * as net from 'net';
@@ -49,12 +50,14 @@ import {
   CACHE_CALL_TIMEOUT_MS_DEFAULT,
   CacheUnavailableError,
   boundedCacheCall,
+  redisClientOf,
 } from '../cache/bounded-cache-call';
 import {
   CACHE_UNAVAILABLE_RETRY_AFTER_SECONDS,
   ServiceUnavailableWithRetryException,
 } from '../cache/cache-unavailable.exception';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { IdentityService } from '../../identity/services/identity.service';
 
 const RUN = process.env.RUN_DB_INTEGRATION === '1';
 const describeIntegration = RUN ? describe : describe.skip;
@@ -217,12 +220,15 @@ describeIntegration('DEF-15: request-path cache calls are bounded (real Redis)',
 
   beforeAll(async () => {
     proxy = await startRedisProxy(redisTarget().port);
-    cache = (await caching(redisStore, {
+    const store = await redisStore({
       url: proxiedUrl(proxy.port),
       database: redisTarget().database,
       ttl: 0,
-    })) as unknown as Cache;
-    client = (cache.store as unknown as { client: ProbeClient }).client;
+    });
+    cache = createCache({
+      stores: [new Keyv({ store: new KeyvAdapter(store), ttl: 0 })],
+    }) as unknown as Cache;
+    client = redisClientOf<ProbeClient>(cache) as ProbeClient;
 
     // Prove the proxied path works before it is blackholed, so a failure is
     // never "the proxy never carried anything".
@@ -235,9 +241,10 @@ describeIntegration('DEF-15: request-path cache calls are bounded (real Redis)',
       new JwtService({ secret: JWT_SECRET }),
       new ConfigService({ JWT_SECRET }),
       cache,
+      { findActiveAuthenticationIdentity: jest.fn().mockResolvedValue({ id: 'user-1', email: 'probe@example.test', auth_generation: 1 }) } as unknown as IdentityService,
     );
     token = new JwtService({ secret: JWT_SECRET }).sign(
-      { sub: 'user-1', email: 'probe@example.test', tokenType: 'access' },
+      { sub: 'user-1', email: 'probe@example.test', tokenType: 'access', authGeneration: 1 },
       { expiresIn: '5m' },
     );
 

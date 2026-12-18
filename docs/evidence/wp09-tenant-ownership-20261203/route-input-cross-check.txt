@@ -1,0 +1,82 @@
+src/workouts/controllers/workouts-tab.controller.ts:29:@Controller('v1/members/:memberId/workouts')
+src/workouts/controllers/workouts-tab.controller.ts:41:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/workouts/controllers/workouts-tab.controller.ts:52:      this.workoutsService.findAllAssignments(memberId),
+src/workouts/controllers/workouts-tab.controller.ts:53:      this.workoutsService.findAllSessions(memberId),
+src/pt/controllers/pt-tab.controller.ts:27: * `member_id` is passed to the two PT services as a manually-built filter
+src/pt/controllers/pt-tab.controller.ts:40:@Controller('v1/members/:memberId/pt')
+src/pt/controllers/pt-tab.controller.ts:55:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/pt/controllers/pt-tab.controller.ts:64:    const enrollmentsFilter: ListPtEnrollmentsDto = { member_id: memberId };
+src/pt/controllers/pt-tab.controller.ts:65:    const sessionsFilter: ListPtSessionsDto = { member_id: memberId };
+src/pt/controllers/pt-tab.controller.ts:70:      this.workoutsService.findAllAssignments(memberId),
+src/memberships/controllers/memberships.controller.ts:39:@Get('/member/:memberId')
+src/memberships/controllers/memberships.controller.ts:43:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/memberships/controllers/memberships.controller.ts:46:    return this.membershipsService.findByMember(memberId, query);
+src/finance/controllers/payment-methods.controller.ts:14:    @Param('id', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/finance/controllers/payment-methods.controller.ts:17:    return this.paymentMethodsService.attachPaymentMethod(memberId, dto);
+src/attendance/controllers/attendance.controller.ts:76:  @Get('members/:memberId/history')
+src/attendance/controllers/attendance.controller.ts:80:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/attendance/controllers/attendance.controller.ts:83:    return this.attendanceService.getMemberAttendanceHistory(memberId, query);
+src/attendance/controllers/attendance.controller.ts:86:  @Get('members/:memberId/trends')
+src/attendance/controllers/attendance.controller.ts:90:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/attendance/controllers/attendance.controller.ts:93:    return this.attendanceService.getMemberCheckInTrends(memberId, query.period);
+src/attendance/controllers/attendance.controller.ts:96:  @Get('members/:memberId/streak')
+src/attendance/controllers/attendance.controller.ts:100:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/attendance/controllers/attendance.controller.ts:102:    return this.attendanceService.getMemberAttendanceStreak(memberId);
+src/attendance/controllers/attendance.controller.ts:105:  @Get('members/:memberId/summary')
+src/attendance/controllers/attendance.controller.ts:109:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/attendance/controllers/attendance.controller.ts:111:    return this.attendanceService.getMemberSummaryForHeader(memberId);
+src/members/controllers/member-identifiers.controller.ts:5:@Controller('v1/members/:memberId/identifiers')
+src/members/controllers/member-identifiers.controller.ts:11:  async findAll(@Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string) {
+src/members/controllers/member-identifiers.controller.ts:12:    return this.identifiersService.findAllByMember(memberId);
+src/members/controllers/member-identifiers.controller.ts:18:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/member-identifiers.controller.ts:21:    return this.identifiersService.create(memberId, dto);
+src/members/controllers/member-identifiers.controller.ts:27:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/member-identifiers.controller.ts:30:    await this.identifiersService.remove(memberId, identifierId);
+src/members/controllers/consents.controller.ts:24:  @Post(':memberId/consents')
+src/members/controllers/consents.controller.ts:28:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/consents.controller.ts:31:    return this.consentsService.grant(memberId, dto);
+src/members/controllers/consents.controller.ts:34:  @Post(':memberId/consents/revoke')
+src/members/controllers/consents.controller.ts:38:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/consents.controller.ts:41:    return this.consentsService.revoke(memberId, dto);
+src/members/controllers/consents.controller.ts:44:  @Get(':memberId/consents')
+src/members/controllers/consents.controller.ts:48:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/consents.controller.ts:50:    return this.consentsService.findAll(memberId);
+src/members/controllers/consents.controller.ts:53:  @Get(':memberId/consents/current')
+src/members/controllers/consents.controller.ts:57:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/consents.controller.ts:61:      return this.consentsService.getCurrentStatus(memberId, consentType);
+src/members/controllers/consents.controller.ts:63:    return this.consentsService.getAllCurrentStatuses(memberId);
+src/diet/controllers/diet-tab.controller.ts:56:@Controller('v1/members/:memberId/diet')
+src/diet/controllers/diet-tab.controller.ts:64:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/diet/controllers/diet-tab.controller.ts:91:      dietPlans: await this.dietService.findAllAssignments(memberId),
+src/diet/controllers/diet-tab.controller.ts:92:      nutritionLogs: await this.dietService.findAllLogs(memberId),
+src/diet/controllers/diet-tab.controller.ts:94:        memberId,
+src/loyalty/controllers/points.controller.ts:24: * `POST /v1/members/:memberId/points/adjust` is the internal/admin manual
+src/loyalty/controllers/points.controller.ts:26: * tab's `v1/members/:memberId/loyalty` prefix because the backlog contract
+src/loyalty/controllers/points.controller.ts:32:@Controller('v1/members/:memberId/points')
+src/loyalty/controllers/points.controller.ts:40:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/loyalty/controllers/points.controller.ts:44:    return this.adjustService.adjust(memberId, dto, user?.userId ?? null);
+src/loyalty/controllers/loyalty-tab.controller.ts:30:@Controller('v1/members/:memberId/loyalty')
+src/loyalty/controllers/loyalty-tab.controller.ts:38:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/loyalty/controllers/loyalty-tab.controller.ts:43:    const account = await this.loyaltyReadService.findAccountByMemberId(memberId);
+src/loyalty/controllers/loyalty-tab.controller.ts:47:        memberId,
+src/members/controllers/documents.controller.ts:25:  @Post(':memberId/documents')
+src/members/controllers/documents.controller.ts:30:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/documents.controller.ts:41:      memberId,
+src/members/controllers/documents.controller.ts:52:  @Get(':memberId/documents')
+src/members/controllers/documents.controller.ts:56:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/documents.controller.ts:58:    return this.documentsService.findAll(memberId);
+src/members/controllers/documents.controller.ts:61:  @Get(':memberId/documents/:documentId')
+src/members/controllers/documents.controller.ts:65:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/documents.controller.ts:68:    return this.documentsService.findOne(memberId, documentId);
+src/members/controllers/documents.controller.ts:71:  @Delete(':memberId/documents/:documentId')
+src/members/controllers/documents.controller.ts:75:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/documents.controller.ts:78:    await this.documentsService.softDelete(memberId, documentId);
+src/members/controllers/measurements.controller.ts:23:  @Post(':memberId/measurements')
+src/members/controllers/measurements.controller.ts:27:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/measurements.controller.ts:32:    return this.measurementLogsService.create(memberId, dto);
+src/members/controllers/measurements.controller.ts:35:  @Get(':memberId/measurements')
+src/members/controllers/measurements.controller.ts:39:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/measurements.controller.ts:42:    query.member_id = memberId;
+src/members/controllers/member-360.controller.ts:23:@Controller('v1/members/:memberId/360')
+src/members/controllers/member-360.controller.ts:40:    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+src/members/controllers/member-360.controller.ts:42:    return this.member360Service.getHeader(memberId);

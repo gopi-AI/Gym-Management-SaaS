@@ -1,0 +1,2 @@
+COMMAND=env NODE_OPTIONS=--require=/tmp/gym-sec01.k90sdfcP/loopback.cjs npm test -- --runInBand --cacheDirectory=/tmp/gym-sec01.k90sdfcP/jest-baseline-cache --testNamePattern=Sidebar\ delayed\ logout
+EXIT=1 ELAPSED_SECONDS=34

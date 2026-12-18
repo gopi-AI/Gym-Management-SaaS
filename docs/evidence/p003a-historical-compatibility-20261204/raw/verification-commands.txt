@@ -1,0 +1,324 @@
+api-gate
+COMMAND npm run api:gate -- --env-path=/tmp/gym-p003a.tIVjHLDi/gate.env --scratch-name=gym_gate_p003a_tivjhldi --redis-db=15 --built --boot-timeout-ms=150000 --log=/tmp/gym-p003a.tIVjHLDi/gate.local.log
+EXIT=0 ELAPSED_SECONDS=133
+
+backend-build
+COMMAND env GIT_REVISION=120ff51aa7067ea03c40ff07e28999b844220438 npm run build
+EXIT=0 ELAPSED_SECONDS=32
+
+compiled_empty-repeat
+TARGET=p003a_compiled_empty HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=715
+
+compiled_empty-run
+TARGET=p003a_compiled_empty HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=20999
+
+compiled_original-bootstrap
+TARGET=p003a_compiled_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=24570
+
+compiled_original-repeat
+TARGET=p003a_compiled_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=868
+
+compiled_original-run
+TARGET=p003a_compiled_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=1167
+
+compiled_previous-bootstrap
+TARGET=p003a_compiled_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/previous/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=23390
+
+compiled_previous-repeat
+TARGET=p003a_compiled_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=679
+
+compiled_previous-run
+TARGET=p003a_compiled_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node node_modules/typeorm/cli.js migration:run -d dist/data-source.js -t all
+EXIT=0 ELAPSED_MS=718
+
+concurrent-upgrade
+TARGET=p003a_locks HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3011
+
+contracts-build
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0 ELAPSED_SECONDS=8
+
+corrected-bootstrap
+TARGET=p003a_corrected HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/corrected/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=22700
+
+corrected-repeat
+TARGET=p003a_corrected HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=2661
+
+corrected-upgrade
+TARGET=p003a_corrected HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=2988
+
+duplicate-bootstrap
+TARGET=p003a_duplicate HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=21924
+
+duplicate-upgrade
+TARGET=p003a_duplicate HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2915
+
+forward-only-revert
+TARGET=p003a_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:revert -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2926
+
+fresh-repeat
+TARGET=p003a_fresh_verified HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=9417
+
+fresh-run
+TARGET=p003a_fresh_verified HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=27567
+
+held-write-upgrade
+TARGET=p003a_locks HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=7575
+
+independent-run
+TARGET=p003a_repeat HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=33359
+
+invalid-bootstrap
+TARGET=p003a_invalid HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=26761
+
+invalid-upgrade
+TARGET=p003a_invalid HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2963
+
+locks-bootstrap
+TARGET=p003a_locks HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=33434
+
+matrix-resume
+COMMAND=node matrix.cjs --resume-compiled
+EXIT=0 ELAPSED_SECONDS=143
+
+migration-specs-initial
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand src/migrations/__specs__
+
+migration-specs
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/1788965263230-ProvisionAiRetentionPermission.spec.ts src/migrations/__specs__/1788965263231-ProvisionAiPlanPerformancePermission.spec.ts src/migrations/__specs__/1788965263232-ProvisionAiUsagePermission.spec.ts src/migrations/__specs__/1788965263235-ProvisionAttendanceAndFinancePermissions.spec.ts src/migrations/__specs__/1788965263237-CreateMeasurementLogTable.spec.ts src/migrations/__specs__/1788965263238-ProvisionMeasurementPermissions.spec.ts src/migrations/__specs__/1788965263253-CreateFinanceLedgerViews.spec.ts src/migrations/__specs__/1788965263270-CreatePtCommissionPayoutTables.spec.ts src/migrations/__specs__/1788965263271-ProvisionPtPayoutPermission.spec.ts src/migrations/__specs__/1788965263273-ProvisionLoyaltyPermission.spec.ts src/migrations/__specs__/1792195200000-ProvisionLoyaltyAdjustPermission.spec.ts src/migrations/__specs__/1792195200001-AddLoyaltyAdjustIdempotencyAndActor.spec.ts src/migrations/__specs__/1792264431869-ProvisionMembershipExtendTransferPermission.spec.ts src/migrations/__specs__/1792264431870-AddMembershipExtendIdempotency.spec.ts src/migrations/__specs__/1792402551256-AddMemberSearchIndexes.spec.ts src/migrations/__specs__/1792939267116-DropRedundantBranchSettingsUniqueConstraint.spec.ts src/migrations/__specs__/migration-loader.contract.spec.ts
+EXIT=0 ELAPSED_SECONDS=62
+
+misordered-bootstrap
+TARGET=p003a_mutant_misordered HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=33627
+
+misordered-upgrade
+TARGET=p003a_mutant_misordered HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/misordered/src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=2863
+
+missing-bootstrap
+TARGET=p003a_missing HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=21655
+
+missing-upgrade
+TARGET=p003a_missing HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=3473
+
+mutant-collision-loader
+COMMAND (cd ../gym-p003a.tIVjHLDi-histories/collision && node ../node_modules/jest/bin/jest.js --runInBand --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts)
+EXIT=1 ELAPSED_SECONDS=18
+
+mutant-collision-typecheck
+COMMAND (cd ../gym-p003a.tIVjHLDi-histories/collision && node ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json)
+EXIT=0 ELAPSED_SECONDS=16
+
+mutant-immutable-loader
+COMMAND (cd ../gym-p003a.tIVjHLDi-histories/immutable && node ../node_modules/jest/bin/jest.js --runInBand --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts)
+EXIT=1 ELAPSED_SECONDS=23
+
+mutant-immutable-typecheck
+COMMAND (cd ../gym-p003a.tIVjHLDi-histories/immutable && node ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json)
+EXIT=0 ELAPSED_SECONDS=13
+
+mutant-misordered-typecheck
+COMMAND node node_modules/typescript/bin/tsc --noEmit -p ../gym-p003a.tIVjHLDi-histories/misordered/tsconfig.json
+EXIT=0 ELAPSED_SECONDS=18
+
+mutant-removed-typecheck
+COMMAND node node_modules/typescript/bin/tsc --noEmit -p ../gym-p003a.tIVjHLDi-histories/removed/tsconfig.json
+EXIT=0 ELAPSED_SECONDS=29
+
+original-bootstrap
+TARGET=p003a_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=22483
+
+original-repeat
+TARGET=p003a_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3104
+
+original-upgrade
+TARGET=p003a_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3016
+
+outbox-migrate
+COMMAND npm run migration:run
+EXIT=0 ELAPSED_SECONDS=51
+
+outbox-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox-lease.integration.spec.ts
+EXIT=0 ELAPSED_SECONDS=11
+
+owned-bootstrap
+TARGET=p003a_owned HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=32995
+
+owned-upgrade
+TARGET=p003a_owned HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=5771
+
+partial-bootstrap
+TARGET=p003a_partial HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=39014
+
+partial-upgrade
+TARGET=p003a_partial HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=3121
+
+pg-regression-migrate
+COMMAND npm run migration:run
+EXIT=0 ELAPSED_SECONDS=48
+
+pg-regression
+COMMAND npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+EXIT=1 ELAPSED_SECONDS=92
+
+pre-bootstrap
+TARGET=p003a_pre HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/pre/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=25069
+
+pre-repeat
+TARGET=p003a_pre HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=2626
+
+pre-upgrade
+TARGET=p003a_pre HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3289
+
+previous-bootstrap
+TARGET=p003a_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/previous/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=22698
+
+previous-repeat
+TARGET=p003a_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=2767
+
+previous-upgrade
+TARGET=p003a_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=2847
+
+redundant_original-bootstrap
+TARGET=p003a_redundant_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=48652
+
+redundant_original-upgrade
+TARGET=p003a_redundant_original HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3521
+
+redundant_previous-bootstrap
+TARGET=p003a_redundant_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/previous/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=33442
+
+redundant_previous-upgrade
+TARGET=p003a_redundant_previous HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=3116
+
+regression-bootstrap
+TARGET=p003a_regression HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=24700
+
+removed-bootstrap
+TARGET=p003a_mutant_removed HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=36388
+
+removed-upgrade
+TARGET=p003a_mutant_removed HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/removed/src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=4905
+
+rollback-bootstrap
+TARGET=p003a_rollback HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=30781
+
+rollback-upgrade
+TARGET=p003a_rollback HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=3531
+
+root-lint-initial
+COMMAND npm run lint
+EXIT=1 ELAPSED_SECONDS=29
+
+root-lint
+COMMAND npm run lint
+EXIT=0 ELAPSED_SECONDS=27
+
+root-typecheck
+COMMAND npm run typecheck
+EXIT=0 ELAPSED_SECONDS=34
+
+wrong_columns-bootstrap
+TARGET=p003a_wrong_columns HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d ../gym-p003a.tIVjHLDi-histories/original/src/data-source.ts -t all
+EXIT=0 ELAPSED_MS=20202
+
+wrong_columns-upgrade
+TARGET=p003a_wrong_columns HOST=127.0.0.1:32768 POSTGRES=16.15
+COMMAND=node -r ts-node/register/transpile-only node_modules/typeorm/cli.js migration:run -d src/data-source.ts -t all
+EXIT=1 ELAPSED_MS=4667

@@ -1,0 +1,19 @@
+node=v24.20.0 npm=11.19.0
+command=npm run build --workspace=@gym-management/contracts
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npm run build
+contracts_build: EXIT=0
+backend_build: EXIT=0
+build_info_sha256=99378c37b3f7a251e4762ca9867e05b3f9ceefe21a773ee3d24207ceea6f2faf
+{
+  "version": "unknown",
+  "git_revision": "b51564027004",
+  "source_fingerprint": "sha256:ffebfb3f9b83d21c1ebbde16ff1b107e3c80a047a0a16907f8b266e5920984d2",
+  "source_files": 445,
+  "built_at": "2026-12-16T14:48:56.600Z"
+}
+--- backend tail ---
+> build:info
+> node scripts/build-info.js
+
+[build-info] sha256:ffebfb3f9b83d21c1ebbde16ff1b107e3c80a047a0a16907f8b266e5920984d2 (445 source files, revision b51564027004)
+EXIT=0

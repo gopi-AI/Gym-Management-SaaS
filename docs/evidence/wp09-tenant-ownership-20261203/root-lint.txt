@@ -1,0 +1,7 @@
+COMMAND= npm run lint
+
+> lint
+> eslint . --ext .ts
+
+
+EXIT=0 ELAPSED_SECONDS=12

@@ -29,6 +29,9 @@ export class IdentityUser {
   @Column({ type: 'boolean', default: true })
   is_active!: boolean;
 
+  @Column({ type: 'integer', default: 1, select: false, insert: false, update: false })
+  auth_generation!: number;
+
   @Column({ type: 'boolean', default: false })
   email_verified!: boolean;
 

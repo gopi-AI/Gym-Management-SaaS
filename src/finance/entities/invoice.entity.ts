@@ -20,6 +20,7 @@ import {
  *
  * `status` follows the Invoice state machine in `docs/domain-map.md`:
  *   draft -> sent -> partially_paid -> paid
+ *   sent -> closed_no_charge (fulfilled, fully discounted renewal)
  *   draft | sent | partially_paid -> void
  *
  * The amount actually paid is NOT denormalised here: it is derived from the
@@ -72,6 +73,33 @@ export class Invoice {
 
   @Column({ type: 'decimal', precision: 15, scale: 2 })
   total_amount!: string;
+
+  /**
+   * WP-04C2-P2 — durable, immutable currency identity for this transaction.
+   *
+   * ISO-4217 code, the same `character varying(3)` representation the repository
+   * already uses for `TENANCY_ORGANIZATIONS.currency`,
+   * `MEMBERSHIPS_MEMBERSHIPS.currency_at_signup` and the PT snapshot columns.
+   * The invoice is the only independent financial root in Finance: payments,
+   * refunds, credit notes, items, tax lines and discounts reach it through a NOT
+   * NULL foreign key, so they inherit this value instead of duplicating a column.
+   *
+   * `NULL` means **currency unknown** — every row that predates this column, and
+   * any new invoice whose membership carries no currency snapshot. It is never
+   * backfilled from, or resolved against, the organization's current setting: a
+   * mutable setting must not re-denominate history (CUR-04, CUR-10).
+   *
+   * `update: false` makes the value write-once at the ORM level — no `save()` or
+   * ordinary update path can change an established snapshot (CUR-02 immutability).
+   * `select: false` keeps an internal representation column out of the default
+   * projection, so it cannot leak into an HTTP response or an event payload by
+   * serialization accident; readers must select it explicitly.
+   *
+   * NOT claimed: protection against arbitrary direct SQL, and no database backstop
+   * (constraint/trigger/privilege) is activated — that is CUR-07/WP-04C2-P5 work.
+   */
+  @Column({ type: 'varchar', length: 3, nullable: true, select: false, update: false })
+  currency?: string | null;
 
   @Column({ type: 'varchar', length: 50, default: 'draft' })
   status!: string;

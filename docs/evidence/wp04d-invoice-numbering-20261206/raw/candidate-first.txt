@@ -1,0 +1,59 @@
+COMMAND env DB_DATABASE=gym_test_wp04d_counter RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts src/finance/services/invoice-number.service.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts src/finance/services/invoice-number.service.spec.ts
+
+PASS src/finance/services/invoice-numbering.integration.spec.ts (35.037 s)
+  WP-04D invoice numbering on PostgreSQL
+    ✓ cold manual allocations arbitrate the absent counter (630 ms)
+    ✓ keeps a linked manual invoice compatible with renewal holding the membership (605 ms)
+    ✓ preserves draft and void numbers, independent starts and width beyond six digits (1041 ms)
+    ✓ refuses missing counters with historical invoices and leaves records intact (439 ms)
+    ✓ retains the invoice index backstop for an initialized but lagging counter (1343 ms)
+    ✓ runs cold paid sale versus manual (467 ms)
+    ✓ runs cold paid sale versus sale (463 ms)
+    ✓ runs cold paid sale versus renewal (585 ms)
+    ✓ reuses a same-cycle renewal while independent renewals allocate distinct numbers (830 ms)
+    ✓ preserves free sales without allocating an invoice (353 ms)
+    ✓ rejects a foreign member or mismatched membership before numbering (589 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS INSERT deferred=false (608 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS UPDATE deferred=false (986 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false (770 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_ITEMS INSERT deferred=false (1028 ms)
+    ✓ rolls back manual allocation on FINANCE_TAX_LINES INSERT deferred=false (603 ms)
+    ✓ rolls back manual allocation on outbox INSERT deferred=false (505 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=true (593 ms)
+    ✓ rolls back renewal on FINANCE_INVOICE_DISCOUNTS (624 ms)
+    ✓ rolls back renewal on FINANCE_PAYMENTS (677 ms)
+    ✓ rolls back a paid sale after invoice and event writes (578 ms)
+    ✓ retains a committed number when response assembly fails (753 ms)
+
+  console.log
+    [invoice-number] org-a -> INV-000001, INV-000002, INV-000003
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:83:13)
+
+  console.log
+    [invoice-number] org-b -> INV-000001, INV-000002
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:84:13)
+
+  console.log
+    [invoice-number] org-c -> INV-000001
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:85:13)
+
+PASS src/finance/services/invoice-number.service.spec.ts
+  InvoiceNumberService
+    ✓ issues INV-000001, INV-000002, ... independently per organization (44 ms)
+    ✓ locks the organization counter row for update inside a transaction (2 ms)
+    ✓ allocates on the caller's transaction when a manager is supplied (1 ms)
+    ✓ keeps growing past six digits instead of truncating (pads, never clips)
+
+Test Suites: 2 passed, 2 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        37.393 s
+Ran all test suites within paths "src/finance/services/invoice-numbering.integration.spec.ts", "src/finance/services/invoice-number.service.spec.ts".
+
+EXIT=0 DURATION_SECONDS=42

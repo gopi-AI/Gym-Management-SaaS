@@ -45,6 +45,7 @@ describeIntegration('LoyaltyAdjustService (real Postgres, concurrent)', () => {
   let transactionRepository: Repository<LoyaltyTransaction>;
 
   const organizationId = randomUUID();
+  const branchId = randomUUID();
   let memberId: string;
   let accountId: string;
 
@@ -63,6 +64,14 @@ describeIntegration('LoyaltyAdjustService (real Postgres, concurrent)', () => {
       synchronize: false,
     });
     await dataSource.initialize();
+    await dataSource.query(`
+      INSERT INTO "TENANCY_ORGANIZATIONS" (id,name,timezone,locale,currency)
+      VALUES ($1,'Adjustment fixture','UTC','en-US','USD')
+    `, [organizationId]);
+    await dataSource.query(`
+      INSERT INTO "TENANCY_BRANCHES" (id,organization_id,name,address,phone)
+      VALUES ($1,$2,'Adjustment fixture','Fixture street','5550100')
+    `, [branchId, organizationId]);
 
     accountRepository = dataSource.getRepository(LoyaltyAccount);
     transactionRepository = dataSource.getRepository(LoyaltyTransaction);
@@ -91,6 +100,10 @@ describeIntegration('LoyaltyAdjustService (real Postgres, concurrent)', () => {
     // isolates each test's balance.
     memberId = randomUUID();
     accountId = randomUUID();
+    await dataSource.query(`
+      INSERT INTO "MEMBERS_MEMBERS" (id,organization_id,branch_id,global_uuid,local_id,first_name,last_name)
+      VALUES ($1,$2,$3,$1,1,'Adjustment','Fixture')
+    `, [memberId, organizationId, branchId]);
     await accountRepository.save(
       accountRepository.create({
         id: accountId,
@@ -102,6 +115,10 @@ describeIntegration('LoyaltyAdjustService (real Postgres, concurrent)', () => {
         tier: null,
       }),
     );
+    await transactionRepository.insert({
+      account_id: accountId, transaction_type: 'earn',
+      points: STARTING_BALANCE, remaining_points: STARTING_BALANCE,
+    });
   });
 
   afterEach(async () => {
@@ -116,9 +133,13 @@ describeIntegration('LoyaltyAdjustService (real Postgres, concurrent)', () => {
       );
     }
     await accountRepository.delete({ id: accountId });
+    await dataSource.query('DELETE FROM "MEMBERS_MEMBERS" WHERE id = $1', [memberId]);
   });
 
   afterAll(async () => {
+    if (!dataSource.isInitialized) return;
+    await dataSource.query('DELETE FROM "TENANCY_BRANCHES" WHERE id = $1', [branchId]);
+    await dataSource.query('DELETE FROM "TENANCY_ORGANIZATIONS" WHERE id = $1', [organizationId]);
     await dataSource.destroy();
   });
 
@@ -186,21 +207,16 @@ describeIntegration('LoyaltyAdjustService (real Postgres, concurrent)', () => {
       [accountId],
     );
     const [sum] = await dataSource.query(
-      `SELECT COALESCE(SUM(
-          CASE
-            WHEN "transaction_type" = 'adjust' AND "remaining_points" > 0 THEN "points"
-            WHEN "transaction_type" = 'adjust' THEN -"points"
-            ELSE 0
-          END
-       ), 0)::int AS delta
-       FROM "LOYALTY_TRANSACTIONS"
-       WHERE "account_id" = $1`,
+      `SELECT COALESCE(SUM(balance_delta), 0)::int AS delta,
+              SUM(remaining_points)::int AS remaining
+       FROM "LOYALTY_TRANSACTIONS" WHERE "account_id" = $1`,
       [accountId],
     );
 
     // +40 then -15 nets +25 against the starting balance.
     expect(sum.delta).toBe(25);
     expect(row.balance).toBe(STARTING_BALANCE + sum.delta);
+    expect(row.balance).toBe(sum.remaining);
     expect(row.balance).toBe(STARTING_BALANCE + 25);
   });
 

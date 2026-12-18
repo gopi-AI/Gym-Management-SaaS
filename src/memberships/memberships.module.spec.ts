@@ -1,6 +1,6 @@
 import { ModuleMetadata } from '@nestjs/common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
+import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
 import { MembershipPlan } from './entities/membership-plan.entity';
 import { Membership } from './entities/membership.entity';
 import { MembershipHistory } from './entities/membership-history.entity';
@@ -21,6 +21,7 @@ describe('MembershipsModule', () => {
       providers: [
         MembershipPlansService,
         { provide: TenantContextService, useValue: {} },
+        { provide: getDataSourceToken(), useValue: {} },
       ],
     })
       .overrideProvider(getRepositoryToken(MembershipPlan))

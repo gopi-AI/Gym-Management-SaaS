@@ -1,0 +1,4 @@
+START 2026-12-03T18:19:23+05:30
+COMMAND timeout 80s npm audit --workspaces=false --omit=dev --json
+END 2026-12-03T18:19:31+05:30
+EXIT 1

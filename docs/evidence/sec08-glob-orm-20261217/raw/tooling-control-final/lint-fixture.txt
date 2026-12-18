@@ -1,0 +1,11 @@
+import { useState } from 'react';
+
+export namespace Example {
+  // @ts-ignore - exercise lint diagnostic
+  export const item: any = ({} as { name?: { id: number } }).name?.id!;
+}
+
+export function Broken({ enabled }: { enabled: boolean }) {
+  if (enabled) useState(false);
+  return null;
+}

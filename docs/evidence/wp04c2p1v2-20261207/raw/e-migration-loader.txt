@@ -1,0 +1,23 @@
+CWD /home/cyberbeast/Projects/gym-saas-campaign-20261201
+CMD env VERIFY_COMPILED_MIGRATIONS=1 npx jest --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+PASS src/migrations/__specs__/migration-loader.contract.spec.ts (16.45 s)
+  migration loader contract
+    ✓ loads the published migration history without source changes (101 ms)
+    ✓ preserves the exact published duplicate timestamp group (1 ms)
+    ✓ keeps the approved backdated repair between branch-settings creation and reconciliation (17 ms)
+    ✓ uses the same discovery and ledger settings for the CLI and runtime (3 ms)
+    ✓ keeps the finance view builders outside the discovery glob (2 ms)
+    ✓ loads the same published migration identities from a production build (235 ms)
+  migration loader negative controls
+    ✓ rejects wrong filename, class, and explicit migration identities (25 ms)
+    ✓ rejects a newly introduced collision and duplicate effective identities (2 ms)
+    ✓ rejects removal and misordering of the historical repair (1 ms)
+    ✓ rejects callable exports alongside the intended migration (1 ms)
+    ✓ rejects a changed or missing published migration (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Snapshots:   0 total
+Time:        16.901 s
+Ran all test suites within paths "src/migrations/__specs__/migration-loader.contract.spec.ts".
+EXIT=0

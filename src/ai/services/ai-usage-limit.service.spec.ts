@@ -176,7 +176,7 @@ describe('AiUsageLimitService', () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         AiUsageLimitService,
-        { provide: CACHE_MANAGER, useValue: { store: { client } } },
+        { provide: CACHE_MANAGER, useValue: { stores: [{ store: { _cache: { client } } }] } },
         { provide: getRepositoryToken(AiUsage), useValue: usageRepository },
         {
           provide: ConfigService,

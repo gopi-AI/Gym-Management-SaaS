@@ -1,0 +1,34 @@
+COMMAND= npm test -- --runInBand tenant-context.interceptor.spec -t independently\ authenticated\ requests
+
+> test
+> jest --passWithNoTests --runInBand tenant-context.interceptor.spec -t independently authenticated requests
+
+FAIL src/shared/tenant/tenant-context.interceptor.spec.ts (13.694 s)
+  TenantContextInterceptor
+    ✕ keeps independently authenticated requests separate through delayed subscription (13 ms)
+    ○ skipped does not treat caller-provided identity or an Authorization header as guard identity
+
+  ● TenantContextInterceptor › keeps independently authenticated requests separate through delayed subscription
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"requestedOrganizationId": "org-a", "userId": "actor-a"}
+    Received: undefined
+
+      25 |       read({ user: { userId: 'actor-b' }, headers: { authorization: 'Bearer synthetic' }, params: { orgId: 'org-b' } }),
+      26 |     ]);
+    > 27 |     expect(a).toEqual({ userId: 'actor-a', requestedOrganizationId: 'org-a' });
+         |               ^
+      28 |     expect(b).toEqual({ userId: 'actor-b', requestedOrganizationId: 'org-b' });
+      29 |     expect(tenantAsyncLocal.getStore()).toBeUndefined();
+      30 |   });
+
+      at Object.<anonymous> (src/shared/tenant/tenant-context.interceptor.spec.ts:27:15)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 skipped, 2 total
+Snapshots:   0 total
+Time:        14.141 s
+Ran all test suites matching /tenant-context.interceptor.spec/i with tests matching "independently authenticated requests".
+
+EXIT=1 ELAPSED_SECONDS=15

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/source"
+source ../testenv
+redis_id=$(cat ../redis.id)
+test_db=15
+failures=0
+logged() {
+  local label=$1
+  shift
+  local before after rc=0
+  before=$(docker exec "$redis_id" redis-cli -n "$test_db" DBSIZE)
+  [[ "$before" == 0 ]]
+  ../runlog "../results/$label.txt" "$@" || rc=$?
+  after=$(docker exec "$redis_id" redis-cli -n "$test_db" DBSIZE)
+  printf '%s redis-before=%s redis-after=%s exit=%s\n' "$label" "$before" "$after" "$rc" | tee -a ../results/suite-isolation.txt
+  [[ "$after" == 0 ]]
+  if ((rc)); then failures=$((failures + 1)); fi
+}
+postgres_test() {
+  local label=$1 db=$2
+  shift 2
+  logged "$label" env DB_DATABASE="$db" RUN_DB_INTEGRATION=1 npm test -- --runInBand "$@"
+}
+postgres_test numbering gym_test_wp04d_counter --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts
+postgres_test finance gym_test_wp04b_manual --testTimeout=18000 src/finance
+postgres_test renewal gym_test_wp02d_slots --testTimeout=18000 --runTestsByPath src/memberships/services/memberships-discount-renewal.integration.spec.ts src/memberships/services/membership-discount-ambiguity.integration.spec.ts src/shared/workers/membership-expiry.worker.spec.ts
+postgres_test wp02d gym_test_wp02d_slots --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts
+postgres_test wp02c gym_test_wp02c_regress --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts
+postgres_test wp02e gym_test_wp02e_convert --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts src/members/services/members.service.spec.ts
+logged wp02b env DB_DATABASE=gym_test_wp02b_atomic RUN_DB_INTEGRATION=1 WP02B_ONE_CONNECTION=1 npm test -- --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+postgres_test wp02a gym_test_wp02a_loyalty --testTimeout=20000 src/loyalty
+postgres_test authorization gym_test_wp04b_controls --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/identity/services/session-security.spec.ts src/shared/tenant/tenant-context.service.spec.ts
+logged outbox-inbox env DB_DATABASE=gym_test_outbox_wp04d OUTBOX_TEST_DATABASE=gym_test_outbox_wp04d RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox.service.spec.ts src/shared/outbox/outbox.poller.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts src/shared/inbox/inbox.service.spec.ts
+logged migration-loader env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+sed 's/assert.equal(current.ledger.length, 58);/assert.equal(current.ledger.length, 61);/' scripts/verify-production-permission-catalog.cjs > scripts/catalog-wp04d-fixture.cjs
+tar -xOzf docs/evidence/p003b2-permission-catalog-20261204/raw/captured-results.tar.gz ./baseline-capture.stdout > ../catalog-reference.json
+logged permission-catalog env DB_DATABASE=p003b2_wp04d EXPECTED_PG_SYSTEM_IDENTIFIER="$PG_CLUSTER" node scripts/catalog-wp04d-fixture.cjs verify ../catalog-reference.json --fresh
+rm scripts/catalog-wp04d-fixture.cjs
+exit "$((failures != 0))"

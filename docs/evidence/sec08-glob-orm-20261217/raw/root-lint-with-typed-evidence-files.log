@@ -1,0 +1,19 @@
+
+> lint
+> eslint . --ext .ts
+
+
+/home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/tooling-candidate-final/ts-negative.ts
+  1:1  error  Parsing error: The keyword 'const' is reserved
+
+/home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/tooling-candidate-final/ts-positive.ts
+  1:1  error  Parsing error: The keyword 'const' is reserved
+
+/home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/tooling-control-final/ts-negative.ts
+  1:1  error  Parsing error: The keyword 'const' is reserved
+
+/home/cyberbeast/Projects/gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/tooling-control-final/ts-positive.ts
+  1:1  error  Parsing error: The keyword 'const' is reserved
+
+✖ 4 problems (4 errors, 0 warnings)
+

@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -310,6 +310,41 @@ describe('PtEnrollmentsService', () => {
       });
       expect(mockCommissionRepo.save).toHaveBeenCalledTimes(1);
     });
+
+    it.each(['INR', 'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'AED'])(
+      'uses the %s two-decimal precision to accrue and publish the commission',
+      async (currency) => {
+        mockPackageRepo.findOne.mockResolvedValue({
+          ...packageFixture, price: '0.35', commission_percent: '90.00', currency,
+        });
+
+        await service.create(createDto);
+
+        expect(mockCommissionRepo.create).toHaveBeenCalledWith(
+          expect.objectContaining({ currency, amount: '0.32' }),
+        );
+        expect(mockOutbox.saveEventEnvelope).toHaveBeenCalledWith(
+          'TrainerCommissionEarned.v1', PT_EVENT_VERSION, orgId,
+          expect.objectContaining({ amount: '0.32' }),
+          'enrollment-1', undefined, expect.anything(),
+        );
+      },
+    );
+
+    it.each(['KWD', 'JPY', 'CHF', '1X?', 'toString'])(
+      'rejects %s before opening a write transaction even with zero commission',
+      async (currency) => {
+        mockPackageRepo.findOne.mockResolvedValue({ ...packageFixture, currency });
+
+        await expect(service.create({ ...createDto, commission_percent: 0 }))
+          .rejects.toThrow(BadRequestException);
+
+        expect(mockDataSource.transaction).not.toHaveBeenCalled();
+        expect(mockEnrollmentRepo.save).not.toHaveBeenCalled();
+        expect(mockCommissionRepo.save).not.toHaveBeenCalled();
+        expect(mockOutbox.saveEventEnvelope).not.toHaveBeenCalled();
+      },
+    );
 
     it('uses the enrollment-level override instead of the package default', async () => {
       await service.create({ ...createDto, commission_percent: 25 });
@@ -623,11 +658,18 @@ describe('PtEnrollmentsService', () => {
   // ---------------------------------------------------------------------------
 
   describe('commission amount formula', () => {
-    it('matches price × percent / 100 with 2-decimal rounding', () => {
-      expect(computeCommissionAmount('500.00', '10.00')).toBe('50.00');
-      expect(computeCommissionAmount('199.99', 12.5)).toBe('25.00');
-      expect(computeCommissionAmount('500.00', null)).toBe('0.00');
-      expect(computeCommissionAmount('500.00', undefined)).toBe('0.00');
+    it.each([
+      ['0.35', '90.00', '0.32'],
+      ['0.36', '87.50', '0.32'],
+      ['0.01', '49.99', '0.00'],
+      ['0.01', '50.00', '0.01'],
+      ['0.01', '50.01', '0.01'],
+      ['500.00', '10.00', '50.00'],
+      ['199.99', 12.5, '25.00'],
+      ['500.00', null, '0.00'],
+      ['500.00', undefined, '0.00'],
+    ])('accrues %s at %s as %s using two-decimal half-up rounding', (price, percent, amount) => {
+      expect(computeCommissionAmount(price, percent, 2)).toBe(amount);
     });
   });
 });

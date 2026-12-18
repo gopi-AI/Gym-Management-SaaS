@@ -1,0 +1,26 @@
+PASS src/finance/services/payments.service.spec.ts (10.624 s)
+  PaymentsService
+    process
+      ✓ rejects a pending payment when the member has no saved payment method (71 ms)
+    attemptWithSavedMethod (worker renewal/retry)
+      ✓ scopes the payment and saved method to its organization and applies outcome through shared path (14 ms)
+      ✓ passes an unknown historical currency through as null instead of substituting a setting (8 ms)
+    recordForInvoice
+      ✓ records a succeeded payment, settles the invoice and emits PaymentSucceeded.v1 (13 ms)
+      ✓ moves the invoice to partially_paid and leaves paid_at null on a partial payment (8 ms)
+      ✓ returns the first payment when the same idempotency key is replayed (6 ms)
+      ✓ generates an idempotency key when the client supplies none (7 ms)
+      ✓ rejects a payment larger than the outstanding balance (11 ms)
+      ✓ rejects a payment against an invoice that is already settled (9 ms)
+      ✓ rejects a payment against a draft or voided invoice (6 ms)
+      ✓ returns the winner of a concurrent duplicate instead of failing on the unique index (5 ms)
+    P3-02 — the balance is measured net of credit notes
+      ✓ rejects a payment that would over-pay an invoice already reduced by a credit note (7 ms)
+      ✓ settles a credited invoice once payments cover the REMAINING balance (10 ms)
+      ✓ reaches paid through the full sequence: partial payment -> credit note -> remainder (14 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        11.386 s, estimated 17 s
+Ran all test suites within paths "src/finance/services/payments.service.spec.ts".

@@ -1,6 +1,89 @@
+import { BadRequestException, Logger } from '@nestjs/common';
+import { QueryFailedError, Repository } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { GatewayWebhookService } from './gateway-webhook.service';
 import { WebhookEventProcessor } from './webhook-event.processor';
 import { WebhookEvent } from '../entities/webhook-event.entity';
 import { Payment } from '../entities/payment.entity';
+
+describe('authenticated webhook receipt integrity (K-17)', () => {
+  const original = {
+    id: 'evt_duplicate',
+    type: 'payment_intent.succeeded',
+    data: { object: { id: 'pi_original', amount: 1500 } },
+  };
+  const committed = {
+    id: 'winner',
+    provider_event_id: original.id,
+    organization_id: 'original-org',
+    payload: original,
+    status: 'processed',
+  };
+
+  function setup(concurrent: boolean) {
+    const collision = new QueryFailedError('insert webhook', [], Object.assign(new Error('unique index'), {
+      code: '23505', constraint: 'UQ_finance_webhook_events_provider_event',
+    }));
+    const repository = {
+      findOne: jest.fn().mockResolvedValue(committed),
+      create: jest.fn((row) => row),
+      save: jest.fn().mockRejectedValue(collision),
+    };
+    if (concurrent) repository.findOne.mockResolvedValueOnce(null);
+    const config = { get: jest.fn().mockReturnValue('test-local') };
+    Object.assign(repository, { manager: {
+      transaction: async (_level: string, work: (manager: object) => Promise<unknown>) =>
+        work({ getRepository: () => repository }),
+    } });
+    const service = new GatewayWebhookService(config as unknown as ConfigService, repository as unknown as Repository<WebhookEvent>);
+    const verify = jest.fn((bytes: Buffer) => JSON.parse(bytes.toString('utf8')));
+    Object.assign(service, { stripe: { webhooks: { constructEvent: verify } } });
+    const alarm = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    return { service, repository, verify, alarm };
+  }
+
+  afterEach(() => jest.restoreAllMocks());
+
+  describe.each([
+    { title: 'sequential receipt', concurrent: false },
+    { title: 'uniqueness conflict', concurrent: true },
+  ])('$title', ({ concurrent }) => {
+    it.each([true, false])('preserves the winner and acknowledges with conflict=%s', async (conflict) => {
+      const { service, repository, verify, alarm } = setup(concurrent);
+      const before = JSON.stringify(committed);
+      const raw = Buffer.from(JSON.stringify({
+        data: { object: { amount: conflict ? 1600 : 1500, id: 'pi_original' } },
+        type: original.type,
+        id: original.id,
+      }));
+      await expect(service.receive(raw, 'signature')).resolves.toEqual({ received: true });
+      expect(verify).toHaveBeenCalledWith(raw, 'signature', 'test-local');
+      expect(repository.findOne).toHaveBeenCalledWith({ where: { provider_event_id: original.id } });
+      expect(repository.findOne).toHaveBeenCalledTimes(concurrent ? 2 : 1);
+      expect(repository.save).toHaveBeenCalledTimes(concurrent ? 1 : 0);
+      if (concurrent) {
+        expect(repository.findOne.mock.invocationCallOrder[1]).toBeGreaterThan(repository.save.mock.invocationCallOrder[0]);
+        await expect(repository.save.mock.results[0].value).rejects.toBeInstanceOf(QueryFailedError);
+      }
+      expect(JSON.stringify(committed)).toBe(before);
+      if (conflict) {
+        expect(alarm).toHaveBeenCalledTimes(1);
+        expect(alarm).toHaveBeenCalledWith({ code: 'webhook_content_conflict', webhookEventId: committed.id });
+      } else {
+        expect(alarm).not.toHaveBeenCalled();
+      }
+    });
+  });
+
+  it('rejects an invalid signature before consulting the original event', async () => {
+    const { service, repository, verify, alarm } = setup(false);
+    verify.mockImplementation(() => { throw new Error('verification refused'); });
+    await expect(service.receive(Buffer.from(JSON.stringify(original)), 'invalid')).rejects.toBeInstanceOf(BadRequestException);
+    expect(repository.findOne).not.toHaveBeenCalled();
+    expect(repository.save).not.toHaveBeenCalled();
+    expect(alarm).not.toHaveBeenCalled();
+  });
+});
 
 describe('WebhookEventProcessor', () => {
   const eventId = 'event-row-1';
@@ -12,7 +95,7 @@ describe('WebhookEventProcessor', () => {
   let manager: Record<string, any>;
   let dataSource: Record<string, jest.Mock>;
   let paymentOutbox: jest.Mock;
-  let payments: { applyGatewayOutcome: jest.Mock };
+  let payments: { applyGatewayOutcome: jest.Mock; applyWebhookOutcome: jest.Mock };
   let eventRepo: Record<string, jest.Mock>;
   let paymentRepo: Record<string, jest.Mock>;
 
@@ -30,9 +113,17 @@ describe('WebhookEventProcessor', () => {
       },
     } as unknown as WebhookEvent;
     paymentOutbox = jest.fn();
-    payments = { applyGatewayOutcome: jest.fn().mockImplementation(async () => paymentOutbox()) };
+    const applyGatewayOutcome = jest.fn().mockImplementation(async () => paymentOutbox());
+    payments = {
+      applyGatewayOutcome,
+      applyWebhookOutcome: jest.fn(async (unit, row, outcome) => {
+        await applyGatewayOutcome(unit, row.id, outcome);
+        return 'matched';
+      }),
+    };
     eventRepo = {
       findOne: jest.fn().mockResolvedValue(event),
+      findOneBy: jest.fn().mockResolvedValue(event),
       save: jest.fn().mockImplementation(async (value: WebhookEvent) => {
         event = value;
         return value;
@@ -42,12 +133,18 @@ describe('WebhookEventProcessor', () => {
     // attribute the event. A blanket `mockReturnValue(eventRepo)` would hand it
     // the webhook row instead and the attribution assertion below would pass
     // against the wrong object.
-    paymentRepo = { findOne: jest.fn().mockResolvedValue({ organization_id: ORG }) };
+    paymentRepo = {
+      findOneBy: jest.fn().mockResolvedValue({ id: paymentId, organization_id: ORG }),
+      existsBy: jest.fn().mockResolvedValue(true),
+    };
     manager = {
+      queryRunner: { isTransactionActive: true },
+      query: jest.fn(),
       getRepository: jest.fn((entity: unknown) => (entity === Payment ? paymentRepo : eventRepo)),
     };
     dataSource = {
-      transaction: jest.fn().mockImplementation(async (callback: Function) => callback(manager)),
+      getRepository: manager.getRepository,
+      transaction: jest.fn().mockImplementation(async (_level: string, callback: Function) => callback(manager)),
     };
   });
 
@@ -92,7 +189,7 @@ describe('WebhookEventProcessor', () => {
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
     expect(paymentOutbox).not.toHaveBeenCalled();
-    expect(paymentRepo.findOne).not.toHaveBeenCalled();
+    expect(paymentRepo.findOneBy).not.toHaveBeenCalled();
     expect(event.status).toBe('processed');
     expect(event.organization_id).toBeUndefined();
   });
@@ -102,7 +199,7 @@ describe('WebhookEventProcessor', () => {
 
     await (processor as any).processOne(eventId);
 
-    expect(paymentRepo.findOne).toHaveBeenCalled();
+    expect(paymentRepo.findOneBy).toHaveBeenCalled();
     expect(event.organization_id).toBe(ORG);
   });
 
@@ -168,7 +265,7 @@ describe('WebhookEventProcessor', () => {
     await (processor as any).processOne(eventId);
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
-    expect(paymentRepo.findOne).not.toHaveBeenCalled();
+    expect(paymentRepo.findOneBy).not.toHaveBeenCalled();
     expect(event.status).toBe('processed');
   });
 });

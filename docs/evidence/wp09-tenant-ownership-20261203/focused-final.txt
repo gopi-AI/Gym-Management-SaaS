@@ -1,0 +1,28 @@
+COMMAND= npm test -- --runInBand src/app.boot.spec.ts src/shared/tenant/tenant-context.service.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts src/shared/auth/permissions.guard.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/members/services/documents.service.spec.ts src/members/services/consents.service.spec.ts src/members/services/measurement-logs.service.spec.ts src/members/controllers/measurements.controller.spec.ts src/members/services/members.service.spec.ts src/members/services/member-360.service.spec.ts src/shared/outbox/outbox.service.spec.ts scripts/api-gate.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand src/app.boot.spec.ts src/shared/tenant/tenant-context.service.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts src/shared/auth/permissions.guard.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/members/services/documents.service.spec.ts src/members/services/consents.service.spec.ts src/members/services/measurement-logs.service.spec.ts src/members/controllers/measurements.controller.spec.ts src/members/services/members.service.spec.ts src/members/services/member-360.service.spec.ts src/shared/outbox/outbox.service.spec.ts scripts/api-gate.spec.ts
+
+PASS src/members/services/members.service.spec.ts (8.532 s)
+PASS src/shared/auth/permissions.guard.spec.ts
+PASS src/members/services/member-360.service.spec.ts (6.638 s)
+PASS src/members/services/consents.service.spec.ts
+PASS src/app.boot.spec.ts
+PASS src/members/services/documents.service.spec.ts
+PASS src/members/services/measurement-logs.service.spec.ts
+[Nest] 187260  - 12/03/2026, 4:01:40 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed): blacklist check: Redis connection refused
+[Nest] 187260  - 12/03/2026, 4:01:40 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed): blacklist check: no reply within 500 ms
+PASS src/shared/auth/jwt-auth.guard.spec.ts
+PASS scripts/api-gate.spec.ts
+PASS src/shared/outbox/outbox.service.spec.ts
+PASS src/members/controllers/measurements.controller.spec.ts
+PASS src/shared/tenant/tenant-context.service.spec.ts
+PASS src/shared/tenant/tenant-context.interceptor.spec.ts
+
+Test Suites: 13 passed, 13 total
+Tests:       169 passed, 169 total
+Snapshots:   0 total
+Time:        29.282 s
+Ran all test suites matching /src\/app.boot.spec.ts|src\/shared\/tenant\/tenant-context.service.spec.ts|src\/shared\/tenant\/tenant-context.interceptor.spec.ts|src\/shared\/auth\/permissions.guard.spec.ts|src\/shared\/auth\/jwt-auth.guard.spec.ts|src\/members\/services\/documents.service.spec.ts|src\/members\/services\/consents.service.spec.ts|src\/members\/services\/measurement-logs.service.spec.ts|src\/members\/controllers\/measurements.controller.spec.ts|src\/members\/services\/members.service.spec.ts|src\/members\/services\/member-360.service.spec.ts|src\/shared\/outbox\/outbox.service.spec.ts|scripts\/api-gate.spec.ts/i.
+
+EXIT=0 ELAPSED_SECONDS=31

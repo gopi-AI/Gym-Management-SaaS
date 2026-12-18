@@ -1,0 +1,8 @@
+6fd6df4d11f3eb2cff970a455a7d1365bacaf42dbcbfa83cf2ca0749f843176a  src/shared/currency/release-currencies.ts
+0859b3a4edbe75e8f357a88252e4349bc7e5aebf1af567514760a10aaa45ebed  src/finance/provider-money.ts
+ccfe030df984c70237642b15cb572b67525b57f8e69ef7bd4442e93077ddf1d5  src/pt/pt.constants.ts
+3b1796d30d7aa3b4a952f4bf1ddd41aea76d4ebe50d619bdb8e80a98148c4d8d  src/pt/services/pt-enrollments.service.ts
+45aa9fcb95139fa21c4ae0883782713fb91525c083f14cd7fac06758363ec74d  src/pt/services/pt-enrollments.service.spec.ts
+b341af4ec9459e806bebdd4dd28a4ed515d0c0e28a070470c46e97add29cae29  src/pt/services/commission-payouts.service.ts
+faae1f3272a771040cec9b6fcff4410a099509effc21d4c6b9187ca455c30971  docs/evidence/p3-11-p3-12-arithmetic-20261213/verify.cjs
+fd476b376b5d930fa1612e50fa4452be3b18cfcc4e2137d85b6ffc8ec7c458ee  docs/evidence/p3-11-p3-12-arithmetic-20261213/migrate.cjs

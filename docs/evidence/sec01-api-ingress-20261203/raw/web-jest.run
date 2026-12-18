@@ -1,0 +1,2 @@
+COMMAND=npm test -- --runInBand
+EXIT=1 ELAPSED_SECONDS=30

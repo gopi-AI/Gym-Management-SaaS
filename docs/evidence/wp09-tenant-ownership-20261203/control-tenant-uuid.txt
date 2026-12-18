@@ -1,0 +1,44 @@
+COMMAND= npm test -- --runInBand tenant-context.service.spec -t rejects\ malformed\ context
+
+> test
+> jest --passWithNoTests --runInBand tenant-context.service.spec -t rejects malformed context
+
+FAIL src/shared/tenant/tenant-context.service.spec.ts (14.351 s)
+  TenantContextService — Tenant Isolation (H4)
+    cross-organization access
+      ✕ rejects malformed context before looking up membership (6 ms)
+      ○ skipped rejects organization access when user is not a member (403)
+      ○ skipped allows organization access when user is an active member
+      ○ skipped throws 401 when no authenticated user is in context
+    branch isolation
+      ○ skipped allows branch access when branch belongs to the same org
+      ○ skipped rejects branch that belongs to a different organization (403)
+      ○ skipped rejects inactive branches
+
+  ● TenantContextService — Tenant Isolation (H4) › cross-organization access › rejects malformed context before looking up membership
+
+    expect(received).rejects.toBeInstanceOf(expected)
+
+    Expected constructor: BadRequestException
+    Received constructor: ForbiddenException
+
+      53 |     it('rejects malformed context before looking up membership', async () => {
+      54 |       await service.runWithContext({ userId: 'user-1' }, async () => {
+    > 55 |         await expect(service.requireOrganizationAccess('invalid')).rejects.toBeInstanceOf(BadRequestException);
+         |                                                                            ^
+      56 |         await expect(service.validateOrganizationAccess('invalid')).resolves.toBe(false);
+      57 |         expect(mockIdentityService.isUserInOrganization).not.toHaveBeenCalled();
+      58 |         expect(await service.getCurrentOrganizationId()).toBeNull();
+
+      at Object.toBeInstanceOf (../../gym-saas-campaign-20261201/node_modules/expect/build/index.js:218:22)
+      at src/shared/tenant/tenant-context.service.spec.ts:55:76
+      at TenantContextService.runWithContext (src/shared/tenant/tenant-context.service.ts:43:29)
+      at Object.<anonymous> (src/shared/tenant/tenant-context.service.spec.ts:54:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 skipped, 7 total
+Snapshots:   0 total
+Time:        14.856 s
+Ran all test suites matching /tenant-context.service.spec/i with tests matching "rejects malformed context".
+
+EXIT=1 ELAPSED_SECONDS=16

@@ -1,0 +1,22 @@
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/apps/web/package.json
+    * <rootDir>/apps/web/.next/standalone/apps/web/package.json
+
+PASS src/app.boot.spec.ts (27.473 s)
+  AppModule boot (real DI container, no live services)
+    ✓ compiles the real AppModule with STRIPE_SECRET_KEY unset (BLOCKER-1 + BLOCKER-2) (3 ms)
+    ✓ runs with STRIPE_SECRET_KEY genuinely absent (the BLOCKER-2 precondition) (2 ms)
+    ✓ resolves the WebhookEventProcessor token across the Finance -> Workers boundary (BLOCKER-1) (1 ms)
+    ✓ instantiates the Stripe webhook service without a secret key (BLOCKER-2) (1 ms)
+    ✓ never attempts a real database connection or Redis connection (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        27.882 s
+Ran all test suites within paths "src/app.boot.spec.ts".
+Test results written to: ../gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/boot-control.json
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

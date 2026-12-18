@@ -1,0 +1,359 @@
+{
+  "probe": "wp04c2p4-baseline-provider-request-construction",
+  "adapterSourceState": "unchanged 8589e5bd",
+  "charge": [
+    {
+      "label": "USD invoice, 12.34",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "12.34",
+      "body": {
+        "amount": 1234,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.34"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "EUR invoice, 12.34",
+      "authoritativeInvoiceCurrency": "EUR",
+      "storedAmount": "12.34",
+      "body": {
+        "amount": 1234,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.34"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "INR invoice, 12.34",
+      "authoritativeInvoiceCurrency": "INR",
+      "storedAmount": "12.34",
+      "body": {
+        "amount": 1234,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.34"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "GBP invoice, 0.07",
+      "authoritativeInvoiceCurrency": "GBP",
+      "storedAmount": "0.07",
+      "body": {
+        "amount": 7,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-0.07"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "AED invoice, 2.00",
+      "authoritativeInvoiceCurrency": "AED",
+      "storedAmount": "2.00",
+      "body": {
+        "amount": 200,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-2.00"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "unknown historical currency, 12.34",
+      "authoritativeInvoiceCurrency": null,
+      "storedAmount": "12.34",
+      "body": {
+        "amount": 1234,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.34"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "JPY (legacy, zero-decimal), 1200",
+      "authoritativeInvoiceCurrency": "JPY",
+      "storedAmount": "1200.00",
+      "body": {
+        "amount": 120000,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-1200.00"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "zero amount, 0.00",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "0.00",
+      "body": {
+        "amount": 0,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-0.00"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "provider maximum, 999999.99",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "999999.99",
+      "body": {
+        "amount": 99999999,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-999999.99"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "above provider maximum, 1000000.00",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "1000000.00",
+      "body": {
+        "amount": 100000000,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-1000000.00"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    },
+    {
+      "label": "malformed amount",
+      "authoritativeInvoiceCurrency": "USD",
+      "storedAmount": "12.3.4",
+      "body": {
+        "amount": null,
+        "currency": "usd",
+        "confirm": true,
+        "metadata": {
+          "paymentId": "11111111-1111-4111-8111-111111111111",
+          "organizationId": "22222222-2222-4222-8222-222222222222"
+        }
+      },
+      "idempotencyKey": {
+        "idempotencyKey": "pay-12.3.4"
+      },
+      "outcome": {
+        "succeeded": true,
+        "transactionId": "pi_local",
+        "gatewayReference": "pi_local",
+        "gatewayStatus": "succeeded",
+        "gatewayResponse": "{\"id\":\"pi_local\",\"status\":\"succeeded\"}"
+      }
+    }
+  ],
+  "refund": {
+    "body": {
+      "payment_intent": "11111111-1111-4111-8111-111111111111",
+      "amount": 300,
+      "metadata": {
+        "refundId": "44444444-4444-4444-8444-444444444444"
+      }
+    },
+    "idempotencyKey": {
+      "idempotencyKey": "refund-key"
+    },
+    "outcome": {
+      "succeeded": true,
+      "transactionId": "re_local",
+      "gatewayReference": "re_local",
+      "gatewayStatus": "succeeded",
+      "gatewayResponse": "{\"id\":\"re_local\",\"status\":\"succeeded\"}"
+    }
+  },
+  "binaryFloatConversion": [
+    {
+      "amount": "12.34",
+      "binaryScaled": 1234,
+      "binaryScaledRepr": "1234",
+      "rounded": 1234,
+      "exactMinorUnits": "1234",
+      "agrees": true
+    },
+    {
+      "amount": "0.07",
+      "binaryScaled": 7.000000000000001,
+      "binaryScaledRepr": "7.000000000000001",
+      "rounded": 7,
+      "exactMinorUnits": "7",
+      "agrees": true
+    },
+    {
+      "amount": "0.01",
+      "binaryScaled": 1,
+      "binaryScaledRepr": "1",
+      "rounded": 1,
+      "exactMinorUnits": "1",
+      "agrees": true
+    },
+    {
+      "amount": "0.29",
+      "binaryScaled": 28.999999999999996,
+      "binaryScaledRepr": "28.999999999999996",
+      "rounded": 29,
+      "exactMinorUnits": "29",
+      "agrees": true
+    },
+    {
+      "amount": "1.15",
+      "binaryScaled": 114.99999999999999,
+      "binaryScaledRepr": "114.99999999999999",
+      "rounded": 115,
+      "exactMinorUnits": "115",
+      "agrees": true
+    },
+    {
+      "amount": "2.50",
+      "binaryScaled": 250,
+      "binaryScaledRepr": "250",
+      "rounded": 250,
+      "exactMinorUnits": "250",
+      "agrees": true
+    },
+    {
+      "amount": "999999.99",
+      "binaryScaled": 99999999,
+      "binaryScaledRepr": "99999999",
+      "rounded": 99999999,
+      "exactMinorUnits": "99999999",
+      "agrees": true
+    },
+    {
+      "amount": "9999999999999.99",
+      "binaryScaled": 999999999999999,
+      "binaryScaledRepr": "999999999999999",
+      "rounded": 999999999999999,
+      "exactMinorUnits": "999999999999999",
+      "agrees": true
+    }
+  ],
+  "nonNumericAmount": {
+    "Math.round(Number(\"abc\") * 100)": null,
+    "JSON.stringify of NaN": "null"
+  }
+}

@@ -1,0 +1,3 @@
+[P0-03A verified PostgreSQL identity] {"db":"postgres","username":"p003a","system":"7715394188225359906","version":"160015"}
+[P0-03A local bind] 127.0.0.1:36345
+PASS approved PostgreSQL identity, rejected non-scratch database and wildcard listener, numeric-string bind confined to loopback

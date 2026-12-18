@@ -495,8 +495,7 @@ export interface CheckInDeniedDetails {
 
 /* ── Finance (invoices + payments) ─────────────────────────────────────── */
 
-/** draft | sent | partially_paid | paid | void */
-export type InvoiceStatus = 'draft' | 'sent' | 'partially_paid' | 'paid' | 'void';
+export type InvoiceStatus = 'draft' | 'sent' | 'partially_paid' | 'paid' | 'closed_no_charge' | 'void';
 
 /** pending | succeeded | failed */
 export type PaymentStatus = 'pending' | 'succeeded' | 'failed';

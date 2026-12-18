@@ -1,0 +1,5 @@
+Test Suites: 10 passed, 10 total
+Tests:       104 passed, 104 total
+Snapshots:   0 total
+Time:        74.617 s
+Ran all test suites matching /src\/loyalty|scripts\/api-gate.spec.ts/i.

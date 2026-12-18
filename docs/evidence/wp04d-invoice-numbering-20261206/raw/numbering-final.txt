@@ -1,0 +1,51 @@
+COMMAND env DB_DATABASE=gym_test_wp04d_counter RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts
+
+PASS src/finance/services/invoice-numbering.integration.spec.ts (34.405 s)
+  WP-04D invoice numbering on PostgreSQL
+    ✓ cold manual allocations arbitrate the absent counter (615 ms)
+    ✓ keeps a linked manual invoice compatible with renewal holding the membership (569 ms)
+    ✓ preserves draft and void numbers, independent starts and width beyond six digits (774 ms)
+    ✓ refuses missing counters with historical invoices and leaves records intact (510 ms)
+    ✓ retains the invoice index backstop for an initialized but lagging counter (426 ms)
+    ✓ runs cold paid sale versus manual (358 ms)
+    ✓ runs cold paid sale versus sale (440 ms)
+    ✓ runs cold paid sale versus renewal (423 ms)
+    ✓ reuses a same-cycle renewal while independent renewals allocate distinct numbers (653 ms)
+    ✓ preserves free sales without allocating an invoice (306 ms)
+    ✓ rejects a foreign member, branch or mismatched membership before numbering (650 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS INSERT deferred=false (496 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS UPDATE deferred=false (493 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false (806 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_ITEMS INSERT deferred=false (740 ms)
+    ✓ rolls back manual allocation on FINANCE_TAX_LINES INSERT deferred=false (981 ms)
+    ✓ rolls back manual allocation on outbox INSERT deferred=false (626 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=true (615 ms)
+    ✓ rolls back renewal on FINANCE_INVOICE_DISCOUNTS (667 ms)
+    ✓ rolls back renewal on FINANCE_PAYMENTS (624 ms)
+    ✓ rolls back a paid sale after invoice and event writes (647 ms)
+    ✓ allows a linked manual invoice to wait behind renewal in the opposite order (542 ms)
+    ✓ serializes competing first preparations for the same renewal cycle (481 ms)
+    ✓ serializes renewal preparation against cancel and preserves its outcome (423 ms)
+    ✓ serializes renewal preparation against pause and preserves its outcome (553 ms)
+    ✓ serializes renewal preparation against freeze and preserves its outcome (731 ms)
+    ✓ serializes renewal preparation against expiry and preserves its outcome (528 ms)
+    ✓ serializes renewal preparation against extend and preserves its outcome (425 ms)
+    ✓ serializes renewal preparation against update and preserves its outcome (410 ms)
+    ✓ rechecks eligibility when cancel commits before renewal (341 ms)
+    ✓ rechecks eligibility when pause commits before renewal (385 ms)
+    ✓ rechecks eligibility when freeze commits before renewal (305 ms)
+    ✓ rechecks eligibility when expiry commits before renewal (432 ms)
+    ✓ lets a waiting allocation proceed after rollback (warm=false) (316 ms)
+    ✓ lets a waiting allocation proceed after rollback (warm=true) (421 ms)
+    ✓ retains a committed number when response assembly fails (430 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        34.811 s, estimated 80 s
+Ran all test suites within paths "src/finance/services/invoice-numbering.integration.spec.ts".
+
+EXIT=0 DURATION_SECONDS=36

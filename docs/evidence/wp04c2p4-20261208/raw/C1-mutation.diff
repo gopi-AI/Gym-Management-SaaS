@@ -1,0 +1,11 @@
+--- /tmp/wp04c2p4/raw/C1-pristine.ts	2026-12-08 12:09:03.000000000 +0530
++++ src/finance/services/stripe-payment-gateway.adapter.ts	2026-12-08 12:21:36.673873113 +0530
+@@ -75,7 +75,7 @@
+       const intent = await this.stripe.paymentIntents.create(
+         {
+           amount: amountInMinorUnits,
+-          currency: currencyCode,
++          currency: 'usd',
+           confirm: true,
+           ...(paymentMethod
+             ? {

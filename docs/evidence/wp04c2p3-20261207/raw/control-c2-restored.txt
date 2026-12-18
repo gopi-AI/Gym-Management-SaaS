@@ -1,0 +1,25 @@
+PASS src/shared/currency/organization-currency.spec.ts (14.585 s)
+  organization-currency coordination helper (WP-04C2-P3)
+    lockOrganizationBillingCurrencyForWrite
+      ✓ issues FOR SHARE and returns the organization currency (5 ms)
+      ✓ returns null when the row is absent or the currency is null (1 ms)
+      ✓ is a no-op (null) when the manager has no query (unit-mock context)
+    lockOrganizationBillingCurrencyForChange
+      ✓ issues FOR UPDATE and returns the current currency (1 ms)
+    organizationHasApplicableFinancialHistory
+      ✓ reads the union predicate across invoice / PT / inventory tables (3 ms)
+      ✓ is false when the manager has no query (1 ms)
+    assertOrganizationCurrencyChangeAllowed
+      ✓ allows a no-op same-currency submission without touching history (2 ms)
+      ✓ allows a change when there is no applicable history (1 ms)
+      ✓ refuses a change once applicable history exists (ConflictException) (15 ms)
+      ✓ treats a missing requested currency as a no-op
+    currency compatibility
+      ✓ is incompatible only when both codes are known and differ
+      ✓ refuses known-incompatible financial activity and permits unknown (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        15.37 s
+Ran all test suites matching /organization-currency.spec/i.

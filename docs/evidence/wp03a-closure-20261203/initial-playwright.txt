@@ -1,0 +1,327 @@
+COMMAND= env CI=0 npm run test:e2e -w @gym-management/web -- wp03a-context.e2e.ts --retries=0 --workers=1
+
+> @gym-management/web@0.1.0 test:e2e
+> playwright test wp03a-context.e2e.ts --retries=0 --workers=1
+
+
+Running 11 tests using 1 worker
+
+(node:115551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/e2e/wp03a-context.e2e.ts:207:1 › organization switch reuses a resource identifier without reusing its data and survives reload (14.2s)
+(node:116338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   2 tests/e2e/wp03a-context.e2e.ts:229:1 › delayed tenant A query cannot appear after a cross-tab switch to B (4.0s)
+(node:116491) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 tests/e2e/wp03a-context.e2e.ts:249:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry (4.3s)
+(node:116816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 tests/e2e/wp03a-context.e2e.ts:271:3 › logout then another principal logs in and selects the same organization (4.6s)
+  ✓   5 tests/e2e/wp03a-context.e2e.ts:271:3 › logout then another principal logs in with no organization selected (2.7s)
+  ✘   6 tests/e2e/wp03a-context.e2e.ts:290:1 › cross-tab logout clears the peer and guards its protected route (3.9s)
+(node:117278) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 tests/e2e/wp03a-context.e2e.ts:305:3 › Sidebar delayed logout 200 cannot disturb a login in a peer tab (4.8s)
+  ✓   8 tests/e2e/wp03a-context.e2e.ts:305:3 › Navbar delayed logout 401 cannot disturb a login in a peer tab (4.1s)
+  ✓   9 tests/e2e/wp03a-context.e2e.ts:305:3 › Sidebar delayed logout transport cannot disturb a login in a peer tab (4.3s)
+  ✘  10 tests/e2e/wp03a-context.e2e.ts:344:1 › peer refresh rotates the same user’s tokens without discarding the current cache (3.9s)
+(node:117809) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  11 tests/e2e/wp03a-context.e2e.ts:369:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens (4.7s)
+
+
+  1) tests/e2e/wp03a-context.e2e.ts:207:1 › organization switch reuses a resource identifier without reusing its data and survives reload
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 8
+
+    @@ -1,9 +1,17 @@
+      Array [
+        Object {
+          "authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature",
+    +     "organization": null,
+    +   },
+    +   Object {
+    +     "authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature",
+          "organization": "10000000-0000-4000-8000-000000000001",
+    +   },
+    +   Object {
+    +     "authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature",
+    +     "organization": "10000000-0000-4000-8000-000000000002",
+        },
+        Object {
+          "authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature",
+          "organization": "10000000-0000-4000-8000-000000000002",
+        },
+
+      216 |   await expect(page.getByText(rowLabel(A, ORG_A))).toHaveCount(0);
+      217 |   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentStart);
+    > 218 |   expect(listCalls(api, page).map(({ authorization, organization }) => ({ authorization, organization }))).toEqual([
+          |                                                                                                            ^
+      219 |     { authorization: bearer(A), organization: ORG_A },
+      220 |     { authorization: bearer(A), organization: ORG_B },
+      221 |   ]);
+        at /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:218:108
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-organ-039b9-ts-data-and-survives-reload/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-organ-039b9-ts-data-and-survives-reload/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/wp03a-context.e2e.ts-organ-039b9-ts-data-and-survives-reload/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-organ-039b9-ts-data-and-survives-reload/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/wp03a-context.e2e.ts-organ-039b9-ts-data-and-survives-reload/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/e2e/wp03a-context.e2e.ts:229:1 › delayed tenant A query cannot appear after a cross-tab switch to B
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 4
+    Received array:  [{"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": null, "page": {"_guid": "page@40892c46f92e8f447a718b0801c5c9c6", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}, {"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": "10000000-0000-4000-8000-000000000001", "page": {"_guid": "page@40892c46f92e8f447a718b0801c5c9c6", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}, {"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": "10000000-0000-4000-8000-000000000002", "page": {"_guid": "page@40892c46f92e8f447a718b0801c5c9c6", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}, {"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": "10000000-0000-4000-8000-000000000002", "page": {"_guid": "page@40892c46f92e8f447a718b0801c5c9c6", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}]
+
+      244 |   await expectMembers(page, A, ORG_B);
+      245 |   await expect(page.getByText(OLD_DATA)).toHaveCount(0);
+    > 246 |   expect(listCalls(api, page)).toHaveLength(2);
+          |                                ^
+      247 | });
+      248 |
+      249 | test('cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry', async ({ page, context, api }) => {
+        at /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:246:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-delay-9c9af-ter-a-cross-tab-switch-to-B/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-delay-9c9af-ter-a-cross-tab-switch-to-B/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/wp03a-context.e2e.ts-delay-9c9af-ter-a-cross-tab-switch-to-B/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-delay-9c9af-ter-a-cross-tab-switch-to-B/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/wp03a-context.e2e.ts-delay-9c9af-ter-a-cross-tab-switch-to-B/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/e2e/wp03a-context.e2e.ts:249:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+        "10000000-0000-4000-8000-000000000001",
+        "10000000-0000-4000-8000-000000000002",
+    +   "10000000-0000-4000-8000-000000000002",
+    +   "10000000-0000-4000-8000-000000000001",
+        "10000000-0000-4000-8000-000000000001",
+      ]
+
+      264 |   await drainBrowser(page);
+      265 |   await expectMembers(page, A, ORG_A);
+    > 266 |   expect(listCalls(api, page).map((call) => call.organization)).toEqual([ORG_A, ORG_B, ORG_A]);
+          |                                                                 ^
+      267 |   expect(api.calls.filter(({ path: endpoint }) => endpoint === '/v1/auth/refresh')).toHaveLength(0);
+      268 | });
+      269 |
+        at /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:266:65
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-cross-8c676-01-without-refresh-or-retry/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-cross-8c676-01-without-refresh-or-retry/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/wp03a-context.e2e.ts-cross-8c676-01-without-refresh-or-retry/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-cross-8c676-01-without-refresh-or-retry/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/wp03a-context.e2e.ts-cross-8c676-01-without-refresh-or-retry/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/e2e/wp03a-context.e2e.ts:290:1 › cross-tab logout clears the peer and guards its protected route
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": "10000000-0000-4000-8000-000000000001", "page": {"_guid": "page@67769ae3f24fb76db04cab8e419825ec", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}, {"authorization": null, "method": "GET", "organization": null, "page": {"_guid": "page@67769ae3f24fb76db04cab8e419825ec", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}]
+
+      299 |   await expect(page.getByText(rowLabel(A, ORG_A))).toHaveCount(0);
+      300 |   expect(await readSession(page)).toEqual({ accessToken: null, refreshToken: null, organization: null });
+    > 301 |   expect(listCalls(api, page)).toHaveLength(1);
+          |                                ^
+      302 | });
+      303 |
+      304 | for (const [entry, outcome] of [['Sidebar', 200], ['Navbar', 401], ['Sidebar', 'transport']] as const) {
+        at /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:301:32
+
+    Error: unexpected API calls or external resources
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "GET /v1/members",
+    + ]
+
+      149 |       for (const held of allHolds) held.outcome.resolve('transport');
+      150 |     }
+    > 151 |     expect(unexpected, 'unexpected API calls or external resources').toEqual([]);
+          |                                                                      ^
+      152 |     expect(waiting, 'interceptions that never received their expected request').toEqual([]);
+      153 |   },
+      154 | });
+        at Object.api (/home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:151:70)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-cross-3951b--guards-its-protected-route/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-cross-3951b--guards-its-protected-route/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/wp03a-context.e2e.ts-cross-3951b--guards-its-protected-route/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-cross-3951b--guards-its-protected-route/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/wp03a-context.e2e.ts-cross-3951b--guards-its-protected-route/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests/e2e/wp03a-context.e2e.ts:344:1 › peer refresh rotates the same user’s tokens without discarding the current cache
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": null, "page": {"_guid": "page@d45678918b24c93f5b4a64315cddcd9b", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}, {"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": "10000000-0000-4000-8000-000000000001", "page": {"_guid": "page@d45678918b24c93f5b4a64315cddcd9b", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}]
+
+      357 |   await expectMembers(page, A, ORG_A);
+      358 |   await expect(searchBox).toHaveValue('draft-filter');
+    > 359 |   expect(listCalls(api, page)).toHaveLength(1);
+          |                                ^
+      360 |   expect(api.calls.filter(({ path: endpoint }) => endpoint === '/v1/auth/refresh')).toHaveLength(1);
+      361 |
+      362 |   await page.getByRole('button', { name: 'Search', exact: true }).click();
+        at /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:359:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-peer--787c3-iscarding-the-current-cache/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-peer--787c3-iscarding-the-current-cache/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/wp03a-context.e2e.ts-peer--787c3-iscarding-the-current-cache/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-peer--787c3-iscarding-the-current-cache/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/wp03a-context.e2e.ts-peer--787c3-iscarding-the-current-cache/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) tests/e2e/wp03a-context.e2e.ts:369:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 3
+    Received array:  [{"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": null, "page": {"_guid": "page@a60a0c4480e825782ee6d8b4b7dcf889", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}, {"authorization": "Bearer header.eyJzdWIiOiJhbGljZUBleGFtcGxlLnRlc3QiLCJlbWFpbCI6ImFsaWNlQGV4YW1wbGUudGVzdCIsInJldmlzaW9uIjoiaW5pdGlhbCJ9.signature", "method": "GET", "organization": null, "page": {"_guid": "page@a60a0c4480e825782ee6d8b4b7dcf889", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}, {"authorization": null, "method": "GET", "organization": null, "page": {"_guid": "page@a60a0c4480e825782ee6d8b4b7dcf889", "_type": "Page"}, "path": "/v1/members", "payload": null, "search": null}]
+
+      384 |   await drainBrowser(page);
+      385 |   expect(api.calls.filter(({ path: endpoint }) => endpoint === '/v1/auth/refresh')).toHaveLength(0);
+    > 386 |   expect(listCalls(api, page)).toHaveLength(1);
+          |                                ^
+      387 |   await openMembers(page, A, null);
+      388 |   expect(listCalls(api, page).at(-1)).toMatchObject({ authorization: bearer(A), organization: null });
+      389 | });
+        at /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:386:32
+
+    Error: unexpected API calls or external resources
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "GET /v1/members",
+    + ]
+
+      149 |       for (const held of allHolds) held.outcome.resolve('transport');
+      150 |     }
+    > 151 |     expect(unexpected, 'unexpected API calls or external resources').toEqual([]);
+          |                                                                      ^
+      152 |     expect(waiting, 'interceptions that never received their expected request').toEqual([]);
+      153 |   },
+      154 | });
+        at Object.api (/home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/tests/e2e/wp03a-context.e2e.ts:151:70)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-same--2b9ac--even-with-identical-tokens/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-same--2b9ac--even-with-identical-tokens/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/wp03a-context.e2e.ts-same--2b9ac--even-with-identical-tokens/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/wp03a-context.e2e.ts-same--2b9ac--even-with-identical-tokens/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/wp03a-context.e2e.ts-same--2b9ac--even-with-identical-tokens/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    tests/e2e/wp03a-context.e2e.ts:207:1 › organization switch reuses a resource identifier without reusing its data and survives reload
+    tests/e2e/wp03a-context.e2e.ts:229:1 › delayed tenant A query cannot appear after a cross-tab switch to B
+    tests/e2e/wp03a-context.e2e.ts:249:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry
+    tests/e2e/wp03a-context.e2e.ts:290:1 › cross-tab logout clears the peer and guards its protected route
+    tests/e2e/wp03a-context.e2e.ts:344:1 › peer refresh rotates the same user’s tokens without discarding the current cache
+    tests/e2e/wp03a-context.e2e.ts:369:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens
+  5 passed (1.2m)
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web
+npm error command failed
+npm error command sh -c playwright test wp03a-context.e2e.ts --retries=0 --workers=1
+
+EXIT=1 ELAPSED_SECONDS=78

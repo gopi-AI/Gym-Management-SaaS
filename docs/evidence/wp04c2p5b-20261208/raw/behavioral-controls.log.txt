@@ -1,0 +1,17 @@
+=== candidate success (unmutated) ===
+unit_exit=0
+dtospec_exit=0
+migspec_exit=0
+CONTROL C1 (combine incompatible currencies): mutant fails=yes typecheck=0 failing_tests=4 exit=1
+CONTROL C1 restored_sha256=08294884407d887a21d31ef997335ae539db9c2fe76cb965a26e858989579611 restored_exit=0
+CONTROL C2 (include unknown values in a known aggregate): mutant fails=yes typecheck=0 failing_tests=2 exit=1
+CONTROL C2 restored_sha256=08294884407d887a21d31ef997335ae539db9c2fe76cb965a26e858989579611 restored_exit=0
+CONTROL C3 (conceal unknown-currency exclusions): mutant fails=yes typecheck=0 failing_tests=2 exit=1
+CONTROL C3 restored_sha256=08294884407d887a21d31ef997335ae539db9c2fe76cb965a26e858989579611 restored_exit=0
+CONTROL C4 (bypass the currency validation): mutant fails=yes typecheck=0 failing_tests=2 exit=1
+CONTROL C4 restored_sha256=5c14d356b56dc5363c86d6305fc1f8098a66366e593d0a152019666e94cb3fbf restored_exit=0
+CONTROL C5 (remove the immutability backstop): mutant fails=yes typecheck=0 failing_tests=1 exit=1
+CONTROL C5 restored_sha256=5b18a79c1a55350671ec638b58dd4aabb9927d593b999b09d310d2dd0928a65a restored_exit=0
+CONTROL C6 (remove a shared-lock writer boundary): mutant fails=yes typecheck=0 failing_tests=2 exit=1
+CONTROL C6 restored_sha256=5b18a79c1a55350671ec638b58dd4aabb9927d593b999b09d310d2dd0928a65a restored_exit=0
+DONE

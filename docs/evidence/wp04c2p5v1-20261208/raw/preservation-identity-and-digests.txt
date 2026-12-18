@@ -1,0 +1,19 @@
+# Recorder identity: the file executed is the accepted recorder, unmodified, read from committed evidence
+$ sha256sum docs/evidence/wp04c2p1-baseline-20261207/raw/preservation-recorder.py.txt
+70cf9c3a803ca072bdc4b3af9b3905364e51142d30d281b879e077614162df60  docs/evidence/wp04c2p1-baseline-20261207/raw/preservation-recorder.py.txt
+
+# Same algorithm as the recorder cited by wp04c2p1v2-20261207/raw/preservation.txt line 2
+# (head, tree, status sha256, working-diff sha256, index-diff sha256, untracked path+mode+content sha256, count)
+
+# Execution (read-only; GIT_OPTIONAL_LOCKS=0 is set inside the recorder)
+$ python3 docs/evidence/wp04c2p1-baseline-20261207/raw/preservation-recorder.py.txt > preservation-accepted-recorder-now.json
+exit=0
+
+# Digests
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /tmp/p5v1/preservation-accepted-recorder-now.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp04c2p5-20261208/raw/preservation-after-cleanup.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp04c2p5-20261208/raw/preservation-post-commit.json
+
+# Byte comparison against the accepted P5 artifacts
+IDENTICAL to acceptance P5 preservation-post-commit.json
+IDENTICAL to acceptance P5 preservation-after-cleanup.json

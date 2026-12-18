@@ -1,0 +1,16 @@
+{
+  "target": {
+    "database": "p003b2_p4_catalog",
+    "user": "scratch",
+    "version": "PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"
+  },
+  "inventoryKeys": 63,
+  "approvedAdditions": 20,
+  "persistedPermissions": 77,
+  "activePermissions": 77,
+  "distinctCatalogKeys": 77,
+  "rolePermissionGrants": 57,
+  "migrationLedger": 62,
+  "lastMigration": "AddFinanceInvoiceCurrency1797000000000",
+  "result": "PASS"
+}

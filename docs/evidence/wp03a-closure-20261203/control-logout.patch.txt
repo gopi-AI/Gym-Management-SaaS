@@ -1,0 +1,11 @@
+--- candidate/apps/web/src/lib/auth-api.ts
++++ control/apps/web/src/lib/auth-api.ts
+@@ -51,7 +51,7 @@
+   } catch {
+     // Revocation is best effort. The owner check also covers transport failures.
+   }
+-  if (getSessionCacheKey() !== owner) return;
++  void owner;
+   clearTokens();
+   setOrganizationId(null);
+   onSignedOut();

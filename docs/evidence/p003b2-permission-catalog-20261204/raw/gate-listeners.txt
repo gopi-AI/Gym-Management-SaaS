@@ -1,0 +1,8 @@
+raw/api-gate.stderr:1:[P0-03B2 verified PostgreSQL identity] {"db":"postgres","username":"p003b2","system":"7715422073567633441","version":"160015"}
+raw/api-gate.stderr:2:[P0-03B2 local bind] 127.0.0.1:34139
+raw/api-gate.stderr:3:[P0-03B2 verified PostgreSQL identity] {"db":"gym_gate_p003b2_j1v2cl6a","username":"p003b2","system":"7715422073567633441","version":"160015"}
+raw/api-gate.stderr:6:[P0-03B2 local bind] 127.0.0.1:46141
+gate.local.log:1:[P0-03B2 verified PostgreSQL identity] {"db":"gym_gate_p003b2_j1v2cl6a","username":"p003b2","system":"7715422073567633441","version":"160015"}
+gate.local.log:2:[P0-03B2 local bind] 127.0.0.1:34139
+gate.local.log:449:[P0-03B2 verified PostgreSQL identity] {"db":"gym_gate_p003b2_j1v2cl6a","username":"p003b2","system":"7715422073567633441","version":"160015"}
+gate.local.log:450:[P0-03B2 local bind] 127.0.0.1:46141

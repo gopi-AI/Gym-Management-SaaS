@@ -1,0 +1,620 @@
+{
+  "fetched_at": "2026-12-16T18:41:27.899Z",
+  "registry": "https://registry.npmjs.org",
+  "packages": {
+    "@nestjs/common": {
+      "version": "11.2.14",
+      "dependencies": {
+        "uid": "2.0.2",
+        "tslib": "2.8.1",
+        "iterare": "1.2.1",
+        "load-esm": "1.0.3",
+        "file-type": "21.3.4"
+      },
+      "peerDependencies": {
+        "rxjs": "^7.1.0",
+        "class-validator": ">=0.13.2",
+        "reflect-metadata": "^0.1.12 || ^0.2.0",
+        "class-transformer": ">=0.4.1"
+      },
+      "peerDependenciesMeta": {
+        "class-validator": {
+          "optional": true
+        },
+        "class-transformer": {
+          "optional": true
+        }
+      },
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/common/-/common-11.2.14.tgz",
+        "shasum": "f6f579aff96738221acc2c3572c52eceaaf9437f",
+        "integrity": "sha512-bsj9gPWe0nPp4Pdl6wd0BA2WKY29cXQDUCnCyq0x8Rs/9xvlMhwu3wmqkluQxi/0OALmryBx6/zGq723athmPw==",
+        "signatures": 2,
+        "attestations": false
+      }
+    },
+    "@nestjs/core": {
+      "version": "11.2.14",
+      "dependencies": {
+        "uid": "2.0.2",
+        "tslib": "2.8.1",
+        "iterare": "1.2.1",
+        "path-to-regexp": "8.4.2",
+        "fast-safe-stringify": "2.1.1"
+      },
+      "peerDependencies": {
+        "rxjs": "^7.1.0",
+        "@nestjs/common": "^11.0.0",
+        "reflect-metadata": "^0.1.12 || ^0.2.0",
+        "@nestjs/websockets": "^11.0.0",
+        "@nestjs/microservices": "^11.0.0",
+        "@nestjs/platform-express": "^11.0.0"
+      },
+      "peerDependenciesMeta": {
+        "@nestjs/websockets": {
+          "optional": true
+        },
+        "@nestjs/microservices": {
+          "optional": true
+        },
+        "@nestjs/platform-express": {
+          "optional": true
+        }
+      },
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">= 20"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/core/-/core-11.2.14.tgz",
+        "shasum": "7d78159254d17a004e405614a5eba14540ef26c3",
+        "integrity": "sha512-C07x/JnzfRYCKodZQ1s5/UOlZ7Zdxhluha3CC/o/+MLPu/oDTZDIad6t34OjoGOc6Spt5tarDLEmckOtkBQzlw==",
+        "signatures": 2,
+        "attestations": false
+      }
+    },
+    "@nestjs/platform-express": {
+      "version": "11.2.14",
+      "dependencies": {
+        "cors": "2.8.6",
+        "tslib": "2.8.1",
+        "multer": "2.5.0",
+        "express": "5.2.1",
+        "path-to-regexp": "8.4.2"
+      },
+      "peerDependencies": {
+        "@nestjs/core": "^11.0.0",
+        "@nestjs/common": "^11.0.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/platform-express/-/platform-express-11.2.14.tgz",
+        "shasum": "454c681ddbcfc418839233b09d2db701d034e4a0",
+        "integrity": "sha512-EtKgBq9qlbVbAM3WFPhiCd56Kk4DTrqx08OozuTkF5N/uVXhTF4bMyBlwbAkSbftkGq+B3bJ/slDXmzZljU8lw==",
+        "signatures": 2,
+        "attestations": false
+      }
+    },
+    "@nestjs/testing": {
+      "version": "11.2.14",
+      "dependencies": {
+        "tslib": "2.8.1"
+      },
+      "peerDependencies": {
+        "@nestjs/core": "^11.0.0",
+        "@nestjs/common": "^11.0.0",
+        "@nestjs/microservices": "^11.0.0",
+        "@nestjs/platform-express": "^11.0.0"
+      },
+      "peerDependenciesMeta": {
+        "@nestjs/microservices": {
+          "optional": true
+        },
+        "@nestjs/platform-express": {
+          "optional": true
+        }
+      },
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/testing/-/testing-11.2.14.tgz",
+        "shasum": "febd64fab5ee1f2af5a389ced00771088cb83ea8",
+        "integrity": "sha512-NJ3YWO/47WmbUV0LkWxZGslAUzQ4/UpjiJWAdAZowYUuMJXUyuYfaftRL1UW/Yu6AKPY3o90dnPfclKVxNFeMw==",
+        "signatures": 2,
+        "attestations": false
+      }
+    },
+    "@nestjs/config": {
+      "version": "4.0.4",
+      "dependencies": {
+        "dotenv": "17.4.1",
+        "lodash": "4.18.1",
+        "dotenv-expand": "12.0.3"
+      },
+      "peerDependencies": {
+        "rxjs": "^7.1.0",
+        "@nestjs/common": "^10.0.0 || ^11.0.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/config/-/config-4.0.4.tgz",
+        "shasum": "311d806fdc32a8bf29cf9ced903b97cbdb7e064b",
+        "integrity": "sha512-CJPjNitr0bAufSEnRe2N+JbnVmMmDoo6hvKCPzXgZoGwJSmp/dZPk9f/RMbuD/+Q1ZJPjwsRpq0vxna++Knwow==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "@nestjs/cache-manager": {
+      "version": "3.1.3",
+      "dependencies": {},
+      "peerDependencies": {
+        "keyv": ">=5",
+        "rxjs": "^7.8.1",
+        "@nestjs/core": "^9.0.0 || ^10.0.0 || ^11.0.0",
+        "cache-manager": ">=6",
+        "@nestjs/common": "^9.0.0 || ^10.0.0 || ^11.0.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/cache-manager/-/cache-manager-3.1.3.tgz",
+        "shasum": "ebe0671641c3705bd177683c74eecc556cce1731",
+        "integrity": "sha512-HMtiOfHz75NZX7mJn1VnZGLSachVI04TnUc5wvEogIaKwk5BDQHgtP5htxreizjv7oxKalJbuTyxtiF6bE+bgQ==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "@nestjs/jwt": {
+      "version": "11.0.2",
+      "dependencies": {
+        "jsonwebtoken": "9.0.3",
+        "@types/jsonwebtoken": "9.0.10"
+      },
+      "peerDependencies": {
+        "@nestjs/common": "^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/jwt/-/jwt-11.0.2.tgz",
+        "shasum": "bd574b2932de75e0d99017204eb08203cf373adf",
+        "integrity": "sha512-rK8aE/3/Ma45gAWfCksAXUNbOoSOUudU0Kn3rT39htPF7wsYXtKfjALKeKKJbFrIWbLjsbqfXX5bIJNvgBugGA==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "@nestjs/schedule": {
+      "version": "5.0.1",
+      "dependencies": {
+        "cron": "3.5.0"
+      },
+      "peerDependencies": {
+        "@nestjs/core": "^10.0.0 || ^11.0.0",
+        "@nestjs/common": "^10.0.0 || ^11.0.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/schedule/-/schedule-5.0.1.tgz",
+        "shasum": "7704132a3909387abebf9241bee913cbf53e8d1e",
+        "integrity": "sha512-kFoel84I4RyS2LNPH6yHYTKxB16tb3auAEciFuc788C3ph6nABkUfzX5IE+unjVaRX+3GuruJwurNepMlHXpQg==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "@nestjs/swagger": {
+      "version": "11.4.8",
+      "dependencies": {
+        "lodash": "4.18.1",
+        "js-yaml": "5.5.0",
+        "path-to-regexp": "8.4.2",
+        "swagger-ui-dist": "5.34.1",
+        "@microsoft/tsdoc": "0.17.1",
+        "@nestjs/mapped-types": "2.1.1"
+      },
+      "peerDependencies": {
+        "@nestjs/core": "^11.0.1",
+        "@nestjs/common": "^11.0.1",
+        "@fastify/static": "^8.0.0 || ^9.0.0 || ^10.0.0",
+        "class-validator": "*",
+        "reflect-metadata": "^0.1.12 || ^0.2.0",
+        "class-transformer": "*"
+      },
+      "peerDependenciesMeta": {
+        "@fastify/static": {
+          "optional": true
+        },
+        "class-validator": {
+          "optional": true
+        },
+        "class-transformer": {
+          "optional": true
+        }
+      },
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/swagger/-/swagger-11.4.8.tgz",
+        "shasum": "a46f4523a3de5d9e942ed49d5805f2a09468bae7",
+        "integrity": "sha512-5Vd4/dPvrWCSRTjrXsfoemir9Mva1Pg5hZiUQ80+9mDkxlJBpK2Lpn4OVfM4g+TJeQwIwNgSHC47B5em75Jn3g==",
+        "signatures": 2,
+        "attestations": false
+      }
+    },
+    "@nestjs/throttler": {
+      "version": "6.7.1",
+      "dependencies": {},
+      "peerDependencies": {
+        "@nestjs/core": "^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0",
+        "@nestjs/common": "^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0",
+        "reflect-metadata": "^0.1.13 || ^0.2.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/throttler/-/throttler-6.7.1.tgz",
+        "shasum": "89727fd22d91bd8a070938fe4cfc4bc204322a92",
+        "integrity": "sha512-gAyY1AkU+cSK5DCjFOB43xax9oakameH4xZa9kAgqBqSBQZgmv3DZylLV8KyZNzOGhceL3kDVtby+CF8VAdmEA==",
+        "signatures": 2,
+        "attestations": true
+      }
+    },
+    "@nestjs/typeorm": {
+      "version": "11.0.3",
+      "dependencies": {},
+      "peerDependencies": {
+        "rxjs": "^7.2.0",
+        "typeorm": "^0.3.0 || ^1.0.0-dev",
+        "@nestjs/core": "^10.0.0 || ^11.0.0",
+        "@nestjs/common": "^10.0.0 || ^11.0.0",
+        "reflect-metadata": "^0.1.13 || ^0.2.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@nestjs/typeorm/-/typeorm-11.0.3.tgz",
+        "shasum": "7b1da806fa23c5e2f222d25088334e2bf3d0aad5",
+        "integrity": "sha512-zJ+E5l7auVVA7c0PsvcMdyvRPKTUqU5s2ToYmOA2QEsXQ42qbUGtK4+1HlRfpHqBkCSXP+phiH4luvf9DyJNog==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "@sentry/nestjs": {
+      "version": "10.75.0",
+      "dependencies": {
+        "@sentry/core": "10.75.0",
+        "@sentry/node": "10.75.0",
+        "@opentelemetry/api": "^1.9.1",
+        "@sentry/conventions": "^0.16.0",
+        "@sentry/server-utils": "10.75.0",
+        "@opentelemetry/instrumentation": "^0.220.0"
+      },
+      "peerDependencies": {
+        "@nestjs/core": "^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0",
+        "@nestjs/common": "^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">=18"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/@sentry/nestjs/-/nestjs-10.75.0.tgz",
+        "shasum": "993d2504d57b6c3c85d9381c533440095ef4ff3d",
+        "integrity": "sha512-id6W7cVfpffndJfhz8TrEln2+PBnCbCXTEEFOy37uj9/QSveIx/lyjHWdL+vgnDayCaLIAWd1MexT3zzKJv1rg==",
+        "signatures": 2,
+        "attestations": false
+      }
+    },
+    "nestjs-pino": {
+      "version": "4.6.1",
+      "dependencies": {},
+      "peerDependencies": {
+        "pino": "^7.5.0 || ^8.0.0 || ^9.0.0 || ^10.0.0",
+        "rxjs": "^7.1.0",
+        "pino-http": "^6.4.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0",
+        "@nestjs/common": "^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0"
+      },
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">= 14"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/nestjs-pino/-/nestjs-pino-4.6.1.tgz",
+        "shasum": "6547c4488566f6d83dcd590863413a37b15f9a47",
+        "integrity": "sha512-nuARXa0xpdJ1lY2+fgycIQr6H3g0VgqAWNK3xMYjOFcj2DoPETNXj0lV3Y86nRuI7BUfQp5PGiVoZvT4dTWbpQ==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "cache-manager": {
+      "version": "6.4.3",
+      "dependencies": {
+        "keyv": "^5.3.3"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/cache-manager/-/cache-manager-6.4.3.tgz",
+        "shasum": "17a4a011cd4196195b10174156524ff972fd4ad7",
+        "integrity": "sha512-VV5eq/QQ5rIVix7/aICO4JyvSeEv9eIQuKL5iFwgM2BrcYoE0A/D1mNsAHJAsB0WEbNdBlKkn6Tjz6fKzh/cKQ==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "cache-manager-redis-yet": {
+      "version": "5.1.5",
+      "dependencies": {
+        "redis": "^4.7.0",
+        "@redis/json": "^1.0.7",
+        "@redis/bloom": "^1.2.0",
+        "@redis/graph": "^1.1.1",
+        "@redis/client": "^1.6.0",
+        "@redis/search": "^1.2.0",
+        "cache-manager": "^5.7.6",
+        "@redis/time-series": "^1.1.0"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">= 18"
+      },
+      "deprecated": "With cache-manager v6 we now are using Keyv",
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/cache-manager-redis-yet/-/cache-manager-redis-yet-5.1.5.tgz",
+        "shasum": "9175287ca0f7efa9a2d3b76d51b7825a98629f80",
+        "integrity": "sha512-NYDxrWBoLXxxVPw4JuBriJW0f45+BVOAsgLiozRo4GoJQyoKPbueQWYStWqmO73/AeHJeWrV7Hzvk6vhCGHlqA==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "keyv": {
+      "version": "5.6.0",
+      "dependencies": {
+        "@keyv/serialize": "^1.1.1"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/keyv/-/keyv-5.6.0.tgz",
+        "shasum": "03044074c6b4d072d0a62c7b9fa649537baf0105",
+        "integrity": "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "express": {
+      "version": "5.2.1",
+      "dependencies": {
+        "qs": "^6.14.0",
+        "depd": "^2.0.0",
+        "etag": "^1.8.1",
+        "once": "^1.4.0",
+        "send": "^1.1.0",
+        "vary": "^1.1.2",
+        "debug": "^4.4.0",
+        "fresh": "^2.0.0",
+        "cookie": "^0.7.1",
+        "router": "^2.2.0",
+        "accepts": "^2.0.0",
+        "type-is": "^2.0.1",
+        "parseurl": "^1.3.3",
+        "statuses": "^2.0.1",
+        "encodeurl": "^2.0.0",
+        "mime-types": "^3.0.0",
+        "proxy-addr": "^2.0.7",
+        "body-parser": "^2.2.1",
+        "escape-html": "^1.0.3",
+        "http-errors": "^2.0.0",
+        "on-finished": "^2.4.1",
+        "content-type": "^1.0.5",
+        "finalhandler": "^2.1.0",
+        "range-parser": "^1.2.1",
+        "serve-static": "^2.2.0",
+        "cookie-signature": "^1.2.1",
+        "merge-descriptors": "^2.0.0",
+        "content-disposition": "^1.0.0"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">= 18"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/express/-/express-5.2.1.tgz",
+        "shasum": "8f21d15b6d327f92b4794ecf8cb08a72f956ac04",
+        "integrity": "sha512-hIS4idWWai69NezIdRt2xFVofaF4j+6INOpJlVOLDO8zXGpUVEVzIYk12UUi2JzjEzWL3IOAxcTubgz9Po0yXw==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "body-parser": {
+      "version": "2.4.0",
+      "dependencies": {
+        "qs": "^6.16.1",
+        "bytes": "^3.1.2",
+        "debug": "^4.4.3",
+        "type-is": "^2.1.0",
+        "raw-body": "^3.0.2",
+        "iconv-lite": "^0.7.3",
+        "http-errors": "^2.0.1",
+        "on-finished": "^2.4.1",
+        "content-type": "^2.1.0"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">=18"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/body-parser/-/body-parser-2.4.0.tgz",
+        "shasum": "337a76249270f83e450ad385a9606ca3b4a75c06",
+        "integrity": "sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==",
+        "signatures": 1,
+        "attestations": true
+      }
+    },
+    "qs": {
+      "version": "6.16.1",
+      "dependencies": {
+        "side-channel": "^1.1.1",
+        "es-define-property": "^1.0.1"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">=0.6"
+      },
+      "deprecated": null,
+      "license": "BSD-3-Clause",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/qs/-/qs-6.16.1.tgz",
+        "shasum": "0643e17993e551759c85078e1f0bc4b9fe908020",
+        "integrity": "sha512-5Px6J7rfHBAGUhNQ3es4YzcOdBBw0SDcVtThJml4RdnKw4tKs2epA0kPZ+K8X+WiHktT93RHVcQ/3ym5aTCgtg==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "js-yaml": {
+      "version": "5.5.0",
+      "dependencies": {
+        "argparse": "^3.0.3"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.5.0.tgz",
+        "shasum": "ec843f09ffb2a54b6758a41eee109a1815d16442",
+        "integrity": "sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==",
+        "signatures": 2,
+        "attestations": false
+      }
+    },
+    "multer": {
+      "version": "2.5.0",
+      "dependencies": {
+        "busboy": "^1.6.0",
+        "type-is": "^1.6.18",
+        "append-field": "^1.0.0"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">= 10.16.0"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/multer/-/multer-2.5.0.tgz",
+        "shasum": "92e08d5015b53fb554d5d623398d67b8b146ded2",
+        "integrity": "sha512-BsqOzYGVq49JcW2IzoSAxeKYRevb+dGGPPWleOR8Lrlk4igwxu1/9pwSXlByhCb7MVZDrNJFC0IBP5/O5nLYRw==",
+        "signatures": 1,
+        "attestations": true
+      }
+    },
+    "path-to-regexp": {
+      "version": "8.4.2",
+      "dependencies": {},
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": null,
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-8.4.2.tgz",
+        "shasum": "795c420c4f7ca45c5b887366f622ee0c9852cccd",
+        "integrity": "sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA==",
+        "signatures": 1,
+        "attestations": false
+      }
+    },
+    "router": {
+      "version": "2.2.0",
+      "dependencies": {
+        "depd": "^2.0.0",
+        "debug": "^4.4.0",
+        "parseurl": "^1.3.3",
+        "is-promise": "^4.0.0",
+        "path-to-regexp": "^8.0.0"
+      },
+      "peerDependencies": {},
+      "peerDependenciesMeta": {},
+      "optionalDependencies": {},
+      "engines": {
+        "node": ">= 18"
+      },
+      "deprecated": null,
+      "license": "MIT",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/router/-/router-2.2.0.tgz",
+        "shasum": "019be620b711c87641167cc79b99090f00b146ef",
+        "integrity": "sha512-nLTrUKm2UyiL7rlhapu/Zl45FwNgkZGaCpZbIHajDYgwlJCOzLSk+cIPAnsEqV955GjILJnKbdQC1nVPz+gAYQ==",
+        "signatures": 1,
+        "attestations": false
+      }
+    }
+  }
+}

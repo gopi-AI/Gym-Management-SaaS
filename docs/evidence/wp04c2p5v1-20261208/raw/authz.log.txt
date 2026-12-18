@@ -1,0 +1,9 @@
+PASS src/identity/services/identity-authorization.integration.spec.ts (16.588 s)
+PASS src/shared/auth/permissions.guard.integration.spec.ts (6.334 s)
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        26.37 s
+Ran all test suites matching /(permissions\.guard|identity-authorization|member-resource-ownership)\.integration\.spec\.ts$/i.

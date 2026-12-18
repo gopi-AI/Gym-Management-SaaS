@@ -1,0 +1,125 @@
+{
+  "protected_canonical_sha256": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_pretty_sha256": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_snapshot": {
+    "Gym-Management-SaaS": {
+      "head": "ef54d8006f2a02ba5ad9f82f5f07a292a99757fe",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "30e97eb69906c87ccaf84167355c2a1274f5949e060346ad65a5398111574009",
+      "tree": "b91fd1848a91ff713c19af001f185762003943fc",
+      "untracked_files": 49,
+      "untracked_path_mode_content_sha256": "c8159668d0b73d5640eab46088446b15682c1e53df09e4408448d52bf194b849",
+      "working_diff_sha256": "e04c1aaa57f97aadf9906ce79c70ca382ea89e399459d4b8aa2f14f4be15093d"
+    },
+    "gym-saas-campaign-frontend-cache": {
+      "head": "9420f23d38b3f60d884def5e91076be4c8d2cba2",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "d177f7f0cf85e1e83c8428c3f972c8b97b6367ed6a2bc917f3cd6eca4aa96553",
+      "tree": "c98b5dbf44f1a7bc41c26ff6ef140348fc278476",
+      "untracked_files": 0,
+      "untracked_path_mode_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "working_diff_sha256": "5b6e10dfdc36b6cf0ad7045677055056833331af361c28c29fb37674fb727a25"
+    },
+    "gym-saas-campaign-p006-20261201": {
+      "head": "456dac04b1585a35e26d26f64d0d58a5ae8aaa55",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "61ceae415c68c83516e63461d4c2574c62032198563c84ddb53e5d51ede0b97b",
+      "tree": "59424256b3b3ce9ae0d35f00df1ea03fe2a64225",
+      "untracked_files": 3,
+      "untracked_path_mode_content_sha256": "4e8c6bbeb09ca2c33dc5c71a9419700594346cdfa280895765e92361108c12c7",
+      "working_diff_sha256": "999d4b540c4f03728af5fecf4191bc49497bd0121256efe67fda1180d8dbb1a9"
+    },
+    "gym-saas-def-26-implementation": {
+      "head": "afc6bf7b0eddef5c6543126ba9ba38d212d1fe85",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "ac4dcecb325ba6c48eb4e45f9048306cf220bbc82c3aaf671b0470495dadb4bd",
+      "tree": "a504262f15ca7751fc9c49504dc5a31aa00f2908",
+      "untracked_files": 2,
+      "untracked_path_mode_content_sha256": "19fc6261f86813f642439ce9d54282ad3b375874455478572592932600456976",
+      "working_diff_sha256": "6345e0a86eeca8b21a5445c1ed561e970b1417e3e20294412acc38abbd23585d"
+    },
+    "gym-saas-def-26-organization-deactivation": {
+      "head": "900cfacb432a66c9e987ade064307b641add4a61",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tree": "d7128bebcc1e97bfeeb28a7c4907ff17a956af2e",
+      "untracked_files": 0,
+      "untracked_path_mode_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "snapshot": {
+    "Gym-Management-SaaS": {
+      "head": "ef54d8006f2a02ba5ad9f82f5f07a292a99757fe",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "30e97eb69906c87ccaf84167355c2a1274f5949e060346ad65a5398111574009",
+      "tree": "b91fd1848a91ff713c19af001f185762003943fc",
+      "untracked_files": 49,
+      "untracked_path_mode_content_sha256": "c8159668d0b73d5640eab46088446b15682c1e53df09e4408448d52bf194b849",
+      "working_diff_sha256": "e04c1aaa57f97aadf9906ce79c70ca382ea89e399459d4b8aa2f14f4be15093d"
+    },
+    "gym-saas-campaign-active-20261215": {
+      "head": "47dbd88f04fa1446965c778c4783af5678f60430",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tree": "11289a710ad7e23b1b85e4b421ca1f755af7e3c2",
+      "untracked_files": 0,
+      "untracked_path_mode_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gym-saas-campaign-frontend-cache": {
+      "head": "9420f23d38b3f60d884def5e91076be4c8d2cba2",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "d177f7f0cf85e1e83c8428c3f972c8b97b6367ed6a2bc917f3cd6eca4aa96553",
+      "tree": "c98b5dbf44f1a7bc41c26ff6ef140348fc278476",
+      "untracked_files": 0,
+      "untracked_path_mode_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "working_diff_sha256": "5b6e10dfdc36b6cf0ad7045677055056833331af361c28c29fb37674fb727a25"
+    },
+    "gym-saas-campaign-p006-20261201": {
+      "head": "456dac04b1585a35e26d26f64d0d58a5ae8aaa55",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "61ceae415c68c83516e63461d4c2574c62032198563c84ddb53e5d51ede0b97b",
+      "tree": "59424256b3b3ce9ae0d35f00df1ea03fe2a64225",
+      "untracked_files": 3,
+      "untracked_path_mode_content_sha256": "4e8c6bbeb09ca2c33dc5c71a9419700594346cdfa280895765e92361108c12c7",
+      "working_diff_sha256": "999d4b540c4f03728af5fecf4191bc49497bd0121256efe67fda1180d8dbb1a9"
+    },
+    "gym-saas-def-26-implementation": {
+      "head": "afc6bf7b0eddef5c6543126ba9ba38d212d1fe85",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "ac4dcecb325ba6c48eb4e45f9048306cf220bbc82c3aaf671b0470495dadb4bd",
+      "tree": "a504262f15ca7751fc9c49504dc5a31aa00f2908",
+      "untracked_files": 2,
+      "untracked_path_mode_content_sha256": "19fc6261f86813f642439ce9d54282ad3b375874455478572592932600456976",
+      "working_diff_sha256": "6345e0a86eeca8b21a5445c1ed561e970b1417e3e20294412acc38abbd23585d"
+    },
+    "gym-saas-def-26-organization-deactivation": {
+      "head": "900cfacb432a66c9e987ade064307b641add4a61",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tree": "d7128bebcc1e97bfeeb28a7c4907ff17a956af2e",
+      "untracked_files": 0,
+      "untracked_path_mode_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gym-saas-sec02b-remediation-47dbd88f": {
+      "head": "5b1aa63fecd00b11979238578a66719b962b9450",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "a07bfd19f0c701f3bc38b0810923a584157625fabbaced4e32ddc27257de831f",
+      "tree": "c1ef2c661bbb8295f7d452bc75a77e184ac5b910",
+      "untracked_files": 85,
+      "untracked_path_mode_content_sha256": "ef09e0d4d392760968961616f7aab9ff9c7e5d72af4e7b0cca86b13f2798e06a",
+      "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gym-saas-wp04c3-reconciliation-9001ed51": {
+      "head": "47dbd88f04fa1446965c778c4783af5678f60430",
+      "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_sha256": "63b0055a92f4b3702a5714cde53e1252d3b20a74f2d8e4fa7689fdea63c15c50",
+      "tree": "11289a710ad7e23b1b85e4b421ca1f755af7e3c2",
+      "untracked_files": 49,
+      "untracked_path_mode_content_sha256": "9f8a1c24a37f274c94afe5e258bf4387d37a2945bc935dd0c0318dd5c9085f28",
+      "working_diff_sha256": "ba464004f971c8038ca173b9bd06a98b3ba8e378576be29a1993eb0af97d6d89"
+    }
+  }
+}

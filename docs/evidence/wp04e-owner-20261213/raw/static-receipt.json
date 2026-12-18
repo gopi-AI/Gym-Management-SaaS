@@ -1,0 +1,34 @@
+{
+  "implementation_tree": "1d81e97c0e12907a62e9a866038ae7325dbfd4dd",
+  "checks": {
+    "backend-typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "sha256": "bb11be1c8fb0147f92130ddaf78f810425efd021a405bde8778a638463c2efde"
+    },
+    "web-typecheck": {
+      "command": "npm run -w @gym-management/web typecheck",
+      "exit": 0,
+      "sha256": "514277bdb4aaf68639e0d54e641b41fe92f22325e3f5985994b136010b45510d"
+    },
+    "backend-lint": {
+      "command": "npm run lint",
+      "exit": 0,
+      "sha256": "118b81dfbaeffbeaff41b321929064c75243b3ea04a5a9b1e86b29ef7fa9efae"
+    },
+    "web-status": {
+      "command": "npm run -w @gym-management/web test -- --runInBand --runTestsByPath src/app/payments/page.test.tsx",
+      "exit": 0,
+      "sha256": "a5fcbf24fa14b0af7e858cbdacb6f1652ba2235d1048994095b81ced149ba0d3",
+      "suites_passed": 1,
+      "tests_passed": 1
+    },
+    "backend-tests": {
+      "command": "npm test -- --runInBand --runTestsByPath src/app.boot.spec.ts src/finance/ledger.constants.spec.ts src/finance/services/invoices.service.spec.ts src/finance/services/payments.service.spec.ts src/finance/services/credit-notes.service.spec.ts src/finance/services/dunning.service.spec.ts src/finance/controllers/invoices.controller.spec.ts src/memberships/services/memberships.service.spec.ts src/migrations/__specs__/migration-loader.contract.spec.ts",
+      "exit": 0,
+      "sha256": "17e219a3cd68db6cb1caba8d42c6e4bbd8dc13b8de7f0aee34192fb62f39c2e1",
+      "suites_passed": 9,
+      "tests_passed": 198
+    }
+  }
+}

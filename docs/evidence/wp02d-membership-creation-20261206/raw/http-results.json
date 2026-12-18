@@ -1,0 +1,833 @@
+{
+  "passed": 137,
+  "failed": 0,
+  "skipped": 0,
+  "checks": [
+    {
+      "id": "seed-01",
+      "group": "seed",
+      "title": "register user A",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-02",
+      "group": "seed",
+      "title": "bootstrap:dev seeds permissions, owner role, org, membership",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-03",
+      "group": "seed",
+      "title": "login user A",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-04",
+      "group": "seed",
+      "title": "organization A is reachable",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-05",
+      "group": "seed",
+      "title": "create branch A",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-06",
+      "group": "seed",
+      "title": "register user B",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-07",
+      "group": "seed",
+      "title": "create organization B (a real second tenant)",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-08",
+      "group": "seed",
+      "title": "create organization C (non-member org for the 403 path)",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-09",
+      "group": "seed",
+      "title": "seed user B's owner role and org-B membership (no HTTP route exists)",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-10",
+      "group": "seed",
+      "title": "login user B",
+      "status": "PASS"
+    },
+    {
+      "id": "seed-11",
+      "group": "seed",
+      "title": "create branch B as user B (proves the membership is genuine)",
+      "status": "PASS"
+    },
+    {
+      "id": "boot-01",
+      "group": "boot",
+      "title": "GET /v1/health is public and ok",
+      "status": "PASS"
+    },
+    {
+      "id": "boot-02",
+      "group": "boot",
+      "title": "every migration applied on the fresh database",
+      "status": "PASS"
+    },
+    {
+      "id": "boot-03",
+      "group": "boot",
+      "title": "GET /v1/health is never throttled",
+      "status": "PASS"
+    },
+    {
+      "id": "boot-04",
+      "group": "boot",
+      "title": "an identity-encoded URL form can register a user",
+      "status": "PASS"
+    },
+    {
+      "id": "boot-05",
+      "group": "boot",
+      "title": "reject compressed JSON and URL forms and unsupported request encodings",
+      "status": "PASS"
+    },
+    {
+      "id": "boot-06",
+      "group": "boot",
+      "title": "malformed and oversized JSON produce controlled errors",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-01",
+      "group": "auth",
+      "title": "wrong password is rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-02",
+      "group": "auth",
+      "title": "no token on a protected route is 401",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-03",
+      "group": "auth",
+      "title": "malformed bearer token is 401",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-04",
+      "group": "auth",
+      "title": "repeated logins for one email are throttled (429 + Retry-After)",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-05",
+      "group": "auth",
+      "title": "a different email from the same IP is not throttled",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-06",
+      "group": "auth",
+      "title": "an X-Forwarded-For header does not reset the login counter (TRUST_PROXY unset)",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-07",
+      "group": "auth",
+      "title": "mfa-enable demands the CURRENT TOTP once MFA is enabled (owner ruling 2026-10-05)",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-08",
+      "group": "auth",
+      "title": "the MFA write routes are throttled per authenticated user (DEF-22)",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-f47-01",
+      "group": "auth-lifecycle",
+      "title": "an active synthetic identity can use tenant, system and auth-only operations before deactivation",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-f47-02",
+      "group": "auth-lifecycle",
+      "title": "committed account deactivation denies issued tokens and fresh login across authentication paths",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-f47-03",
+      "group": "auth-lifecycle",
+      "title": "deactivated identity writes are rejected without new members, branches or outbox events",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-f47-04",
+      "group": "auth-lifecycle",
+      "title": "reactivated accounts require fresh login and their old tokens remain invalid",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-f47-05",
+      "group": "auth-lifecycle",
+      "title": "correctly signed legacy access and refresh tokens are rejected for an active account",
+      "status": "PASS"
+    },
+    {
+      "id": "auth-f47-06",
+      "group": "auth-lifecycle",
+      "title": "one lifecycle transition invalidates both device sessions without affecting another account",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-01",
+      "group": "tenancy",
+      "title": "a tenant route without X-Organization-Id is refused",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-02",
+      "group": "tenancy",
+      "title": "a non-member organization is refused (X-Organization-Id is a request, not proof)",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-03",
+      "group": "tenancy",
+      "title": "another tenant's branch id is refused",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-04",
+      "group": "tenancy",
+      "title": "creating a branch without address or phone is a 400, not a 500",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-05",
+      "group": "tenancy",
+      "title": "malformed route and header organization IDs are rejected as bad input",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-06",
+      "group": "tenancy",
+      "title": "an active membership and role cannot authorize an inactive organization (P0-05-D2)",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-07",
+      "group": "tenancy",
+      "title": "authentication-only member routes safely validate tenant context and token purpose",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-08",
+      "group": "tenancy",
+      "title": "malformed route organization and conflicting route/header both fail before work",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-09",
+      "group": "tenancy",
+      "title": "authorized member document operations use the route member and actual tenant",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-10",
+      "group": "tenancy",
+      "title": "foreign member and parent/child document swaps have no row or object effects",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-11",
+      "group": "tenancy",
+      "title": "owned consent grant, history, status and revoke preserve tenant-correct outbox",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-12",
+      "group": "tenancy",
+      "title": "foreign consent targets and document links have no ledger or outbox effects",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-13",
+      "group": "tenancy",
+      "title": "measurement actor and URL bind the write; denied and inactive paths leave no changes",
+      "status": "PASS"
+    },
+    {
+      "id": "ten-14",
+      "group": "tenancy",
+      "title": "membership, role and permission checks precede member resource access",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-01",
+      "group": "inventory",
+      "title": "create supplier",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-02",
+      "group": "inventory",
+      "title": "create item in branch A",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-03",
+      "group": "inventory",
+      "title": "duplicate SKU in the same branch is 409, not 500",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-04",
+      "group": "inventory",
+      "title": "listing items without branch_id is 400 (OI-1: branch is required)",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-05",
+      "group": "inventory",
+      "title": "branch-scoped item list contains the item",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-06",
+      "group": "inventory",
+      "title": "item by id (control: same org, same branch)",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-07",
+      "group": "inventory",
+      "title": "PATCH price applies money formatting",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-08",
+      "group": "inventory",
+      "title": "create an item in tenant B",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-09",
+      "group": "inventory",
+      "title": "tenant A cannot read tenant B's item (cross-org 404)",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-10",
+      "group": "inventory",
+      "title": "tenant B cannot read tenant A's item (reverse direction)",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-11",
+      "group": "inventory",
+      "title": "create purchase order",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-12",
+      "group": "inventory",
+      "title": "purchase order by id",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-13",
+      "group": "inventory",
+      "title": "receive the purchase order (creates a FIFO lot)",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-14",
+      "group": "inventory",
+      "title": "lots are listed for the branch",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-15",
+      "group": "inventory",
+      "title": "stock matview reflects the receipt",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-16",
+      "group": "inventory",
+      "title": "FIFO consume writes a transaction",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-17",
+      "group": "inventory",
+      "title": "listing purchase orders without branch_id is 400 (OI-2)",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-18",
+      "group": "inventory",
+      "title": "purchase-order list is branch-scoped (OI-2)",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-01",
+      "group": "finance",
+      "title": "create member fixture",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-02",
+      "group": "finance",
+      "title": "create invoice",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-03",
+      "group": "finance",
+      "title": "invoice by id returns its detail",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-04",
+      "group": "finance",
+      "title": "record payment against the invoice",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-05",
+      "group": "finance",
+      "title": "refund the payment",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-06",
+      "group": "finance",
+      "title": "issue a credit note",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-07",
+      "group": "finance",
+      "title": "create a tax rate (finance:admin)",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-08",
+      "group": "finance",
+      "title": "revenue summary (ledger view) is readable",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-09",
+      "group": "finance",
+      "title": "attach a gateway-referenced payment method",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-10",
+      "group": "finance",
+      "title": "raw card data is rejected (@IsEmpty)",
+      "status": "PASS"
+    },
+    {
+      "id": "fin-11",
+      "group": "finance",
+      "title": "tenant B cannot read tenant A's invoice (cross-org 404)",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-01",
+      "group": "crm",
+      "title": "create lead",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-02",
+      "group": "crm",
+      "title": "lead by id",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-03",
+      "group": "crm",
+      "title": "log a lead activity",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-04",
+      "group": "crm",
+      "title": "schedule a follow-up (in the past, so it is due)",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-05",
+      "group": "crm",
+      "title": "the due queue contains the follow-up",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-06",
+      "group": "crm",
+      "title": "complete the follow-up",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-07",
+      "group": "crm",
+      "title": "convert the lead (creates a member)",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-08",
+      "group": "crm",
+      "title": "the converted status persisted",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-09",
+      "group": "crm",
+      "title": "create a lead in tenant B",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-10",
+      "group": "crm",
+      "title": "tenant A cannot read tenant B's lead (cross-org 404)",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-11",
+      "group": "crm",
+      "title": "SLA report is readable",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-12",
+      "group": "crm",
+      "title": "create an SLA policy",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-13",
+      "group": "crm",
+      "title": "the policy is listed",
+      "status": "PASS"
+    },
+    {
+      "id": "pt-01",
+      "group": "pt",
+      "title": "create a commission payout run (pt:payout)",
+      "status": "PASS"
+    },
+    {
+      "id": "pt-02",
+      "group": "pt",
+      "title": "payout run by id (pt:read)",
+      "status": "PASS"
+    },
+    {
+      "id": "pt-03",
+      "group": "pt",
+      "title": "cancelling an unknown enrollment is a scoped 404",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-01",
+      "group": "loyalty",
+      "title": "seed a loyalty account and one ledger entry for the member fixture",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-02",
+      "group": "loyalty",
+      "title": "GET the loyalty tab with the provisioned permission -> 200, not 403",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-03",
+      "group": "loyalty",
+      "title": "without the permission row the same token gets 403; restoring it returns 200",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-04",
+      "group": "loyalty",
+      "title": "POST /points/adjust credits the balance and writes one adjust row",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-05",
+      "group": "loyalty",
+      "title": "replaying the same idempotency key returns the original transaction and writes no second row",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-06",
+      "group": "loyalty",
+      "title": "a debit beyond the balance is rejected 409 and leaves the balance unchanged",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-07",
+      "group": "loyalty",
+      "title": "tenant B cannot adjust a tenant A member (cross-org 404)",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-08",
+      "group": "loyalty",
+      "title": "without loyalty:adjust the same token gets 403; restoring it returns 200",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-01",
+      "group": "membership",
+      "title": "create a membership plan fixture",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-02",
+      "group": "membership",
+      "title": "create the membership fixture (active, branch A, 30 days)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-03",
+      "group": "membership",
+      "title": "create a second active branch for the transfer target",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-04",
+      "group": "membership",
+      "title": "seed a cancelled membership and an open-ended membership",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-05",
+      "group": "membership",
+      "title": "extend an active membership by +30 days (membership:extend)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-06",
+      "group": "membership",
+      "title": "replaying the same extend key writes no second history row or event",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-07",
+      "group": "membership",
+      "title": "extend rejects a cancelled membership (400)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-08",
+      "group": "membership",
+      "title": "extend rejects a membership with no end date (400)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-09",
+      "group": "membership",
+      "title": "extend rejects an end-before-start result (409)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-10",
+      "group": "membership",
+      "title": "transfer the membership to branch A2 (membership:transfer)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-11",
+      "group": "membership",
+      "title": "transferring to the current branch is a no-op (no row, no event)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-12",
+      "group": "membership",
+      "title": "transfer rejects an unknown branch (404)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-13",
+      "group": "membership",
+      "title": "transfer rejects a cancelled membership (400)",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-14",
+      "group": "membership",
+      "title": "transfer rejects a cross-org branch as a scoped 404",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-01",
+      "group": "webhook",
+      "title": "an unsigned webhook is rejected (fail closed)",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-02",
+      "group": "webhook",
+      "title": "a signature from the wrong secret is rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-03",
+      "group": "webhook",
+      "title": "a correctly signed webhook is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-04",
+      "group": "webhook",
+      "title": "the event is persisted in FINANCE_WEBHOOK_EVENTS",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-05",
+      "group": "webhook",
+      "title": "a replayed delivery is idempotent (one row, no 500)",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-06",
+      "group": "webhook",
+      "title": "the webhook worker drives a signed payment_intent.succeeded end to end",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-07",
+      "group": "webhook",
+      "title": "an unhandled event type is recorded with no state change",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-08",
+      "group": "webhook",
+      "title": "signed webhooks are still accepted under the per-IP ceiling",
+      "status": "PASS"
+    },
+    {
+      "id": "wh-sec01-01",
+      "group": "webhook",
+      "title": "Stripe verifies the exact JSON bytes, including whitespace",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-09",
+      "group": "loyalty",
+      "title": "live attendance records one durable loyalty award and acknowledges the delivery",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-10",
+      "group": "loyalty",
+      "title": "original and republished attendance deliveries leave one committed award",
+      "status": "PASS"
+    },
+    {
+      "id": "loyalty-11",
+      "group": "loyalty",
+      "title": "partial negative adjustment consumes a credit; expiry debits only its remainder",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-pub-01",
+      "group": "crm",
+      "title": "lead creation commits its organization-scoped event",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-pub-02",
+      "group": "crm",
+      "title": "qualification publishes once and a repeated qualified update keeps the event count",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-pub-03",
+      "group": "crm",
+      "title": "activity commits its actor and scoped contact event",
+      "status": "PASS"
+    },
+    {
+      "id": "crm-pub-04",
+      "group": "crm",
+      "title": "lead conversion commits member, conversion and both matching events",
+      "status": "PASS"
+    },
+    {
+      "id": "inv-pub-01",
+      "group": "inventory",
+      "title": "inventory creation commits the branch item and matching event once",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-life-01",
+      "group": "membership",
+      "title": "pause and resume commit one matching history and event per transition",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-life-02",
+      "group": "membership",
+      "title": "freeze and unfreeze commit their own transitions and reject resume from frozen",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-life-03",
+      "group": "membership",
+      "title": "resume and unfreeze require their distinct permissions",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-life-04",
+      "group": "membership",
+      "title": "foreign and invalidated callers leave lifecycle state intact and cancellation remains terminal",
+      "status": "PASS"
+    },
+    {
+      "id": "membership-enroll-01",
+      "group": "membership",
+      "title": "first paid sale commits one set of effects and duplicate sale preserves it",
+      "status": "PASS",
+      "evidence": "first/duplicate=201/409; committed={\"memberships\":1,\"history\":1,\"invoices\":1,\"items\":1,\"counter\":4,\"events\":2}"
+    },
+    {
+      "id": "membership-enroll-02",
+      "group": "membership",
+      "title": "branches and plans share one active slot and foreign members are refused",
+      "status": "PASS",
+      "evidence": "plan/branch/foreign branch/foreign member=409/409/400/400"
+    },
+    {
+      "id": "membership-enroll-03",
+      "group": "membership",
+      "title": "occupied slots block resume and unfreeze with their state, dates and effects preserved",
+      "status": "PASS",
+      "evidence": "pause/freeze/resume/unfreeze=200/200/409/409"
+    },
+    {
+      "id": "membership-enroll-04",
+      "group": "membership",
+      "title": "terminal release permits a future sale which reserves the active slot immediately",
+      "status": "PASS",
+      "evidence": "cancel/future/duplicate=200/201/409; rows=2"
+    }
+  ]
+}

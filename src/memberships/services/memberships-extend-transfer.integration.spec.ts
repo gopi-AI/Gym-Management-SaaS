@@ -72,6 +72,15 @@ describeIntegration('Membership extend + transfer (real Postgres)', () => {
     openEndedMembership: randomUUID(),
     noBranchMembership: randomUUID(),
   };
+  // These independently exercised memberships each need their own active slot.
+  const fixtureMembers = {
+    differentKeyMembership: randomUUID(),
+    transferMembership: randomUUID(),
+    guardMembership: randomUUID(),
+    openEndedMembership: randomUUID(),
+    noBranchMembership: randomUUID(),
+  };
+
 
   // `Record<string, unknown>` rather than `Partial<Membership>`: the entity
   // types date columns as `string | undefined`, but the schema (and these
@@ -139,6 +148,11 @@ describeIntegration('Membership extend + transfer (real Postgres)', () => {
       global_uuid: randomUUID(), local_id: 1,
       first_name: 'Extend', last_name: 'Transfer', tax_exempt: false,
     });
+    await dataSource.getRepository(Member).save(Object.values(fixtureMembers).map((id, index) => ({
+      id, organization_id: ids.organization, branch_id: ids.branch,
+      global_uuid: randomUUID(), local_id: index + 2, first_name: 'Slot', last_name: 'Fixture',
+    })));
+
     await dataSource.getRepository(MembershipPlan).save({
       id: ids.plan, organization_id: ids.organization, name: 'Monthly Standard',
       price: '100.00', currency: 'USD', billing_period: 'monthly', duration_days: 30,
@@ -147,12 +161,12 @@ describeIntegration('Membership extend + transfer (real Postgres)', () => {
     const memberships = dataSource.getRepository(Membership);
     await memberships.save([
       membershipDefaults(ids.sameKeyMembership),
-      membershipDefaults(ids.differentKeyMembership),
-      membershipDefaults(ids.transferMembership),
-      membershipDefaults(ids.guardMembership),
+      membershipDefaults(ids.differentKeyMembership, { member_id: fixtureMembers.differentKeyMembership }),
+      membershipDefaults(ids.transferMembership, { member_id: fixtureMembers.transferMembership }),
+      membershipDefaults(ids.guardMembership, { member_id: fixtureMembers.guardMembership }),
       membershipDefaults(ids.cancelledMembership, { status: 'cancelled' }),
-      membershipDefaults(ids.openEndedMembership, { end_date: null, renewal_date: null }),
-      membershipDefaults(ids.noBranchMembership, { branch_id: null }),
+      membershipDefaults(ids.openEndedMembership, { member_id: fixtureMembers.openEndedMembership, end_date: null, renewal_date: null }),
+      membershipDefaults(ids.noBranchMembership, { member_id: fixtureMembers.noBranchMembership, branch_id: null }),
     ] as unknown as Membership[]);
 
     const tenantContext = {
@@ -193,7 +207,7 @@ describeIntegration('Membership extend + transfer (real Postgres)', () => {
     await dataSource.getRepository(IdentityUser).delete({ id: actorUserId });
     await dataSource.getRepository(Membership).delete(org);
     await dataSource.getRepository(MembershipPlan).delete({ id: ids.plan });
-    await dataSource.getRepository(Member).delete({ id: ids.member });
+    await dataSource.getRepository(Member).delete({ organization_id: ids.organization });
     await dataSource.getRepository(Branch).delete({ organization_id: ids.organization });
     await dataSource.getRepository(Branch).delete({ organization_id: ids.otherOrganization });
     await dataSource.getRepository(Organization).delete({ id: ids.organization });

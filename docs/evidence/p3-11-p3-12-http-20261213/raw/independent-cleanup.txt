@@ -1,0 +1,21 @@
+REVIEW RUN EXIT 0
+Scratch DB count before PG removal: 0
+a390739f67145b694f6acac0a24e7af5837c7d0cfdd5ba6d595194da1cdc6bf8
+Redis db15 count before Redis removal: 0
+f4d3c4f251663117d2a9235f771805e3b1f9c1fde98451cbbcf781d256f960ca
+Remaining reviewer containers: 1
+Protected pre-existing container identities (after):
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 2026-12-13T07:01:41.456744891Z true
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 2026-12-13T07:01:41.840165624Z true
+Protected pre-existing container identity diff:
+Unexpected app storage directories: 0
+App listener after gate: RTNETLINK answers: Invalid argument
+0
+
+Final teardown crosscheck after Docker auto-removal:
+gym-pt-http-review-pg-8b745d09 absent
+gym-pt-http-review-redis-8b745d09 absent
+Storage directory count: 0
+Synthetic env and application log removed
+Application listener on 127.0.0.1:45503 refused connections after teardown
+Protected pre-existing container IDs, start times and running status unchanged

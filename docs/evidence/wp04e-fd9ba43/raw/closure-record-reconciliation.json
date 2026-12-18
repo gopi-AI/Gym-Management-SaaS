@@ -1,0 +1,56 @@
+{
+  "baseline": "fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8",
+  "tree": "eecdd048b654272864b78d000fd42858b0a67ba4",
+  "campaign_register_sha256_before": "4eb5d9662b4049a52fa4cda30cffe0750493c2b109ab0da9906783ea7ea47542",
+  "owner_record_path": "docs/evidence/p003b1-permission-provisioning-20261204/owner-decisions.md",
+  "owner_record_sha256": "960f6834548776c640d3ab4e0864c332e8241076306a5f0c683f84ccb8e568fb",
+  "wp04c2_disposition": "Owner records retain P1 through P5 bounded local closure. Structural historical limitations and operational obligations remain as recorded.",
+  "reconciled_ancestors": {
+    "WP-04C2-P1": {
+      "ancestor": "a080af765161c6a78714d054d44bc0ea2232f1e2",
+      "record_path": "docs/evidence/wp04c2p2-20261207/README.md",
+      "record_sha256": "baa2dd3db0c350039f8342876dda90fff98694b242f3ab39ccae32e17c172c4b"
+    },
+    "WP-04C2-P2": {
+      "ancestor": "464cc4ccd48717a2532671bebec6ff3b1005695a",
+      "record_path": "docs/evidence/wp04c2p2-20261207/README.md",
+      "record_sha256": "baa2dd3db0c350039f8342876dda90fff98694b242f3ab39ccae32e17c172c4b"
+    },
+    "WP-04C2-P3": {
+      "ancestor": "5c73f58752605bcd73e655f1cd2aec3a53bf2da9",
+      "record_path": "docs/evidence/wp04c2p3v2-20261208/README.md",
+      "record_sha256": "37d9882b397e3a0662b99424ca2191976f300e9b805cd011669bdc181c5bdcb4"
+    },
+    "WP-04C2-P4": {
+      "ancestor": "1607549bf3f4b7c8b16aff35bddde4b13b24e681",
+      "record_path": "docs/evidence/wp04c2p4v1-20261208/README.md",
+      "record_sha256": "dc12a010eda6e7b8e1205d3aaf28822b9bfac88852c54bf248453da2a4ae4537"
+    },
+    "WP-04C2-P5": {
+      "ancestor": "120c85a71c4bab668f9e213ba0f07ebffd059e1a",
+      "record_path": "docs/evidence/wp04c2p5v1-20261208/README.md",
+      "record_sha256": "e1e7da91a9a4a100fcef0f6f2cdf48c2c269daf55c80aea0eeb1cea7eadd9a3e"
+    },
+    "WP-04D": {
+      "ancestor": "50587394892af4623d78a8b4b9beebb80473d16e",
+      "record_path": "docs/evidence/wp04d-invoice-numbering-20261206/README.md",
+      "record_sha256": "11125e0e19ce437dc7f655a719c76cb4f36722c01236b086d7002504748b4c8b",
+      "disposition": "Bounded local IN-01 through IN-09 remain verified",
+      "historical_preservation_chain": "UNVERIFIED under the recorded owner exception",
+      "operational": "IN-10 remains separately gated"
+    }
+  },
+  "carry_forward": {
+    "raw": "/home/cyberbeast/Projects/gym-saas-wp04c1b-b1-correction-02db9f6/docs/evidence/wp04c1b-20261209/raw/b1-remediation-6a8787dd/targeted-postgres.json",
+    "sha256": "7159fe1c62f10daefcdf413323509b3326216a06407ec2546bafeae7968c59ee",
+    "passed_cases": [
+      "provider capability and evidence on owned PostgreSQL defers invalid provider money and rolls back an interrupted atomic preparation",
+      "provider capability and evidence on owned PostgreSQL retains a deferred cycle and atomically prepares it after namespace and default-method recovery (K-2)"
+    ],
+    "boundary": "OD-C1B-39 through 42 interim deferral and recovery. The WP-04E candidate changes only successful renewal finalization and cancellation accounting."
+  },
+  "policy_stop": {
+    "ML-08": "The owner has directed preservation of successful payment and terminal cancellation. Disposition of the settled money and reconciliation responsibility/workflow remain undecided.",
+    "P5-D5 / OD-C1B-41": "Provider-payment deferral is approved for a zero amount. Commercial fulfilment or formal retention of the deferral remains an owner disposition."
+  }
+}

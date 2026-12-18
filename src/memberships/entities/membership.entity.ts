@@ -7,7 +7,13 @@ import {
   Index,
 } from 'typeorm';
 
+export const ACTIVE_MEMBERSHIP_INDEX = 'UQ_memberships_org_member_active';
+
 @Entity('MEMBERSHIPS_MEMBERSHIPS')
+@Index(ACTIVE_MEMBERSHIP_INDEX, ['organization_id', 'member_id'], {
+  unique: true,
+  where: `"status" = 'active'`,
+})
 export class Membership {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

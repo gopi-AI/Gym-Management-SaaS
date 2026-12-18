@@ -1,0 +1,255 @@
+{
+  "source": {
+    "commit": "3c7a07a2136ccb06d39f3c133a8041f4e449fecd",
+    "tree": "ef5c7f563ea066bbfd69ae6f726624f4c01feef7"
+  },
+  "C1": {
+    "quantity": 1.15,
+    "unit_price": 3.5,
+    "raw_product": 4.0249999999999995,
+    "raw_product_string": "4.0249999999999995",
+    "raw_times_100": 402.49999999999994,
+    "toMoney_product": "4.02",
+    "persisted_line_total": "4.02",
+    "exact_integer_proof": 40250,
+    "exact_decimal": "4.025"
+  },
+  "C2": {
+    "quantity": 2.5,
+    "unit_price": 1.61,
+    "raw_product": 4.025,
+    "raw_product_string": "4.025",
+    "raw_times_100": 402.50000000000006,
+    "toMoney_product": "4.03",
+    "persisted_line_total": "4.03",
+    "exact_integer_proof": 40250,
+    "exact_decimal": "4.025"
+  },
+  "C3": {
+    "first": "4.02",
+    "second": "4.03",
+    "equal": false,
+    "exact_values_equal": true
+  },
+  "C4": {
+    "price": 0.03,
+    "discount_amount_raw": 0.015,
+    "applied_discount": "0.02",
+    "net_amount": "0.02",
+    "line_unit_price_passed_to_persist": 0.02,
+    "re_persisted_line_total": "0.02",
+    "applied_plus_net": "0.04"
+  },
+  "C5": {
+    "per_line": [
+      {
+        "netAmount": "0.05",
+        "taxAmount": "0.01",
+        "grossAmount": "0.06"
+      },
+      {
+        "netAmount": "0.05",
+        "taxAmount": "0.01",
+        "grossAmount": "0.06"
+      },
+      {
+        "netAmount": "0.05",
+        "taxAmount": "0.01",
+        "grossAmount": "0.06"
+      }
+    ],
+    "subtotal": "0.15",
+    "tax_amount": "0.03",
+    "total_amount": "0.18",
+    "aggregate_tax_alternative": "0.02"
+  },
+  "C6": {
+    "netAmount": "0.04",
+    "taxAmount": "0.01",
+    "grossAmount": "0.05"
+  },
+  "C7": {
+    "rows": [
+      {
+        "v": 0.005,
+        "as_string": "0.005",
+        "pos": "0.01",
+        "neg": "0.00",
+        "symmetric": false
+      },
+      {
+        "v": 1.005,
+        "as_string": "1.005",
+        "pos": "1.00",
+        "neg": "-1.00",
+        "symmetric": true
+      },
+      {
+        "v": 0.145,
+        "as_string": "0.145",
+        "pos": "0.14",
+        "neg": "-0.14",
+        "symmetric": true
+      },
+      {
+        "v": 2.675,
+        "as_string": "2.675",
+        "pos": "2.68",
+        "neg": "-2.67",
+        "symmetric": false
+      },
+      {
+        "v": 4.025,
+        "as_string": "4.025",
+        "pos": "4.03",
+        "neg": "-4.03",
+        "symmetric": true
+      }
+    ],
+    "all_two_dp": true,
+    "asymmetric_count": 2
+  },
+  "C8": {
+    "max": "9999999999999.99",
+    "as_number": 9999999999999.99,
+    "as_number_string": "9999999999999.99",
+    "sum_money": "99999999999999.91",
+    "expected_exact_under_policy": "99999999999999.90",
+    "manual_loop": 99999999999999.89,
+    "exact_integer_cents": 9999999999999990
+  },
+  "C9": {
+    "NaN": "0.00",
+    "Infinity": "0.00",
+    "negative_Infinity": "0.00",
+    "not_a_number_string": "0.00",
+    "empty_string": "0.00",
+    "undefined_value": "0.00",
+    "null_value": "0.00"
+  },
+  "C10": {
+    "max_ok": "9999999999999.99",
+    "one_cent_over": "10000000000000.00",
+    "far_over": "1e+24",
+    "far_over_times_100": 1e+26
+  },
+  "C11": {
+    "json_parsed_1_15": 1.15,
+    "json_parsed_string": "1.15",
+    "toMoney_of_parsed": "1.15",
+    "json_parsed_4_025": 4.025,
+    "json_parsed_4_025_string": "4.025",
+    "string_round_trip_preserves_1_15": true,
+    "binary_artifact_example": "0.30000000000000004",
+    "binary_artifact_toMoney": "0.30",
+    "json_parse_four_dp": 4.025
+  },
+  "C12": {
+    "paid_and_credited_partial": "60.00",
+    "fully_paid": "0.00",
+    "fully_credited": "0.00",
+    "over_credited_floor": "0.00",
+    "over_paid_floor": "0.00",
+    "refunds_are_not_an_input": "outstanding(total, paid, credited) — refunds cannot reduce it"
+  },
+  "C13": [
+    {
+      "amount": "33.33",
+      "invoice_tax": "18.00",
+      "invoice_total": "118.00",
+      "net": "28.25",
+      "tax": "5.08",
+      "sums_to_gross": true
+    },
+    {
+      "amount": "18.00",
+      "invoice_tax": "18.00",
+      "invoice_total": "118.00",
+      "net": "15.25",
+      "tax": "2.75",
+      "sums_to_gross": true
+    },
+    {
+      "amount": "59.00",
+      "invoice_tax": "18.00",
+      "invoice_total": "118.00",
+      "net": "50.00",
+      "tax": "9.00",
+      "sums_to_gross": true
+    },
+    {
+      "amount": "10.00",
+      "invoice_tax": "18.00",
+      "invoice_total": "118.00",
+      "net": "8.47",
+      "tax": "1.53",
+      "sums_to_gross": true
+    },
+    {
+      "amount": "0.01",
+      "invoice_tax": "0.50",
+      "invoice_total": "1.00",
+      "net": "0.00",
+      "tax": "0.01",
+      "sums_to_gross": true
+    },
+    {
+      "amount": "0.01",
+      "invoice_tax": "18.00",
+      "invoice_total": "118.00",
+      "net": "0.01",
+      "tax": "0.00",
+      "sums_to_gross": true
+    },
+    {
+      "amount": "118.00",
+      "invoice_tax": "18.00",
+      "invoice_total": "118.00",
+      "net": "100.00",
+      "tax": "18.00",
+      "sums_to_gross": true
+    },
+    {
+      "amount": "1.00",
+      "invoice_tax": "0.00",
+      "invoice_total": "1.00",
+      "net": "1.00",
+      "tax": "0.00",
+      "sums_to_gross": true
+    }
+  ],
+  "C14": {
+    "invoice_total": "1.00",
+    "invoice_tax": "0.50",
+    "historical_allocations": [
+      {
+        "credit": "0.01",
+        "net": "0.00",
+        "tax": "0.01"
+      },
+      {
+        "credit": "0.01",
+        "net": "0.00",
+        "tax": "0.01"
+      },
+      {
+        "credit": "0.01",
+        "net": "0.00",
+        "tax": "0.01"
+      },
+      {
+        "credit": "0.01",
+        "net": "0.00",
+        "tax": "0.01"
+      }
+    ],
+    "cumulative_gross": "0.04",
+    "cumulative_tax": "0.04",
+    "new_credit": "0.01",
+    "cumulative_tax_target_raw": 0.025,
+    "cumulative_tax_target_rounded": "0.03",
+    "proposed_tax_delta": "-0.01",
+    "negative_delta": true,
+    "classification": "DESIGN CHARACTERIZATION — current splitCredit output combined with a rejected formula; not a claim of current runtime behaviour"
+  }
+}

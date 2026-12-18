@@ -1,0 +1,16 @@
+PASS src/members/services/member-resource-ownership.integration.spec.ts (20.957 s)
+  member document and consent ownership (real PostgreSQL)
+    ✓ uploads and reads an owned document, then soft-deletes metadata without touching the object (91 ms)
+    ✓ denies foreign and mismatched document operations without changing database or storage (92 ms)
+    ✓ hides legacy documents whose row matches the caller but whose parent belongs to another organization (33 ms)
+    ✓ persists an owned grant and revocation with tenant-consistent outbox events (53 ms)
+    ✓ denies foreign consent operations and mismatched document references without changing rows, events or objects (254 ms)
+    ✓ redacts an unowned legacy document link without modifying the historical consent (59 ms)
+    ✓ rolls back a valid consent grant if its outbox envelope cannot be saved (25 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        21.596 s
+Ran all test suites matching /src\/members\/services\/member-resource-ownership.integration.spec.ts/i.
+Test results written to: docs/evidence/sec04-upload-limits-20261217/raw/member-integration/jest-member_resource_ownership.json

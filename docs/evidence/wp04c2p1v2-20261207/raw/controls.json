@@ -1,0 +1,72 @@
+[
+  {
+    "id": "M1",
+    "assertion": "CTL-1",
+    "file": "src/finance/money.ts",
+    "defect": "monetary quantisation rounds toward zero instead of half away from zero",
+    "sha256_before": "4604ddf451d218955935deb7a7dd243b0e0261b00748d7027ec881e8cc68925b",
+    "sha256_mutant": "0eed7de5fc3f1d84e93986701fdd97310c33f6b54dbeff357671b49e0d4839d1",
+    "sha256_restored": "4604ddf451d218955935deb7a7dd243b0e0261b00748d7027ec881e8cc68925b",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  },
+  {
+    "id": "M2",
+    "assertion": "CTL-2",
+    "file": "src/finance/money.ts",
+    "defect": "the working precision is cut from 40 to 20 significant digits",
+    "sha256_before": "4604ddf451d218955935deb7a7dd243b0e0261b00748d7027ec881e8cc68925b",
+    "sha256_mutant": "e9489bb75f42bc55a0a7bb77786b291b46fe36d349382e82bbe48154b1c36f97",
+    "sha256_restored": "4604ddf451d218955935deb7a7dd243b0e0261b00748d7027ec881e8cc68925b",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 0,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": false
+  },
+  {
+    "id": "M3",
+    "assertion": "CTL-3",
+    "file": "src/finance/finance.constants.ts",
+    "defect": "inclusive tax is computed as if the rate were exclusive",
+    "sha256_before": "28a113f6f3a06a6538063910cf3de62d0ee45561c8678271eed30b2b87c64572",
+    "sha256_mutant": "5381e6b229ee3fe35400aca14c67a87c66847786f734246ea1bf537d5f4ddcf1",
+    "sha256_restored": "28a113f6f3a06a6538063910cf3de62d0ee45561c8678271eed30b2b87c64572",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  },
+  {
+    "id": "M4",
+    "assertion": "CTL-4",
+    "file": "src/finance/services/credit-notes.service.ts",
+    "defect": "the credit-note ratio is computed in binary floating point again",
+    "sha256_before": "5d28249bdd97ba0a2950862b327c3e9cb76d580d96fcdc34cc349a361ebab3fb",
+    "sha256_mutant": "643392ad2243c23d023c74b3a44e613f2d8c0a3046f8c83832333e7d753ccc6a",
+    "sha256_restored": "5d28249bdd97ba0a2950862b327c3e9cb76d580d96fcdc34cc349a361ebab3fb",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  },
+  {
+    "id": "M5",
+    "assertion": "CTL-5",
+    "file": "src/finance/money.ts",
+    "defect": "the Model A balance returns to a binary float subtraction",
+    "sha256_before": "4604ddf451d218955935deb7a7dd243b0e0261b00748d7027ec881e8cc68925b",
+    "sha256_mutant": "2b61af331af14b137d4e61a5be6236e1e5bda6ba6517f74328920f101137611b",
+    "sha256_restored": "4604ddf451d218955935deb7a7dd243b0e0261b00748d7027ec881e8cc68925b",
+    "restored_matches": true,
+    "typecheck_exit": 0,
+    "mutant_assertion_exit": 1,
+    "restored_assertion_exit": 0,
+    "killed_by_assertion": true
+  }
+]

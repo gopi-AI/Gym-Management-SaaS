@@ -1,0 +1,11 @@
+[dev-db] host target     : 127.0.0.1:32770/gym_test_sec02 (user sec02_synthetic)
+[dev-db] container target: gym-postgres:5432 (published on host port 32770)
+[dev-db] exec: npm test -- --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts src/shared/throttling/redis-throttler-storage.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts src/shared/throttling/redis-throttler-storage.integration.spec.ts
+
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/apps/web/package.json
+    * <rootDir>/apps/web/.next/standalone/apps/web/package.json

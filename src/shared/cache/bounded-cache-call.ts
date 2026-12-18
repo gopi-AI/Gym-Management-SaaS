@@ -104,9 +104,26 @@ export interface ReadyCheckable {
   readonly isReady?: boolean;
 }
 
-/** Reaches the raw node-redis client the cache store holds, as the app does. */
+/**
+ * Reaches the raw node-redis client the cache store holds, as the app does.
+ *
+ * cache-manager v6 exposes `stores: Keyv[]` instead of the v5 `store` property.
+ * The app registers `cache-manager-redis-yet`'s store through cache-manager's
+ * `KeyvAdapter`, so the client is reached through the adapter's `_cache`
+ * reference — the same store object the v5 path exposed as `store`.
+ */
+interface CacheStoreWrapper {
+  store?: { _cache?: { client?: unknown } };
+}
+
 export function redisClientOf<C extends ReadyCheckable>(cache: Cache): C | undefined {
-  return (cache.store as unknown as { client?: C })?.client;
+  const stores = (cache as unknown as { stores?: readonly CacheStoreWrapper[] }).stores;
+  if (!Array.isArray(stores)) return undefined;
+  for (const wrapper of stores) {
+    const client = wrapper?.store?._cache?.client;
+    if (client !== undefined) return client as C;
+  }
+  return undefined;
 }
 
 /**
