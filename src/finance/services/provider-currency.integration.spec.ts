@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import type Stripe from 'stripe';
 import { ConfigService } from '@nestjs/config';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ProviderDispatchService } from './provider-dispatch.service';
 import { SyntheticProviderSupervisor } from './__fixtures__/provider-crash-child';
+import { completeSyntheticSuccess, recordingHttpClient } from './__fixtures__/recording-http-client';
 import { DataSource } from 'typeorm';
 import { AppDataSource } from '../../data-source';
 import { IdentityUser } from '../../identity/entities/identity-users.entity';
@@ -58,26 +60,29 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
   let supervisor: SyntheticProviderSupervisor;
   let authorityDirectory: string;
   let app: ReturnType<typeof services>;
-  // One stable array: the double pushes into it and each test clears it.
-  const calls: Array<{ body: Record<string, unknown>; options: Record<string, unknown> }> = [];
+  const account = 'acct_currency_fixture';
+  const replies: Parameters<typeof recordingHttpClient>[0] = [];
+  const transport = recordingHttpClient(replies);
+  completeSyntheticSuccess(transport, account);
+  const calls: Array<{ body: Stripe.PaymentIntentCreateParams; options?: Stripe.RequestOptions }> = [];
   let actor: string;
   let owner: string;
 
-  function double() {
-    return {
-      paymentIntents: {
-        create: async (body: Record<string, unknown>, options: Record<string, unknown>) => {
-          calls.push({ body, options });
-          return { id: `pi_local_${calls.length}`, status: 'succeeded' };
-        },
-      },
-      refunds: {
-        create: async () => {
-          throw new Error('a provider refund request must never be constructed in P4');
-        },
-      },
-    };
-  }
+  beforeEach(() => {
+    replies.splice(0, replies.length, {
+      status: 200,
+      body: { id: 'pi_local_' + randomUUID().replace(/-/g, ''), status: 'succeeded' },
+    });
+    const { stripe } = app.gateway as unknown as { stripe: Stripe };
+    const createIntent = stripe.paymentIntents.create.bind(stripe.paymentIntents);
+    jest.spyOn(stripe.paymentIntents, 'create').mockImplementation((body, options) => {
+      calls.push({ body, options });
+      return createIntent(body, options);
+    });
+    jest.spyOn(stripe.refunds, 'create').mockImplementation(() => {
+      throw new Error('a provider refund request must never be constructed in P4');
+    });
+  });
 
   function services(source: DataSource) {
     const repo = source.getRepository.bind(source) as DataSource['getRepository'];
@@ -91,15 +96,14 @@ integration('WP-04C2-P4 provider currency and amount on PostgreSQL', () => {
       repo(CreditNote), source, tenant, outbox, allocator, tax);
     const paymentMethods = new PaymentMethodsService(repo(PaymentMethod), tenant, undefined as never);
     const config = new ConfigService({
-      STRIPE_SECRET_KEY: 'sk_test_p4_local_double', STRIPE_ACCOUNT_ID: 'acct_currency_fixture', STRIPE_ENVIRONMENT: 'test',
+      STRIPE_SECRET_KEY: 'sk_test_p4_local_double', STRIPE_ACCOUNT_ID: account, STRIPE_ENVIRONMENT: 'test',
     });
-    const gateway = new StripePaymentGatewayAdapter(config);
-    (gateway as unknown as { stripe: unknown }).stripe = double();
+    const gateway = new StripePaymentGatewayAdapter(config, transport.client);
     const dispatcher = new ProviderDispatchService(source, config, gateway, supervisor.service());
     const payments = new PaymentsService(repo(Payment), repo(Invoice), source, tenant, outbox, invoice,
       paymentMethods, gateway, dispatcher);
     return {
-      invoice, payments, outbox, dispatcher,
+      invoice, payments, outbox, dispatcher, gateway,
       scoped: <T>(org: string, fn: () => Promise<T>) =>
         tenant.runWithContext({ userId: actor, requestedOrganizationId: org }, fn),
     };

@@ -93,8 +93,10 @@ integration('WP-04E ML-08 renewal and cancellation on owned PostgreSQL', () => {
     a = await connect('wp04e-renewal');
     b = await connect('wp04e-cancellation');
     observer = await connect('wp04e-observer');
+    // Renewal settlement uses the current schema, including discrepancy evidence.
     const [{ count }] = await observer.query('SELECT count(*)::int FROM typeorm_migrations');
-    expect(count).toBe(67);
+    expect(count).toBe(68);
+    expect(await observer.showMigrations()).toBe(false);
     scratch = await mkdtemp(join(process.env.WP04E_SCRATCH, 'authority-'));
     supervisor = await SyntheticProviderSupervisor.start(observer, scratch);
   }, 30_000);

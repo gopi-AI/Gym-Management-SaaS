@@ -1,12 +1,32 @@
 # Execution state
 
+## Opt-in integration review on 19 December 2026
+
+**PASS — LOCAL OPT-IN REPLAY.** [MEASURED] A fresh replay from the reviewed candidate passed all 366 matching case identities across 17 suites, with zero failures or skips. The three affected suites were also run against accepted hosted commit `1141af94fd59d47b2c05a6e254f5a0ca82e51771`. They reproduced the 14 original failures (six provider dispatch, seven renewal cancellation and one provider currency), plus two provider-dispatch timeouts. All 16 cases passed in the candidate.
+
+Provider dispatch and renewal cancellation require exactly 68 applied migrations with no configured migrations pending. The provider currency spec supplies complete synthetic evidence through the recording transport and preserves the original Stripe SDK request and settlement assertions. Root typecheck and lint passed. Application code, all 68 published migrations, four applicable prior evidence seals, the five protected worktrees and the historical finance predecessor were verified unchanged. The private execution-evidence manifest SHA-256 is `2e2261c98f05dabc89b7ec4ded7f3902d86c8d8b91c03a24365df9b23570b588`. [Opt-in inventory](evidence/shared-ci-fixtures-20261218/README.md#skip-reconciliation)
+
+F-46 remains OPEN, R35 PARTIAL, dependency-security release FAIL, and pilot and production NO-GO.
+
+## Hosted CI verification for PR #65 on 18 December 2026
+
+**PASS — HOSTED PR CHECKS.** [MEASURED] Draft PR #65 for `integration/continuation-20261201` was verified at `1141af94fd59d47b2c05a6e254f5a0ca82e51771`. The first hosted run exposed a Redis connection during the hermetic `AppModule` boot spec. Commit `1141af94` supplies in-memory cache options before Nest initializes the cache and retains the boot and dependency-injection checks. The follow-up run passed `ci (24)`, `web` and `integration`. The `docker-image` job skipped by design for pull requests. PR #65 remains open and unmerged. [PR](https://github.com/gopi-AI/Gym-Management-SaaS/pull/65) · [Passing workflow run](https://github.com/gopi-AI/Gym-Management-SaaS/actions/runs/50322067355)
+
+## Opt-in integration verification on 18 December 2026
+
+**PASS — LOCAL OPT-IN SCOPE.** [MEASURED] All 366 case identities in the shared CI skip inventory passed across 17 suites with zero failures or skips. The first run at `1141af94` passed 352 cases and failed 14 across provider dispatch (6), renewal cancellation (7) and provider currency (1). Provider dispatch and renewal cancellation now require an up-to-date migration ledger so their fixtures include settlement discrepancies. The provider currency spec uses the recording transport to return a complete synthetic Stripe response while preserving the request and settlement assertions. The three corrected suites passed 33/33, 17/17 and 10/10 on fresh databases, and the 14 other suites passed 306/306 on the initial run. Full Jest case names matched the inventory. [Opt-in inventory](evidence/shared-ci-fixtures-20261218/README.md#skip-reconciliation)
+
+The run used Node 24.20.0, PostgreSQL 16.15 and Redis 7.4.11 on disposable loopback services. The pre-66 ledger reporting fixture started at 65 and applied the remaining migrations after seeding. The credit note allocation and payment methods fixtures retained their 66-migration ledger. The settlement cutover suite created and migrated its own databases. Root typecheck and lint passed, and the disposable services were removed. The fixture changes and this record are local.
+
+The browser and remaining fault-injection items, platform and artifact verification, custody and restoration remain outstanding. F-46 remains OPEN, R35 PARTIAL, dependency-security release FAIL, and pilot and production NO-GO.
+
 ## Shared CI fixtures bounded local closure on 18 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] The owner-authorized candidate descends from independently reviewed historical finance candidate `97066bdd6b313204c2cf90600416bde2370b74d8` at the accepted campaign base `0829d613d885781010e6d9bd158dcd36b1c711ec`. It gives loyalty accrual, CRM transactional publication and outbox lease separate fully migrated databases. The membership renewal change completes the synthetic provider response using the existing test helper and preserves the financial assertions. Independent non-authoring review passed at sealed commit `26efcc4358a5be5b21a81a229d27f29e9f21bde8` after checking all 59 inputs. [Evidence and owner decisions](evidence/shared-ci-fixtures-20261218/README.md) · [Independent acceptance](evidence/shared-ci-fixtures-20261218/independent-review.md)
 
 The shared gate passed 186 cases in both local worker modes, and the three dedicated suites passed 77. All 80 prior failures now pass. The 366 existing opt-in skips were matched by full identity across 17 suites. The historical finance runner passed all 54 cases with natural process exit. The compiled HTTP gate passed 147/147. All 68 published migrations, the protected worktrees and prior evidence seals verified. Fresh audits reported zero production findings for root and web. [Verification totals](evidence/shared-ci-fixtures-20261218/raw/verification-summary.json)
 
-Hosted CI and PR evidence remain the next verification gate under separate authorization. The existing opt-in tests, browser and fault-injection items, platform and artifact verification, custody and restoration remain outstanding. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot and production NO-GO carry forward.
+At this local checkpoint, hosted CI and PR evidence were the next verification gate. See the hosted and opt-in verification above for subsequent results. At that checkpoint, the opt-in tests, browser and fault-injection items, platform and artifact verification, custody and restoration were outstanding. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot and production NO-GO carry forward.
 
 ## SEC-04 upload-limit local integration on 17 December 2026
 

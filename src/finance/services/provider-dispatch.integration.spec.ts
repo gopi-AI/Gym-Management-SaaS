@@ -101,12 +101,10 @@ integration('provider capability and evidence on owned PostgreSQL', () => {
     if (process.env.DB_HOST !== '127.0.0.1') throw new Error('B1 candidate PostgreSQL must be a dedicated local fixture');
     writer = await new DataSource(AppDataSource.options).initialize();
     observer = await new DataSource(AppDataSource.options).initialize();
-    // Keep the 66-migration baseline check when the named WP-04E migration is present.
-    const [{ count }] = await observer.query(
-      'SELECT count(*)::int FROM typeorm_migrations WHERE name <> $1',
-      ['AddRenewalReconciliationAndNoChargeClosure1798000000004'],
-    );
-    expect(count).toBe(66);
+    // The current dispatch path also reads settlement discrepancy evidence.
+    const [{ count }] = await observer.query('SELECT count(*)::int FROM typeorm_migrations');
+    expect(count).toBe(68);
+    expect(await observer.showMigrations()).toBe(false);
     stateDirectory = await mkdtemp(join(process.env.B1_OWNED_SCRATCH ?? tmpdir(), 'b1-supervisor-'));
     supervisor = await SyntheticProviderSupervisor.start(observer, stateDirectory);
   }, 30_000);
