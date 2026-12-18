@@ -1,5 +1,13 @@
 # Execution state
 
+## Shared CI fixtures bounded local closure on 18 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] The owner-authorized candidate descends from independently reviewed historical finance candidate `97066bdd6b313204c2cf90600416bde2370b74d8` at the accepted campaign base `0829d613d885781010e6d9bd158dcd36b1c711ec`. It gives loyalty accrual, CRM transactional publication and outbox lease separate fully migrated databases. The membership renewal change completes the synthetic provider response using the existing test helper and preserves the financial assertions. Independent non-authoring review passed at sealed commit `26efcc4358a5be5b21a81a229d27f29e9f21bde8` after checking all 59 inputs. [Evidence and owner decisions](evidence/shared-ci-fixtures-20261218/README.md) · [Independent acceptance](evidence/shared-ci-fixtures-20261218/independent-review.md)
+
+The shared gate passed 186 cases in both local worker modes, and the three dedicated suites passed 77. All 80 prior failures now pass. The 366 existing opt-in skips were matched by full identity across 17 suites. The historical finance runner passed all 54 cases with natural process exit. The compiled HTTP gate passed 147/147. All 68 published migrations, the protected worktrees and prior evidence seals verified. Fresh audits reported zero production findings for root and web. [Verification totals](evidence/shared-ci-fixtures-20261218/raw/verification-summary.json)
+
+Hosted CI and PR evidence remain the next verification gate under separate authorization. The existing opt-in tests, browser and fault-injection items, platform and artifact verification, custody and restoration remain outstanding. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL and pilot and production NO-GO carry forward.
+
 ## SEC-04 upload-limit local integration on 17 December 2026
 
 **INTEGRATED — BOUNDED LOCAL FAST-FORWARD.** [MEASURED] The independently accepted SEC-04 closure `196dd8477edb5c9e7754c6cfdd07de2b58c57f59` (tree `f80254814520bf5b927972fc9704727dd49a2936`) advanced `integration/continuation-20261201` from `f7402b7abed5a362ad2e3d89de32829c8efebc74`. Ancestry, independent acceptance, the 76-input seal and all five protected worktree fingerprints verified. This integration record changes documentation only. [Local integration evidence](evidence/sec04-upload-limits-20261217/integration.txt) · [Independent acceptance](evidence/sec04-upload-limits-20261217/independent-review.md)
