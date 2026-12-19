@@ -77,7 +77,12 @@ test.describe('Member detail authenticated behavior', () => {
 
   test('shows 404 (not-found page) for a non-existent member id', async ({ page }) => {
     const nonExistentId = 'f5dbe32a-9e7c-4431-8b56-2b7695546fa0';
+    const response = page.waitForResponse((result) =>
+      result.request().method() === 'GET' &&
+      new URL(result.url()).pathname === `/v1/members/${nonExistentId}/360/header`,
+    );
     await page.goto(`/members/${nonExistentId}`);
+    expect((await response).status()).toBe(404);
 
     // The page calls notFound() when the header endpoint returns 404.
     // Next.js renders the global not-found.tsx.

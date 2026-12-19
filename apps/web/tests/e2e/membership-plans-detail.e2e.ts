@@ -73,7 +73,12 @@ test.describe('Membership plan detail authenticated behavior', () => {
 
   test('shows 404 (not-found page) for a non-existent plan id', async ({ page }) => {
     const nonExistentId = '2dacb2b8-fdaa-4f11-b4a8-2e6de21af9d1';
+    const response = page.waitForResponse((result) =>
+      result.request().method() === 'GET' &&
+      new URL(result.url()).pathname === `/v1/membership-plans/${nonExistentId}`,
+    );
     await page.goto(`/membership-plans/${nonExistentId}`);
+    expect((await response).status()).toBe(404);
 
     // The page calls notFound() when the plan endpoint returns 404.
     // Next.js renders the global not-found.tsx.
