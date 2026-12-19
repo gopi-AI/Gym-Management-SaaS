@@ -92,8 +92,12 @@ test.describe('Membership detail authenticated behavior', () => {
     const missingMembership = await response;
     expect(missingMembership.status()).toBe(404);
     expect(await missingMembership.json()).toMatchObject({ message: 'Membership not found' });
-    await expect(page.getByRole('heading', { name: '404 — Page not found', exact: true })).toBeVisible();
-    await expect(page.getByText("The page you were looking for doesn't exist or has been moved.")).toBeVisible();
+    const notFound = page.getByRole('main');
+    await expect(notFound.getByText('404 — Page not found', { exact: true })).toBeVisible();
+    await expect(notFound.getByText("The page you were looking for doesn't exist or has been moved.", {
+      exact: true,
+    })).toBeVisible();
+    await expect(notFound.getByRole('link', { name: 'Back to dashboard', exact: true })).toHaveAttribute('href', '/dashboard');
   });
 
   test('shows an error alert when the API returns a non-404 error', async ({ page }) => {

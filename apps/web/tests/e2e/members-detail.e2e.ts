@@ -81,10 +81,14 @@ test.describe('Member detail authenticated behavior', () => {
 
     // The page calls notFound() when the header endpoint returns 404.
     // Next.js renders the global not-found.tsx.
-    await expect(page.getByRole('heading', { name: '404 — Page not found', exact: true })).toBeVisible({
+    const notFound = page.getByRole('main');
+    await expect(notFound.getByText('404 — Page not found', { exact: true })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByText("The page you were looking for doesn't exist or has been moved.")).toBeVisible();
+    await expect(notFound.getByText("The page you were looking for doesn't exist or has been moved.", {
+      exact: true,
+    })).toBeVisible();
+    await expect(notFound.getByRole('link', { name: 'Back to dashboard', exact: true })).toHaveAttribute('href', '/dashboard');
   });
 
   test('shows an error alert when the API returns a non-404 error', async ({ page }) => {
