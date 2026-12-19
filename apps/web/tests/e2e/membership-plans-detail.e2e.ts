@@ -40,19 +40,19 @@ test.describe('Membership plan detail authenticated behavior', () => {
   test('renders loading state, then the plan edit form for a valid plan', async ({
     page,
   }) => {
-    // Visit the membership plans list first, grab the first plan's "Edit" link.
+    // Visit the membership plans list first, grab the first plan's "View" link.
     await page.goto('/membership-plans');
     await expect(page.getByRole('heading', { name: 'Membership Plans', exact: true })).toBeVisible();
 
-    const editLink = page.getByRole('link', { name: 'Edit', exact: true }).first();
-    await expect(editLink).toBeVisible({ timeout: 15_000 });
+    const viewLink = page.getByRole('link', { name: 'View', exact: true }).first();
+    await expect(viewLink).toBeVisible({ timeout: 15_000 });
 
-    const href = await editLink.getAttribute('href');
+    const href = await viewLink.getAttribute('href');
     // When E2E_API_ISOLATED=1, the environment is advertised as ready for E2E.
     // Missing seeded data is a configuration failure, not a reason to skip.
     expect(href, 'No membership plans seeded in the isolated environment; cannot test detail view.').toBeTruthy();
 
-    await editLink.click();
+    await viewLink.click();
     await expect(page).toHaveURL(/\/membership-plans\/[^/]+$/);
 
     // The page title should be "Edit plan" (from the PlanEditForm CardTitle).
@@ -72,7 +72,7 @@ test.describe('Membership plan detail authenticated behavior', () => {
   });
 
   test('shows 404 (not-found page) for a non-existent plan id', async ({ page }) => {
-    const nonExistentId = '00000000-0000-0000-0000-000000000000';
+    const nonExistentId = '2dacb2b8-fdaa-4f11-b4a8-2e6de21af9d1';
     await page.goto(`/membership-plans/${nonExistentId}`);
 
     // The page calls notFound() when the plan endpoint returns 404.

@@ -46,12 +46,14 @@ test.describe('Member detail authenticated behavior', () => {
     // written to pass when a member is present and to surface a clear failure
     // when the environment is empty.
     //
-    // Strategy: visit the members list first, grab the first member's localId
-    // from the row's "View" link href, then navigate to that detail page.
+    // Follow the directory's View link for the seeded member.
     await page.goto('/members');
     await expect(page.getByRole('heading', { name: 'Members', exact: true })).toBeVisible();
 
-    const viewLink = page.getByRole('link', { name: 'View', exact: true }).first();
+    const memberRow = page.getByRole('row').filter({
+      has: page.getByRole('link', { name: 'View', exact: true }),
+    }).first();
+    const viewLink = memberRow.getByRole('link', { name: 'View', exact: true });
     await expect(viewLink).toBeVisible({ timeout: 15_000 });
 
     const href = await viewLink.getAttribute('href');
@@ -59,11 +61,12 @@ test.describe('Member detail authenticated behavior', () => {
     // Missing seeded data is a configuration failure, not a reason to skip.
     expect(href, 'No members seeded in the isolated environment; cannot test detail view.').toBeTruthy();
 
+    const memberName = (await memberRow.getByRole('cell').first().innerText()).trim();
     await viewLink.click();
     await expect(page).toHaveURL(/\/members\/[^/]+$/);
 
     // The header card should render with the member's name as the page title.
-    await expect(page.getByRole('heading', { level: 3 })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: memberName, level: 3, exact: true })).toBeVisible({ timeout: 15_000 });
 
     // The tabs should be present (Memberships, PT, Workouts, Diet, Loyalty).
     await expect(page.getByRole('tablist')).toBeVisible();
@@ -73,7 +76,7 @@ test.describe('Member detail authenticated behavior', () => {
   });
 
   test('shows 404 (not-found page) for a non-existent member id', async ({ page }) => {
-    const nonExistentId = '00000000-0000-0000-0000-000000000000';
+    const nonExistentId = 'f5dbe32a-9e7c-4431-8b56-2b7695546fa0';
     await page.goto(`/members/${nonExistentId}`);
 
     // The page calls notFound() when the header endpoint returns 404.

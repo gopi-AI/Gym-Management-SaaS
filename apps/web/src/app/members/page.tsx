@@ -19,7 +19,7 @@ function MembersContent() {
   const [search, setSearch] = React.useState('');
   const [searchInput, setSearchInput] = React.useState('');
 
-  const { data, isLoading, isError, error, isFetching } = useMembers({
+  const { data, isLoading, isError, error, isFetching, isSuccess } = useMembers({
     page,
     limit: PAGE_SIZE,
     search: search || undefined,
@@ -28,6 +28,9 @@ function MembersContent() {
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const members = data?.data ?? [];
+  // P0-05-A-1 gives the directory and Member 360 header the same
+  // organization-membership check.
+  const canViewMembers = isSuccess;
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -85,6 +88,7 @@ function MembersContent() {
                   <Th>Email</Th>
                   <Th>Phone</Th>
                   <Th>Status</Th>
+                  {canViewMembers && <Th>Actions</Th>}
                 </THeadRow>
               </THead>
               <TBody>
@@ -101,6 +105,13 @@ function MembersContent() {
                         {member.is_active ? 'Active' : 'Inactive'}
                       </Badge>
                     </Td>
+                    {canViewMembers && (
+                      <Td>
+                        <a className="btn btn-sm btn-outline-primary" href={`/members/${member.id}`}>
+                          View
+                        </a>
+                      </Td>
+                    )}
                   </TBodyRow>
                 ))}
               </TBody>

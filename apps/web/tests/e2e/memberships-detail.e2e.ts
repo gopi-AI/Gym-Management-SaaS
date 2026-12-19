@@ -13,9 +13,8 @@ const ISOLATION_SKIP =
  * Membership detail route: /memberships/[id]
  *
  * The page wraps AuthGuard and fetches the membership via
- * GET /v1/memberships/{id} (useMembership). A 404 from that endpoint
- * would be surfaced as an error (the page does not call notFound() for
- * membership 404s — it renders an Alert). Other errors also render an Alert.
+ * GET /v1/memberships/{id} (useMembership). A 404 triggers notFound().
+ * Other errors render an Alert.
  */
 test.describe('Membership detail route protection', () => {
   test.beforeEach(async ({ page }) => {
@@ -61,24 +60,38 @@ test.describe('Membership detail authenticated behavior', () => {
       timeout: 15_000,
     });
 
-    // Key sections should be present: Status & lifecycle, Membership details, Edit membership.
-    await expect(page.getByRole('heading', { name: 'Status & lifecycle', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Membership details', exact: true })).toBeVisible();
+    const lifecycle = page.locator('.card').filter({
+      has: page.getByRole('heading', { name: 'Lifecycle actions', exact: true }),
+    });
+    await expect(lifecycle.getByRole('heading', { name: 'Lifecycle actions', exact: true })).toBeVisible();
+    for (const action of ['Pause', 'Freeze', 'Cancel']) {
+      await expect(lifecycle.getByRole('button', { name: action, exact: true })).toBeVisible();
+    }
 
-    // The status badge should be visible (active, paused, frozen, cancelled, or expired).
-    const statusBadge = page.locator('.badge').first();
-    await expect(statusBadge).toBeVisible();
+    const summary = page.locator('.card').filter({
+      has: page.getByRole('heading', { name: 'Summary', exact: true }),
+    });
+    await expect(summary.getByRole('heading', { name: 'Summary', exact: true })).toBeVisible();
+    await expect(summary.locator('.badge')).toHaveText('active');
+    for (const detail of ['Member', 'Plan', 'Branch', 'Start date', 'End date']) {
+      await expect(summary.getByText(detail, { exact: true })).toBeVisible();
+    }
   });
 
+  // Keep the historical case title for regression identity.
   test('shows an error alert for a non-existent membership id', async ({ page }) => {
-    const nonExistentId = '00000000-0000-0000-0000-000000000000';
+    const nonExistentId = '3d327a50-0dc1-45b3-8f97-6ccf8f2006c8';
+    const response = page.waitForResponse((result) =>
+      result.request().method() === 'GET' &&
+      new URL(result.url()).pathname === `/v1/memberships/${nonExistentId}`,
+    );
     await page.goto(`/memberships/${nonExistentId}`);
 
-    // The page does NOT call notFound() for membership 404s — it renders an Alert.
-    await expect(page.locator('.alert[role="alert"].alert-danger')).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(page.getByText('Failed to load this membership.')).toBeVisible();
+    const missingMembership = await response;
+    expect(missingMembership.status()).toBe(404);
+    expect(await missingMembership.json()).toMatchObject({ message: 'Membership not found' });
+    await expect(page.getByRole('heading', { name: '404 — Page not found', exact: true })).toBeVisible();
+    await expect(page.getByText("The page you were looking for doesn't exist or has been moved.")).toBeVisible();
   });
 
   test('shows an error alert when the API returns a non-404 error', async ({ page }) => {
