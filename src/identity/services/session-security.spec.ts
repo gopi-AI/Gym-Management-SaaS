@@ -16,7 +16,7 @@ describe('AuthService — Session Security (H2)', () => {
   let mockConfigService: jest.Mocked<Partial<ConfigService>>;
   let mockJwtService: jest.Mocked<Partial<JwtService>>;
   let mockUserRepository: jest.Mocked<Partial<Repository<IdentityUser>>>;
-  let mockCache: { set: jest.Mock; get: jest.Mock; stores: [{ store: { _cache: { client: { set: jest.Mock } } } }] };
+  let mockCache: { set: jest.Mock; get: jest.Mock; stores: [{ store: { _cache: { client: { set: jest.Mock } } }; serializeData: jest.Mock }] };
   let activeIdentity: jest.Mock;
   let verifyTotp: jest.MockedFunction<MfaService['verifyTotp']>;
 
@@ -31,11 +31,14 @@ describe('AuthService — Session Security (H2)', () => {
       }),
     } as jest.Mocked<Partial<ConfigService>>;
 
-    const redisClient = { set: jest.fn() };
+    const redisClient = { set: jest.fn().mockResolvedValue('OK') };
     mockCache = {
       set: jest.fn().mockResolvedValue(undefined),
       get: jest.fn().mockResolvedValue(undefined),
-      stores: [{ store: { _cache: { client: redisClient } } }],
+      stores: [{
+        store: { _cache: { client: redisClient } },
+        serializeData: jest.fn(async (value: object) => JSON.stringify(value)),
+      }],
     };
 
     mockJwtService = {
@@ -144,6 +147,8 @@ describe('AuthService — Session Security (H2)', () => {
   });
 
   describe('refresh-token replay', () => {
+    const claim = () => mockCache.stores[0].store._cache.client.set;
+
     function validRefresh() {
       mockJwtService.verify = jest.fn().mockReturnValue({
         sub: 'user-1',
@@ -155,17 +160,24 @@ describe('AuthService — Session Security (H2)', () => {
 
     it('rotates a refresh token while the identity remains active', async () => {
       validRefresh();
+      mockCache.get.mockResolvedValue(null);
       await expect(authService.refreshToken('refresh-token')).resolves.toEqual({
         accessToken: 'signed-token', refreshToken: 'signed-token',
       });
       expect(activeIdentity).toHaveBeenCalledTimes(2);
-      expect(mockCache.set).toHaveBeenCalledWith('blacklisted:refresh-token', 'true', expect.any(Number));
+      expect(claim()).toHaveBeenCalledWith('blacklisted:refresh-token', expect.any(String), {
+        PX: expect.any(Number), NX: true,
+      });
+      expect(mockCache.stores[0].serializeData).toHaveBeenCalledWith({
+        value: 'true', expires: expect.any(Number),
+      });
     });
 
     it('rejects inactive identities before consuming the refresh token', async () => {
       validRefresh();
       activeIdentity.mockResolvedValue(null);
       await expect(authService.refreshToken('refresh-token')).rejects.toThrow('User not found or inactive');
+      expect(claim()).not.toHaveBeenCalled();
       expect(mockCache.set).not.toHaveBeenCalled();
       expect(mockJwtService.sign).not.toHaveBeenCalled();
     });
@@ -174,16 +186,16 @@ describe('AuthService — Session Security (H2)', () => {
       validRefresh();
       let writeStarted!: () => void;
       const started = new Promise<void>(resolve => { writeStarted = resolve; });
-      let release!: () => void;
-      const held = new Promise<void>(resolve => { release = resolve; });
-      mockCache.set.mockImplementation(() => {
+      let release!: (value: 'OK') => void;
+      const held = new Promise<'OK'>(resolve => { release = resolve; });
+      claim().mockImplementation(() => {
         writeStarted();
         return held;
       });
       const refreshing = authService.refreshToken('refresh-token');
       await started;
       activeIdentity.mockResolvedValue(null);
-      release();
+      release('OK');
       await expect(refreshing).rejects.toThrow('User not found or inactive');
       expect(mockJwtService.sign).not.toHaveBeenCalled();
     });
@@ -201,7 +213,7 @@ describe('AuthService — Session Security (H2)', () => {
       activeIdentity.mockResolvedValueOnce({ id: 'user-1', email: 'a@b.com', auth_generation: 1 })
         .mockResolvedValueOnce({ id: 'user-1', email: 'a@b.com', auth_generation: 2 });
       await expect(authService.refreshToken('old-generation-refresh')).rejects.toThrow('Invalid authentication credentials');
-      expect(mockCache.set).toHaveBeenCalledTimes(1);
+      expect(claim()).toHaveBeenCalledTimes(1);
       expect(mockJwtService.sign).not.toHaveBeenCalled();
     });
 
@@ -209,6 +221,7 @@ describe('AuthService — Session Security (H2)', () => {
       mockJwtService.verify = jest.fn().mockReturnValue({ sub: 'user-1', tokenType: 'refresh', exp: 2_000_000_000 });
       await expect(authService.refreshToken('legacy-refresh')).rejects.toThrow('Invalid refresh credentials');
       expect(mockCache.get).not.toHaveBeenCalled();
+      expect(claim()).not.toHaveBeenCalled();
       expect(mockCache.set).not.toHaveBeenCalled();
     });
 
@@ -224,6 +237,24 @@ describe('AuthService — Session Security (H2)', () => {
       await expect(
         authService.refreshToken('replayed-refresh-token'),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('denies an already-consumed token when the shared claim returns null', async () => {
+      validRefresh();
+      claim().mockResolvedValue(null);
+
+      await expect(authService.refreshToken('refresh-token')).rejects.toThrow('Refresh token has been revoked');
+      expect(activeIdentity).toHaveBeenCalledTimes(1);
+      expect(mockJwtService.sign).not.toHaveBeenCalled();
+    });
+
+    it.each([undefined, 'unexpected'])('refuses issuance for an unexpected claim result (%s)', async result => {
+      validRefresh();
+      claim().mockResolvedValue(result);
+
+      await expect(authService.refreshToken('refresh-token')).rejects.toBeInstanceOf(ServiceUnavailableWithRetryException);
+      expect(activeIdentity).toHaveBeenCalledTimes(1);
+      expect(mockJwtService.sign).not.toHaveBeenCalled();
     });
 
     it('rejects a refresh endpoint when the refresh token is actually an access token', async () => {

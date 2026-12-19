@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable, Inject, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -35,7 +36,7 @@ type PasswordIdentity = Pick<IdentityUser, 'id' | 'auth_generation'>;
 type TokenIdentity = Pick<IdentityUser, 'id' | 'email' | 'auth_generation'>;
 type IssuedClaims = { sub: string; email: string; authGeneration: number };
 
-/** The node-redis subset the MFA challenge claim needs (`SET ... NX`). */
+/** The node-redis subset single-use credential claims need (`SET ... NX`). */
 interface RedisSetClient {
   readonly isReady?: boolean;
   set(
@@ -232,14 +233,14 @@ export class AuthService {
     // 4) Reject inactive accounts before consuming the refresh token.
     await this.requireActiveTokenIdentity(payload.sub, payload.authGeneration);
 
-    // 5) Rotate: revoke the presented token for its remaining lifetime, then
-    //    issue a brand new access/refresh pair.
-    await this.blacklistToken(refreshToken, payload.exp);
+    await this.consumeRefreshToken(refreshToken, payload.exp);
 
-    // The revocation write can wait on Redis while account state changes.
-    // Read current identity again at the issuance boundary.
+    // The Redis claim can wait while account state changes. Recheck both the
+    // generation and expiry before signing the replacement credentials.
     const user = await this.requireActiveTokenIdentity(payload.sub, payload.authGeneration);
-
+    if (this.secondsUntil(payload.exp) === undefined) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
     return this.signTokenPair(this.issuedClaims(user));
   }
 
@@ -287,7 +288,9 @@ export class AuthService {
         'blacklist lookup',
         () => this.cacheManager.get(`blacklisted:${token}`),
       );
-      return result !== undefined;
+      // The installed cache-manager returns null on a miss; older adapters
+      // and some test stores return undefined.
+      return result !== null && result !== undefined;
     } catch (err) {
       if (!(err instanceof CacheUnavailableError)) throw err;
       this.logger.error('Blacklist lookup failed (failing closed)');
@@ -430,6 +433,7 @@ export class AuthService {
       { ...userPayload, tokenType: TOKEN_TYPE_REFRESH },
       {
         secret: this.getRefreshSecret(),
+        jwtid: randomUUID(),
         expiresIn: this.expiresIn(this.configService.get('JWT_REFRESH_EXPIRATION', '7d'), '7d'),
       },
     );
@@ -444,6 +448,43 @@ export class AuthService {
         expiresIn: this.expiresIn(this.configService.get('MFA_CHALLENGE_EXPIRATION', '300'), 300),
       },
     );
+  }
+
+  private async consumeRefreshToken(token: string, exp: number): Promise<void> {
+    const remaining = this.secondsUntil(exp);
+    if (remaining === undefined) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    const label = 'refresh token consumption';
+    let claimed: string | null;
+    try {
+      claimed = await boundedCacheCall(
+        this.cacheManager,
+        this.cacheTimeoutMs,
+        label,
+        async (client: RedisSetClient) => {
+          // Match the single Keyv/Redis store used by logout and blacklist
+          // reads so revocation and consumption arbitrate the same Redis key.
+          const [store] = this.cacheManager.stores;
+          const key = `blacklisted:${token}`;
+          const redisKey = store.useKeyPrefix && store.namespace ? `${store.namespace}:${key}` : key;
+          const value = await store.serializeData({ value: 'true', expires: exp * 1000 });
+          return client.set(redisKey, JSON.stringify(value), { PX: remaining * 1000, NX: true });
+        },
+      );
+      if (claimed !== 'OK' && claimed !== null) {
+        throw new CacheUnavailableError('Unexpected refresh consumption result', label);
+      }
+    } catch (error) {
+      if (!(error instanceof CacheUnavailableError)) throw error;
+      this.logger.error('Refresh token consumption failed (failing closed)');
+      throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
+    }
+
+    if (claimed === null) {
+      throw new UnauthorizedException('Refresh token has been revoked');
+    }
   }
 
   /**
@@ -461,13 +502,11 @@ export class AuthService {
     // cache-manager v5 (`cache-manager-redis-yet` Redis store) expresses TTLs
     // in milliseconds, so convert the seconds-based `ttl` before storing.
     // DEF-15: bounded, and deliberately NOT swallowed — if the revocation did
-    // not happen, the caller (logout, refresh rotation) must not report success.
+    // not happen, the logout must not report success.
     // O1 (2026-10-04): a write that times out answers 503 + Retry-After. It was
     // an unplanned 500 before, because nothing caught it; a 500 tells the client
-    // the request was broken, while 503 says the service is briefly unavailable
-    // and the revocation did NOT happen. The callers keep their ordering —
-    // `refreshToken` still revokes BEFORE issuing (so a timeout means no new
-    // tokens and no rotation), and `logout` still does access then refresh.
+    // the request was broken, while 503 says the service is briefly unavailable.
+    // Logout writes the access revocation before the refresh revocation.
     try {
       await boundedCacheCall(
         this.cacheManager,
