@@ -72,7 +72,9 @@ test.describe('Membership detail authenticated behavior', () => {
       has: page.getByRole('heading', { name: 'Summary', exact: true }),
     });
     await expect(summary.getByRole('heading', { name: 'Summary', exact: true })).toBeVisible();
-    await expect(summary.locator('.badge')).toHaveText('active');
+    const statusBadge = summary.locator('.badge');
+    await expect(statusBadge).toBeVisible();
+    await expect(statusBadge).toHaveText('active');
     for (const detail of ['Member', 'Plan', 'Branch', 'Start date', 'End date']) {
       await expect(summary.getByText(detail, { exact: true })).toBeVisible();
     }
