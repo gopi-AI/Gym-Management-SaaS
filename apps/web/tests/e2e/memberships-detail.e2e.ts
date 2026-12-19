@@ -5,6 +5,7 @@ import {
   isIsolatedApiRun,
   signInAndSelectOrg,
 } from './helpers/auth';
+import { expectDetailHttpError } from './helpers/detail-http-error';
 
 const ISOLATION_SKIP =
   'Requires an isolated API; set E2E_API_ISOLATED=1 only after confirming the backend uses a throwaway database.';
@@ -101,9 +102,15 @@ test.describe('Membership detail authenticated behavior', () => {
   });
 
   test('shows an error alert when the API returns a non-404 error', async ({ page }) => {
-    test.skip(
-      true,
-      'Inducing a non-404 API error requires backend fault injection; not available in the current harness.',
-    );
+    await expectDetailHttpError(page, {
+      directory: '/memberships',
+      verify: async () => {
+        await expect(page.getByRole('heading', { name: 'Summary', exact: true })).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Lifecycle actions', exact: true })).toHaveCount(0);
+        for (const label of ['Pause', 'Freeze', 'Cancel', 'Resume', 'Unfreeze']) {
+          await expect(page.getByRole('button', { name: label, exact: true })).toHaveCount(0);
+        }
+      },
+    });
   });
 });
