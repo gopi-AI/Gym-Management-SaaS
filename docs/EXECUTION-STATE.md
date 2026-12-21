@@ -1,5 +1,13 @@
 # Execution state
 
+## WP-10 shared TypeScript ESLint local integration and closure on 22 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] With owner authorization and independent read-only PASS, `integration/continuation-20261201` fast-forwarded from `21dcf2eb058fc1473efdc17ec43c7f440d152d33` to `66aed1e8a262911a1663c2d82b960ded2d73e1aa` at tree `40d11b9b7c343bc23f9a8c25469f5593547f1967`. The 105-entry evidence seal, 68 published migrations, accepted contract files and five protected worktrees verified. The closure record identifies the independent review and owner authorization. [Local integration record](evidence/wp10-shared-eslint-20261222/integration.md)
+
+Root and contracts now resolve TypeScript ESLint `8.76.0` and native `minimatch@11.0.13`, with the v6 override retired and prior lint, tooling, lifecycle and production graph controls preserved. The fresh full audit moved from six moderate entries attributed to two minimatch advisories to zero. The scoped API and web production reports each recorded zero. The historical glob applicability assessment is a separate read-only follow-up. [Dependency register](evidence/wp10-dependency-security-20261203/register.md)
+
+WP-10-R1 and F-01 retain their bounded local closures. Glob applicability OPEN, F-46 OPEN, R35 PARTIAL, dependency-security release FAIL, F-25 HOLD, recovery PENDING and pilot/production NO-GO.
+
 ## WP-10 F-01 local integration and closure on 21 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** Under owner authorization and the independent PASS recorded on 21 December 2026 in “Review WP-10 F-01 evidence” (chat `01a297d9-99de-74f1-916e-73b15d11c1ff`), `integration/continuation-20261201` fast-forwarded from `43a8baac3c8aa95ed1dabeaf7ebaac4b53cd3de0` to `b0210ae357a024bd968c6de7f7fe9c429143d28f` (tree `9465ac57fa6c54a8bdb4342de641728a96d2786e`). The original eight-entry seal is `ec8939967ea21ffd763b14c0a47499433b344aca219cba2a712ba9e49b63e67a`. The 205-file supplement manifest SHA-256 is `53e2f535fff37b0de6b1ef95d7f00b97e836dfe4dedbedb85cfcf9010bdd4958`. [Original evidence](evidence/wp10-f01-semver-20261221/README.md) · [Supplementary evidence](../../wp10-f01-evidence-supplement-20261221/README.md)
