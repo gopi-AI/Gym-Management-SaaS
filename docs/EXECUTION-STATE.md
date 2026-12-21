@@ -1,5 +1,15 @@
 # Execution state
 
+## WP-10 F-01 local integration and closure on 21 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** Under owner authorization and the independent PASS recorded on 21 December 2026 in “Review WP-10 F-01 evidence” (chat `01a297d9-99de-74f1-916e-73b15d11c1ff`), `integration/continuation-20261201` fast-forwarded from `43a8baac3c8aa95ed1dabeaf7ebaac4b53cd3de0` to `b0210ae357a024bd968c6de7f7fe9c429143d28f` (tree `9465ac57fa6c54a8bdb4342de641728a96d2786e`). The original eight-entry seal is `ec8939967ea21ffd763b14c0a47499433b344aca219cba2a712ba9e49b63e67a`. The 205-file supplement manifest SHA-256 is `53e2f535fff37b0de6b1ef95d7f00b97e836dfe4dedbedb85cfcf9010bdd4958`. [Original evidence](evidence/wp10-f01-semver-20261221/README.md) · [Supplementary evidence](../../wp10-f01-evidence-supplement-20261221/README.md)
+
+Six development-only `semver` lockfile paths advanced from `6.3.1` to `6.3.2`, removing `GHSA-rfgr-cjwv-66j6`. The recorded full audit fell from 30 to 29 moderate findings. Both recorded API and web production audits reported zero findings. The `ts-jest` fix suggestion moved from `27.0.3` to `25.5.1`, with installed `29.4.12` and advisory attribution unchanged. The cause of the historical suggestion drift is unverified and does not block this closure.
+
+Lifecycle controls passed in the controlled replay. Effective configuration and script execution during the original install remain historically unverified. Preflight verified all 68 published migrations, 12 accepted contract files and five protected worktree fingerprints.
+
+F-46 OPEN, R35 PARTIAL, dependency-security release FAIL, F-25 HOLD, recovery PENDING and pilot/production NO-GO.
+
 ## WP-10-R1 local integration and closure on 21 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] Under owner authorization and the independent PASS dated 21 December 2026, 11:27 IST, `integration/continuation-20261201` fast-forwarded from `96ae6189127c9c3e443acbe50f8a26a1f100a19f` to `ccd590283e37a7e67a5fd1b178ba7ef7c9315858` (tree `ef6c712b4b106b93e8a2ee128f7722b0419a4966`). The sole candidate change was `Dockerfile`. Preflight verified the 70-entry R1 seal (`58bcfb26db5d225dc9969b4c82e1688ed17c1c37b3cc79b4c907113c3e1f548a`), the original WP-10 and custody seals, all 68 published migrations, all 12 accepted contract files and the protected worktree fingerprints. [Sealed local evidence](../../wp10-r1-custody-793d4bb7/sealed-wp10-r1-ccd59028/REVIEW.md)
