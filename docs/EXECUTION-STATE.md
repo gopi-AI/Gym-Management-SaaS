@@ -1,5 +1,13 @@
 # Execution state
 
+## WP-10-R1 local integration and closure on 21 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] Under owner authorization and the independent PASS dated 21 December 2026, 11:27 IST, `integration/continuation-20261201` fast-forwarded from `96ae6189127c9c3e443acbe50f8a26a1f100a19f` to `ccd590283e37a7e67a5fd1b178ba7ef7c9315858` (tree `ef6c712b4b106b93e8a2ee128f7722b0419a4966`). The sole candidate change was `Dockerfile`. Preflight verified the 70-entry R1 seal (`58bcfb26db5d225dc9969b4c82e1688ed17c1c37b3cc79b4c907113c3e1f548a`), the original WP-10 and custody seals, all 68 published migrations, all 12 accepted contract files and the protected worktree fingerprints. [Sealed local evidence](../../wp10-r1-custody-793d4bb7/sealed-wp10-r1-ccd59028/REVIEW.md)
+
+**Outstanding.** F-46 OPEN, R35 PARTIAL, dependency-security release FAIL, F-25 publication HOLD, recovery PENDING and pilot/production NO-GO. Builder-stage and frontend release evidence, Node and native-binary coverage, nested-manifest coverage, off-device custody and independent restoration remain open. The container severity threshold, findings disposition, required coverage, patch automation and rollout obligations remain owner decisions. [Approved patch policy](security-plan.md#application-security)
+
+**Next eligible security work.** The WP-10 F-01 follow-up is a bounded assessment of the 30 moderate full-lock build/dev/test entries across four advisories. It requires separate owner authorization. Any dependency or CI changes and policy or risk decisions require their own approval. [Dependency register](evidence/wp10-dependency-security-20261203/register.md)
+
 ## Opt-in integration review on 19 December 2026
 
 **PASS — LOCAL OPT-IN REPLAY.** [MEASURED] A fresh replay from the reviewed candidate passed all 366 matching case identities across 17 suites, with zero failures or skips. The three affected suites were also run against accepted hosted commit `1141af94fd59d47b2c05a6e254f5a0ca82e51771`. They reproduced the 14 original failures (six provider dispatch, seven renewal cancellation and one provider currency), plus two provider-dispatch timeouts. All 16 cases passed in the candidate.
