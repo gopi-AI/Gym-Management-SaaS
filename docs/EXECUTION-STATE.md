@@ -1,5 +1,13 @@
 # Execution state
 
+## WP-05 / F-12 member identifier local integration on 22 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** The owner accepted independent PostgreSQL verification and authorized the fast-forward of `integration/continuation-20261201` from `c81414017d58af587605ee0fe8672f4e1a74a22f` to `5d07240d8fe701f5d2c665126d509bbdb0ba0d70`, tree `cb7295bfff75ab87822d6d5582efde55b3445f67`. Migration `AddMemberIdentifierMemberForeignKey1798000000006` enforces parent existence for `MEMBERS_MEMBER_IDENTIFIERS.member_id`. The 80-file seal, all 68 prior migration hashes, 12 accepted contract files, five protected worktrees and retained prior evidence verified. [Owner decision, independent acceptance and integration](evidence/wp05-f12-20261222/integration.md)
+
+The historical settlement-cutover suite retains its original ordered 68-entry ledger and reversal assertions. The separate opt-in PT HTTP fixture requires exactly 67 migrations and stopped on both the accepted 68-migration control and the 69-migration candidate. Its downstream assertions were unexecuted in both runs. The previously accepted 67-migration PT replay and outstanding PT policies retain their dispositions.
+
+Production orphan prevalence, DDL lock duration and validation timing, writer coordination, migration-runner mutual exclusion, and deployment sequencing and rollback readiness require separate evidence and authorization. The broader F-12 findings remain open. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL, F-25 HOLD, recovery PENDING and pilot/production NO-GO.
+
 ## WP-10 CI workflow hardening local integration and closure on 22 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] With owner acceptance and independent read-only PASS, `integration/continuation-20261201` fast-forwarded from `c694c28e2df573a43258a4dc3fb46b663a81e271` to `d528e86da3f1c0d58e4ebe2efd1b695d17698783`, tree `c760fcdb3e45a63feaf871b6a91cfc8137d4acf8`. The sole implementation file pins four Checkout and three Setup Node steps to upstream v4.4.0 commits and explicitly disables Checkout credential persistence in all four jobs. Workflow structure, check identities, permissions, synthetic services, cache and install controls verified. Published migrations, accepted contracts, protected worktrees and prior evidence verified. [Integration and review record](evidence/wp10-ci-hardening-20261222/integration.md)

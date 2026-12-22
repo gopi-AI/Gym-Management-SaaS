@@ -2,6 +2,12 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-05 / F-12 member identifier disposition on 22 December 2026
+
+The owner assigned the identifier-only F-12 remediation to WP-05 and accepted its bounded local integration. This closes the missing parent reference on the active `member_id` column. The historical F-12 catalog findings below remain the record of the original measurement. Member profiles, tenant settings, identity email uniqueness and wider tenant integrity retain their open dispositions. P3-11, P3-12, R03 and the pending PT payout policies stay separate.
+
+Production readiness requires evidence of existing orphan prevalence, validation and lock duration, coordination of application and database writers, F-39 migration-runner mutual exclusion, deployment sequencing and rollback readiness. The historical PT HTTP fixture's exact 67-migration requirement needs separate owner disposition. [WP-05 acceptance and rollout boundary](evidence/wp05-f12-20261222/integration.md)
+
 ## WP-04C1B webhook intake scope amendment on 11 December 2026
 
 OD-C1B-43 appends row 33 solely for the existing §G.2 integrity alarm when a signed repeat
