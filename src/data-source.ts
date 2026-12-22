@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { DataSource } from 'typeorm';
+import { GuardedMigrationDataSource } from './shared/database/migration-runner';
 
 /**
  * TypeORM CLI data source.
@@ -12,13 +12,14 @@ import { DataSource } from 'typeorm';
  * `synchronize` is intentionally `false` here as well: schema changes must
  * always go through generated migrations, never auto-sync.
  */
-export const AppDataSource = new DataSource({
+export const AppDataSource = new GuardedMigrationDataSource({
   type: 'postgres',
   host: process.env.DB_HOST || 'localhost',
   port: parseInt(process.env.DB_PORT || '5432', 10),
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_DATABASE || 'gym_management',
+  connectTimeoutMS: 5000,
   entities: [__dirname + '/**/*.entity{.ts,.js}'],
   migrations: [__dirname + '/migrations/*{.ts,.js}'],
   migrationsTableName: 'typeorm_migrations',

@@ -123,7 +123,7 @@ async function runSuite(admin, options, published, work, suite, lifecycle) {
     console.log(`${logPrefix}_created=${database} suite=${suite.spec}`);
     lifecycle.check();
     const provision = dedicated
-      ? [require.resolve('typeorm/cli-ts-node-commonjs.js'), '-d', 'src/data-source.ts', 'migration:run']
+      ? ['--require', require.resolve('ts-node/register/transpile-only'), 'src/migration-cli.ts', 'apply']
       : [
         '--require', require.resolve('ts-node/register/transpile-only'),
         path.join(__dirname, 'ci-historical-finance-prepare.cjs'),

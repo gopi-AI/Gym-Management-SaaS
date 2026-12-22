@@ -38,7 +38,7 @@ Usage: scripts/dev-db-env.sh [--show] [--probe] [--env-file PATH] [--] <command.
 
 Examples:
   scripts/dev-db-env.sh npm run migration:run
-  scripts/dev-db-env.sh npm run typeorm -- migration:show
+  scripts/dev-db-env.sh npm run migration:status
   scripts/dev-db-env.sh npm run bootstrap:dev
   scripts/dev-db-env.sh --probe --show
 

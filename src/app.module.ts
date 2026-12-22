@@ -40,6 +40,7 @@ import { DietModule } from './diet/diet.module';
 import { LoyaltyModule } from './loyalty/loyalty.module';
 import { WorkersModule } from './shared/workers/workers.module';
 import { EventHandlerModule } from './shared/event-handler/event-handler.module';
+import { GuardedMigrationDataSource } from './shared/database/migration-runner';
 
 /**
  * Production environment validation.
@@ -70,6 +71,9 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
 
   const isProduction = config.NODE_ENV === 'production';
   if (isProduction) {
+    if (config.DB_MIGRATIONS_RUN === 'true' || config.DB_MIGRATIONS_RUN === true) {
+      throw new Error('DB_MIGRATIONS_RUN must be disabled for production API replicas');
+    }
     if (!config.JWT_REFRESH_SECRET) {
       throw new Error(
         'JWT_REFRESH_SECRET must be set in production. ' +
@@ -162,7 +166,14 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
         migrations: [__dirname + '/migrations/*{.ts,.js}'],
         migrationsTableName: 'typeorm_migrations',
         migrationsRun: configService.get<string>('DB_MIGRATIONS_RUN', 'false') === 'true',
+        // A failed startup that included migrations requires reconciliation.
+        // Keep Nest's normal connection retries for non-migrating replicas.
+        toRetry: () => configService.get<string>('DB_MIGRATIONS_RUN', 'false') !== 'true',
       }),
+      dataSourceFactory: async options => {
+        if (!options) throw new Error('Missing PostgreSQL data source options');
+        return new GuardedMigrationDataSource(options);
+      },
       inject: [ConfigService],
     }),
     CacheModule.registerAsync({

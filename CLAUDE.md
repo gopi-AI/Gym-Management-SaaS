@@ -75,7 +75,8 @@ npm run build:info                 # the fingerprint stamp alone; plain Node, no
 # Database (see "Running DB commands" below before using these)
 npm run migration:generate -- src/migrations/<Timestamp>-<Name>
 npm run migration:run
-npm run migration:revert
+npm run migration:revert -- <expected-last-migration>
+npm run migration:status
 npm run bootstrap:dev              # seeds dev permissions, owner role, org, user-role link
 
 # Frontend
@@ -116,7 +117,11 @@ node scripts/api-gate.js --list-checks  # the check inventory, no database neede
 node scripts/api-gate.js --only=inventory,webhook --keep-on-failure
 ```
 
-Migrations must be applied before `bootstrap:dev`. At runtime the app only auto-runs migrations when `DB_MIGRATIONS_RUN=true` (default `false`).
+Migrations must be applied before `bootstrap:dev`. Development and test startup can opt into the guarded runner with `DB_MIGRATIONS_RUN=true` (default `false`). Production API replicas refuse that setting.
+
+The compiled migration commands are `node dist/migration-cli.js apply`, `node dist/migration-cli.js revert <expected-last-migration>` and `node dist/migration-cli.js status`. Status is read-only, reports the compiled release stamp when present and exits 10 when migrations are pending. The supported runner uses the default TypeORM all-migrations transaction. It rejects fake and non-atomic execution modes. A second runner exits 3 (busy) before writes. The runner reserves the PostgreSQL two-integer advisory key `(0x47594d53, 39)`.
+
+Use a direct PostgreSQL connection for the migration runner. In production, `MIGRATION_SESSION_MODE=direct` attests the separately verified endpoint. Transaction pooling is unsupported for migration execution. Keep migration credentials and deployment-job ownership separate from replicas. An uncertain commit exits 8. Reconcile the ordered ledger through status against the exact intended release and migration identities before deciding whether to retry. Revert requires the expected last migration. The runner checks it while holding the lock so a repeat cannot silently revert an earlier migration. The upstream TypeORM CLI accepts the same precondition through `MIGRATION_EXPECT_REVERT`.
 
 ## Architecture
 
