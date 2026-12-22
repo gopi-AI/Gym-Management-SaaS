@@ -83,7 +83,12 @@ integration('WP-04C3 synthetic writer cutover and recovery', () => {
     await admin.query(`CREATE DATABASE ${name}`);
     await admin.query(`ALTER ROLE ${databaseRoles.old} LOGIN`);
     await admin.query(`ALTER ROLE ${databaseRoles.next} NOLOGIN`);
+    // The historical fixture reverts the settlement migration as the latest entry.
+    const historicalMigrations = admin.migrations
+      .filter(migration => (migration.name ?? migration.constructor.name).slice(-13) <= latest.slice(-13))
+      .map(migration => migration.constructor);
     database = await new DataSource({ ...postgres(AppDataSource), database: name,
+      migrations: historicalMigrations,
       extra: { application_name: 'cutover_observer', statement_timeout: 14000 } }).initialize();
     const installed = await database.runMigrations();
     expect(installed).toHaveLength(68);
