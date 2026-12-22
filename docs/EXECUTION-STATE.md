@@ -1,5 +1,11 @@
 # Execution state
 
+## WP-10 CI workflow hardening local integration and closure on 22 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] With owner acceptance and independent read-only PASS, `integration/continuation-20261201` fast-forwarded from `c694c28e2df573a43258a4dc3fb46b663a81e271` to `d528e86da3f1c0d58e4ebe2efd1b695d17698783`, tree `c760fcdb3e45a63feaf871b6a91cfc8137d4acf8`. The sole implementation file pins four Checkout and three Setup Node steps to upstream v4.4.0 commits and explicitly disables Checkout credential persistence in all four jobs. Workflow structure, check identities, permissions, synthetic services, cache and install controls verified. Published migrations, accepted contracts, protected worktrees and prior evidence verified. [Integration and review record](evidence/wp10-ci-hardening-20261222/integration.md)
+
+Hosted CI remains **UNVERIFIED**. Upstream npm and Next.js bundled minimatch findings remain **OPEN**. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL, F-25 HOLD, recovery PENDING and pilot/production NO-GO.
+
 ## WP-10 shared TypeScript ESLint local integration and closure on 22 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** [MEASURED] With owner authorization and independent read-only PASS, `integration/continuation-20261201` fast-forwarded from `21dcf2eb058fc1473efdc17ec43c7f440d152d33` to `66aed1e8a262911a1663c2d82b960ded2d73e1aa` at tree `40d11b9b7c343bc23f9a8c25469f5593547f1967`. The 105-entry evidence seal, 68 published migrations, accepted contract files and five protected worktrees verified. The closure record identifies the independent review and owner authorization. [Local integration record](evidence/wp10-shared-eslint-20261222/integration.md)
