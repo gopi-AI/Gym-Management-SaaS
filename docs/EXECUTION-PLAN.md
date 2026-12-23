@@ -2,6 +2,10 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-05 / F-39 migration runner disposition on 23 December 2026
+
+D8's migration-runner mutual exclusion work is closed for the accepted local implementation and disposable PostgreSQL scope. The deployment execution and operational proof under PROV-10 and PROV-11 remain open. The smallest next package is a separately authorized read-only inventory of deployment job and database ownership, direct endpoint and runtime principal evidence, and legacy runner and replica entry points from retained records. Its output is the deployment sequencing and recovery evidence still required before any production authorization. [Integration and operational boundary](evidence/wp05-f39-20261223/integration.md)
+
 ## WP-05 / F-12 member identifier disposition on 22 December 2026
 
 The owner assigned the identifier-only F-12 remediation to WP-05 and accepted its bounded local integration. This closes the missing parent reference on the active `member_id` column. The historical F-12 catalog findings below remain the record of the original measurement. Member profiles, tenant settings, identity email uniqueness and wider tenant integrity retain their open dispositions. P3-11, P3-12, R03 and the pending PT payout policies stay separate.

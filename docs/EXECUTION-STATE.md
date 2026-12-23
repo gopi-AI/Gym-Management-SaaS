@@ -1,5 +1,13 @@
 # Execution state
 
+## WP-05 / F-39 migration runner local integration on 23 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** The owner accepted the independent 18-outcome PostgreSQL replay and authorized the fast-forward of `integration/continuation-20261201` from `f559c94f91b697e81f44a9c65a25b5155ccbda12` to `fb8f241e9b014ea99dea51ee00e3546a1330d976`, tree `4f5bcecc48e233aeb1950d53204daa0ce261c7eb`. The approved nine-file implementation routes supported apply/revert through a single database-local advisory lock and refuses production API automatic migrations. All 69 published migration hashes, 12 accepted contracts, five protected worktrees and the 289-file evidence seal verified. [Owner decision, review and integration](evidence/wp05-f39-20261223/integration.md)
+
+The initial npm smoke attempt timed out before status reported. The successful rerun used ts-node transpile-only after the separate candidate typecheck and passed all 55 compiled HTTP checks. The historical settlement fixture retains its ordered 68 entries. The separate PT HTTP fixture retains its 67-migration limitation and the downstream assertions remain unexecuted on the recorded 68- and 69-migration attempts.
+
+F-39 production readiness remains open under D8 and PROV-10/11. The next bounded package is a read-only deployment ownership and legacy-runner inventory from retained, authorized records. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL, F-25 HOLD, recovery PENDING and pilot/production NO-GO.
+
 ## WP-05 / F-12 member identifier local integration on 22 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** The owner accepted independent PostgreSQL verification and authorized the fast-forward of `integration/continuation-20261201` from `c81414017d58af587605ee0fe8672f4e1a74a22f` to `5d07240d8fe701f5d2c665126d509bbdb0ba0d70`, tree `cb7295bfff75ab87822d6d5582efde55b3445f67`. Migration `AddMemberIdentifierMemberForeignKey1798000000006` enforces parent existence for `MEMBERS_MEMBER_IDENTIFIERS.member_id`. The 80-file seal, all 68 prior migration hashes, 12 accepted contract files, five protected worktrees and retained prior evidence verified. [Owner decision, independent acceptance and integration](evidence/wp05-f12-20261222/integration.md)
