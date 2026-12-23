@@ -1,5 +1,13 @@
 # Execution state
 
+## WP-05 / F-12 member-profile FK local integration on 23 December 2026
+
+**CLOSED — BOUNDED LOCAL SCOPE.** The owner decision “Adopt Critical Path and Authorize Integrated Verification” confirmed acceptance and local fast-forward authority for the exact candidate. The approved fast-forward advanced `integration/continuation-20261201` from `6c5e80190a662cb0d0a1bd757d71531bf23549fb` to `7f76bd1bdfc1291b84298e7466f9a8b8469c921b`, tree `d2da3c7cff2afafee0f25fef8c740020684a9f1e`. The resulting source revision is frozen for integrated verification and local artifact assurance. The closure record is documentation only.
+
+The one-file implementation adds the validated, non-deferrable `member_id` parent FK with NO ACTION for deletes and updates. The existing independent PostgreSQL PASS and author regression evidence were reused. Preflight matched the exact Git diff, the 107-entry combined seal `49ed2c13890b39cb72cf83f959673acd9f58019a1882682513552a375e900a5b`, 69 prior migrations, 12 contracts, five protected worktrees and five prior evidence seals. [Sealed evidence](../../gym-saas-wp05-f12-profile-6c5e8019/coverage/wp05-f12-profile/README.md) · [Independent review](../../gym-saas-wp05-f12-profile-6c5e8019/coverage/wp05-f12-profile/independent/review.md)
+
+The [ordered 70-entry migration ledger](evidence/wp05-f12-profile-20261223/ordered-migration-ledger.tsv) reconciles the sealed 69-entry preflight ledger and the successful 70-entry fresh replay with the exact source file inventory. Its SHA-256 is `e1ca1ab63087536fecf0e0649bf35852da306ff6a1c9487ed88da972784cd10f`. The 67-entry PT and 68-entry settlement fixtures retain their historical scope. Existing deployment and release restrictions remain in force.
+
 ## WP-05 / F-39 migration runner local integration on 23 December 2026
 
 **CLOSED — BOUNDED LOCAL SCOPE.** The owner accepted the independent 18-outcome PostgreSQL replay and authorized the fast-forward of `integration/continuation-20261201` from `f559c94f91b697e81f44a9c65a25b5155ccbda12` to `fb8f241e9b014ea99dea51ee00e3546a1330d976`, tree `4f5bcecc48e233aeb1950d53204daa0ce261c7eb`. The approved nine-file implementation routes supported apply/revert through a single database-local advisory lock and refuses production API automatic migrations. All 69 published migration hashes, 12 accepted contracts, five protected worktrees and the 289-file evidence seal verified. [Owner decision, review and integration](evidence/wp05-f39-20261223/integration.md)
