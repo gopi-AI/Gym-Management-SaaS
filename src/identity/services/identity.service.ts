@@ -8,7 +8,6 @@ import {
   IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE,
   identityEmailLookup,
   isIdentityEmailUniquenessViolation,
-  normalizeIdentityEmail,
 } from '../identity-email';
 import { IdentityUser } from '../entities/identity-users.entity';
 import { IdentityRole } from '../entities/identity-roles.entity';
@@ -37,7 +36,7 @@ export class IdentityService {
   async findUserByEmail(email: string): Promise<IdentityUser | null> {
     return this.userRepository.findOne({
       where: {
-        email: identityEmailLookup(normalizeIdentityEmail(email)),
+        email: identityEmailLookup(email),
         is_active: true,
       },
     });
@@ -69,8 +68,10 @@ export class IdentityService {
   }
 
   async createUser(dto: { email: string; passwordHash: string; firstName: string; lastName: string; phone?: string }): Promise<IdentityUser> {
+    // The database trigger canonicalizes the stored email; the raw value is
+    // passed through and the canonical row is read back from the database.
     const user = this.userRepository.create({
-      email: normalizeIdentityEmail(dto.email),
+      email: dto.email,
       password_hash: dto.passwordHash,
       first_name: dto.firstName,
       last_name: dto.lastName,
@@ -79,7 +80,8 @@ export class IdentityService {
       email_verified: false,
     });
     try {
-      return await this.userRepository.save(user);
+      const saved = await this.userRepository.save(user);
+      return await this.userRepository.findOneOrFail({ where: { id: saved.id } });
     } catch (error) {
       if (isIdentityEmailUniquenessViolation(error)) {
         throw new ConflictException(IDENTITY_EMAIL_CONFLICT_MESSAGE);
@@ -89,12 +91,10 @@ export class IdentityService {
   }
 
   async updateUser(id: string, updates: Partial<Omit<IdentityUser, 'auth_generation'>>): Promise<IdentityUser | null> {
-    const normalizedUpdates =
-      typeof updates.email === 'string'
-        ? { ...updates, email: normalizeIdentityEmail(updates.email) }
-        : updates;
+    // The database trigger canonicalizes any email in the update; the caller's
+    // object is passed unchanged and the row is re-read after the write.
     try {
-      await this.userRepository.update(id, normalizedUpdates);
+      await this.userRepository.update(id, updates);
     } catch (error) {
       if (isIdentityEmailUniquenessViolation(error)) {
         throw new ConflictException(IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE);

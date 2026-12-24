@@ -434,7 +434,7 @@ describe('AuthService', () => {
       passwordHash = await bcrypt.hash(password, 4);
     });
 
-    it('normalizes the submitted email and queries the database expression', async () => {
+    it('delegates lookup of the raw submitted email to the database function', async () => {
       const findOne = mockUserRepository.findOne as jest.Mock;
       findOne.mockResolvedValueOnce({
         id: 'user-1',
@@ -457,9 +457,11 @@ describe('AuthService', () => {
         objectLiteralParameters?: Record<string, unknown>;
       };
       expect(email.getSql('"IdentityUser"."email"')).toBe(
-        "lower(btrim(\"IdentityUser\".\"email\", E' \\t\\n\\r\\f\\013')) = :email",
+        'public.identity_email_normalize("IdentityUser"."email") = public.identity_email_normalize(:email)',
       );
-      expect(email.objectLiteralParameters).toEqual({ email: 'legacy.mixed@example.com' });
+      expect(email.objectLiteralParameters).toEqual({
+        email: '  Legacy.Mixed@Example.COM  ',
+      });
     });
 
     it('returns null for a wrong password with the same single lookup path', async () => {

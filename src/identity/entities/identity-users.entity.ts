@@ -2,11 +2,14 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 
 /**
  * Global identity account. `email` is unique across every row (active and
- * inactive) under the case-insensitive, surrounding-whitespace-trimmed
- * expression index `UQ_identity_users_email_normalized` added by migration
- * 1798000000010. Existing stored casing is preserved; application readers and
- * writers normalize with `normalizeIdentityEmail`. The expression index cannot
- * be represented by a column-level `@Index`, and `synchronize` is disabled.
+ * inactive) under the expression unique index `UQ_identity_users_email_normalized`
+ * added by migration 1798000000010. The database function
+ * `public.identity_email_normalize(email)` is the single normalization
+ * authority: the index, the BEFORE INSERT/UPDATE trigger that canonicalizes
+ * every written email, and every lookup predicate use it. Legacy rows are not
+ * rewritten; lookups normalize the stored column on read. The expression index
+ * cannot be represented by a column-level `@Index`, and `synchronize` is
+ * disabled.
  */
 @Entity('IDENTITY_USERS')
 export class IdentityUser {

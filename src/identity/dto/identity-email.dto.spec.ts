@@ -2,7 +2,7 @@ import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { LoginDto } from './login.dto';
 import { LoginDto as RegisterModuleLoginDto, RegisterDto } from './register.dto';
 
-describe('identity email DTO normalization (WP-05 / F-12b)', () => {
+describe('identity email DTO normalization (WP-05 / F-12b correction)', () => {
   const pipe = new ValidationPipe({ whitelist: true, transform: true });
 
   function transform<T>(
@@ -18,24 +18,30 @@ describe('identity email DTO normalization (WP-05 / F-12b)', () => {
     last_name: 'Register',
   };
 
-  it('trims and lowercases the registration and login email before validation', async () => {
+  it('trims surrounding ASCII and Unicode whitespace before validation without changing case', async () => {
     const registered = await transform(
       { ...register, email: '  Alice.Reg@Example.COM \t' },
       RegisterDto,
     );
-    expect(registered.email).toBe('alice.reg@example.com');
+    expect(registered.email).toBe('Alice.Reg@Example.COM');
 
     const loggedIn = await transform(
       { email: '\n BOB@EXAMPLE.COM \r', password: 'Passw0rd!' },
       LoginDto,
     );
-    expect(loggedIn.email).toBe('bob@example.com');
+    expect(loggedIn.email).toBe('BOB@EXAMPLE.COM');
 
     const legacyLogin = await transform(
       { email: '  Legacy@Example.COM ', password: 'Passw0rd!' },
       RegisterModuleLoginDto,
     );
-    expect(legacyLogin.email).toBe('legacy@example.com');
+    expect(legacyLogin.email).toBe('Legacy@Example.COM');
+
+    const unicodePadded = await transform(
+      { ...register, email: '\u00A0\u3000İ.\u03A3@Example.COM\uFEFF\u2003' },
+      RegisterDto,
+    );
+    expect(unicodePadded.email).toBe('İ.\u03A3@Example.COM');
   });
 
   it('still rejects an invalid email after trimming', async () => {

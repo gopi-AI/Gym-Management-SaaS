@@ -14,7 +14,7 @@ import {
 } from '../../shared/cache/bounded-cache-call';
 import { ServiceUnavailableWithRetryException } from '../../shared/cache/cache-unavailable.exception';
 import { IdentityUser } from '../entities/identity-users.entity';
-import { identityEmailLookup, normalizeIdentityEmail } from '../identity-email';
+import { identityEmailLookup } from '../identity-email';
 import * as bcrypt from 'bcrypt';
 import { IdentityService } from './identity.service';
 import { RegisterDto } from '../dto/register.dto';
@@ -86,7 +86,7 @@ export class AuthService {
       user = await this.userRepository.findOne({
         select: { id: true, password_hash: true, auth_generation: true },
         where: {
-          email: identityEmailLookup(normalizeIdentityEmail(email)),
+          email: identityEmailLookup(email),
           is_active: true,
         },
       });

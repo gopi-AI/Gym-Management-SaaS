@@ -1,9 +1,9 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsString } from 'class-validator';
-import { normalizeIdentityEmailInput } from '../identity-email';
+import { trimIdentityEmailInput } from '../identity-email';
 
 export class LoginDto {
-  @Transform(({ value }) => normalizeIdentityEmailInput(value))
+  @Transform(({ value }) => trimIdentityEmailInput(value))
   @IsEmail()
   email!: string;
 

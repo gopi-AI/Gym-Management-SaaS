@@ -1,15 +1,20 @@
 /**
- * WP-05 / F-12b — global case-insensitive identity-email uniqueness (real Postgres).
+ * WP-05 / F-12b correction — database-authoritative global identity-email
+ * normalization and uniqueness (real Postgres).
  *
  * WHAT THIS COVERS
- * The unique expression index `UQ_identity_users_email_normalized`
- * (`lower(btrim(email, E' \t\n\r\f\013'))`) and the application paths that rely
- * on it: normalized creation, exact/mixed/whitespace collisions, inactive
- * identity collisions without automatic reactivation, cross-organization
- * global uniqueness, concurrent registration and concurrent email updates,
- * resolution of legacy mixed-case/padded stored emails through login and
- * identity lookup, and narrow conflict mapping with unrelated database errors
- * rethrown unchanged.
+ * The canonical database function `public.identity_email_normalize(value)`
+ * (`lower(btrim(value, <25 ECMAScript whitespace code points>)
+ * COLLATE pg_catalog."und-x-icu")`), the write trigger that applies it to
+ * every INSERT/UPDATE of `email`, the unique expression index
+ * `UQ_identity_users_email_normalized` over the same expression, and the
+ * application paths that delegate to them: creation, direct repository writes,
+ * updates, lookups, authentication, exact/mixed/Unicode-whitespace/U+0130/
+ * Greek-sigma collisions, inactive identity collisions without automatic
+ * reactivation, cross-organization global uniqueness, concurrent registration
+ * and concurrent email updates, legacy Unicode resolution without rewriting,
+ * and narrow conflict mapping with unrelated database errors rethrown
+ * unchanged.
  *
  * NO DATABASE OBJECT IS MOCKED. Every assertion is made against the real
  * migrated PostgreSQL schema and is verified through a second read. The
@@ -19,7 +24,7 @@
  *
  * RUNNING IT
  *   RUN_DB_INTEGRATION=1 DB_HOST=127.0.0.1 DB_PORT=5433 DB_USERNAME=postgres \
- *     DB_PASSWORD=… DB_DATABASE=gym_wp05_f12b_scratch_tests \
+ *     DB_PASSWORD=… DB_DATABASE=gym_wp05_f12b_corr_scratch_tests \
  *     npx jest src/identity/services/identity-email-uniqueness.integration
  * The database must already be migrated with migration 1798000000010 and every
  * row this spec creates is deleted in `afterAll`. Without
@@ -46,9 +51,9 @@ import { IdentityUserOrganization } from '../entities/identity-user-organization
 import { Organization } from '../../tenancy/entities/organization.entity';
 import {
   IDENTITY_EMAIL_CONFLICT_MESSAGE,
+  IDENTITY_EMAIL_TRIM_CHARACTERS,
   IDENTITY_EMAIL_UNIQUE_INDEX,
   IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE,
-  normalizeIdentityEmail,
 } from '../identity-email';
 
 const RUN = process.env.RUN_DB_INTEGRATION === '1';
@@ -67,7 +72,8 @@ const ALLOWED_DATABASE_PATTERN =
   /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i;
 
 const FIXTURE_PASSWORD = 'Fixture-Passw0rd-1!';
-const SQL_NORMALIZED_EMAIL = `lower(btrim("email", E' \\t\\n\\r\\f\\013'))`;
+const SQL_NORMALIZED_EMAIL = 'public.identity_email_normalize("email")';
+const TRIGGER_NAME = 'identity_email_normalization_on_write';
 
 interface RawIdentityRow {
   id: string;
@@ -181,11 +187,19 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
     return rows.length ? (rows[0] as RawIdentityRow) : null;
   }
 
+  async function canonicalOf(email: string): Promise<string> {
+    const rows = await dataSource.query(
+      'SELECT public.identity_email_normalize($1) AS canonical',
+      [email],
+    );
+    return rows[0].canonical as string;
+  }
+
   async function rowsForNormalized(email: string): Promise<Array<{ id: string; email: string; is_active: boolean }>> {
     return dataSource.query(
       `SELECT id, email, is_active FROM "IDENTITY_USERS"
-        WHERE ${SQL_NORMALIZED_EMAIL} = $1 ORDER BY id`,
-      [normalizeIdentityEmail(email)],
+        WHERE ${SQL_NORMALIZED_EMAIL} = public.identity_email_normalize($1) ORDER BY id`,
+      [email],
     );
   }
 
@@ -199,7 +213,7 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
     return trackCreated(user);
   }
 
-  /** Simulate a pre-migration stored value by writing the raw column value. */
+  /** Simulate a pre-migration stored value by disabling the write trigger for this INSERT. */
   async function seedLegacyUser(rawEmail: string): Promise<IdentityUser> {
     const entity = users.create({
       email: rawEmail,
@@ -209,11 +223,20 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
       is_active: true,
       email_verified: false,
     });
-    return trackCreated(await users.save(entity));
+    await dataSource.query(
+      `ALTER TABLE "IDENTITY_USERS" DISABLE TRIGGER ${TRIGGER_NAME}`,
+    );
+    try {
+      return trackCreated(await users.save(entity));
+    } finally {
+      await dataSource.query(
+        `ALTER TABLE "IDENTITY_USERS" ENABLE TRIGGER ${TRIGGER_NAME}`,
+      );
+    }
   }
 
-  it('installs one valid unique expression index over normalized identity email', async () => {
-    const rows = await dataSource.query(
+  it('installs the normalization function, write trigger and valid unique expression index', async () => {
+    const indexRows = await dataSource.query(
       `SELECT c.relname AS index_name,
               i.indisunique,
               i.indisvalid,
@@ -229,82 +252,200 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
       [IDENTITY_EMAIL_UNIQUE_INDEX],
     );
 
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
+    expect(indexRows).toHaveLength(1);
+    expect(indexRows[0]).toMatchObject({
       index_name: IDENTITY_EMAIL_UNIQUE_INDEX,
       indisunique: true,
       indisvalid: true,
       indisready: true,
     });
-    expect(rows[0].index_def).toMatch(/CREATE UNIQUE INDEX "UQ_identity_users_email_normalized"/);
-    expect(rows[0].index_def).toContain(
-      "lower(btrim((email)::text, ' \t\n\r\f\v'::text))",
+    expect(indexRows[0].index_def).toMatch(
+      /CREATE UNIQUE INDEX "UQ_identity_users_email_normalized"/,
     );
+    expect(indexRows[0].index_def).toMatch(/identity_email_normalize\(\(email\)::text\)/);
+
+    const functionRows = await dataSource.query(
+      `SELECT p.provolatile, p.proisstrict, pg_get_functiondef(p.oid) AS def
+         FROM pg_proc p
+         JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public'
+          AND p.proname = 'identity_email_normalize'`,
+    );
+    expect(functionRows).toHaveLength(1);
+    expect(functionRows[0].provolatile).toBe('i');
+    expect(functionRows[0].proisstrict).toBe(true);
+    expect(functionRows[0].def).toContain('COLLATE pg_catalog."und-x-icu"');
+    expect(functionRows[0].def).toContain("pg_catalog.btrim(value, E'");
+    expect(functionRows[0].def).toContain('IMMUTABLE');
+
+    const triggerRows = await dataSource.query(
+      `SELECT t.tgname, pg_get_triggerdef(t.oid) AS def
+         FROM pg_trigger t
+        WHERE t.tgrelid = 'public."IDENTITY_USERS"'::regclass
+          AND t.tgname = $1
+          AND NOT t.tgisinternal`,
+      [TRIGGER_NAME],
+    );
+    expect(triggerRows).toHaveLength(1);
+    expect(triggerRows[0].def).toMatch(
+      /BEFORE INSERT OR UPDATE OF email ON public\."IDENTITY_USERS" FOR EACH ROW EXECUTE FUNCTION (?:public\.)?enforce_identity_email_normalization\(\)/,
+    );
+
+    const collationRows = await dataSource.query(
+      `SELECT collprovider, collisdeterministic
+         FROM pg_collation
+        WHERE collname = 'und-x-icu'
+          AND collnamespace = 'pg_catalog'::regnamespace`,
+    );
+    expect(collationRows).toHaveLength(1);
+    expect(collationRows[0]).toMatchObject({
+      collprovider: 'i',
+      collisdeterministic: true,
+    });
   });
 
-  it('normalizes the stored email on create, including surrounding whitespace', async () => {
-    const local = `f12b-normalize-${randomUUID()}`;
-    const user = await createFixtureUser(`\t\n Alice.${local}@Example.COM \r\f\v`);
+  it('matches the ECMAScript whitespace set and documented Unicode case mapping', async () => {
+    for (const cp of IDENTITY_EMAIL_TRIM_CHARACTERS) {
+      const ch = String.fromCodePoint(cp);
+      expect(await canonicalOf(`${ch}Mixed.Case@Example.COM${ch}`)).toBe(
+        'mixed.case@example.com',
+      );
+    }
+    expect(await canonicalOf('\u0085A@B.com\u0085')).toBe('\u0085a@b.com\u0085');
+    expect(await canonicalOf('\u180EA@B.com\u180E')).toBe('\u180ea@b.com\u180e');
+    expect(await canonicalOf('\u200BA@B.com\u200B')).toBe('\u200ba@b.com\u200b');
+    expect(await canonicalOf('A\tB@Example.com')).toBe('a\tb@example.com');
 
-    expect(user.email).toBe(`alice.${local}@example.com`);
-    const stored = await readRawUser(user.id);
-    expect(stored?.email).toBe(`alice.${local}@example.com`);
-    const matching = await rowsForNormalized(`  ALICE.${local}@EXAMPLE.COM  `);
-    expect(matching).toHaveLength(1);
-    expect(matching[0].id).toBe(user.id);
+    expect(await canonicalOf('\u0130@Example.COM')).toBe('i\u0307@example.com');
+    expect(await canonicalOf('\u039F\u03A3@Example.COM')).toBe('\u03BF\u03C2@example.com');
+    expect(await canonicalOf('\u03A3\u03A3@Example.COM')).toBe('\u03C3\u03C2@example.com');
+    expect(await canonicalOf('\u039F\u03A3\u0391@Example.COM')).toBe('\u03BF\u03C3\u03B1@example.com');
+    expect(await canonicalOf('\u1E9E@Example.COM')).toBe('\u00DF@example.com');
+    expect(await canonicalOf('\uFF21@Example.COM')).toBe('\uFF41@example.com');
+    expect(await canonicalOf('E\u0301@Example.COM')).toBe('e\u0301@example.com');
   });
 
-  it('rejects an exact-case duplicate normalized email', async () => {
-    const local = `f12b-exact-${randomUUID()}`;
-    const first = await createFixtureUser(`${local}@example.test`);
+  it('canonicalizes writes through create, direct repository writes and update', async () => {
+    const local = `f12b-canon-${randomUUID()}`;
+    const created = await createFixtureUser(`\u00A0\u3000Alice.\u0130.${local}@Example.COM\uFEFF`);
+
+    expect(created.email).toBe(`alice.i\u0307.${local}@example.com`);
+    const storedCreated = await readRawUser(created.id);
+    expect(storedCreated?.email).toBe(`alice.i\u0307.${local}@example.com`);
+    const createdMatches = await rowsForNormalized(
+      `\u00A0\u3000ALICE.\u0130.${local}@EXAMPLE.COM\uFEFF`,
+    );
+    expect(createdMatches).toHaveLength(1);
+    expect(createdMatches[0].id).toBe(created.id);
+
+    const directLocal = `f12b-canon-direct-${randomUUID()}`;
+    const direct = trackCreated(
+      await users.save(
+        users.create({
+          email: `\u00A0\u039F\u03A3.${directLocal}@Example.COM\u3000`,
+          password_hash: fixtureHash,
+          first_name: 'Direct',
+          last_name: 'Writer',
+          is_active: true,
+          email_verified: false,
+        }),
+      ),
+    );
+    expect((await readRawUser(direct.id))?.email).toBe(`\u03BF\u03C3.${directLocal}@example.com`);
+
+    const updated = await identity.updateUser(created.id, {
+      email: `  \u039F\u03A3.${local}@Example.COM  `,
+    });
+    expect(updated?.email).toBe(`\u03BF\u03C3.${local}@example.com`);
+    expect((await readRawUser(created.id))?.email).toBe(`\u03BF\u03C3.${local}@example.com`);
+  });
+
+  it('resolves mixed-case and Unicode legacy stored values through lookup and authentication without rewriting', async () => {
+    const local = `f12b-legacy-${randomUUID()}`;
+    const legacyMixedRaw = `Legacy.Mixed.\u0130.${local}@Example.COM`;
+    const legacyPaddedRaw = `\u00A0 \u3000Legacy.Padded.\u039F\u03A3.${local}@Example.COM \uFEFF`;
+    const legacyMixed = await seedLegacyUser(legacyMixedRaw);
+    const legacyPadded = await seedLegacyUser(legacyPaddedRaw);
+
+    expect((await readRawUser(legacyMixed.id))?.email).toBe(legacyMixedRaw);
+    expect((await readRawUser(legacyPadded.id))?.email).toBe(legacyPaddedRaw);
+
+    await expect(
+      auth.validateUser(`  LEGACY.MIXED.\u0130.${local}@example.com  `, FIXTURE_PASSWORD),
+    ).resolves.toEqual({ id: legacyMixed.id, auth_generation: 1 });
+    await expect(
+      auth.validateUser(
+        `\u00A0LEGACY.PADDED.\u039F\u03A3.${local}@EXAMPLE.COM\u3000`,
+        FIXTURE_PASSWORD,
+      ),
+    ).resolves.toEqual({ id: legacyPadded.id, auth_generation: 1 });
+    await expect(
+      auth.validateUser(`legacy.padded.\u03BF\u03C3.${local}@example.com`, FIXTURE_PASSWORD),
+    ).resolves.toEqual({ id: legacyPadded.id, auth_generation: 1 });
+    await expect(
+      identity.findUserByEmail(`LEGACY.MIXED.i\u0307.${local}@example.com`),
+    ).resolves.toMatchObject({ id: legacyMixed.id });
+    await expect(
+      auth.validateUser(`legacy.mixed.\u0130.${local}@example.com`, 'wrong-password'),
+    ).resolves.toBeNull();
 
     await expect(
       identity.createUser({
-        email: `${local}@example.test`,
+        email: `legacy.mixed.i\u0307.${local}@example.com`,
         passwordHash: fixtureHash,
         firstName: 'Duplicate',
-        lastName: 'Exact',
+        lastName: 'Legacy',
       }),
     ).rejects.toBeInstanceOf(ConflictException);
 
-    const matching = await rowsForNormalized(`${local}@example.test`);
-    expect(matching).toHaveLength(1);
-    expect(matching[0].id).toBe(first.id);
+    // No rewrite of existing stored values.
+    expect((await readRawUser(legacyMixed.id))?.email).toBe(legacyMixedRaw);
+    expect((await readRawUser(legacyPadded.id))?.email).toBe(legacyPaddedRaw);
   });
 
-  it('rejects a mixed-case duplicate normalized email', async () => {
-    const local = `f12b-mixed-${randomUUID()}`;
-    const first = await createFixtureUser(`Mixed.${local}@Example.COM`);
+  it('rejects exact, mixed-case, ASCII and Unicode whitespace, U+0130 and Greek-sigma duplicates', async () => {
+    const local = `f12b-dupe-${randomUUID()}`;
+    const first = await createFixtureUser(`Mixed.\u0130.${local}@Example.COM`);
+    const expectedFirst = `mixed.i\u0307.${local}@example.com`;
+    expect(first.email).toBe(expectedFirst);
 
-    const failure = await identity
-      .createUser({
-        email: `MIXED.${local.toUpperCase()}@EXAMPLE.COM`,
-        passwordHash: fixtureHash,
-        firstName: 'Duplicate',
-        lastName: 'Mixed',
-      })
-      .catch((error) => error);
+    for (const variant of [
+      expectedFirst,
+      `MIXED.\u0130.${local.toUpperCase()}@EXAMPLE.COM`,
+      `  ${expectedFirst}  `,
+      `\u00A0\u3000MIXED.I\u0307.${local}@EXAMPLE.COM\uFEFF`,
+    ]) {
+      await expect(
+        identity.createUser({
+          email: variant,
+          passwordHash: fixtureHash,
+          firstName: 'Duplicate',
+          lastName: 'Mixed',
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
+    }
+    expect(await rowsForNormalized(expectedFirst)).toHaveLength(1);
+    expect((await readRawUser(first.id))?.email).toBe(expectedFirst);
 
-    expect(failure).toBeInstanceOf(ConflictException);
-    expect((failure as Error).message).toBe(IDENTITY_EMAIL_CONFLICT_MESSAGE);
-    expect(await rowsForNormalized(`mixed.${local}@example.com`)).toHaveLength(1);
-    expect((await readRawUser(first.id))?.email).toBe(`mixed.${local}@example.com`);
-  });
-
-  it('rejects a duplicate normalized email with surrounding whitespace', async () => {
-    const local = `f12b-space-${randomUUID()}`;
-    await createFixtureUser(`space.${local}@example.com`);
-
-    await expect(
-      identity.createUser({
-        email: ` \t Space.${local.toUpperCase()}@Example.COM \n `,
-        passwordHash: fixtureHash,
-        firstName: 'Duplicate',
-        lastName: 'Whitespace',
-      }),
-    ).rejects.toBeInstanceOf(ConflictException);
-
-    expect(await rowsForNormalized(`space.${local}@example.com`)).toHaveLength(1);
+    const greek = await createFixtureUser(`${local}.\u039F\u03A3@Example.COM`);
+    const expectedGreek = `${local}.\u03BF\u03C2@example.com`;
+    expect(greek.email).toBe(expectedGreek);
+    for (const variant of [
+      expectedGreek,
+      `${local.toUpperCase()}.\u039F\u03A3@EXAMPLE.COM`,
+      `\u00A0${local}.\u03BF\u03C2@example.com\u3000`,
+    ]) {
+      await expect(
+        identity.createUser({
+          email: variant,
+          passwordHash: fixtureHash,
+          firstName: 'Duplicate',
+          lastName: 'Greek',
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
+    }
+    expect(await rowsForNormalized(expectedGreek)).toHaveLength(1);
+    expect((await readRawUser(greek.id))?.email).toBe(expectedGreek);
   });
 
   it('rejects a collision with an inactive identity without reactivating or rewriting it', async () => {
@@ -321,7 +462,7 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
 
     await expect(
       identity.createUser({
-        email: ` INACTIVE.${local.toUpperCase()}@EXAMPLE.COM `,
+        email: `\u00A0INACTIVE.${local.toUpperCase()}@EXAMPLE.COM\u3000`,
         passwordHash: fixtureHash,
         firstName: 'Duplicate',
         lastName: 'Inactive',
@@ -363,7 +504,7 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
     createdOrgIds.push(orgA.id, orgB.id);
 
     const local = `f12b-cross-${randomUUID()}`;
-    const userA = await createFixtureUser(`Cross.${local}@Example.COM`);
+    const userA = await createFixtureUser(`Cross.\u0130.${local}@Example.COM`);
     const userB = await createFixtureUser(`cross-b.${local}@example.com`);
     await identity.assignUserToOrganization(userA.id, orgA.id);
     await identity.assignUserToOrganization(userB.id, orgB.id);
@@ -372,7 +513,7 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
 
     await expect(
       identity.createUser({
-        email: ` CROSS.${local.toUpperCase()}@EXAMPLE.COM `,
+        email: `\u00A0CROSS.I\u0307.${local.toUpperCase()}@EXAMPLE.COM\u3000`,
         passwordHash: fixtureHash,
         firstName: 'Second',
         lastName: 'Organization',
@@ -380,12 +521,12 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
     ).rejects.toBeInstanceOf(ConflictException);
 
     await expect(
-      identity.updateUser(userB.id, { email: ` CROSS.${local}@Example.COM ` }),
+      identity.updateUser(userB.id, { email: `  CROSS.\u0130.${local}@Example.COM  ` }),
     ).rejects.toBeInstanceOf(ConflictException);
 
-    expect((await readRawUser(userA.id))?.email).toBe(`cross.${local}@example.com`);
+    expect((await readRawUser(userA.id))?.email).toBe(`cross.i\u0307.${local}@example.com`);
     expect((await readRawUser(userB.id))?.email).toBe(`cross-b.${local}@example.com`);
-    expect(await rowsForNormalized(`cross.${local}@example.com`)).toHaveLength(1);
+    expect(await rowsForNormalized(`cross.\u0130.${local}@example.com`)).toHaveLength(1);
   });
 
   it('allows exactly one winner among concurrent registrations for one normalized email', async () => {
@@ -395,7 +536,7 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
       base,
       base.toUpperCase(),
       `  ${base}  `,
-      `\t${base.toUpperCase()}\t`,
+      `\u00A0\u3000${base.toUpperCase()}\uFEFF`,
     ];
 
     const outcomes = await Promise.allSettled(
@@ -439,7 +580,7 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
     const target = `race-target.${local}@example.test`;
 
     const outcomes = await Promise.allSettled([
-      identity.updateUser(userA.id, { email: `  ${target.toUpperCase()}  ` }),
+      identity.updateUser(userA.id, { email: `  ${target.toUpperCase()}\u00A0` }),
       identity.updateUser(userB.id, { email: target }),
     ]);
     const fulfilled = outcomes.filter((outcome) => outcome.status === 'fulfilled');
@@ -468,58 +609,22 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
     }
   });
 
-  it('resolves existing mixed-case and whitespace-padded legacy emails through login and lookup', async () => {
-    const local = `f12b-legacy-${randomUUID()}`;
-    const legacyMixedRaw = `Legacy.Mixed.${local}@Example.COM`;
-    const legacyPaddedRaw = `  Legacy.Padded.${local}@Example.COM  `;
-    const legacyMixed = await seedLegacyUser(legacyMixedRaw);
-    const legacyPadded = await seedLegacyUser(legacyPaddedRaw);
-
-    expect((await readRawUser(legacyMixed.id))?.email).toBe(legacyMixedRaw);
-    expect((await readRawUser(legacyPadded.id))?.email).toBe(legacyPaddedRaw);
-
-    await expect(
-      auth.validateUser(`  legacy.mixed.${local}@example.com  `, FIXTURE_PASSWORD),
-    ).resolves.toEqual({ id: legacyMixed.id, auth_generation: 1 });
-    await expect(
-      auth.validateUser(`LEGACY.PADDED.${local}@EXAMPLE.COM`, FIXTURE_PASSWORD),
-    ).resolves.toEqual({ id: legacyPadded.id, auth_generation: 1 });
-    await expect(
-      identity.findUserByEmail(`LEGACY.MIXED.${local}@example.com`),
-    ).resolves.toMatchObject({ id: legacyMixed.id });
-    await expect(
-      auth.validateUser(`legacy.mixed.${local}@example.com`, 'wrong-password'),
-    ).resolves.toBeNull();
-
-    await expect(
-      identity.createUser({
-        email: `legacy.mixed.${local}@example.com`,
-        passwordHash: fixtureHash,
-        firstName: 'Duplicate',
-        lastName: 'Legacy',
-      }),
-    ).rejects.toBeInstanceOf(ConflictException);
-
-    // No rewrite of existing stored values.
-    expect((await readRawUser(legacyMixed.id))?.email).toBe(legacyMixedRaw);
-    expect((await readRawUser(legacyPadded.id))?.email).toBe(legacyPaddedRaw);
-  });
-
   it('normalizes registration through AuthService and refuses a duplicate without a second row', async () => {
     const local = `f12b-register-${randomUUID()}`;
     const first = trackCreated(
       await auth.registerUser({
-        email: `  Register.${local}@Example.COM `,
+        email: `  Register.\u0130.${local}@Example.COM `,
         password: FIXTURE_PASSWORD,
         first_name: 'Register',
         last_name: 'Fixture',
       } as RegisterDto),
     );
-    expect(first.email).toBe(`register.${local}@example.com`);
+    const expected = `register.i\u0307.${local}@example.com`;
+    expect(first.email).toBe(expected);
 
     const failure = await auth
       .registerUser({
-        email: `REGISTER.${local}@EXAMPLE.COM`,
+        email: `REGISTER.I\u0307.${local.toUpperCase()}@EXAMPLE.COM`,
         password: 'Other-Passw0rd-2!',
         first_name: 'Register',
         last_name: 'Duplicate',
@@ -528,20 +633,46 @@ describeIntegration('identity email uniqueness (real Postgres)', () => {
     expect(failure).toBeInstanceOf(ConflictException);
     expect((failure as Error).message).toBe(IDENTITY_EMAIL_CONFLICT_MESSAGE);
 
-    expect(await rowsForNormalized(`register.${local}@example.com`)).toHaveLength(1);
+    expect(await rowsForNormalized(expected)).toHaveLength(1);
     await expect(
-      auth.validateUser(`register.${local}@example.com`, FIXTURE_PASSWORD),
+      auth.validateUser(expected, FIXTURE_PASSWORD),
     ).resolves.toMatchObject({ id: first.id });
   });
 
-  it('persists a normalized email update', async () => {
-    const local = `f12b-update-${randomUUID()}`;
-    const user = await createFixtureUser(`before.${local}@example.test`);
+  it('canonicalizes direct repository writes and lets the index reject a raw duplicate', async () => {
+    const local = `f12b-direct-${randomUUID()}`;
+    const rawEmail = `\u00A0Direct.\u0130.${local}@Example.COM\uFEFF`;
+    const direct = trackCreated(
+      await users.save(
+        users.create({
+          email: rawEmail,
+          password_hash: fixtureHash,
+          first_name: 'Direct',
+          last_name: 'Repository',
+          is_active: true,
+          email_verified: false,
+        }),
+      ),
+    );
+    const expected = `direct.i\u0307.${local}@example.com`;
+    expect((await readRawUser(direct.id))?.email).toBe(expected);
 
-    await expect(
-      identity.updateUser(user.id, { email: `  Updated.${local}@Example.COM  ` }),
-    ).resolves.toMatchObject({ email: `updated.${local}@example.com` });
-    expect((await readRawUser(user.id))?.email).toBe(`updated.${local}@example.com`);
+    const duplicateError = await users
+      .save(
+        users.create({
+          email: `DIRECT.I\u0307.${local.toUpperCase()}@EXAMPLE.COM`,
+          password_hash: fixtureHash,
+          first_name: 'Raw',
+          last_name: 'Duplicate',
+          is_active: true,
+          email_verified: false,
+        }),
+      )
+      .catch((error) => error);
+    expect(duplicateError).toMatchObject({
+      driverError: { code: '23505', constraint: IDENTITY_EMAIL_UNIQUE_INDEX },
+    });
+    expect(await rowsForNormalized(expected)).toHaveLength(1);
   });
 
   it('rethrows unrelated database failures unchanged on create and update', async () => {

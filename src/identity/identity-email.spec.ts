@@ -1,59 +1,78 @@
 import { FindOperator } from 'typeorm';
 import {
+  IDENTITY_EMAIL_NORMALIZE_FUNCTION,
+  IDENTITY_EMAIL_TRIM_CHARACTERS,
+  IDENTITY_EMAIL_TRIM_SQL_LITERAL,
   IDENTITY_EMAIL_UNIQUE_INDEX,
   identityEmailLookup,
   isIdentityEmailUniquenessViolation,
-  normalizeIdentityEmail,
-  normalizeIdentityEmailInput,
   normalizedIdentityEmailSql,
+  trimIdentityEmail,
+  trimIdentityEmailInput,
 } from './identity-email';
 
-describe('identity-email normalization (WP-05 / F-12b)', () => {
-  it('trims surrounding ASCII whitespace and lowercases without alias transformations', () => {
-    expect(normalizeIdentityEmail('  Alice.B+Tag@Example.COM  ')).toBe(
-      'alice.b+tag@example.com',
+describe('identity-email normalization (WP-05 / F-12b correction)', () => {
+  it('trims exactly the 25 ECMAScript whitespace code points and never lowercases', () => {
+    expect(IDENTITY_EMAIL_TRIM_CHARACTERS).toHaveLength(25);
+    for (const cp of IDENTITY_EMAIL_TRIM_CHARACTERS) {
+      const ch = String.fromCodePoint(cp);
+      expect(ch.trim()).toBe('');
+      expect(trimIdentityEmail(`${ch}Mixed.Case@Example.COM${ch}`)).toBe(
+        'Mixed.Case@Example.COM',
+      );
+    }
+    const all = IDENTITY_EMAIL_TRIM_CHARACTERS.map((cp) => String.fromCodePoint(cp)).join('');
+    expect(trimIdentityEmail(`${all}Mixed@Example.com${all}`)).toBe('Mixed@Example.com');
+    expect(trimIdentityEmail('  Alice.B+Tag@Example.COM  ')).toBe('Alice.B+Tag@Example.COM');
+    expect(trimIdentityEmail('\t\n\r\f\v Mixed@Example.com \v\f\r\n\t')).toBe(
+      'Mixed@Example.com',
     );
-    expect(normalizeIdentityEmail('\t\n\r\f\v Mixed@Example.com \v\f\r\n\t')).toBe(
-      'mixed@example.com',
-    );
-    expect(normalizeIdentityEmail('dots.and+plus@example.com')).toBe(
-      'dots.and+plus@example.com',
-    );
+    expect(trimIdentityEmail('dots.and+plus@example.com')).toBe('dots.and+plus@example.com');
   });
 
-  it('leaves internal characters untouched (no provider-specific alias rules)', () => {
+  it('leaves internal characters and lookalike non-whitespace controls untouched', () => {
     // Gmail dot/plus aliases and any other provider rule must NOT be applied.
-    expect(normalizeIdentityEmail('  A.B.C+tag@GoogleMail.com ')).toBe(
-      'a.b.c+tag@googlemail.com',
-    );
+    expect(trimIdentityEmail('  A.B.C+tag@GoogleMail.com ')).toBe('A.B.C+tag@GoogleMail.com');
+    expect(trimIdentityEmail('\u0085A@B.com\u0085')).toBe('\u0085A@B.com\u0085');
+    expect(trimIdentityEmail('\u180EA@B.com\u180E')).toBe('\u180EA@B.com\u180E');
+    expect(trimIdentityEmail('\u200BA@B.com\u200B')).toBe('\u200BA@B.com\u200B');
+    expect(trimIdentityEmail(' A\u00A0B@Example.com ')).toBe('A\u00A0B@Example.com');
+    expect(trimIdentityEmail('A@B.comv')).toBe('A@B.comv');
   });
 
   it('passes non-string transform input through for @IsEmail() to reject', () => {
     const object = { not: 'an email' };
-    expect(normalizeIdentityEmailInput(undefined)).toBeUndefined();
-    expect(normalizeIdentityEmailInput(null)).toBeNull();
-    expect(normalizeIdentityEmailInput(42)).toBe(42);
-    expect(normalizeIdentityEmailInput(object)).toBe(object);
-    expect(normalizeIdentityEmailInput('  USER@Example.COM ')).toBe('user@example.com');
+    expect(trimIdentityEmailInput(undefined)).toBeUndefined();
+    expect(trimIdentityEmailInput(null)).toBeNull();
+    expect(trimIdentityEmailInput(42)).toBe(42);
+    expect(trimIdentityEmailInput(object)).toBe(object);
+    expect(trimIdentityEmailInput('  USER@Example.COM ')).toBe('USER@Example.COM');
   });
 
-  it('builds the same PostgreSQL expression used by the unique index', () => {
-    expect(normalizedIdentityEmailSql('"IdentityUser"."email"')).toBe(
-      "lower(btrim(\"IdentityUser\".\"email\", E' \\t\\n\\r\\f\\013'))",
+  it('shares the exact PostgreSQL trim literal with the migration', () => {
+    expect(IDENTITY_EMAIL_TRIM_SQL_LITERAL).toBe(
+      "E' \\t\\n\\r\\f\\013\\u00A0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF'",
     );
     // \v is not a PostgreSQL escape string escape: it would become the letter "v".
-    expect(normalizedIdentityEmailSql('email')).not.toMatch(/\\v/);
+    expect(IDENTITY_EMAIL_TRIM_SQL_LITERAL).not.toMatch(/\\v/);
   });
 
-  it('builds a parameterized Raw predicate over the normalized expression', () => {
-    const lookup = identityEmailLookup('normalized@example.com');
+  it('delegates canonicalization to the database function in predicates', () => {
+    expect(IDENTITY_EMAIL_NORMALIZE_FUNCTION).toBe('public.identity_email_normalize');
+    expect(normalizedIdentityEmailSql('"IdentityUser"."email"')).toBe(
+      'public.identity_email_normalize("IdentityUser"."email")',
+    );
+
+    const lookup = identityEmailLookup('  Legacy.Mixed@Example.COM  ');
 
     expect(lookup).toBeInstanceOf(FindOperator);
     expect(lookup.getSql!('"IdentityUser"."email"')).toBe(
-      "lower(btrim(\"IdentityUser\".\"email\", E' \\t\\n\\r\\f\\013')) = :email",
+      'public.identity_email_normalize("IdentityUser"."email") = public.identity_email_normalize(:email)',
     );
-    expect((lookup as unknown as { objectLiteralParameters?: Record<string, unknown> })
-      .objectLiteralParameters).toEqual({ email: 'normalized@example.com' });
+    expect(
+      (lookup as unknown as { objectLiteralParameters?: Record<string, unknown> })
+        .objectLiteralParameters,
+    ).toEqual({ email: '  Legacy.Mixed@Example.COM  ' });
   });
 
   it('identifies only this index\'s unique violation', () => {

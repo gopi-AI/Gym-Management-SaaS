@@ -441,6 +441,7 @@ describe('IdentityService — identity email normalization and uniqueness (F-12b
   let service: IdentityService;
   let userRepository: {
     findOne: jest.Mock;
+    findOneOrFail: jest.Mock;
     find: jest.Mock;
     create: jest.Mock;
     save: jest.Mock;
@@ -450,6 +451,7 @@ describe('IdentityService — identity email normalization and uniqueness (F-12b
   beforeEach(() => {
     userRepository = {
       findOne: jest.fn(),
+      findOneOrFail: jest.fn(),
       find: jest.fn(),
       create: jest.fn((value: Partial<IdentityUser>) => value),
       save: jest.fn(async (value: Partial<IdentityUser>) => value),
@@ -465,21 +467,25 @@ describe('IdentityService — identity email normalization and uniqueness (F-12b
     );
   });
 
-  it('normalizes a created email before inserting it', async () => {
-    await service.createUser({
-      email: '  Alice.Create@Example.COM  ',
-      passwordHash: 'hash',
-      firstName: 'Alice',
-      lastName: 'Create',
-    });
+  it('passes the raw email to the database and returns the canonical row reloaded after insert', async () => {
+    const canonical = { id: 'user-1', email: 'alice.create@example.com' } as IdentityUser;
+    userRepository.save.mockResolvedValueOnce({ id: 'user-1' } as IdentityUser);
+    userRepository.findOneOrFail.mockResolvedValueOnce(canonical);
+
+    await expect(
+      service.createUser({
+        email: '  Alice.Create@Example.COM  ',
+        passwordHash: 'hash',
+        firstName: 'Alice',
+        lastName: 'Create',
+      }),
+    ).resolves.toBe(canonical);
 
     expect(userRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ email: 'alice.create@example.com' }),
+      expect.objectContaining({ email: '  Alice.Create@Example.COM  ' }),
     );
     expect(userRepository.save).toHaveBeenCalledTimes(1);
-    expect((userRepository.save.mock.calls[0][0] as IdentityUser).email).toBe(
-      'alice.create@example.com',
-    );
+    expect(userRepository.findOneOrFail).toHaveBeenCalledWith({ where: { id: 'user-1' } });
   });
 
   it('maps only this index\'s unique violation on create to a deterministic conflict', async () => {
@@ -532,16 +538,15 @@ describe('IdentityService — identity email normalization and uniqueness (F-12b
     ).rejects.toBe(error);
   });
 
-  it('normalizes an email in a user update without mutating the caller object', async () => {
-    const updated = { id: 'user-1', email: 'new@example.com' } as IdentityUser;
+  it('passes an email update through unchanged without mutating the caller object and returns the reloaded row', async () => {
+    const updated = { id: 'user-1', email: '\u03bf\u03c2@example.com' } as IdentityUser;
     userRepository.findOne.mockResolvedValue(updated);
     const updates = { email: '  NEW@Example.COM  ' };
 
     await expect(service.updateUser('user-1', updates)).resolves.toBe(updated);
 
-    expect(userRepository.update).toHaveBeenCalledWith('user-1', {
-      email: 'new@example.com',
-    });
+    expect(userRepository.update).toHaveBeenCalledWith('user-1', updates);
+    expect(userRepository.update.mock.calls[0][1]).toBe(updates);
     expect(updates.email).toBe('  NEW@Example.COM  ');
   });
 
@@ -584,7 +589,7 @@ describe('IdentityService — identity email normalization and uniqueness (F-12b
     ).rejects.toBe(nonUnique);
   });
 
-  it('queries an email lookup with the normalized value and the active predicate', async () => {
+  it('queries an email lookup through the database function with the raw input and active predicate', async () => {
     const row = { id: 'user-1', email: 'Legacy@Example.COM' } as IdentityUser;
     userRepository.findOne.mockResolvedValue(row);
 
@@ -596,11 +601,11 @@ describe('IdentityService — identity email normalization and uniqueness (F-12b
     expect(options.where.is_active).toBe(true);
     expect(options.where.email).toBeInstanceOf(FindOperator);
     expect(options.where.email.getSql!('"IdentityUser"."email"')).toBe(
-      "lower(btrim(\"IdentityUser\".\"email\", E' \\t\\n\\r\\f\\013')) = :email",
+      'public.identity_email_normalize("IdentityUser"."email") = public.identity_email_normalize(:email)',
     );
     expect(
       (options.where.email as unknown as { objectLiteralParameters?: Record<string, unknown> })
         .objectLiteralParameters,
-    ).toEqual({ email: 'legacy@example.com' });
+    ).toEqual({ email: '  Legacy@Example.COM ' });
   });
 });
