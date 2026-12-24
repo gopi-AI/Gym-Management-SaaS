@@ -13,6 +13,9 @@ import {
  * Every column is nullable. `null` means "not overridden → inherit from the
  * organization's TenantSettings". This keeps the merge rule one direction:
  * branch wins, else org, else null (display/context fallback).
+ *
+ * The (branch_id, organization_id) pair is a composite foreign key to
+ * TENANCY_BRANCHES (id, organization_id) enforced by migration 1798000000009.
  */
 @Entity('TENANCY_BRANCH_SETTINGS')
 export class BranchSettings {

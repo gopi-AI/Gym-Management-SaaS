@@ -1,6 +1,12 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
+/**
+ * Branch row. The composite unique key on (id, organization_id) supports the
+ * composite tenant foreign keys from TENANCY_BRANCH_SETTINGS and
+ * TENANCY_BRANCH_SETTINGS_HISTORY added in migration 1798000000009.
+ */
 @Entity('TENANCY_BRANCHES')
+@Index(['id', 'organization_id'], { unique: true })
 export class Branch {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

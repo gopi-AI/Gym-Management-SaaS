@@ -17,6 +17,9 @@ import {
  * Intentionally NOT an outbox record: branch settings changes publish no event
  * today and nothing downstream consumes them (see `docs/event-contracts.md`), so
  * a relational audit table is the correct persistence shape.
+ *
+ * The (branch_id, organization_id) pair is a composite foreign key to
+ * TENANCY_BRANCHES (id, organization_id) enforced by migration 1798000000009.
  */
 @Entity('TENANCY_BRANCH_SETTINGS_HISTORY')
 export class BranchSettingsHistory {
