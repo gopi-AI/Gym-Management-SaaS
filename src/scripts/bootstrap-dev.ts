@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import * as dotenv from 'dotenv';
 import { DataSource } from 'typeorm';
 import { IdentityUser } from '../identity/entities/identity-users.entity';
+import { identityEmailLookup, normalizeIdentityEmail } from '../identity/identity-email';
 import { IdentityRole } from '../identity/entities/identity-roles.entity';
 import { IdentityPermission } from '../identity/entities/identity-permissions.entity';
 import { IdentityUserRole } from '../identity/entities/identity-user-roles.entity';
@@ -186,7 +187,9 @@ async function main(): Promise<void> {
 
     // 5. Development user (must already exist; do NOT create a new privileged
     //    account with a hardcoded password).
-    const devUser = await userRepo.findOne({ where: { email: DEV_USER_EMAIL } });
+    const devUser = await userRepo.findOne({
+      where: { email: identityEmailLookup(normalizeIdentityEmail(DEV_USER_EMAIL)) },
+    });
     if (!devUser) {
       throw new Error(
         `[bootstrap:dev] user ${DEV_USER_EMAIL} not found. Register it first via POST /v1/auth/register.`,

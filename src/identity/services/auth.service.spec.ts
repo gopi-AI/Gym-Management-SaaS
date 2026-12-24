@@ -425,4 +425,76 @@ describe('AuthService', () => {
       await expect(bcrypt.compare('', historicalHash2b)).resolves.toBe(false);
     });
   });
+
+  describe('identity email lookup normalization (F-12b)', () => {
+    const password = 'Correct-Horse-Battery-1!';
+    let passwordHash: string;
+
+    beforeAll(async () => {
+      passwordHash = await bcrypt.hash(password, 4);
+    });
+
+    it('normalizes the submitted email and queries the database expression', async () => {
+      const findOne = mockUserRepository.findOne as jest.Mock;
+      findOne.mockResolvedValueOnce({
+        id: 'user-1',
+        password_hash: passwordHash,
+        auth_generation: 1,
+      } as IdentityUser);
+
+      await expect(
+        authService.validateUser('  Legacy.Mixed@Example.COM  ', password),
+      ).resolves.toEqual({ id: 'user-1', auth_generation: 1 });
+
+      const options = findOne.mock.calls[0][0] as {
+        select: Record<string, boolean>;
+        where: { email: unknown; is_active: boolean };
+      };
+      expect(options.select).toEqual({ id: true, password_hash: true, auth_generation: true });
+      expect(options.where.is_active).toBe(true);
+      const email = options.where.email as {
+        getSql(alias: string): string;
+        objectLiteralParameters?: Record<string, unknown>;
+      };
+      expect(email.getSql('"IdentityUser"."email"')).toBe(
+        "lower(btrim(\"IdentityUser\".\"email\", E' \\t\\n\\r\\f\\013')) = :email",
+      );
+      expect(email.objectLiteralParameters).toEqual({ email: 'legacy.mixed@example.com' });
+    });
+
+    it('returns null for a wrong password with the same single lookup path', async () => {
+      const findOne = mockUserRepository.findOne as jest.Mock;
+      findOne.mockResolvedValueOnce({
+        id: 'user-1',
+        password_hash: passwordHash,
+        auth_generation: 1,
+      } as IdentityUser);
+
+      await expect(
+        authService.validateUser('legacy.mixed@example.com', 'wrong-password'),
+      ).resolves.toBeNull();
+      expect(findOne).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the active-account predicate on the lookup', async () => {
+      const findOne = mockUserRepository.findOne as jest.Mock;
+      findOne.mockResolvedValueOnce(null);
+
+      await expect(
+        authService.validateUser('inactive@example.com', password),
+      ).resolves.toBeNull();
+
+      const options = findOne.mock.calls[0][0] as { where: { is_active: boolean } };
+      expect(options.where.is_active).toBe(true);
+    });
+
+    it('keeps the generic 503 response for a database lookup failure', async () => {
+      const findOne = mockUserRepository.findOne as jest.Mock;
+      findOne.mockRejectedValueOnce(new Error('connection reset'));
+
+      await expect(
+        authService.validateUser('user@example.com', password),
+      ).rejects.toBeInstanceOf(ServiceUnavailableWithRetryException);
+    });
+  });
 });

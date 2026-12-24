@@ -1,6 +1,9 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsString, MinLength, IsOptional, Matches } from 'class-validator';
+import { normalizeIdentityEmailInput } from '../identity-email';
 
 export class RegisterDto {
+  @Transform(({ value }) => normalizeIdentityEmailInput(value))
   @IsEmail()
   email!: string;
 
@@ -20,6 +23,7 @@ export class RegisterDto {
 }
 
 export class LoginDto {
+  @Transform(({ value }) => normalizeIdentityEmailInput(value))
   @IsEmail()
   email!: string;
 

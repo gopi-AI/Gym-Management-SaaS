@@ -1033,6 +1033,122 @@ check({
   },
 });
 
+// ── auth: identity email uniqueness (WP-05 / F-12b) ─────────────────────────
+check({
+  id: 'auth-09',
+  group: 'auth',
+  title: 'registration normalizes identity email and rejects a normalized duplicate',
+  run: async (ctx) => {
+    const normalized = `gate-email-${ctx.runId}@example.com`;
+    const first = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/register',
+      body: {
+        email: `  Gate-Email-${ctx.runId}@Example.COM  `,
+        password: 'Gate-Email-Passw0rd!',
+        first_name: 'Gate',
+        last_name: 'Email',
+      },
+    });
+    const exactDuplicate = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/register',
+      body: {
+        email: normalized,
+        password: 'Other-Passw0rd!',
+        first_name: 'Gate',
+        last_name: 'Duplicate',
+      },
+    });
+    const mixedWhitespaceDuplicate = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/register',
+      body: {
+        email: ` \tGATE-EMAIL-${ctx.runId.toUpperCase()}@EXAMPLE.COM \n`,
+        password: 'Other-Passw0rd!',
+        first_name: 'Gate',
+        last_name: 'Duplicate',
+      },
+    });
+    const rows = await ctx.queryScratch(
+      `SELECT count(*)::int AS count FROM "IDENTITY_USERS" WHERE lower(btrim("email", E' \\t\\n\\r\\f\\013')) = $1`,
+      [normalized],
+    );
+    const stored = first.body?.id
+      ? await ctx.queryScratch('SELECT email FROM "IDENTITY_USERS" WHERE id = $1', [first.body.id])
+      : [];
+    const ok =
+      first.status === 201 &&
+      first.body?.email === normalized &&
+      exactDuplicate.status === 409 &&
+      hasFragment(exactDuplicate, 'Registration could not be completed') &&
+      mixedWhitespaceDuplicate.status === 409 &&
+      hasFragment(mixedWhitespaceDuplicate, 'Registration could not be completed') &&
+      Number(rows[0]?.count) === 1 &&
+      stored[0]?.email === normalized;
+    return verdict(
+      ok,
+      `register=${first.status} email=${first.body?.email}; exact-duplicate=${exactDuplicate.status} "${fragment(exactDuplicate)}"; ` +
+        `mixed/whitespace-duplicate=${mixedWhitespaceDuplicate.status} "${fragment(mixedWhitespaceDuplicate)}"; ` +
+        `rows=${rows[0]?.count}; stored=${stored[0]?.email}`,
+    );
+  },
+});
+
+check({
+  id: 'auth-10',
+  group: 'auth',
+  title: 'mixed-case and padded login resolves the normalized account while wrong-password stays 401',
+  run: async (ctx) => {
+    const normalized = `gate-email-login-${ctx.runId}@example.com`;
+    const password = 'Gate-Email-Login-Passw0rd!';
+    const registered = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/register',
+      body: {
+        email: normalized,
+        password,
+        first_name: 'Gate',
+        last_name: 'EmailLogin',
+      },
+    });
+    const mixedLogin = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/login',
+      body: { email: ` \tGATE-EMAIL-LOGIN-${ctx.runId.toUpperCase()}@EXAMPLE.COM \n`, password },
+    });
+    const wrongPassword = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/login',
+      body: { email: normalized, password: 'Definitely-Wrong-Passw0rd!' },
+    });
+    const unknownAccount = await call(ctx, {
+      method: 'POST',
+      path: '/v1/auth/login',
+      body: { email: `gate-email-unknown-${ctx.runId}@example.com`, password: 'Definitely-Wrong-Passw0rd!' },
+    });
+    const rows = await ctx.queryScratch(
+      `SELECT count(*)::int AS count FROM "IDENTITY_USERS" WHERE lower(btrim("email", E' \\t\\n\\r\\f\\013')) = $1`,
+      [normalized],
+    );
+    const ok =
+      registered.status === 201 &&
+      mixedLogin.status === 200 &&
+      Boolean(mixedLogin.body?.accessToken) &&
+      wrongPassword.status === 401 &&
+      fragment(wrongPassword) === 'Invalid credentials' &&
+      unknownAccount.status === 401 &&
+      fragment(unknownAccount) === 'Invalid credentials' &&
+      Number(rows[0]?.count) === 1;
+    return verdict(
+      ok,
+      `register=${registered.status}; mixed/login-case=${mixedLogin.status} token=${Boolean(mixedLogin.body?.accessToken)}; ` +
+        `wrong-password=${wrongPassword.status} "${fragment(wrongPassword)}"; unknown=${unknownAccount.status} ` +
+        `"${fragment(unknownAccount)}"; rows=${rows[0]?.count}`,
+    );
+  },
+});
+
 // ── tenancy ──────────────────────────────────────────────────────────────────
 check({
   id: 'auth-f47-01',

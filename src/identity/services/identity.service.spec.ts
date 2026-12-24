@@ -1,5 +1,11 @@
+import { ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { FindOperator, Repository } from 'typeorm';
+import {
+  IDENTITY_EMAIL_CONFLICT_MESSAGE,
+  IDENTITY_EMAIL_UNIQUE_INDEX,
+  IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE,
+} from '../identity-email';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { IdentityService } from './identity.service';
 import { IdentityUser } from '../entities/identity-users.entity';
@@ -428,5 +434,173 @@ describe('IdentityService — authorization (T1 + T2)', () => {
       expect(await service.hasOrganizationPermission(USER_ID, ORG_ID, 'test', 'read')).toBe(false);
       expect(permissionRepository.findOne).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('IdentityService — identity email normalization and uniqueness (F-12b)', () => {
+  let service: IdentityService;
+  let userRepository: {
+    findOne: jest.Mock;
+    find: jest.Mock;
+    create: jest.Mock;
+    save: jest.Mock;
+    update: jest.Mock;
+  };
+
+  beforeEach(() => {
+    userRepository = {
+      findOne: jest.fn(),
+      find: jest.fn(),
+      create: jest.fn((value: Partial<IdentityUser>) => value),
+      save: jest.fn(async (value: Partial<IdentityUser>) => value),
+      update: jest.fn(async () => ({ affected: 1 })),
+    };
+    service = new IdentityService(
+      userRepository as unknown as Repository<IdentityUser>,
+      {} as Repository<IdentityRole>,
+      {} as Repository<IdentityPermission>,
+      {} as Repository<IdentityUserRole>,
+      {} as Repository<IdentityRolePermission>,
+      {} as Repository<IdentityUserOrganization>,
+    );
+  });
+
+  it('normalizes a created email before inserting it', async () => {
+    await service.createUser({
+      email: '  Alice.Create@Example.COM  ',
+      passwordHash: 'hash',
+      firstName: 'Alice',
+      lastName: 'Create',
+    });
+
+    expect(userRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'alice.create@example.com' }),
+    );
+    expect(userRepository.save).toHaveBeenCalledTimes(1);
+    expect((userRepository.save.mock.calls[0][0] as IdentityUser).email).toBe(
+      'alice.create@example.com',
+    );
+  });
+
+  it('maps only this index\'s unique violation on create to a deterministic conflict', async () => {
+    for (const error of [
+      { driverError: { code: '23505', constraint: IDENTITY_EMAIL_UNIQUE_INDEX } },
+      { code: '23505', constraint: IDENTITY_EMAIL_UNIQUE_INDEX },
+    ]) {
+      userRepository.save.mockRejectedValueOnce(error);
+      const rejection = (await service
+        .createUser({
+          email: 'duplicate@example.com',
+          passwordHash: 'hash',
+          firstName: 'Dup',
+          lastName: 'Licate',
+        })
+        .catch((caught) => caught)) as Error;
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect(rejection.message).toBe(IDENTITY_EMAIL_CONFLICT_MESSAGE);
+    }
+  });
+
+  it('rethrows a unique violation from another constraint unchanged on create', async () => {
+    const error = {
+      driverError: { code: '23505', constraint: 'UQ_some_other_constraint' },
+    };
+    userRepository.save.mockRejectedValue(error);
+
+    await expect(
+      service.createUser({
+        email: 'other@example.com',
+        passwordHash: 'hash',
+        firstName: 'Other',
+        lastName: 'Constraint',
+      }),
+    ).rejects.toBe(error);
+  });
+
+  it('rethrows non-unique database failures unchanged on create', async () => {
+    const error = { driverError: { code: '23503', constraint: 'FK_other' } };
+    userRepository.save.mockRejectedValue(error);
+
+    await expect(
+      service.createUser({
+        email: 'fk@example.com',
+        passwordHash: 'hash',
+        firstName: 'Foreign',
+        lastName: 'Key',
+      }),
+    ).rejects.toBe(error);
+  });
+
+  it('normalizes an email in a user update without mutating the caller object', async () => {
+    const updated = { id: 'user-1', email: 'new@example.com' } as IdentityUser;
+    userRepository.findOne.mockResolvedValue(updated);
+    const updates = { email: '  NEW@Example.COM  ' };
+
+    await expect(service.updateUser('user-1', updates)).resolves.toBe(updated);
+
+    expect(userRepository.update).toHaveBeenCalledWith('user-1', {
+      email: 'new@example.com',
+    });
+    expect(updates.email).toBe('  NEW@Example.COM  ');
+  });
+
+  it('passes an update without an email through unchanged', async () => {
+    const updates = { first_name: 'Renamed' };
+    userRepository.findOne.mockResolvedValue({ id: 'user-1' } as IdentityUser);
+
+    await service.updateUser('user-1', updates);
+
+    expect(userRepository.update).toHaveBeenCalledWith('user-1', updates);
+  });
+
+  it('maps this index\'s unique violation on update to a deterministic conflict', async () => {
+    userRepository.update.mockRejectedValue({
+      driverError: { code: '23505', constraint: IDENTITY_EMAIL_UNIQUE_INDEX },
+    });
+
+    const rejection = (await service
+      .updateUser('user-1', { email: 'taken@example.com' })
+      .catch((caught) => caught)) as Error;
+
+    expect(rejection).toBeInstanceOf(ConflictException);
+    expect(rejection.message).toBe(IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE);
+    expect(userRepository.findOne).not.toHaveBeenCalled();
+  });
+
+  it('rethrows other update failures unchanged', async () => {
+    const otherUnique = {
+      driverError: { code: '23505', constraint: 'UQ_other_constraint' },
+    };
+    userRepository.update.mockRejectedValueOnce(otherUnique);
+    await expect(
+      service.updateUser('user-1', { email: 'taken@example.com' }),
+    ).rejects.toBe(otherUnique);
+
+    const nonUnique = { driverError: { code: '23514', constraint: 'CHK_other' } };
+    userRepository.update.mockRejectedValueOnce(nonUnique);
+    await expect(
+      service.updateUser('user-1', { email: 'broker@example.com' }),
+    ).rejects.toBe(nonUnique);
+  });
+
+  it('queries an email lookup with the normalized value and the active predicate', async () => {
+    const row = { id: 'user-1', email: 'Legacy@Example.COM' } as IdentityUser;
+    userRepository.findOne.mockResolvedValue(row);
+
+    await expect(service.findUserByEmail('  Legacy@Example.COM ')).resolves.toBe(row);
+
+    const options = userRepository.findOne.mock.calls[0][0] as {
+      where: { email: FindOperator<string>; is_active: boolean };
+    };
+    expect(options.where.is_active).toBe(true);
+    expect(options.where.email).toBeInstanceOf(FindOperator);
+    expect(options.where.email.getSql!('"IdentityUser"."email"')).toBe(
+      "lower(btrim(\"IdentityUser\".\"email\", E' \\t\\n\\r\\f\\013')) = :email",
+    );
+    expect(
+      (options.where.email as unknown as { objectLiteralParameters?: Record<string, unknown> })
+        .objectLiteralParameters,
+    ).toEqual({ email: 'legacy@example.com' });
   });
 });

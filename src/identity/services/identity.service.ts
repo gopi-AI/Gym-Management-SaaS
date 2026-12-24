@@ -1,8 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, EntityManager } from 'typeorm';
 import { isUUID } from 'class-validator';
 import { ServiceUnavailableWithRetryException } from '../../shared/cache/cache-unavailable.exception';
+import {
+  IDENTITY_EMAIL_CONFLICT_MESSAGE,
+  IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE,
+  identityEmailLookup,
+  isIdentityEmailUniquenessViolation,
+  normalizeIdentityEmail,
+} from '../identity-email';
 import { IdentityUser } from '../entities/identity-users.entity';
 import { IdentityRole } from '../entities/identity-roles.entity';
 import { IdentityPermission } from '../entities/identity-permissions.entity';
@@ -29,7 +36,10 @@ export class IdentityService {
 
   async findUserByEmail(email: string): Promise<IdentityUser | null> {
     return this.userRepository.findOne({
-      where: { email, is_active: true },
+      where: {
+        email: identityEmailLookup(normalizeIdentityEmail(email)),
+        is_active: true,
+      },
     });
   }
 
@@ -60,7 +70,7 @@ export class IdentityService {
 
   async createUser(dto: { email: string; passwordHash: string; firstName: string; lastName: string; phone?: string }): Promise<IdentityUser> {
     const user = this.userRepository.create({
-      email: dto.email,
+      email: normalizeIdentityEmail(dto.email),
       password_hash: dto.passwordHash,
       first_name: dto.firstName,
       last_name: dto.lastName,
@@ -68,11 +78,29 @@ export class IdentityService {
       is_active: true,
       email_verified: false,
     });
-    return this.userRepository.save(user);
+    try {
+      return await this.userRepository.save(user);
+    } catch (error) {
+      if (isIdentityEmailUniquenessViolation(error)) {
+        throw new ConflictException(IDENTITY_EMAIL_CONFLICT_MESSAGE);
+      }
+      throw error;
+    }
   }
 
   async updateUser(id: string, updates: Partial<Omit<IdentityUser, 'auth_generation'>>): Promise<IdentityUser | null> {
-    await this.userRepository.update(id, updates);
+    const normalizedUpdates =
+      typeof updates.email === 'string'
+        ? { ...updates, email: normalizeIdentityEmail(updates.email) }
+        : updates;
+    try {
+      await this.userRepository.update(id, normalizedUpdates);
+    } catch (error) {
+      if (isIdentityEmailUniquenessViolation(error)) {
+        throw new ConflictException(IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE);
+      }
+      throw error;
+    }
     return this.findUserById(id);
   }
 
