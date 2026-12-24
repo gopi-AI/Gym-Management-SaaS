@@ -1623,6 +1623,73 @@ check({
   },
 });
 
+check({
+  id: 'ten-15',
+  group: 'tenancy',
+  title: 'tenant settings are unique per organization and duplicate creation is 409',
+  requires: ['tokenA', 'orgA'],
+  run: async (ctx) => {
+    const payload = { organization_id: ctx.orgA, time_zone: 'UTC', locale: 'en-US', currency: 'USD' };
+    const first = await call(ctx, {
+      method: 'POST', path: `/v1/organizations/${ctx.orgA}/tenant-settings`,
+      token: ctx.tokenA, org: ctx.orgA, body: payload,
+    });
+    const duplicate = await call(ctx, {
+      method: 'POST', path: `/v1/organizations/${ctx.orgA}/tenant-settings`,
+      token: ctx.tokenA, org: ctx.orgA, body: { ...payload, time_zone: 'Asia/Tokyo' },
+    });
+    const readback = await call(ctx, {
+      method: 'GET', path: `/v1/organizations/${ctx.orgA}/tenant-settings`,
+      token: ctx.tokenA, org: ctx.orgA,
+    });
+    const rows = await ctx.queryScratch(
+      'SELECT count(*)::int AS count FROM "TENANCY_TENANT_SETTINGS" WHERE organization_id = $1', [ctx.orgA],
+    );
+    const ok = first.status === 201 && duplicate.status === 409 &&
+      hasFragment(duplicate, 'Tenant settings already exist for this organization') &&
+      readback.status === 200 && readback.body?.time_zone === 'UTC' &&
+      readback.body?.locale === 'en-US' && readback.body?.currency === 'USD' &&
+      Number(rows[0]?.count) === 1;
+    return verdict(ok, `create=${first.status}, duplicate=${duplicate.status} "${fragment(duplicate)}", ` +
+      `readback=${readback.status}/${readback.body?.time_zone}/${readback.body?.currency}, rows=${rows[0]?.count}`);
+  },
+});
+
+check({
+  id: 'ten-16',
+  group: 'tenancy',
+  title: 'tenant settings are isolated between authorized organizations',
+  requires: ['tokenA', 'tokenB', 'orgA', 'orgB'],
+  run: async (ctx) => {
+    const createB = await call(ctx, {
+      method: 'POST', path: `/v1/organizations/${ctx.orgB}/tenant-settings`,
+      token: ctx.tokenB, org: ctx.orgB,
+      body: { organization_id: ctx.orgB, time_zone: 'Asia/Tokyo', locale: 'ja-JP', currency: 'JPY' },
+    });
+    const readA = await call(ctx, {
+      method: 'GET', path: `/v1/organizations/${ctx.orgA}/tenant-settings`, token: ctx.tokenA, org: ctx.orgA,
+    });
+    const readB = await call(ctx, {
+      method: 'GET', path: `/v1/organizations/${ctx.orgB}/tenant-settings`, token: ctx.tokenB, org: ctx.orgB,
+    });
+    const foreign = await call(ctx, {
+      method: 'GET', path: `/v1/organizations/${ctx.orgB}/tenant-settings`, token: ctx.tokenA, org: ctx.orgB,
+    });
+    const counts = await ctx.queryScratch(
+      'SELECT organization_id, count(*)::int AS count FROM "TENANCY_TENANT_SETTINGS" ' +
+        'WHERE organization_id = ANY($1::uuid[]) GROUP BY organization_id ORDER BY organization_id',
+      [[ctx.orgA, ctx.orgB]],
+    );
+    const ok = createB.status === 201 && readA.status === 200 && readA.body?.currency === 'USD' &&
+      readB.status === 200 && readB.body?.currency === 'JPY' &&
+      foreign.status === 403 && hasFragment(foreign, 'Access to this organization is not allowed') &&
+      counts.length === 2 && counts.every((row) => Number(row.count) === 1);
+    return verdict(ok, `createB=${createB.status}, readA=${readA.status}/${readA.body?.currency}, ` +
+      `readB=${readB.status}/${readB.body?.currency}, foreign=${foreign.status}, counts=${
+        counts.map((row) => row.count).join('/')}`);
+  },
+});
+
 // ── inventory (P3-05 / OI-1 / OI-2) ─────────────────────────────────────────
 check({
   id: 'inv-01',

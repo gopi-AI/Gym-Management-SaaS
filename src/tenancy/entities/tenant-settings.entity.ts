@@ -1,6 +1,12 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
+/**
+ * Tenant-wide display/context settings. Exactly one row exists per
+ * organization; the database enforces the unique organization ownership and
+ * the parent foreign key in migration 1798000000008.
+ */
 @Entity('TENANCY_TENANT_SETTINGS')
+@Index(['organization_id'], { unique: true })
 export class TenantSettings {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

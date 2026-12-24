@@ -141,7 +141,7 @@ describe('api-gate CLI', () => {
   });
 
   it('accepts the full established identifier grammar and nothing looser', () => {
-    // Representative VALID identifiers, one per prefix shape in the 147-definition
+    // Representative VALID identifiers, one per prefix shape in the current check
     // table: single word, word+number word, and multi-word prefixes.
     for (const id of [
       'seed-01', 'fin-01', 'loyalty-11', 'membership-14',
