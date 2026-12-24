@@ -11,5 +11,6 @@ OK   ../../../../gym-saas-artifact-assurance-7f76bd1b/coverage/local-artifact-as
 OK   ../../../../gym-saas-artifact-assurance-7f76bd1b/coverage/local-artifact-assurance-7f76bd1b/migration-inventory-verification.txt
 OK   ../../../../gym-saas-artifact-assurance-7f76bd1b/coverage/local-artifact-assurance-7f76bd1b/secret-scan.txt
 OK   ../../../../gym-saas-wp05-f12-profile-6c5e8019/coverage/wp05-f12-profile/SHA256SUMS
-checked_links=13
+OK   ../../../../gym-saas-independent-review-7f76bd1b/coverage/independent-acceptance/package2-review.md
+checked_links=14
 missing_links=[]
