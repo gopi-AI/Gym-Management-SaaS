@@ -2,6 +2,14 @@
 
 Started 1 December 2026, resumed 2 December 2026. Authority is the attached continuation request. Delivery baseline is main 9c11f0d3cd4d8aca95f29964d90e413711512e31. Integration branch is integration/continuation-20261201.
 
+## WP-05 / F-12-IV-01 integrated verification and local artifact assurance on 24 December 2026
+
+Integrated verification of the frozen candidate `7f76bd1bdfc1291b84298e7466f9a8b8469c921b` (tree `d2da3c7cff2afafee0f25fef8c740020684a9f1e`) is independently PASS for the bounded local scope. Local artifact assurance against the same frozen source is implemented and locally verified, with the web/API artifact identities, provenance, SBOMs, scans and smoke evidence sealed; its independent acceptance remains PENDING with a bounded reviewer handoff. The package is not closed. No application source, migration, dependency, Dockerfile or CI change was made; no push, merge, deployment, production access or hosted CI occurred. [Evidence record](evidence/wp05-f12-iv-20261224/README.md) · [Preflight capture](evidence/wp05-f12-iv-20261224/preflight.txt)
+
+The verified campaign behavior covers tenant isolation, authentication and authorization, database and migration integrity, financial integrity, transactional consistency, concurrency and idempotency, API/event contracts, build and CI compatibility, regression protection and recoverability within the authorized synthetic and local-artifact scope. Production deployment/rollback, backup and restore, performance, hosted CI, off-device custody and production artifact assurance remain outside this scope. F-46 OPEN, R35 PARTIAL, dependency-security release FAIL, F-25 publication HOLD, recovery PENDING and pilot/production NO-GO carry forward without waiver.
+
+The next executable roadmap package is the separately authorized read-only deployment ownership and legacy-runner inventory (D8 / PROV-10 / PROV-11) from retained, authorized records. Broader F-12 investigations, WP-05 mapping campaigns, remediation and deployment are not initiated by this package.
+
 ## WP-05 / F-39 migration runner disposition on 23 December 2026
 
 D8's migration-runner mutual exclusion work is closed for the accepted local implementation and disposable PostgreSQL scope. The deployment execution and operational proof under PROV-10 and PROV-11 remain open. The smallest next package is a separately authorized read-only inventory of deployment job and database ownership, direct endpoint and runtime principal evidence, and legacy runner and replica entry points from retained records. Its output is the deployment sequencing and recovery evidence still required before any production authorization. [Integration and operational boundary](evidence/wp05-f39-20261223/integration.md)
