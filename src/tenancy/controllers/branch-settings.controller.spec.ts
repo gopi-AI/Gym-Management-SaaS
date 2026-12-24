@@ -1,5 +1,5 @@
 import { ForbiddenException, NotFoundException, ValidationPipe } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { BranchSettingsController } from './branch-settings.controller';
 import { BranchSettingsService, UpdateBranchSettingsDto } from '../services/branch-settings.service';
 import { BranchesService } from '../services/branches.service';
@@ -154,15 +154,51 @@ function build(
     ),
   } as unknown as Repository<Branch>;
 
+  const historyRows: Array<Record<string, unknown>> = [];
   const historyRepository = {
-    save: jest.fn(async (row: unknown) => row),
+    save: jest.fn(async (row: Record<string, unknown>) => {
+      historyRows.push(row);
+      return row;
+    }),
   } as unknown as Repository<BranchSettingsHistory>;
+
+  const manager = {
+    getRepository: jest.fn((entity: unknown) => {
+      if (entity === Branch) return branchRepository;
+      if (entity === BranchSettings) return branchSettingsRepository;
+      if (entity === BranchSettingsHistory) return historyRepository;
+      if (entity === TenantSettings) return tenantSettingsRepository;
+      throw new Error('unexpected repository in transaction');
+    }),
+  };
+
+  const dataSource = {
+    transaction: jest.fn(
+      async (work: (entityManager: typeof manager) => Promise<unknown>) => {
+        // Snapshot fake state so a throw inside the callback behaves like a
+        // rolled-back transaction, mirroring the real DataSource contract.
+        const rowsSnapshot = new Map(
+          Array.from(rows.entries()).map(([key, value]) => [key, { ...value }]),
+        );
+        const historySnapshot = historyRows.slice();
+        try {
+          return await work(manager);
+        } catch (error) {
+          rows.clear();
+          for (const [key, value] of rowsSnapshot) rows.set(key, value);
+          historyRows.length = 0;
+          historyRows.push(...historySnapshot);
+          throw error;
+        }
+      },
+    ),
+  } as unknown as DataSource;
 
   const branchSettingsService = new BranchSettingsService(
     branchRepository,
     branchSettingsRepository,
-    historyRepository,
     tenantSettingsRepository,
+    dataSource,
   );
 
   const tenantContextService = {
@@ -204,8 +240,12 @@ function build(
     findBranch: branchRepository.findOne as jest.Mock,
     saveBranchSettings: branchSettingsRepository.save as jest.Mock,
     saveHistory: historyRepository.save as jest.Mock,
+    dataSource: dataSource as unknown as {
+      transaction: jest.Mock;
+    },
     // Expose rows map for assertions on row count
     getRows: () => rows,
+    getHistory: () => historyRows,
   };
 }
 
@@ -355,6 +395,7 @@ describe('BranchSettingsController PATCH /v1/branches/:id/settings ownership', (
 
     expect(findBranch).toHaveBeenCalledWith({
       where: { id: BRANCH_ID, organization_id: ORG_ID, is_active: true },
+      lock: { mode: 'pessimistic_write' },
     });
     expect(result.effective.time_zone).toBe('Asia/Tokyo');
     expect(saveHistory).toHaveBeenCalledTimes(1);
@@ -369,6 +410,7 @@ describe('BranchSettingsController PATCH /v1/branches/:id/settings ownership', (
 
     expect(findBranch).toHaveBeenCalledWith({
       where: { id: OTHER_BRANCH_ID, organization_id: ORG_ID, is_active: true },
+      lock: { mode: 'pessimistic_write' },
     });
     expect(saveHistory).not.toHaveBeenCalled();
   });
@@ -461,7 +503,93 @@ describe('BranchSettingsController PATCH /v1/branches/:id/settings upsert semant
     expect(row).toBeDefined();
     expect(row?.time_zone).toBe('Asia/Tokyo');
     expect(row?.locale).toBe('ja-JP');
-    expect(row?.currency).toBeUndefined();
+    expect(row?.currency).toBeNull();
+  });
+});
+
+describe('BranchSettingsService update history delta semantics (F-23)', () => {
+  const user = { userId: 'user-1' } as AuthenticatedUser;
+
+  it('omitted field preserves the stored value and records no history entry for it', async () => {
+    const { controller, getRows, getHistory } = build({
+      branch_id: BRANCH_ID,
+      organization_id: ORG_ID,
+      time_zone: 'Asia/Tokyo',
+      locale: null,
+      currency: null,
+    });
+
+    await controller.updateBranchSettings(BRANCH_ID, { locale: 'ja-JP' }, user);
+
+    const row = getRows().get(`${BRANCH_ID}:${ORG_ID}`);
+    expect(row?.time_zone).toBe('Asia/Tokyo');
+    expect(row?.locale).toBe('ja-JP');
+    expect(row?.currency).toBeNull();
+    expect(getHistory()).toHaveLength(1);
+    expect(getHistory()[0].changes).toEqual({
+      locale: { from: null, to: 'ja-JP' },
+    });
+    expect(Object.keys(getHistory()[0].changes as object)).toEqual(['locale']);
+  });
+
+  it('explicit null clears an override and records the accurate from/to', async () => {
+    const { controller, getRows, getHistory } = build({
+      branch_id: BRANCH_ID,
+      organization_id: ORG_ID,
+      time_zone: 'Asia/Tokyo',
+      locale: null,
+      currency: null,
+    });
+
+    await controller.updateBranchSettings(BRANCH_ID, { time_zone: null }, user);
+
+    expect(getRows().get(`${BRANCH_ID}:${ORG_ID}`)?.time_zone).toBeNull();
+    expect(getHistory()).toHaveLength(1);
+    expect(getHistory()[0].changes).toEqual({
+      time_zone: { from: 'Asia/Tokyo', to: null },
+    });
+  });
+
+  it('records one multi-field history row and nothing for a no-op PATCH', async () => {
+    const { controller, getHistory, saveHistory } = build(null);
+
+    await controller.updateBranchSettings(
+      BRANCH_ID,
+      { time_zone: 'Asia/Tokyo', currency: 'JPY' },
+      user,
+    );
+    expect(getHistory()).toHaveLength(1);
+    expect(getHistory()[0].changes).toEqual({
+      time_zone: { from: null, to: 'Asia/Tokyo' },
+      currency: { from: null, to: 'JPY' },
+    });
+
+    await controller.updateBranchSettings(
+      BRANCH_ID,
+      { time_zone: 'Asia/Tokyo' },
+      user,
+    );
+    await controller.updateBranchSettings(BRANCH_ID, {}, user);
+    expect(saveHistory).toHaveBeenCalledTimes(1);
+    expect(getHistory()).toHaveLength(1);
+  });
+
+  it('rolls back the settings write when the history write fails', async () => {
+    const { controller, getRows, saveHistory } = build({
+      branch_id: BRANCH_ID,
+      organization_id: ORG_ID,
+      time_zone: 'Asia/Tokyo',
+      locale: null,
+      currency: null,
+    });
+    saveHistory.mockRejectedValueOnce(new Error('history write failed'));
+
+    await expect(
+      controller.updateBranchSettings(BRANCH_ID, { time_zone: null }, user),
+    ).rejects.toThrow('history write failed');
+
+    expect(getRows().get(`${BRANCH_ID}:${ORG_ID}`)?.time_zone).toBe('Asia/Tokyo');
+    expect(getRows().get(`${BRANCH_ID}:${ORG_ID}`)?.id).toBe('existing-id');
   });
 });
 
