@@ -66,7 +66,7 @@ export class OutboxService {
         .where('outbox.processed = false')
         .andWhere('outbox.deadLettered = false')
         .andWhere('outbox.attempts < :maxAttempts', { maxAttempts })
-        .andWhere('(outbox.lockedAt IS NULL OR outbox.lockedAt <= clock_timestamp())')
+        .andWhere("(outbox.lockedAt IS NULL OR outbox.lockedAt <= (clock_timestamp() AT TIME ZONE 'UTC'))")
         .orderBy('outbox.createdAt', 'ASC')
         .addOrderBy('outbox.id', 'ASC')
         .limit(limit)
@@ -81,7 +81,7 @@ export class OutboxService {
         .update()
         .set({
           lockedBy: claimToken,
-          lockedAt: () => "date_trunc('milliseconds', statement_timestamp()::timestamp) + :duration * interval '1 millisecond'",
+          lockedAt: () => "date_trunc('milliseconds', (statement_timestamp() AT TIME ZONE 'UTC')) + :duration * interval '1 millisecond'",
         })
         .setParameter('duration', lockDurationMs)
         .where({ id: In(rows.map(row => row.id)) })
@@ -95,7 +95,7 @@ export class OutboxService {
   private activeLease({ id, lockedBy }: OutboxLease) {
     return {
       id, lockedBy, processed: false, deadLettered: false,
-      lockedAt: Raw(column => `${column} > clock_timestamp()`),
+      lockedAt: Raw(column => `${column} > (clock_timestamp() AT TIME ZONE 'UTC')`),
     };
   }
 
