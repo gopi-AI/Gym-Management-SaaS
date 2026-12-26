@@ -7,7 +7,13 @@ import {
   Index,
 } from 'typeorm';
 
+/**
+ * Membership plan row. The composite unique key on (id, organization_id)
+ * supports the composite tenant foreign key from MEMBERSHIPS_MEMBERSHIPS added
+ * in migration 1798000000012.
+ */
 @Entity('MEMBERSHIPS_MEMBERSHIP_PLANS')
+@Index(['id', 'organization_id'], { unique: true })
 export class MembershipPlan {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

@@ -9,6 +9,12 @@ import {
 
 export const ACTIVE_MEMBERSHIP_INDEX = 'UQ_memberships_org_member_active';
 
+/**
+ * Membership row. The (member_id, organization_id), (plan_id, organization_id)
+ * and (branch_id, organization_id) pairs are composite tenant foreign keys to
+ * their parent tables enforced by migration 1798000000012. Plan and branch are
+ * optional references; MATCH SIMPLE leaves a NULL optional component unchecked.
+ */
 @Entity('MEMBERSHIPS_MEMBERSHIPS')
 @Index(ACTIVE_MEMBERSHIP_INDEX, ['organization_id', 'member_id'], {
   unique: true,
