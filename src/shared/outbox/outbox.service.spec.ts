@@ -37,22 +37,28 @@ describe('OutboxService — EventEnvelope persistence', () => {
         'corr-1',
       );
 
-      // The entity columns keep eventType + correlationId (denormalized).
+      // The entity columns keep eventType + correlationId (denormalized) and
+      // the authorized organization attribution for new envelope writes.
       expect(mockRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
           eventType: 'MembershipStarted',
           correlationId: 'corr-1',
+          organizationId: 'org-123',
           processed: false,
         }),
       );
 
       // The payload column must contain the FULL serialized envelope.
-      const createCall = mockRepo.create.mock.calls[0][0] as { payload: string };
+      const createCall = mockRepo.create.mock.calls[0][0] as {
+        payload: string;
+        organizationId?: string | null;
+      };
       const envelope = JSON.parse(createCall.payload) as Record<string, any>;
       expect(typeof envelope.eventId).toBe('string');
       expect(envelope.eventType).toBe('MembershipStarted');
       expect(envelope.eventVersion).toBe('v1');
       expect(envelope.organizationId).toBe('org-123');
+      expect(createCall.organizationId).toBe(envelope.organizationId);
       expect(typeof envelope.occurredAt).toBe('string');
       expect(new Date(envelope.occurredAt).toISOString()).toBe(envelope.occurredAt);
       expect(envelope.correlationId).toBe('corr-1');
@@ -90,9 +96,36 @@ describe('OutboxService — EventEnvelope persistence', () => {
       // explicitly-authorized organizationId parameter.
       await service.saveEventEnvelope('MembershipStarted', 'v1', 'org-123', {}, 'corr-3');
 
-      const createCall = mockRepo.create.mock.calls[0][0] as { payload: string };
+      const createCall = mockRepo.create.mock.calls[0][0] as {
+        payload: string;
+        organizationId?: string | null;
+      };
       const envelope = JSON.parse(createCall.payload) as Record<string, any>;
       expect(envelope.organizationId).toBe('org-123');
+      expect(createCall.organizationId).toBe('org-123');
+    });
+
+    it('uses the envelope identity, not an inner payload organizationId, for the column', async () => {
+      const created = { id: 'outbox-3b' } as OutboxEntity;
+      mockRepo.create.mockReturnValue(created);
+      mockRepo.save.mockResolvedValue(created);
+
+      await service.saveEventEnvelope(
+        'MembershipStarted',
+        'v1',
+        'org-envelope',
+        { organizationId: 'org-inner-payload' },
+        'corr-3b',
+      );
+
+      const createCall = mockRepo.create.mock.calls[0][0] as {
+        payload: string;
+        organizationId?: string | null;
+      };
+      const envelope = JSON.parse(createCall.payload) as Record<string, any>;
+      expect(createCall.organizationId).toBe('org-envelope');
+      expect(envelope.organizationId).toBe('org-envelope');
+      expect(envelope.payload.organizationId).toBe('org-inner-payload');
     });
   });
 
@@ -110,6 +143,7 @@ describe('OutboxService — EventEnvelope persistence', () => {
         correlationId: 'uuid-1',
         processed: false,
       });
+      expect(mockRepo.create.mock.calls[0][0]).not.toHaveProperty('organizationId');
       expect(result).toBe(created);
     });
   });
@@ -167,8 +201,12 @@ describe('OutboxService — EventEnvelope persistence', () => {
       expect((manager as any).getRepository).toHaveBeenCalledWith(OutboxEntity);
       expect(mockRepo.create).not.toHaveBeenCalled();
       expect(mockRepo.save).not.toHaveBeenCalled();
-      const createCall = txRepo.create.mock.calls[0][0] as { payload: string };
+      const createCall = txRepo.create.mock.calls[0][0] as {
+        payload: string;
+        organizationId?: string | null;
+      };
       expect(JSON.parse(createCall.payload).organizationId).toBe('org-123');
+      expect(createCall.organizationId).toBe('org-123');
       expect(result).toBe(created);
     });
   });

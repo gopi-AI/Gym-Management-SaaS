@@ -163,7 +163,9 @@ export class OutboxService {
    * in sync (denormalized) so existing poller/claim queries continue to work.
    *
    * `organizationId` MUST be derived from the authorized organization context by
-   * the caller; it is never accepted from client input by this method.
+   * the caller; it is never accepted from client input by this method. The same
+   * value is persisted in the nullable `organization_id` column for new envelope
+   * writes and must equal the serialized envelope's identity.
    *
    * `manager` MUST be supplied by callers inside an open transaction so the
    * envelope is written on the same transaction/connection as the domain write
@@ -195,6 +197,7 @@ export class OutboxService {
       eventType,
       payload: JSON.stringify(envelope),
       correlationId: envelope.correlationId,
+      organizationId: envelope.organizationId,
       processed: false,
     });
     return repository.save(event);
