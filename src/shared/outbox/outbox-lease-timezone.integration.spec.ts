@@ -54,16 +54,16 @@ integration('Outbox lease timezone invariance on PostgreSQL', () => {
     }
   });
 
-  async function insertLease(offsetSeconds: number): Promise<{ id: string; token: string }> {
+  async function insertLease(offsetSeconds: number, attempts = 0): Promise<{ id: string; token: string }> {
     const token = `tz-lease-${randomUUID()}`;
     const rows: { id: string }[] = await utcDb.query(
       `INSERT INTO "shared"."outbox"
-         ("eventType", payload, "correlationId", "lockedAt", "lockedBy")
-       VALUES ($1, $2, $3,
-               (clock_timestamp() AT TIME ZONE 'UTC') + ($4::int * interval '1 second'),
-               $5)
+         ("eventType", payload, "correlationId", "attempts", "lockedAt", "lockedBy")
+       VALUES ($1, $2, $3, $4,
+               (clock_timestamp() AT TIME ZONE 'UTC') + ($5::int * interval '1 second'),
+               $6)
        RETURNING id`,
-      ['LeaseTimezoneTest', '{}', randomUUID(), offsetSeconds, token],
+      ['LeaseTimezoneTest', '{}', randomUUID(), attempts, offsetSeconds, token],
     );
     fixtures.push(rows[0].id);
     return { id: rows[0].id, token };
@@ -139,6 +139,58 @@ integration('Outbox lease timezone invariance on PostgreSQL', () => {
       }
       expect(await rawLease(created.id)).toMatchObject({
         active_utc: true, within_duration: true,
+      });
+    });
+  }
+
+  // 300 s is far from the lease boundary during execution while remaining
+  // smaller than the New York (UTC-5) and Tokyo (UTC+9) offset shifts, so the
+  // pre-fix session-local comparison flips these fixtures.
+  const claimMarginSeconds = 300;
+
+  for (const name of ['UTC', 'America/New_York', 'Asia/Tokyo']) {
+    it(`does not let a ${name} session claim an active UTC lease`, async () => {
+      const session = sessions.find(candidate => candidate.name === name)!;
+      const { id, token } = await insertLease(claimMarginSeconds, 2);
+
+      const claimed = await session.service.claimNextBatch(1, 30_000, `tz-active-claim-${name}`);
+
+      expect(claimed).toEqual([]);
+      expect(await rawLease(id)).toMatchObject({
+        processed: false, attempts: 2, deadLettered: false,
+        lockedBy: token, locked_present: true, active_utc: true,
+      });
+    });
+
+    it(`lets a ${name} session reclaim an expired UTC lease`, async () => {
+      const session = sessions.find(candidate => candidate.name === name)!;
+      const { id, token } = await insertLease(-claimMarginSeconds, 2);
+      const worker = `tz-expired-claim-${name}`;
+
+      const claimed = await session.service.claimNextBatch(1, 30_000, worker);
+
+      expect(claimed).toHaveLength(1);
+      expect(claimed[0].id).toBe(id);
+      expect(claimed[0].attempts).toBe(2);
+      expect(claimed[0].lockedBy).not.toBe(token);
+      expect(claimed[0].lockedBy.startsWith(`${worker}:`)).toBe(true);
+      expect(await rawLease(id)).toMatchObject({
+        processed: false, attempts: 2, deadLettered: false,
+        lockedBy: claimed[0].lockedBy, locked_present: true,
+        active_utc: true, within_duration: true,
+      });
+    });
+
+    it(`does not let a ${name} session claim an expired UTC lease at the attempt ceiling`, async () => {
+      const session = sessions.find(candidate => candidate.name === name)!;
+      const { id, token } = await insertLease(-claimMarginSeconds, 10);
+
+      const claimed = await session.service.claimNextBatch(1, 30_000, `tz-exhausted-claim-${name}`, 10);
+
+      expect(claimed).toEqual([]);
+      expect(await rawLease(id)).toMatchObject({
+        processed: false, attempts: 10, deadLettered: false,
+        lockedBy: token, locked_present: true,
       });
     });
   }
