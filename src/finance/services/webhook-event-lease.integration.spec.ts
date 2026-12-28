@@ -42,7 +42,7 @@ import { preparePre66History, receiveSyntheticWebhook, seedPre66History, Synthet
  * Use a disposable database. This fixture advances its migration history.
  */
 import { randomUUID } from 'crypto';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { WebhookEventProcessor } from './webhook-event.processor';
 import { WebhookEvent } from '../entities/webhook-event.entity';
 import { PaymentsService } from './payments.service';
@@ -92,6 +92,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
   let historical: {
     pending: Awaited<ReturnType<typeof seedPaymentGraph>>;
     terminal: Awaited<ReturnType<typeof seedTerminalReplay>>;
+    settlement: Awaited<ReturnType<typeof seedPaymentGraph>>;
     conflicting?: Awaited<ReturnType<typeof seedPaymentGraph>>;
     decline?: Awaited<ReturnType<typeof seedPaymentGraph>>;
     inert?: Awaited<ReturnType<typeof seedPaymentGraph>>;
@@ -104,11 +105,12 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     await preparePre66History(dataSource);
     historical = await seedPre66History(dataSource, async () => ({
       pending: await seedPaymentGraph('sent'), terminal: await seedTerminalReplay(),
+      settlement: await seedPaymentGraph('sent'),
       ...(targetedP2 ? {
         conflicting: await seedPaymentGraph('sent'), decline: await seedPaymentGraph('sent'), inert: await seedPaymentGraph('sent'),
       } : {}),
     }));
-  }, 20000);
+  }, 60000);
 
   afterAll(async () => {
     if (!dataSource?.isInitialized) return;
@@ -150,6 +152,8 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       paymentId?: string | null;
       metadataOrganizationId?: string | null;
       eventType?: string;
+      objectId?: string;
+      claimVersion?: string;
     } = {},
   ): Promise<Seeded> {
     const id = randomUUID();
@@ -174,7 +178,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       payload: {
         id: `evt_${id}`,
         type: eventType,
-        data: { object: { id: 'pi_1', status: 'succeeded', metadata } },
+        data: { object: { id: options.objectId ?? 'pi_1', status: 'succeeded', metadata } },
       },
       status: options.status ?? 'received',
       attempts: options.attempts ?? 0,
@@ -182,6 +186,9 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
 
     if (options.lockedAgoMs !== undefined) {
       await repository.update(id, { locked_at: new Date(Date.now() - options.lockedAgoMs) });
+    }
+    if (options.claimVersion !== undefined) {
+      await setClaimVersion(id, options.claimVersion);
     }
 
     seededIds.push(id);
@@ -191,6 +198,22 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
   /** Read the row back — the assertion target, not a return value. */
   async function read(id: string): Promise<WebhookEvent> {
     return dataSource.getRepository(WebhookEvent).findOneOrFail({ where: { id } });
+  }
+
+  /** Read the DEF-18 fencing token as its lossless decimal string representation. */
+  async function claimVersion(id: string): Promise<string> {
+    const [row] = (await dataSource.query(
+      'SELECT claim_version::text AS claim_version FROM "FINANCE_WEBHOOK_EVENTS" WHERE id = $1',
+      [id],
+    )) as { claim_version: string }[];
+    return row.claim_version;
+  }
+
+  async function setClaimVersion(id: string, version: string): Promise<void> {
+    await dataSource.query(
+      'UPDATE "FINANCE_WEBHOOK_EVENTS" SET claim_version = $2::bigint WHERE id = $1',
+      [id, version],
+    );
   }
 
   /**
@@ -205,6 +228,20 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
     return predicate();
+  }
+
+  /** Wait until another backend is blocked on a lock, used only for synchronization. */
+  async function waitForDbLockWait(timeoutMs = 3000): Promise<boolean> {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const [row] = (await dataSource.query(
+        `SELECT count(*)::int AS waiting FROM pg_stat_activity
+          WHERE datname = current_database() AND pid <> pg_backend_pid() AND wait_event_type = 'Lock'`,
+      )) as { waiting: number }[];
+      if (row.waiting > 0) return true;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    return false;
   }
 
   /**
@@ -256,7 +293,8 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       status: row.status,
       lockedAt: row.locked_at,
       processed: row.processed_at !== null,
-    }).toEqual({ status: 'processed', lockedAt: null, processed: true });
+      claimVersion: await claimVersion(id),
+    }).toEqual({ status: 'processed', lockedAt: null, processed: true, claimVersion: '1' });
   });
 
   it('leaves a row alone while its lease is live', async () => {
@@ -269,7 +307,8 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       status: row.status,
       attempts: row.attempts,
       processed: row.processed_at,
-    }).toEqual({ status: 'processing', attempts: 0, processed: null });
+      claimVersion: await claimVersion(id),
+    }).toEqual({ status: 'processing', attempts: 0, processed: null, claimVersion: '0' });
   });
 
   it('increments attempts, releases the lease and leaves the row retryable', async () => {
@@ -284,11 +323,13 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       attempts: row.attempts,
       lockedAt: row.locked_at,
       error: row.error_message,
+      claimVersion: await claimVersion(id),
     }).toEqual({
       status: 'failed',
       attempts: 2,
       lockedAt: null,
       error: 'gateway outcome failed',
+      claimVersion: '1',
     });
   });
 
@@ -303,18 +344,20 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     // retryable-but-exhausted, NOT parked — parking is the next poll's sweep.
     await makeProcessor().processBatch(50);
     const failed = await read(id);
-    expect({ status: failed.status, attempts: failed.attempts }).toEqual({
+    expect({ status: failed.status, attempts: failed.attempts, claimVersion: await claimVersion(id) }).toEqual({
       status: 'failed',
       attempts: WebhookEventProcessor.MAX_ATTEMPTS,
+      claimVersion: '1',
     });
 
     failNext = false;
     await makeProcessor().processBatch(50);
 
     const row = await read(id);
-    expect({ status: row.status, attempts: row.attempts }).toEqual({
+    expect({ status: row.status, attempts: row.attempts, claimVersion: await claimVersion(id) }).toEqual({
       status: 'dead_lettered',
       attempts: WebhookEventProcessor.MAX_ATTEMPTS,
+      claimVersion: '1',
     });
   });
 
@@ -333,11 +376,13 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     const repository = dataSource.getRepository(WebhookEvent);
     const processor = makeProcessor();
     const seen: number[] = [];
+    const seenVersions: string[] = [];
 
     for (let poll = 0; poll < WebhookEventProcessor.MAX_ATTEMPTS; poll++) {
       await processor.processBatch(50);
       const row = await read(id);
       seen.push(row.attempts);
+      seenVersions.push(await claimVersion(id));
       await repository.update(id, {
         status: 'processing',
         locked_at: new Date(Date.now() - STALE_MS),
@@ -345,6 +390,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     }
 
     expect(seen).toEqual([1, 2, 3, 4, 5]);
+    expect(seenVersions).toEqual(['1', '2', '3', '4', '5']);
     expect(applyCalls).toHaveLength(0); // processOne never threw ⇒ markFailed never ran
 
     await processor.processBatch(50); // the sweep parks the exhausted row
@@ -354,10 +400,12 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       status: row.status,
       attempts: row.attempts,
       lockedAt: row.locked_at,
+      claimVersion: await claimVersion(id),
     }).toEqual({
       status: 'dead_lettered',
       attempts: WebhookEventProcessor.MAX_ATTEMPTS,
       lockedAt: null,
+      claimVersion: '5',
     });
   });
 
@@ -379,10 +427,12 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       status: row.status,
       error: row.error_message,
       lockedAt: row.locked_at,
+      claimVersion: await claimVersion(id),
     }).toEqual({
       status: 'dead_lettered',
       error: 'abandoned by claimant',
       lockedAt: null,
+      claimVersion: '0',
     });
   });
 
@@ -422,10 +472,12 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       status: row.status,
       attempts: row.attempts,
       processed: row.processed_at,
+      claimVersion: await claimVersion(id),
     }).toEqual({
       status: 'dead_lettered',
       attempts: WebhookEventProcessor.MAX_ATTEMPTS,
       processed: null,
+      claimVersion: '0',
     });
   });
 
@@ -476,9 +528,10 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     await makeProcessor().processBatch(50);
 
     const row = await read(eventId);
-    expect({ status: row.status, org: row.organization_id }).toEqual({
+    expect({ status: row.status, org: row.organization_id, claimVersion: await claimVersion(eventId) }).toEqual({
       status: 'processed',
       org: orgId,
+      claimVersion: '1',
     });
   });
 
@@ -528,10 +581,11 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     await makeProcessor().processBatch(50);
 
     const row = await read(eventId);
-    expect({ status: row.status, attempts: row.attempts, org: row.organization_id }).toEqual({
+    expect({ status: row.status, attempts: row.attempts, org: row.organization_id, claimVersion: await claimVersion(eventId) }).toEqual({
       status: 'dead_lettered',
       attempts: 1,
       org: null,
+      claimVersion: '1',
     });
     expect(row.error_message).toContain(mismatchOrgId);
     expect(row.error_message).toContain(orgId);
@@ -728,6 +782,7 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       'processed',
       'processed',
     ]);
+    expect(await Promise.all(seeded.map(({ id }) => claimVersion(id)))).toEqual(Array(6).fill('1'));
 
     // The proof that no row was processed twice: each row's payment was applied
     // exactly once, however the two claimers happened to split the batch.
@@ -747,9 +802,11 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
    * by mutation.
    */
   it('applies a payment exactly once when two claimants run processOne concurrently (DEF-12)', async () => {
-    const { paymentId } = await seedPaymentGraph();
-    // Already past its lease: this is the reclaim window DEF-12 describes.
-    const { id } = await seed({ status: 'processing', attempts: 1, lockedAgoMs: STALE_MS, paymentId });
+    const { orgId, paymentId } = await seedPaymentGraph();
+    const { id } = await seed({
+      status: 'processing', attempts: 1, lockedAgoMs: LIVE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '1',
+    });
 
     let release!: () => void;
     const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -763,63 +820,52 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
     } as unknown as Pick<PaymentsService, 'applyWebhookOutcome'>;
 
     const processor = makeProcessor();
-    const first = (processor as any).processOne(id) as Promise<void>;
+    const first = (processor as any).processOne(id, '1') as Promise<void>;
     expect(await waitFor(() => applied.includes(paymentId))).toBe(true);
 
-    // The second claimant reaches the row while the first is still working. Only
-    // the row lock and the `processed` early return stand between it and a second
-    // application.
-    const second = (processor as any).processOne(id) as Promise<void>;
-    await waitFor(() => applied.filter((appliedTo) => appliedTo === paymentId).length >= 2);
+    const second = (processor as any).processOne(id, '1') as Promise<void>;
+    const waiting = await waitForDbLockWait();
     release();
     await Promise.all([first, second]);
 
+    expect(waiting).toBe(true);
     expect(applied.filter((appliedTo) => appliedTo === paymentId)).toHaveLength(1);
-    expect((await read(id)).status).toBe('processed');
+    const row = await read(id);
+    expect({ status: row.status, claimVersion: await claimVersion(id) })
+      .toEqual({ status: 'processed', claimVersion: '1' });
   });
 
   it('does not reclaim a row an active claimant still holds, even with the lease lapsed (DEF-12)', async () => {
-    const { paymentId } = await seedPaymentGraph();
-    const { id } = await seed({ status: 'processing', attempts: 1, lockedAgoMs: STALE_MS, paymentId });
-
-    let release!: () => void;
-    const gate = new Promise<void>((resolve) => { release = resolve; });
-    const applied: string[] = [];
-    payments = {
-      applyWebhookOutcome: async (_manager: unknown, { id: appliedTo }: Payment) => {
-        applied.push(appliedTo);
-        if (appliedTo === paymentId) await gate;
-        return 'matched';
-      },
-    } as unknown as Pick<PaymentsService, 'applyWebhookOutcome'>;
-
-    const processor = makeProcessor();
-    const first = (processor as any).processOne(id) as Promise<void>;
-    expect(await waitFor(() => applied.includes(paymentId))).toBe(true);
-
-    // The second claimant runs the REAL claim while the first is mid-transaction:
-    // the row is claimable by every predicate except that it is locked, and
-    // `FOR UPDATE SKIP LOCKED` passes over it. It is started without awaiting,
-    // because without that lock the claimant reaches the payment stub and blocks
-    // there — a deadlock the assertions below would otherwise report as a timeout.
-    const claimer = processor.processBatch(50);
-    await waitFor(() => applied.filter((appliedTo) => appliedTo === paymentId).length >= 2);
-
-    const during = await read(id);
-    const observed = { status: during.status, attempts: during.attempts };
-
-    release();
-    await Promise.all([claimer, first]);
-
-    // Everything is asserted after both claimants have finished, so the failure
-    // is the state they produced rather than a hung test.
-    expect(observed).toEqual({ status: 'processing', attempts: 1 });
-    const after = await read(id);
-    expect({ status: after.status, attempts: after.attempts }).toEqual({
-      status: 'processed',
-      attempts: 1,
+    const { orgId, paymentId } = await seedPaymentGraph();
+    const { id } = await seed({
+      status: 'processing', attempts: 1, lockedAgoMs: STALE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '1',
     });
-    expect(applied.filter((appliedTo) => appliedTo === paymentId)).toHaveLength(1);
+
+    const holder = dataSource.createQueryRunner();
+    await holder.connect();
+    await holder.startTransaction();
+    try {
+      await holder.manager.findOneOrFail(WebhookEvent, {
+        where: { id }, lock: { mode: 'pessimistic_write' },
+      });
+      await makeProcessor().processBatch(50);
+
+      const during = await read(id);
+      expect({
+        status: during.status, attempts: during.attempts, claimVersion: await claimVersion(id),
+      }).toEqual({ status: 'processing', attempts: 1, claimVersion: '1' });
+    } finally {
+      await holder.rollbackTransaction();
+      await holder.release();
+    }
+
+    await makeProcessor().processBatch(50);
+    const after = await read(id);
+    expect({
+      status: after.status, attempts: after.attempts, claimVersion: await claimVersion(id),
+    }).toEqual({ status: 'processed', attempts: 2, claimVersion: '2' });
+    expect(applyCalls.filter((appliedTo) => appliedTo === paymentId)).toHaveLength(1);
   });
 
   it('leaves an already-processed event alone on the next poll (DEF-12)', async () => {
@@ -837,10 +883,12 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       status: second.status,
       attempts: second.attempts,
       processedAt: second.processed_at?.toISOString(),
+      claimVersion: await claimVersion(id),
     }).toEqual({
       status: 'processed',
       attempts: first.attempts,
       processedAt: first.processed_at?.toISOString(),
+      claimVersion: '1',
     });
     expect(applyCalls.filter((appliedTo) => appliedTo === paymentId)).toHaveLength(1);
   });
@@ -885,6 +933,394 @@ describeIntegration('WebhookEventProcessor lease and retry ceiling (real Postgre
       gatewayResponse: afterFirst.gateway_response,
     });
     expect(await outboxRepository.count({ where: { correlationId: invoiceId } })).toBe(outboxAfterFirst);
+  });
+
+  it('refuses a stale claimant whose claim version was superseded (DEF-18)', async () => {
+    const { orgId, paymentId, invoiceId } = await seedPaymentGraph();
+    const { id } = await seed({
+      status: 'processing', attempts: 1, lockedAgoMs: LIVE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '2',
+    });
+    const outboxBefore = await dataSource.getRepository(OutboxEntity).count({ where: { correlationId: invoiceId } });
+    const processor = makeProcessor();
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await expect((processor as any).processOne(id, '1')).resolves.toBeUndefined();
+
+    const stale = await read(id);
+    expect({
+      status: stale.status,
+      attempts: stale.attempts,
+      claimVersion: await claimVersion(id),
+      error: stale.error_message,
+      org: stale.organization_id,
+      processed: stale.processed_at,
+    }).toEqual({
+      status: 'processing', attempts: 1, claimVersion: '2', error: null, org: null, processed: null,
+    });
+    expect(applyCalls.filter((applied) => applied === paymentId)).toHaveLength(0);
+    expect(await dataSource.getRepository(Payment).findOneOrFail({ where: { id: paymentId } }))
+      .toMatchObject({ status: 'pending' });
+    expect(await dataSource.getRepository(Invoice).findOneOrFail({ where: { id: invoiceId } }))
+      .toMatchObject({ status: 'pending' });
+    expect(await dataSource.getRepository(OutboxEntity).count({ where: { correlationId: invoiceId } }))
+      .toBe(outboxBefore);
+    expect(warn).toHaveBeenCalledWith({
+      code: 'webhook_claim_stale', reason: 'claim_version', webhookEventId: id,
+      claimedClaimVersion: '1', observedStatus: 'processing', observedClaimVersion: '2',
+    });
+
+    await (processor as any).processOne(id, '2');
+
+    const processed = await read(id);
+    expect({
+      status: processed.status,
+      attempts: processed.attempts,
+      claimVersion: await claimVersion(id),
+      lockedAt: processed.locked_at,
+      processed: processed.processed_at !== null,
+    }).toEqual({
+      status: 'processed', attempts: 1, claimVersion: '2', lockedAt: null, processed: true,
+    });
+    expect(applyCalls.filter((applied) => applied === paymentId)).toHaveLength(1);
+  });
+
+  it('rejects an expired claim before processing starts and leaves state untouched (DEF-18)', async () => {
+    const { orgId, paymentId, invoiceId } = await seedPaymentGraph();
+    const { id } = await seed({
+      status: 'processing', attempts: 1, lockedAgoMs: STALE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '1',
+    });
+    const before = await read(id);
+    const outboxBefore = await dataSource.getRepository(OutboxEntity).count({ where: { correlationId: invoiceId } });
+    const processor = makeProcessor();
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await expect((processor as any).processOne(id, '1')).resolves.toBeUndefined();
+
+    const stale = await read(id);
+    expect({
+      status: stale.status,
+      attempts: stale.attempts,
+      claimVersion: await claimVersion(id),
+      error: stale.error_message,
+      org: stale.organization_id,
+      processed: stale.processed_at,
+      lockedAt: stale.locked_at?.toISOString(),
+    }).toEqual({
+      status: 'processing', attempts: 1, claimVersion: '1', error: null, org: null, processed: null,
+      lockedAt: before.locked_at?.toISOString(),
+    });
+    expect(applyCalls.filter((applied) => applied === paymentId)).toHaveLength(0);
+    expect(await dataSource.getRepository(Payment).findOneOrFail({ where: { id: paymentId } }))
+      .toMatchObject({ status: 'pending' });
+    expect(await dataSource.getRepository(Invoice).findOneOrFail({ where: { id: invoiceId } }))
+      .toMatchObject({ status: 'pending' });
+    expect(await dataSource.getRepository(OutboxEntity).count({ where: { correlationId: invoiceId } }))
+      .toBe(outboxBefore);
+    expect(warn).toHaveBeenCalledWith({
+      code: 'webhook_claim_stale', reason: 'lease_expired', webhookEventId: id,
+      claimedClaimVersion: '1', observedStatus: 'processing', observedClaimVersion: '1',
+    });
+
+    await processor.processBatch(50);
+
+    const reclaimed = await read(id);
+    expect({
+      status: reclaimed.status, attempts: reclaimed.attempts, claimVersion: await claimVersion(id),
+    }).toEqual({ status: 'processed', attempts: 2, claimVersion: '2' });
+    expect(applyCalls.filter((applied) => applied === paymentId)).toHaveLength(1);
+  });
+
+  it('increments claim_version atomically on reclaim and preserves bigint precision (DEF-18)', async () => {
+    const { orgId, paymentId } = await seedPaymentGraph();
+    const { id } = await seed({
+      status: 'processing', attempts: 1, lockedAgoMs: STALE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '9007199254740993',
+    });
+    const processor = makeProcessor();
+
+    await processor.processBatch(50);
+
+    expect(await claimVersion(id)).toBe('9007199254740994');
+    const row = await read(id);
+    expect({
+      status: row.status,
+      attempts: row.attempts,
+      lockedAt: row.locked_at,
+      processed: row.processed_at !== null,
+      entityClaimVersion: (row as any).claim_version,
+    }).toEqual({
+      status: 'processed', attempts: 2, lockedAt: null,
+      processed: true, entityClaimVersion: '9007199254740994',
+    });
+    expect(applyCalls.filter((applied) => applied === paymentId)).toHaveLength(1);
+  });
+
+  it('fences failure recording against stale claims and terminal states (DEF-18)', async () => {
+    const { orgId, paymentId } = await seedPaymentGraph();
+    const { id } = await seed({
+      status: 'processing', attempts: 2, lockedAgoMs: LIVE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '5',
+    });
+    const before = await read(id);
+    const processor = makeProcessor();
+    const errorLog = jest.spyOn((processor as any).logger, 'error').mockImplementation(() => undefined);
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await (processor as any).markFailed(id, before.provider_event_id, '4', new Error('stale failure'));
+
+    const stale = await read(id);
+    expect({
+      status: stale.status,
+      attempts: stale.attempts,
+      claimVersion: await claimVersion(id),
+      error: stale.error_message,
+      lockedAt: stale.locked_at?.toISOString(),
+    }).toEqual({
+      status: 'processing', attempts: 2, claimVersion: '5', error: null,
+      lockedAt: before.locked_at?.toISOString(),
+    });
+    expect(warn).toHaveBeenCalledWith({
+      code: 'webhook_claim_stale', reason: 'failure_fence', webhookEventId: id, claimedClaimVersion: '4',
+    });
+
+    await (processor as any).markFailed(id, before.provider_event_id, '5', new Error('current failure'));
+
+    const failed = await read(id);
+    expect({
+      status: failed.status,
+      attempts: failed.attempts,
+      claimVersion: await claimVersion(id),
+      error: failed.error_message,
+      lockedAt: failed.locked_at,
+    }).toEqual({
+      status: 'failed', attempts: 2, claimVersion: '5', error: 'current failure', lockedAt: null,
+    });
+    expect(errorLog).toHaveBeenCalledTimes(2);
+
+    await dataSource.query(
+      'UPDATE "FINANCE_WEBHOOK_EVENTS" SET status = $2, error_message = $3, locked_at = NULL WHERE id = $1',
+      [id, 'dead_lettered', 'already parked'],
+    );
+    await (processor as any).markFailed(id, before.provider_event_id, '5', new Error('late failure'));
+    const parked = await read(id);
+    expect({
+      status: parked.status,
+      attempts: parked.attempts,
+      claimVersion: await claimVersion(id),
+      error: parked.error_message,
+      lockedAt: parked.locked_at,
+    }).toEqual({
+      status: 'dead_lettered', attempts: 2, claimVersion: '5', error: 'already parked', lockedAt: null,
+    });
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'webhook_claim_stale', reason: 'failure_fence', webhookEventId: id, claimedClaimVersion: '5',
+    }));
+  });
+
+  it('protects parking against concurrent row locks and terminal-state overwrites (DEF-18)', async () => {
+    const { id: deadId } = await seed({
+      status: 'dead_lettered', attempts: WebhookEventProcessor.MAX_ATTEMPTS, paymentId: null, claimVersion: '7',
+    });
+    await dataSource.query('UPDATE "FINANCE_WEBHOOK_EVENTS" SET error_message = $2 WHERE id = $1', [deadId, 'already parked']);
+    const { id: processedId } = await seed({ paymentId: null, claimVersion: '3' });
+    await dataSource.query(
+      `UPDATE "FINANCE_WEBHOOK_EVENTS"
+          SET status = 'processed', processed_at = now(), locked_at = NULL, error_message = 'done'
+        WHERE id = $1`,
+      [processedId],
+    );
+    const { id: parkedId } = await seed({
+      status: 'processing', attempts: WebhookEventProcessor.MAX_ATTEMPTS, lockedAgoMs: STALE_MS,
+      paymentId: null, claimVersion: '9',
+    });
+    const { id: heldId } = await seed({
+      status: 'processing', attempts: WebhookEventProcessor.MAX_ATTEMPTS, lockedAgoMs: STALE_MS,
+      paymentId: null, claimVersion: '11',
+    });
+
+    const holder = dataSource.createQueryRunner();
+    await holder.connect();
+    await holder.startTransaction();
+    let parker: Promise<number> | undefined;
+    try {
+      await holder.manager.findOneOrFail(WebhookEvent, {
+        where: { id: heldId }, lock: { mode: 'pessimistic_write' },
+      });
+      parker = makeProcessor().processBatch(50);
+      const outcome = await Promise.race([
+        parker.then(() => 'resolved' as const),
+        new Promise<'blocked'>((resolve) => setTimeout(() => resolve('blocked'), 3000)),
+      ]);
+      expect(outcome).toBe('resolved');
+      const during = await read(heldId);
+      expect({
+        status: during.status,
+        attempts: during.attempts,
+        claimVersion: await claimVersion(heldId),
+        locked: during.locked_at !== null,
+      }).toEqual({
+        status: 'processing', attempts: WebhookEventProcessor.MAX_ATTEMPTS,
+        claimVersion: '11', locked: true,
+      });
+    } finally {
+      await holder.rollbackTransaction();
+      await holder.release();
+      await parker;
+    }
+
+    await makeProcessor().processBatch(50);
+
+    const dead = await read(deadId);
+    expect({
+      status: dead.status, attempts: dead.attempts, claimVersion: await claimVersion(deadId),
+      error: dead.error_message, locked: dead.locked_at,
+    }).toEqual({
+      status: 'dead_lettered', attempts: WebhookEventProcessor.MAX_ATTEMPTS,
+      claimVersion: '7', error: 'already parked', locked: null,
+    });
+    const processed = await read(processedId);
+    expect({
+      status: processed.status, attempts: processed.attempts, claimVersion: await claimVersion(processedId),
+      error: processed.error_message, processed: processed.processed_at !== null,
+    }).toEqual({
+      status: 'processed', attempts: 0, claimVersion: '3', error: 'done', processed: true,
+    });
+    const parked = await read(parkedId);
+    expect({
+      status: parked.status, attempts: parked.attempts, claimVersion: await claimVersion(parkedId),
+      error: parked.error_message, locked: parked.locked_at,
+    }).toEqual({
+      status: 'dead_lettered', attempts: WebhookEventProcessor.MAX_ATTEMPTS,
+      claimVersion: '9', error: 'abandoned by claimant', locked: null,
+    });
+    const held = await read(heldId);
+    expect({
+      status: held.status, attempts: held.attempts, claimVersion: await claimVersion(heldId),
+      error: held.error_message, locked: held.locked_at,
+    }).toEqual({
+      status: 'dead_lettered', attempts: WebhookEventProcessor.MAX_ATTEMPTS,
+      claimVersion: '11', error: 'abandoned by claimant', locked: null,
+    });
+  });
+
+  it('commits terminal acknowledgement atomically with real payment, invoice and outbox effects (DEF-18)', async () => {
+    const { orgId, paymentId, invoiceId } = historical.settlement;
+    const { id } = await seed({ paymentId, metadataOrganizationId: orgId, objectId: 'pi_12345' });
+    const processor = new WebhookEventProcessor(dataSource, makeRealPayments(orgId));
+
+    await processor.processBatch(50);
+
+    const row = await read(id);
+    expect({
+      status: row.status,
+      org: row.organization_id,
+      error: row.error_message,
+      attempts: row.attempts,
+      claimVersion: await claimVersion(id),
+      processed: row.processed_at !== null,
+      lockedAt: row.locked_at,
+    }).toEqual({
+      status: 'processed', org: orgId, error: null, attempts: 1, claimVersion: '1', processed: true, lockedAt: null,
+    });
+    const payment = await dataSource.getRepository(Payment).findOneOrFail({ where: { id: paymentId } });
+    expect({ status: payment.status, transactionId: payment.transaction_id })
+      .toEqual({ status: 'succeeded', transactionId: 'pi_12345' });
+    const invoice = await dataSource.getRepository(Invoice).findOneOrFail({ where: { id: invoiceId } });
+    expect(invoice.status).toBe('paid');
+    const outbox = await dataSource.getRepository(OutboxEntity).find({ where: { correlationId: invoiceId } });
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0]).toMatchObject({ eventType: 'PaymentSucceeded', organizationId: orgId });
+    expect(JSON.parse(outbox[0].payload)).toMatchObject({
+      organizationId: orgId,
+      payload: expect.objectContaining({ paymentId, invoiceId }),
+    });
+  });
+
+  it('rolls back business effects when terminal ownership acknowledgement fails (DEF-18)', async () => {
+    const { orgId, paymentId, invoiceId } = await seedPaymentGraph('sent');
+    const { id } = await seed({
+      status: 'processing', attempts: 1, lockedAgoMs: LIVE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '1',
+    });
+    let injected = false;
+    payments = {
+      applyWebhookOutcome: async (manager: unknown, _payment: Payment) => {
+        const unit = manager as EntityManager;
+        await unit.query(
+          'INSERT INTO shared.outbox ("eventType", "payload", "correlationId") VALUES ($1, $2, $3)',
+          ['SyntheticRollback', '{}', invoiceId],
+        );
+        await unit.query(
+          'UPDATE "FINANCE_WEBHOOK_EVENTS" SET claim_version = claim_version + 1 WHERE id = $1',
+          [id],
+        );
+        injected = true;
+        return 'matched';
+      },
+    } as unknown as Pick<PaymentsService, 'applyWebhookOutcome'>;
+    const processor = makeProcessor();
+    jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await expect((processor as any).processOne(id, '1'))
+      .rejects.toThrow('Webhook claim ownership lost before terminal acknowledgement');
+
+    expect(injected).toBe(true);
+    const row = await read(id);
+    expect({
+      status: row.status,
+      attempts: row.attempts,
+      claimVersion: await claimVersion(id),
+      org: row.organization_id,
+      error: row.error_message,
+      processed: row.processed_at,
+      locked: row.locked_at !== null,
+    }).toEqual({
+      status: 'processing', attempts: 1, claimVersion: '1', org: null, error: null,
+      processed: null, locked: true,
+    });
+    expect(await dataSource.getRepository(OutboxEntity).count({ where: { correlationId: invoiceId } })).toBe(0);
+    expect(await dataSource.getRepository(Payment).findOneOrFail({ where: { id: paymentId } }))
+      .toMatchObject({ status: 'pending' });
+    expect(await dataSource.getRepository(Invoice).findOneOrFail({ where: { id: invoiceId } }))
+      .toMatchObject({ status: 'sent' });
+  });
+
+  it('prevents a concurrent stale claimant from applying after the current owner commits (DEF-18)', async () => {
+    const { orgId, paymentId } = await seedPaymentGraph();
+    const { id } = await seed({
+      status: 'processing', attempts: 1, lockedAgoMs: LIVE_MS, paymentId,
+      metadataOrganizationId: orgId, claimVersion: '1',
+    });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const applied: string[] = [];
+    payments = {
+      applyWebhookOutcome: async (_manager: unknown, { id: appliedTo }: Payment) => {
+        applied.push(appliedTo);
+        if (appliedTo === paymentId) await gate;
+        return 'matched';
+      },
+    } as unknown as Pick<PaymentsService, 'applyWebhookOutcome'>;
+    const processor = makeProcessor();
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    const owner = (processor as any).processOne(id, '1') as Promise<void>;
+    expect(await waitFor(() => applied.includes(paymentId))).toBe(true);
+    const stale = (processor as any).processOne(id, '0') as Promise<void>;
+    const waiting = await waitForDbLockWait();
+    release();
+    await Promise.all([owner, stale]);
+
+    expect(waiting).toBe(true);
+    expect(applied.filter((appliedTo) => appliedTo === paymentId)).toHaveLength(1);
+    const row = await read(id);
+    expect({ status: row.status, claimVersion: await claimVersion(id) })
+      .toEqual({ status: 'processed', claimVersion: '1' });
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'webhook_claim_stale', webhookEventId: id,
+    }));
   });
 
   if (targetedP2) {

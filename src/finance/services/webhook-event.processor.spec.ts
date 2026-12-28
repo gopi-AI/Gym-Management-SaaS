@@ -90,6 +90,7 @@ describe('WebhookEventProcessor', () => {
   // Real UUIDs: DEF-06 rejects a reference the `uuid` column could not address,
   // so a `payment-1` placeholder is no longer a usable fixture id.
   const paymentId = '11111111-1111-4111-8111-111111111111';
+  const claimVersion = '1';
   const ORG = 'org-1';
   let event: WebhookEvent;
   let manager: Record<string, any>;
@@ -98,14 +99,19 @@ describe('WebhookEventProcessor', () => {
   let payments: { applyGatewayOutcome: jest.Mock; applyWebhookOutcome: jest.Mock };
   let eventRepo: Record<string, jest.Mock>;
   let paymentRepo: Record<string, jest.Mock>;
+  let leaseLive: boolean;
 
   beforeEach(() => {
+    leaseLive = true;
     event = {
       id: eventId,
       provider: 'stripe',
       provider_event_id: 'evt_duplicate',
       event_type: 'payment_intent.succeeded',
       status: 'processing',
+      claim_version: claimVersion,
+      locked_at: new Date(),
+      attempts: 1,
       payload: {
         id: 'evt_duplicate',
         type: 'payment_intent.succeeded',
@@ -128,6 +134,16 @@ describe('WebhookEventProcessor', () => {
         event = value;
         return value;
       }),
+      update: jest.fn().mockImplementation(
+        async (criteria: Record<string, unknown>, patch: Record<string, unknown>) => {
+          if (criteria.id !== event.id || criteria.status !== event.status ||
+              criteria.claim_version !== (event as any).claim_version) {
+            return { affected: 0 };
+          }
+          Object.assign(event, patch);
+          return { affected: 1 };
+        },
+      ),
     };
     // Entity-aware, because DEF-04 makes the processor read the PAYMENT row to
     // attribute the event. A blanket `mockReturnValue(eventRepo)` would hand it
@@ -139,7 +155,8 @@ describe('WebhookEventProcessor', () => {
     };
     manager = {
       queryRunner: { isTransactionActive: true },
-      query: jest.fn(),
+      query: jest.fn().mockImplementation(async (sql: string) =>
+        /AS live/.test(sql) ? [{ live: leaseLive }] : []),
       getRepository: jest.fn((entity: unknown) => (entity === Payment ? paymentRepo : eventRepo)),
     };
     dataSource = {
@@ -151,20 +168,29 @@ describe('WebhookEventProcessor', () => {
   it('processes duplicate delivery once and emits one payment outbox event', async () => {
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
     eventRepo.findOne.mockResolvedValue(event);
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).toHaveBeenCalledTimes(1);
     expect(paymentOutbox).toHaveBeenCalledTimes(1);
-    expect(eventRepo.save).toHaveBeenCalledTimes(1);
+    expect(eventRepo.update).toHaveBeenCalledTimes(1);
+    expect(eventRepo.update).toHaveBeenCalledWith(
+      { id: eventId, status: 'processing', claim_version: claimVersion },
+      expect.objectContaining({
+        status: 'processed',
+        locked_at: null,
+        processed_at: expect.any(Date),
+        organization_id: ORG,
+      }),
+    );
     expect(event.status).toBe('processed');
   });
 
   it('routes payment confirmation through the shared transition that settles the invoice', async () => {
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).toHaveBeenCalledWith(
       manager,
@@ -185,7 +211,7 @@ describe('WebhookEventProcessor', () => {
     (event.payload.data as any).object.metadata = { paymentId };
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
     expect(paymentOutbox).not.toHaveBeenCalled();
@@ -197,7 +223,7 @@ describe('WebhookEventProcessor', () => {
   it('attributes the event to the organization of the payment it names (DEF-04)', async () => {
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(paymentRepo.findOneBy).toHaveBeenCalled();
     expect(event.organization_id).toBe(ORG);
@@ -208,7 +234,7 @@ describe('WebhookEventProcessor', () => {
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
     const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).toHaveBeenCalledTimes(1);
     expect(event.status).toBe('processed');
@@ -222,7 +248,7 @@ describe('WebhookEventProcessor', () => {
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
     const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).toHaveBeenCalledTimes(1);
     expect(event.status).toBe('processed');
@@ -234,7 +260,7 @@ describe('WebhookEventProcessor', () => {
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
     const error = jest.spyOn((processor as any).logger, 'error').mockImplementation(() => undefined);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
     expect(paymentOutbox).not.toHaveBeenCalled();
@@ -244,6 +270,14 @@ describe('WebhookEventProcessor', () => {
     expect(event.organization_id).toBeUndefined();
     expect(event.locked_at).toBeNull();
     expect(error).toHaveBeenCalledTimes(1);
+    expect(eventRepo.update).toHaveBeenCalledWith(
+      { id: eventId, status: 'processing', claim_version: claimVersion },
+      expect.objectContaining({
+        status: 'dead_lettered',
+        locked_at: null,
+        error_message: expect.stringContaining('a-different-org'),
+      }),
+    );
   });
 
   it('applies nothing for an event type outside the allowlist (DEF-06)', async () => {
@@ -251,7 +285,7 @@ describe('WebhookEventProcessor', () => {
     (event.payload as any).type = 'customer.created';
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
     expect(event.status).toBe('processed');
@@ -262,10 +296,109 @@ describe('WebhookEventProcessor', () => {
     (event.payload.data as any).object.metadata = { paymentId: 'not-a-uuid' };
     const processor = new WebhookEventProcessor(dataSource as any, payments as any);
 
-    await (processor as any).processOne(eventId);
+    await (processor as any).processOne(eventId, claimVersion);
 
     expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
     expect(paymentRepo.findOneBy).not.toHaveBeenCalled();
     expect(event.status).toBe('processed');
+  });
+
+  it('refuses a stale claim version without business or state mutation (DEF-18)', async () => {
+    const processor = new WebhookEventProcessor(dataSource as any, payments as any);
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await (processor as any).processOne(eventId, '0');
+
+    expect(payments.applyWebhookOutcome).not.toHaveBeenCalled();
+    expect(payments.applyGatewayOutcome).not.toHaveBeenCalled();
+    expect(paymentOutbox).not.toHaveBeenCalled();
+    expect(eventRepo.update).not.toHaveBeenCalled();
+    expect(event.status).toBe('processing');
+    expect((event as any).claim_version).toBe(claimVersion);
+    expect(warn).toHaveBeenCalledWith({
+      code: 'webhook_claim_stale',
+      reason: 'claim_version',
+      webhookEventId: eventId,
+      claimedClaimVersion: '0',
+      observedStatus: 'processing',
+      observedClaimVersion: claimVersion,
+    });
+  });
+
+  it('refuses a row that is not in processing status (DEF-18)', async () => {
+    event.status = 'failed';
+    const processor = new WebhookEventProcessor(dataSource as any, payments as any);
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await (processor as any).processOne(eventId, claimVersion);
+
+    expect(payments.applyWebhookOutcome).not.toHaveBeenCalled();
+    expect(eventRepo.update).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'webhook_claim_stale',
+      reason: 'status',
+      webhookEventId: eventId,
+      claimedClaimVersion: claimVersion,
+      observedStatus: 'failed',
+      observedClaimVersion: claimVersion,
+    }));
+  });
+
+  it('refuses an expired claim before any business effect (DEF-18)', async () => {
+    leaseLive = false;
+    const processor = new WebhookEventProcessor(dataSource as any, payments as any);
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await (processor as any).processOne(eventId, claimVersion);
+
+    expect(payments.applyWebhookOutcome).not.toHaveBeenCalled();
+    expect(eventRepo.update).not.toHaveBeenCalled();
+    expect(event.status).toBe('processing');
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'webhook_claim_stale',
+      reason: 'lease_expired',
+      webhookEventId: eventId,
+      claimedClaimVersion: claimVersion,
+    }));
+  });
+
+  it('rejects a failed terminal ownership assertion so the transaction rolls back (DEF-18)', async () => {
+    eventRepo.update.mockResolvedValueOnce({ affected: 0 });
+    const processor = new WebhookEventProcessor(dataSource as any, payments as any);
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await expect((processor as any).processOne(eventId, claimVersion))
+      .rejects.toThrow('Webhook claim ownership lost before terminal acknowledgement');
+
+    expect(payments.applyWebhookOutcome).toHaveBeenCalledTimes(1);
+    expect(eventRepo.update).toHaveBeenCalledWith(
+      { id: eventId, status: 'processing', claim_version: claimVersion },
+      expect.objectContaining({ status: 'processed', locked_at: null }),
+    );
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'webhook_claim_stale',
+      reason: 'terminal_fence',
+    }));
+  });
+
+  it('fences org-mismatch parking against a lost ownership assertion (DEF-18)', async () => {
+    (event.payload.data as any).object.metadata = { paymentId, organizationId: 'a-different-org' };
+    eventRepo.update.mockResolvedValueOnce({ affected: 0 });
+    const processor = new WebhookEventProcessor(dataSource as any, payments as any);
+    jest.spyOn((processor as any).logger, 'error').mockImplementation(() => undefined);
+    const warn = jest.spyOn((processor as any).logger, 'warn').mockImplementation(() => undefined);
+
+    await expect((processor as any).processOne(eventId, claimVersion))
+      .rejects.toThrow('Webhook claim ownership lost before parking');
+
+    expect(payments.applyWebhookOutcome).not.toHaveBeenCalled();
+    expect(eventRepo.update).toHaveBeenCalledWith(
+      { id: eventId, status: 'processing', claim_version: claimVersion },
+      expect.objectContaining({ status: 'dead_lettered', locked_at: null }),
+    );
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'webhook_claim_stale',
+      reason: 'park_fence',
+    }));
   });
 });
