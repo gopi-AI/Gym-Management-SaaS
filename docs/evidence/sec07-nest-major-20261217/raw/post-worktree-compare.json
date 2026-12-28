@@ -1,0 +1,24 @@
+{
+  "protected_pretty_pre": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_pretty_post": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_pretty_match": true,
+  "protected_canonical_pre": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_canonical_post": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_canonical_match": true,
+  "snapshot_key_sets_equal": true,
+  "worktree_count": 15,
+  "changed_worktrees": [
+    {
+      "name": "gym-saas-sec07-nest-4987e4fd",
+      "pre_head": "4987e4fd1d2600bf8e024e1a9c5f8047a5249835",
+      "post_head": "32021477b2edc446abd7aac6be61102b2d34c31e",
+      "pre_tree": "c7f34f6ea7459bc9e6ca319d5ffa4560a3422dba",
+      "post_tree": "bb267671761a1ddd0d4d4369f50e9bfd9c5ffd10",
+      "pre_status": "9837ee729a6f587d7a6658f33432b3672d8a23ad7464e98e58b1ca24e8d4af23",
+      "post_status": "77662965ea09bfb809ab8fbfb8c84daeb57f7e1fd32776f0039daf2303b0bd88",
+      "pre_untracked": 5,
+      "post_untracked": 167
+    }
+  ],
+  "unchanged_worktree_count": 14
+}

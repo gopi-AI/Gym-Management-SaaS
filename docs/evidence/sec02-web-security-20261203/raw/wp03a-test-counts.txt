@@ -1,0 +1,4 @@
+29 src/lib/tenant-cache.test.tsx
+11 src/lib/api.test.ts
+16 src/lib/request-lifecycle.test.ts
+45 original WP-03A and 11 existing API refresh cases. No new Jest cases.

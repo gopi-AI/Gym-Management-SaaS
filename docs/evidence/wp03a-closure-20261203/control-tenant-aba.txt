@@ -1,0 +1,196 @@
+COMMAND= npm run test -w @gym-management/web -- --runInBand request-lifecycle -t original\ A\ HTTP\|tenant\ ABA\|retry\ response
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand request-lifecycle -t original A HTTP|tenant ABA|retry response
+
+FAIL src/lib/request-lifecycle.test.ts
+  ✕ rejects an original A HTTP 200 after A→B→A (44 ms)
+  ✕ rejects an original A HTTP 204 after A→B→A (17 ms)
+  ✕ rejects an original A HTTP 401 after A→B→A (14 ms)
+  ✕ rejects an original A HTTP 403 after A→B→A (25 ms)
+  ✕ abandons the original request when refresh returns 200 after tenant ABA (41 ms)
+  ✕ abandons the original request when refresh returns 401 after tenant ABA (15 ms)
+  ✕ abandons the original request when refresh returns 503 after tenant ABA (7 ms)
+  ✕ discards a retry response if A→B→A occurs during the retry itself (7 ms)
+  ○ skipped rejects a stale success body
+  ○ skipped rejects a stale error body
+  ○ skipped rejects a stale network error
+  ○ skipped keeps a same-principal replacement session when the old refresh returns 200
+  ○ skipped keeps a same-principal replacement session when the old refresh returns 401
+  ○ skipped keeps a same-principal replacement session when the old refresh returns 503
+  ○ skipped does not overwrite or clear a newer token rotation after an old refresh returns 200
+  ○ skipped does not overwrite or clear a newer token rotation after an old refresh returns 401
+
+  ● rejects an original A HTTP 200 after A→B→A
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"message": "first A response"}
+
+      59 |     ? response(200, rotatedA)
+      60 |     : response(200, { message: 'fresh A response' }));
+    > 61 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+         |         ^
+      62 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+      63 |   expectBinding(fetchMock, 0, sessionA.accessToken, 'org-a');
+      64 |   await expect(apiRequest('/v1/members/same-id')).resolves.toEqual({ message: 'fresh A response' });
+
+      at expect (../../../source/node_modules/expect/build/index.js:113:15)
+      at src/lib/request-lifecycle.test.ts:61:9
+
+  ● rejects an original A HTTP 204 after A→B→A
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      59 |     ? response(200, rotatedA)
+      60 |     : response(200, { message: 'fresh A response' }));
+    > 61 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+         |         ^
+      62 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+      63 |   expectBinding(fetchMock, 0, sessionA.accessToken, 'org-a');
+      64 |   await expect(apiRequest('/v1/members/same-id')).resolves.toEqual({ message: 'fresh A response' });
+
+      at expect (../../../source/node_modules/expect/build/index.js:113:15)
+      at src/lib/request-lifecycle.test.ts:61:9
+
+  ● rejects an original A HTTP 401 after A→B→A
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"message": "fresh A response"}
+
+      59 |     ? response(200, rotatedA)
+      60 |     : response(200, { message: 'fresh A response' }));
+    > 61 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+         |         ^
+      62 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+      63 |   expectBinding(fetchMock, 0, sessionA.accessToken, 'org-a');
+      64 |   await expect(apiRequest('/v1/members/same-id')).resolves.toEqual({ message: 'fresh A response' });
+
+      at expect (../../../source/node_modules/expect/build/index.js:113:15)
+      at src/lib/request-lifecycle.test.ts:61:9
+
+  ● rejects an original A HTTP 403 after A→B→A
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "name": "SessionChangedError",
+    +   "name": "ApiError",
+      }
+
+      59 |     ? response(200, rotatedA)
+      60 |     : response(200, { message: 'fresh A response' }));
+    > 61 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+         |                             ^
+      62 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+      63 |   expectBinding(fetchMock, 0, sessionA.accessToken, 'org-a');
+      64 |   await expect(apiRequest('/v1/members/same-id')).resolves.toEqual({ message: 'fresh A response' });
+
+      at Object.toMatchObject (../../../source/node_modules/expect/build/index.js:218:22)
+      at src/lib/request-lifecycle.test.ts:61:29
+
+  ● abandons the original request when refresh returns 200 after tenant ABA
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"member": "new visit"}
+
+      105 |   refreshing.resolve(response(status, rotatedA));
+      106 |
+    > 107 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+          |         ^
+      108 |   expect(fetchMock).toHaveBeenCalledTimes(2);
+      109 |   const expectedPair = status === 200 ? rotatedA : sessionA;
+      110 |   expect(getAccessToken()).toBe(expectedPair.accessToken);
+
+      at expect (../../../source/node_modules/expect/build/index.js:113:15)
+      at src/lib/request-lifecycle.test.ts:107:9
+
+  ● abandons the original request when refresh returns 401 after tenant ABA
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "name": "SessionChangedError",
+    +   "name": "ApiError",
+      }
+
+      105 |   refreshing.resolve(response(status, rotatedA));
+      106 |
+    > 107 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+          |                             ^
+      108 |   expect(fetchMock).toHaveBeenCalledTimes(2);
+      109 |   const expectedPair = status === 200 ? rotatedA : sessionA;
+      110 |   expect(getAccessToken()).toBe(expectedPair.accessToken);
+
+      at Object.toMatchObject (../../../source/node_modules/expect/build/index.js:218:22)
+      at src/lib/request-lifecycle.test.ts:107:29
+
+  ● abandons the original request when refresh returns 503 after tenant ABA
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "name": "SessionChangedError",
+    +   "name": "ApiError",
+      }
+
+      105 |   refreshing.resolve(response(status, rotatedA));
+      106 |
+    > 107 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+          |                             ^
+      108 |   expect(fetchMock).toHaveBeenCalledTimes(2);
+      109 |   const expectedPair = status === 200 ? rotatedA : sessionA;
+      110 |   expect(getAccessToken()).toBe(expectedPair.accessToken);
+
+      at Object.toMatchObject (../../../source/node_modules/expect/build/index.js:218:22)
+      at src/lib/request-lifecycle.test.ts:107:29
+
+  ● discards a retry response if A→B→A occurs during the retry itself
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"member": "old visit"}
+
+      128 |   setOrganizationId('org-a');
+      129 |   retry.resolve(response(200, { member: 'old visit' }));
+    > 130 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+          |         ^
+      131 |   expect(fetchMock).toHaveBeenCalledTimes(3);
+      132 | });
+      133 |
+
+      at expect (../../../source/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (src/lib/request-lifecycle.test.ts:130:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 8 skipped, 16 total
+Snapshots:   0 total
+Time:        3.708 s
+Ran all test suites matching /request-lifecycle/i with tests matching "original A HTTP|tenant ABA|retry response".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error command failed
+npm error command sh -c jest --config jest.config.js --runInBand request-lifecycle -t 'original A HTTP|tenant ABA|retry response'
+
+EXIT=1 ELAPSED_SECONDS=6

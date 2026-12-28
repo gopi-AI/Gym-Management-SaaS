@@ -1,0 +1,22 @@
+PURPOSE remove only the resources this package created; prove pre-existing services untouched
+
+--- pre-existing services BEFORE removal ---
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 Running=true StartedAt=2026-12-07T08:18:41.42203331Z
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 Running=true StartedAt=2026-12-07T08:18:39.990376353Z
+
+--- owned containers removed ---
+
+--- containers removed (re-run after the shell timeout) ---
+owned containers remaining:
+count=0
+
+--- pre-existing services AFTER removal (identity and start time unchanged) ---
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 Running=true StartedAt=2026-12-07T08:18:41.42203331Z
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 Running=true StartedAt=2026-12-07T08:18:39.990376353Z
+
+--- this package /tmp scratch removed (explicit paths) ---
+ls: cannot access '/tmp/p2-state-before.sql': No such file or directory
+
+--- primary install survived ---
+campaign worktree node_modules present
+decimal.js resolvable: 10.6.0

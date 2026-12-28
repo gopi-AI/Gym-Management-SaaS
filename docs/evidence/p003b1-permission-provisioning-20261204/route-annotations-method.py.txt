@@ -1,0 +1,142 @@
+import csv
+import json
+from pathlib import Path
+
+root=Path('docs/evidence/p003b1-permission-provisioning-20261204')
+data=json.loads((root/'source-inventory.json').read_text())
+ownership={
+ 'AuthController':'Verified caller identity for self-service; public registration, credential, refresh or challenge flow uses its own identity checks',
+ 'OrganizationsController':'Platform catalog; route ID addresses the global catalog; create does not grant membership or roles',
+ 'OrganizationsBranchController':'Explicit :orgId membership check; authorized organization constrains branches and any body organization ID',
+ 'BranchesController':'Organization scope on listed/target branch; active branch and matching organization on detail/update; body cannot redirect create/update',
+ 'TenantSettingsController':'Explicit :orgId membership; settings addressed by authorized organization; body organization mismatch rejected on writes',
+ 'BranchSettingsController':'Active branch within authorized organization; settings keyed by branch plus organization',
+ 'InvoicesController':'Organization-scoped invoices; selected member/branch and nested refs must belong to the authorized organization',
+ 'TaxRatesController':'Organization-scoped tax-rate list, target, and writes; finance:admin is tenant RBAC',
+ 'PaymentsController':'Organization-scoped payment; nested routes use the owned invoice; provider handling remains separate',
+ 'RefundsController':'Organization-scoped refund and payment parent; validate target payment before refund side effects',
+ 'CreditNotesController':'Organization-scoped credit note and invoice parent',
+ 'MemberOutstandingBalanceController':'Finance data filtered by authorized organization and member ID; standalone parent behavior not established here',
+ 'FinancialReportsController':'Organization-scoped finance aggregates; no client-supplied organization override',
+ 'GatewayWebhookController':'Signature over raw request bytes; downstream payment/refund row determines tenant, with metadata consistency check',
+ 'PaymentMethodsController':'Owned member before gateway association; route member and authorized organization bind writes',
+ 'MembershipPlansController':'Lookup/update by ID plus organization and soft-delete state; create uses authorized organization',
+ 'MembershipsController':'Organization-scoped membership; creation checks member, plan and any branch. Transfer checks target branch ownership and lifecycle',
+ 'AttendanceController':'Owned organization, branch/member on writes; scope records/summaries/filters to authorized organization',
+ 'WorkoutsTabController':'Assignments and sessions filter organization plus member ID; exercises are organization-wide; no separate parent lookup in this handler; all metadata keys required',
+ 'PtEnrollmentsController':'Owned enrollment by organization; cancellation uses the scoped target',
+ 'CommissionPayoutsController':'Owned payout and commission rows; branch/date selection scoped to authorized organization',
+ 'PtTabController':'PT and workout query scopes bind the requested member and organization; standalone parent ownership needs separate verification; both metadata permissions required',
+ 'DietTabController':'Assignments, logs and totals filter authorized organization plus member ID; no separate parent lookup in this handler',
+ 'MealTemplatesController':'Organization-scoped templates; optional plan for create or update must belong to same organization',
+ 'MembersController':'Authorized tenant membership in service and organization-scoped member reads/writes; selected branch must be owned',
+ 'MemberIdentifiersController':'Validate member parent and identifier membership within authorized organization',
+ 'MeasurementsController':'Validate parent in organization; URL authoritative; active member and verified recorder for writes',
+ 'ConsentsController':'Validate parent in organization plus associated document ownership and linked-ID redaction on reads',
+ 'DocumentsController':'Validate member parent, authenticated uploader on upload, and organization/member/document tuple for child operations',
+ 'Member360Controller':'Membership and scoped parent/member profile plus downstream tenant reads',
+ 'CrmController':'Authorized organization for lead/list/pipeline/activity/conversion; existing branch ownership and optional associations govern writes',
+ 'FollowUpsController':'Organization-scoped follow-up and parent lead join',
+ 'SlaController':'Organization-scoped lead report and policy reads/writes; current schema dictates policy dimensions',
+ 'LoyaltyTabController':'Owned member and tenant-scoped loyalty account and ledger reads',
+ 'PointsController':'Owned member and tenant-scoped account/ledger; actor from authenticated request',
+ 'RetentionController':'Explicit :orgId and tenant-scoped aggregates; AI spend gate',
+ 'PlanPerformanceController':'Explicit :orgId and tenant-scoped aggregates; AI spend gate',
+ 'AiUsageController':'Explicit :orgId and usage aggregates for that organization',
+ 'HealthController':'Liveness/build information; no tenant resource',
+ 'InventoryController':'Owned organization and where applicable branch, supplier, item or purchase order; inventory lot/stock filters stay scoped',
+}
+direct={
+ 'AuthController.register':'seed-01/06; boot-04',
+ 'AuthController.login':'seed-03/10; auth-01/04–06',
+ 'AuthController.enableMfa':'auth-07/08',
+ 'AuthController.disableMfa':'auth-08',
+ 'HealthController.getHealth':'boot-01/03',
+ 'OrganizationsController.findAll':'seed-04',
+ 'OrganizationsController.create':'seed-07/08',
+ 'BranchesController.create':'seed-05/11; ten-04/05',
+ 'BranchesController.findAll':'ten-01/02/06',
+ 'BranchesController.findOne':'ten-03',
+ 'MembersController.create':'fin-01',
+ 'DocumentsController.upload':'ten-09/10/14',
+ 'DocumentsController.findAll':'ten-09',
+ 'DocumentsController.findOne':'ten-09/10',
+ 'DocumentsController.softDelete':'ten-09/10',
+ 'ConsentsController.grant':'ten-11/12',
+ 'ConsentsController.revoke':'ten-11/12',
+ 'ConsentsController.findAll':'ten-11/12',
+ 'MeasurementsController.create':'ten-13',
+ 'MeasurementsController.findAll':'ten-13',
+ 'InvoicesController.create':'fin-02',
+ 'InvoicesController.findOne':'fin-03/11',
+ 'PaymentsController.recordForInvoice':'fin-04',
+ 'RefundsController.create':'fin-05',
+ 'CreditNotesController.create':'fin-06',
+ 'TaxRatesController.create':'fin-07',
+ 'FinancialReportsController.revenueSummary':'fin-08',
+ 'PaymentMethodsController.attach':'fin-09/10',
+ 'MembershipPlansController.create':'membership-01',
+ 'MembershipsController.create':'membership-02',
+ 'MembershipsController.extend':'membership-05–09',
+ 'MembershipsController.transfer':'membership-10–14',
+ 'PtEnrollmentsController.cancel':'pt-03',
+ 'PointsController.adjust':'loyalty-04–08',
+}
+assert set(ownership)=={r['controller'] for r in data['routes']}
+gate_map={
+ 'AttendanceController':'timing/service specs where present; HTTP route assertions unverified',
+ 'GatewayWebhookController':'HTTP wh-01–08 / wh-sec01-01',
+ 'OrganizationsBranchController':'controller spec source; HTTP membership/context baseline ten-02/08',
+ 'TenantSettingsController':'P0-05 guard behavior applies; route-specific HTTP assertions unverified',
+ 'BranchSettingsController':'P0-05 guard behavior applies; route-specific HTTP assertions unverified',
+ 'InventoryController':'prior HTTP inv-01–18 domain evidence; see inventory by operation',
+ 'CrmController':'prior HTTP crm-01–10 domain evidence; see inventory by operation',
+ 'FollowUpsController':'prior HTTP crm-04–06',
+ 'SlaController':'prior HTTP crm-11–13 domain evidence',
+ 'CommissionPayoutsController':'prior HTTP pt-01/02 create/detail; process HTTP coverage unverified',
+ 'LoyaltyTabController':'prior HTTP loyalty-02/03',
+}
+member_controllers={'MembersController','MemberIdentifiersController','Member360Controller'}
+columns=['module','controller','handler','source','method','path','authentication','permission keys (ALL)','classification','org context','ownership requirement and source review','related decision','existing verification','service calls']
+rows=[]
+for r in sorted(data['routes'],key=lambda x:(x['path'],x['method'])):
+    c,h,p=r['controller'],r['handler'],r['path']
+    rbac=bool(r['keys'])
+    auth='Access JWT'
+    if r['publicRoute']:
+        auth='Public liveness' if c=='HealthController' else 'Stripe signature' if c=='GatewayWebhookController' else {
+            'login':'Public credential verification', 'register':'Public account registration', 'refresh':'Refresh token', 'verify-mfa':'MFA challenge token + TOTP'
+        }[p.rsplit('/',1)[-1]]
+        scope=('System-wide server integration without RBAC' if c=='GatewayWebhookController' else 'Public')
+        org='No caller context; derive from owned payment/refund row when applicable' if c=='GatewayWebhookController' else 'None'
+        policy='DEF-04/13 and SEC-01' if c=='GatewayWebhookController' else 'Public metadata; auth flow contracts or liveness'
+    elif r['systemWide']:
+        scope,org,policy='System-wide RBAC','No membership or organization context required','P0-05-C-1'
+    elif not rbac:
+        scope='Authentication-only'
+        org='Service validates requested organization membership, via X-Organization-Id' if c in member_controllers else 'None; self-service subject from access JWT'
+        policy='P0-05-A-1; WP-09 for member context' if c in member_controllers else 'P0-05-A-1; DEF-07/20/22/23 as applicable'
+    else:
+        scope='Organization RBAC'
+        org=':orgId authoritative; conflicting X-Organization-Id rejected' if ':orgId' in p else 'X-Organization-Id required'
+        policy='P0-05-D1/D2; R07/R17'
+        if c in {'DocumentsController','ConsentsController','MeasurementsController'}:policy+='; WP-09 and applicable P2-07 decisions'
+        if c in {'OrganizationsBranchController','BranchesController','BranchSettingsController','InventoryController','AttendanceController','MembershipsController'}:policy+='; preserve OD-03'
+    context=ownership[c]
+    if c=='AuthController' and p.endswith('/verify-mfa'):context='Challenge-bound caller and active user; verified TOTP before access token issuance'
+    if c=='AuthController' and p.endswith('/register'):context='No role or organization assignment in public registration'
+    if c=='MembershipsController':
+        if p.endswith('/discount'):context+='; this action shares membership:update'
+        elif p.endswith('/extend'):context+='; applies to owned membership and scoped idempotency/history'
+        elif p.endswith('/member/:memberId'):context+='; member ID scopes the query inside the authorized tenant'
+    proof='Historical runtime match for route metadata'
+    if hit:=direct.get(c+'.'+h):proof+='; prior HTTP '+hit
+    elif hspec:=gate_map.get(c):proof+='; '+hspec
+    elif c in member_controllers:proof+='; P0-05 A-1 and WP-09 context evidence; see ten-07/08'
+    else:proof+='; direct HTTP assertion unverified in this assessment'
+    spec=Path(r['source'].split(':')[0].replace('.ts','.spec.ts'))
+    if spec.is_file():proof+='; controller spec source '+str(spec)
+    rows.append([r['module'],c,h,r['source'],r['method'],p,auth,', '.join(r['keys']),scope,org,context,policy,proof,', '.join(r['calls']) or 'None recorded'])
+with (root/'route-permission-census.tsv').open('w',newline='') as f:
+    w=csv.writer(f,delimiter='\t',lineterminator='\n');w.writerow(columns);w.writerows(rows)
+print(f'Route census contains {len(rows)} individually scoped rows.')

@@ -1,0 +1,30 @@
+127.0.0.1:5432 - accepting connections
+redis_before=0
+{"migrations":68,"entities":82,"rlsTables":0,"policies":0,"driftUp":480,"driftDown":480}
+physical_schema_byte_identical=true
+{
+  "entitiesMigrationsRlsEqual": true,
+  "drift": {
+    "up": {
+      "statements": 480,
+      "orderEqual": false,
+      "multisetEqual": true
+    },
+    "down": {
+      "statements": 480,
+      "orderEqual": false,
+      "multisetEqual": true
+    }
+  }
+}
+settings exit=0
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+cache exit=0
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+throttle exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+redis_after=0
+removed_containers=sec08-orm-pg-4f99553955,sec08-orm-redis-4f99553955

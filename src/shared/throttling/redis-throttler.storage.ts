@@ -3,7 +3,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
 import { ThrottlerStorage } from '@nestjs/throttler';
-import { withDeadline } from '../cache/bounded-cache-call';
+import { redisClientOf, withDeadline } from '../cache/bounded-cache-call';
 import {
   THROTTLE_STORAGE_TIMEOUT_MS_DEFAULT,
   THROTTLE_STORAGE_TIMEOUT_MS_ENV,
@@ -156,7 +156,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
   }
 
   private getClient(): RedisEvalClient | undefined {
-    return (this.cache.store as unknown as { client?: RedisEvalClient })?.client;
+    return redisClientOf<RedisEvalClient>(this.cache);
   }
 
   /**

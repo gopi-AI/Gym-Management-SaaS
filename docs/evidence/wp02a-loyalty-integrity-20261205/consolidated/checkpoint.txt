@@ -1,0 +1,11 @@
+Branch integration/continuation-20261201
+Accepted SEC-03A source 38241187e29f43ced5ef5ee191ced70833ef1a99 tree ee0eb9a92d55795b2f0b8b6a430e0e79b0d80116
+Accepted SEC-03A evidence d11adbe1ddcab6fcbbde6354864b63bb5e0967d0 tree 1cc77917713d94b29b6118c334e72494f5b3cb16
+WP-02A planning d4d30ca7f0a12b955108abc032b2cee74aa85f2f tree 68a7eff5cabeaf57f6c912032b237d8e0cbc4a5c
+Initial WP-02A implementation 090e23e5bc68a339ffe0061078bd489dacf46252 tree e75f92621579f0a36d700527112c41f7f9e2e4a8
+Initial WP-02A evidence 522de40bea237bb77a932a6351b7828f420e7691 tree ebc5ad665f0b623531a524d368a1f2b7543b7f40
+Consolidated source 836f88caa802f3685deb25201894984d0406bc89 tree d789aa575df34bc2b906baa5bb69dd337f1e67c7
+Source tree matched the verified Git export at commit. The recorded HTTP tree differs only in an excluded integration-test assertion order.
+The consolidated documentation and evidence commit follows as a separate child.
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02a-loyalty-integrity-20261205/consolidated/preservation-before.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02a-loyalty-integrity-20261205/consolidated/preservation-after.json

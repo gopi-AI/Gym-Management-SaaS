@@ -3,7 +3,7 @@ import { IsString, IsOptional, Matches, MaxLength } from 'class-validator';
 export class UpdateBranchSettingsDto {
   /**
    * All three fields are optional (PATCH semantics):
-   * - omitted (undefined) → override is cleared / ignored (field untouched)
+   * - omitted (undefined) → field untouched; the stored override is preserved
    * - explicit null     → clear this override back to the inherited value
    */
   @IsOptional()

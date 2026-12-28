@@ -1,0 +1,2 @@
+COMMAND=npm run api:gate -- --env-path=/tmp/gym-sec01.k90sdfcP/gate.env --redis-db=15 --built --log=/tmp/gym-sec01.k90sdfcP/negative-http.local.log --only=seed\,boot\,webhook --boot-timeout-ms=150000
+EXIT=1 ELAPSED_SECONDS=42

@@ -37,8 +37,8 @@ describe('CreditNotesService', () => {
   let mockTenantContext: Record<string, jest.Mock>;
   let mockOutboxService: Record<string, jest.Mock>;
 
-  /** Rows the `SUM(gross_amount)` credited-total query resolves. */
-  let creditedRows: Array<{ credited: string }>;
+  /** Committed issued credit totals returned by the transaction query. */
+  let creditedRows: Array<{ gross: string; net: string; tax: string }>;
   /** The manager the transaction handed the service, for same-transaction proofs. */
   let transactionManager: Record<string, any>;
 
@@ -77,13 +77,14 @@ describe('CreditNotesService', () => {
       createQueryBuilder: jest.fn(() => {
         const builder: Record<string, jest.Mock> = {
           select: jest.fn(),
+          addSelect: jest.fn(),
           where: jest.fn(),
           andWhere: jest.fn(),
           getRawOne: jest
             .fn()
-            .mockImplementation(async () => creditedRows[0] ?? { credited: '0' }),
+            .mockImplementation(async () => creditedRows[0] ?? { gross: '0', net: '0', tax: '0' }),
         };
-        for (const method of ['select', 'where', 'andWhere']) {
+        for (const method of ['select', 'addSelect', 'where', 'andWhere']) {
           builder[method].mockReturnValue(builder);
         }
         return builder;
@@ -97,8 +98,15 @@ describe('CreditNotesService', () => {
     };
 
     mockDataSource = {
-      transaction: jest.fn().mockImplementation(async (cb: Function) => {
+      transaction: jest.fn().mockImplementation(async (isolation: string, cb: Function) => {
+        expect(isolation).toBe('READ COMMITTED');
         transactionManager = {
+          query: jest.fn(async (sql: string, parameters: unknown[]) => {
+            expect(sql).toContain('JOIN "FINANCE_PAYMENT_PROVIDER_OPERATIONS"');
+            expect(sql).toContain('p.organization_id = $1 AND p.invoice_id = $2');
+            expect(parameters).toEqual([orgId, invoiceId, null]);
+            return [{ blocked: false }];
+          }),
           getRepository: jest.fn().mockImplementation((entity: unknown) => {
             if (entity === CreditNote) return mockCreditNoteRepo;
             if (entity === Invoice) return mockInvoiceRepo;
@@ -318,7 +326,7 @@ describe('CreditNotesService', () => {
     });
 
     it('rejects a credit exceeding the un-credited balance, writing nothing', async () => {
-      creditedRows = [{ credited: '100.00' }]; // 18.00 left of 118.00
+      creditedRows = [{ gross: '100.00', net: '84.75', tax: '15.25' }]; // 18.00 left of 118.00
 
       await expect(service.create(invoiceId, { ...dto, amount: 20 })).rejects.toThrow(
         /exceeds the un-credited balance 18\.00/,
@@ -330,7 +338,7 @@ describe('CreditNotesService', () => {
     it('allows a credit exactly equal to the un-credited balance', async () => {
       // The bound is inclusive: crediting the remainder must be possible, or a
       // partially credited invoice could never be settled in full.
-      creditedRows = [{ credited: '100.00' }];
+      creditedRows = [{ gross: '100.00', net: '84.75', tax: '15.25' }];
 
       const creditNote = await service.create(invoiceId, { ...dto, amount: 18 });
 
@@ -340,7 +348,7 @@ describe('CreditNotesService', () => {
     });
 
     it('rejects once the invoice is fully credited', async () => {
-      creditedRows = [{ credited: '118.00' }];
+      creditedRows = [{ gross: '118.00', net: '100.00', tax: '18.00' }];
 
       await expect(service.create(invoiceId, dto)).rejects.toThrow(/fully credited/);
       expect(mockCreditNoteRepo.save).not.toHaveBeenCalled();

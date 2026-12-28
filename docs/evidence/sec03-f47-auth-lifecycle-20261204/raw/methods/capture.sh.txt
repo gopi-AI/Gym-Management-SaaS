@@ -1,0 +1,8 @@
+capture() {
+  local name=$1 started=$SECONDS rc=0
+  shift
+  { printf 'COMMAND'; printf ' %q' "$@"; printf '\n'; } > "raw/$name.run"
+  "$@" > "raw/$name.stdout" 2> "raw/$name.stderr" || rc=$?
+  printf 'EXIT=%d ELAPSED_SECONDS=%d\n' "$rc" "$((SECONDS-started))" >> "raw/$name.run"
+  return "$rc"
+}

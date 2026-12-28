@@ -1,0 +1,14 @@
+Full browser inventory: 47 cases, 38 passed, six baseline-equivalent failures, three existing skips.
+Interception-based WP-03A: 11 passed. Other full-stack browser cases: 27 passed, six failed, three skipped.
+members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member
+  getByRole('link', { name: 'View', exact: true }).first()
+members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id
+  getByRole('heading', { name: '404 — Page not found', exact: true })
+membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan
+  getByRole('link', { name: 'Edit', exact: true }).first()
+membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id
+  getByRole('heading', { name: '404 — Page not found', exact: true })
+memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership
+  getByRole('heading', { name: 'Status & lifecycle', exact: true })
+memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id
+  getByText('Failed to load this membership.')

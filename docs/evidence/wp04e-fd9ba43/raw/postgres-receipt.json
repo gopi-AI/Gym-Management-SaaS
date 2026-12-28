@@ -1,0 +1,64 @@
+{
+  "baseline": "fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8",
+  "tree": "eecdd048b654272864b78d000fd42858b0a67ba4",
+  "fixture_sha256": "b1e8dd757ff72984193d482ad18da333803f0cc88d1a1b78eb8b5b0182b174e1",
+  "baseline_service_sha256": "b5f53e6159128a0727f2b3938450b517e63b0d021d5d40d48e142f3e2dde9b94",
+  "runner_sha256": "d8f7a0d70a4f5e505ad22b3219aec4245764f018b2512b35088addbfa1a6f5df",
+  "migration_hashes_verified": 66,
+  "migration_manifest_sha256": "3891f019e546ca36d154e1a5487acd003da3c68656fdd9e68b93456dbf399a67",
+  "loopback_guard_sha256": "40565711b4df7269c4a300e31734905a12dd1d0ad01665609245d1765b049ee3",
+  "image": "sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c",
+  "owner_filter": "label=wp04e.owner=wp04e-fd9ba43",
+  "commands": [
+    {
+      "stage": "migrations",
+      "database": "gym_test_wp04e_template",
+      "argv": [
+        "npm",
+        "run",
+        "migration:run"
+      ],
+      "exit": 0,
+      "log_sha256": "d425cc1cee55c4579f2be4e8fcc9395582d7b656f2a8fc4564b0becebb24adc2"
+    },
+    {
+      "stage": "delivered-baseline",
+      "database": "gym_test_wp04e",
+      "argv": [
+        "node",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "src/memberships/services/renewal-cancellation.integration.spec.ts",
+        "--json",
+        "--outputFile",
+        "/home/cyberbeast/Projects/gym-saas-wp04e-fd9ba43/docs/evidence/wp04e-fd9ba43/raw/delivered-baseline.json"
+      ],
+      "exit": 1,
+      "log_sha256": "f82cc4b177e7967d63f2dfbdc87d8826f8c6821ca2ec49a78e2030b93f991cae"
+    }
+  ],
+  "stages": {
+    "delivered-baseline": {
+      "counts": {
+        "numTotalTests": 5,
+        "numPassedTests": 3,
+        "numFailedTests": 2,
+        "numPendingTests": 0
+      },
+      "exit": 1,
+      "result_sha256": "dc8dd6882d13a3b09c02cc9e368922b9836bf4ce3eda0aa035ba6ce9a0710195",
+      "migration_order_matches": true
+    }
+  },
+  "container_id": "66bb65d018bbad815d67f19ae17ad615e412e3fcb8a8bca2337b839f42e8d453",
+  "host_port": "127.0.0.1:32770",
+  "runner_error": "RuntimeError('Candidate was not submitted within the owned fixture window')",
+  "cleanup": {
+    "containers_absent": true,
+    "volumes_absent": true,
+    "networks_absent": true,
+    "scratch_absent": true
+  },
+  "exit": 1
+}

@@ -1,0 +1,6 @@
+### typecheck 2026-12-09T00:44:01+05:30
+
+> typecheck
+> tsc --noEmit -p tsconfig.spec.json
+
+EXIT=0

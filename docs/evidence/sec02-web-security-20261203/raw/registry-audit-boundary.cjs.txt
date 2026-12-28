@@ -1,0 +1,60 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { packages } = require(path.join(process.cwd(), 'package-lock.json'));
+
+const publicVersions = new Map();
+for (const [location, entry] of Object.entries(packages)) {
+  if (entry.link || !location.includes('node_modules/')) continue;
+  const resolved = new URL(entry.resolved);
+  const name = entry.name || location.split('node_modules/').at(-1);
+  if (resolved.origin !== 'https://registry.npmjs.org' || resolved.username ||
+      resolved.password || resolved.search || resolved.hash || !entry.integrity) {
+    throw new Error('SEC-02 registry boundary: non-public lockfile entry');
+  }
+  if (!publicVersions.has(name)) publicVersions.set(name, new Set());
+  publicVersions.get(name).add(entry.version);
+}
+
+const npmHome = path.dirname(path.dirname(fs.realpathSync(process.argv[1])));
+const registryPath = require.resolve('npm-registry-fetch', { paths: [npmHome] });
+const fetch = require(registryPath);
+const registry = 'https://registry.npmjs.org';
+const bulkPath = '/-/npm/v1/security/advisories/bulk';
+
+function verifyRequest(uri, options = {}) {
+  const endpoint = new URL(uri, options.registry || registry);
+  const method = options.method || 'GET';
+  if (endpoint.origin !== registry || endpoint.username || endpoint.password ||
+      endpoint.search || endpoint.hash) {
+    throw new Error('SEC-02 registry boundary: non-approved endpoint');
+  }
+  if (endpoint.pathname === bulkPath && method === 'POST') {
+    const entries = Object.entries(options.body || {});
+    if (!entries.length || entries.some(([name, versions]) => (
+      !Array.isArray(versions) || versions.some(version => !publicVersions.get(name)?.has(version))))) {
+      throw new Error('SEC-02 registry boundary: non-public audit payload');
+    }
+    process.stderr.write('[SEC-02 registry guard] bulk UTC ' + new Date().toISOString() + ' public names=' +
+      entries.length + ' name/version pairs=' + entries.reduce((total, [, versions]) => total + versions.length, 0) + '\n');
+    return;
+  }
+  if (method !== 'GET' || !publicVersions.has(decodeURIComponent(endpoint.pathname.slice(1))) ||
+      options.body) {
+    throw new Error('SEC-02 registry boundary: non-public metadata query');
+  }
+}
+
+function guard(uri, options) {
+  verifyRequest(uri, options);
+  return fetch(uri, { ...options, redirect: 'error' });
+}
+Object.assign(guard, fetch);
+guard.json = (uri, options) => {
+  verifyRequest(uri, options);
+  return fetch.json(uri, { ...options, redirect: 'error' });
+};
+guard.json.stream = (uri, selectors, options) => {
+  verifyRequest(uri, options);
+  return fetch.json.stream(uri, selectors, { ...options, redirect: 'error' });
+};
+require.cache[registryPath].exports = guard;

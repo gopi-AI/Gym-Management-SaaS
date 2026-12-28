@@ -1,0 +1,149 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import subprocess
+import tempfile
+import time
+
+root = Path.cwd()
+raw = root / 'docs/evidence/wp04e-owner-20261213/raw'
+pin = root.parent / 'gym-saas-wp04c1b-b1-correction-02db9f6/docs/evidence/wp04c1b-20261209/raw/b1-remediation-6a8787dd/preflight-integrity.json'
+order_file = root.parent / 'gym-saas-wp04f3-33051d6/docs/evidence/wp04f3-33051d6/raw/committed-migration-order.txt'
+guard = root.parent / 'gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/b2-b094cdc-six-gap-verification/loopback-only.cjs.txt'
+label = 'wp04e.owner=od-e01-e02-local'
+image = 'sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c'
+migration = 'AddRenewalReconciliationAndNoChargeClosure1798000000004'
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def output(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+assert root.name == 'gym-saas-wp04e-fd9ba43'
+assert not any((root / name).exists() for name in ('.env', '.env.local'))
+assert sha(pin) == '3891f019e546ca36d154e1a5487acd003da3c68656fdd9e68b93456dbf399a67'
+assert sha(guard) == '40565711b4df7269c4a300e31734905a12dd1d0ad01665609245d1765b049ee3'
+published = json.loads(pin.read_text())['migration_sha256']
+assert len(published) == 66 and all(sha(root / path) == digest for path, digest in published.items())
+order = order_file.read_text().splitlines()
+assert len(order) == 66
+assert not output('docker', 'ps', '-aq', '--filter', 'label=' + label)
+scratch = Path(tempfile.mkdtemp(prefix='wp04e-owned-', dir=root))
+password = secrets.token_hex(16)
+denied = scratch / 'denied-egress.jsonl'
+env = {key: value for key, value in os.environ.items() if not key.startswith(
+    ('DB_', 'STRIPE_', 'PAYMENT_', 'RUN_DB_', 'REDIS_', 'NODE_OPTIONS', 'JWT_', 'SENTRY_', 'AI_', 'WORKERS_', 'WP04E_', 'B1_')
+)}
+env.update(NODE_ENV='test', DB_HOST='127.0.0.1', DB_USERNAME='postgres', DB_PASSWORD=password,
+           RUN_DB_INTEGRATION='1', NODE_OPTIONS=f'--require={guard}', WP04_B2_DENIED_CONNECTIONS=str(denied),
+           TS_NODE_TRANSPILE_ONLY='1', WP04E_SCRATCH=str(scratch), B1_OWNED_SCRATCH=str(scratch), WORKERS_ENABLED='false')
+tracked_changes = output('git', 'diff', 'HEAD', '--name-only').splitlines()
+new_sources = [
+    'apps/web/src/app/payments/page.test.tsx',
+    'src/finance/entities/renewal-reconciliation-observation.entity.ts',
+    'src/memberships/services/renewal-cancellation.integration.spec.ts',
+    'src/migrations/1798000000004-AddRenewalReconciliationAndNoChargeClosure.ts',
+]
+candidate = {path: sha(root / path) for path in sorted(set(tracked_changes + new_sources)) if path.startswith(('src/', 'apps/web/src/'))}
+label_filter = 'label=' + label
+container = None
+receipt = dict(baseline=output('git', 'rev-parse', 'HEAD'), published_migrations_verified=len(published),
+               new_migration=migration, image=image, owner_filter=label_filter, candidate_sha256=candidate, stages=[])
+def pg(database, statement):
+    return output('docker', 'exec', container, 'psql', '-v', 'ON_ERROR_STOP=1', '-XAt', '-U', 'postgres',
+                  '-d', database, '-c', statement)
+
+def run(stage, argv, database, minimum=None):
+    result_path = scratch / f'{stage}.json'
+    if minimum is not None:
+        argv += ['--json', '--outputFile', str(result_path)]
+    log_path = scratch / f'{stage}.log'
+    with log_path.open('w') as log:
+        status = subprocess.run(argv, env={**env, 'DB_DATABASE': database}, stdout=log, stderr=subprocess.STDOUT,
+                                timeout=180).returncode
+    stage_info = dict(stage=stage, argv=[item.replace(str(scratch), '<owned scratch>') for item in argv],
+                      database=database, exit=status, log_sha256=sha(log_path))
+    if minimum is not None and result_path.is_file():
+        counts = json.loads(result_path.read_text())
+        stage_info['passed'] = counts['numPassedTests']
+        stage_info['failed'] = counts['numFailedTests']
+        stage_info['pending'] = counts['numPendingTests']
+        stage_info['cases'] = [
+            {'name': test['fullName'], 'status': test['status']}
+            for suite in counts['testResults'] for test in suite['assertionResults'] if test['status'] != 'pending'
+        ]
+    receipt['stages'].append(stage_info)
+    print(f'{stage}: {status}, {stage_info.get("passed", "-")} passed', flush=True)
+    if status or (minimum is not None and stage_info.get('passed', 0) < minimum):
+        print(log_path.read_text()[-12500:], flush=True)
+        raise RuntimeError(f'Failed stage {stage}')
+
+def jest(stage, database, path, minimum, pattern=None):
+    argv = ['node', 'node_modules/jest/bin/jest.js', '--runInBand', '--runTestsByPath', path]
+    if pattern:
+        argv += ['--testNamePattern', pattern]
+    run(stage, argv, database, minimum)
+
+exit_code = 1
+try:
+    template = 'gym_test_wp04e_template'
+    container = output('docker', 'run', '-d', '--pull', 'never', '--name', 'wp04e-e01-e02-postgres',
+                       '--label', label, '--tmpfs', '/var/lib/postgresql/data',
+                       '-e', 'POSTGRES_PASSWORD=' + password, '-e', 'POSTGRES_DB=' + template,
+                       '-p', '127.0.0.1::5432', image)
+    address = output('docker', 'port', container, '5432/tcp')
+    assert re.fullmatch(r'127\.0\.0\.1:\d+', address)
+    env['DB_PORT'] = address.split(':')[1]
+    for _ in range(60):
+        ready = subprocess.run(['docker', 'exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres',
+                                '-d', template], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if ready.returncode == 0:
+            break
+        time.sleep(.5)
+    else:
+        raise RuntimeError('Owned PostgreSQL did not start')
+    migration_check = 'SELECT name FROM typeorm_migrations ORDER BY id'
+    run('migrate', ['npm', 'run', 'migration:run'], template)
+    assert pg(template, migration_check).splitlines() == order + [migration]
+    run('revert-new-migration', ['npm', 'run', 'migration:revert'], template)
+    assert pg(template, migration_check).splitlines() == order
+    run('reapply-new-migration', ['npm', 'run', 'migration:run'], template)
+    assert pg(template, migration_check).splitlines() == order + [migration]
+    receipt['migration_order_matches'] = True
+    suites = [
+        ('wp04e', 'gym_test_wp04e', 'src/memberships/services/renewal-cancellation.integration.spec.ts', 17, None),
+        ('positive-discounts', 'gym_test_wp04e_discount', 'src/memberships/services/memberships-discount-renewal.integration.spec.ts', 3, None),
+        ('positive-renewal-recovery', 'wp04c1b_b1', 'src/finance/services/provider-dispatch.integration.spec.ts', 2,
+         'defers invalid provider money|retains a deferred cycle'),
+        ('positive-renewal-numbering', 'gym_test_wp04d_counter', 'src/finance/services/invoice-numbering.integration.spec.ts', 3,
+         'reuses a same-cycle renewal|rolls back renewal on'),
+    ]
+    for stage, database, path, minimum, pattern in suites:
+        assert pg('postgres', 'CREATE DATABASE ' + database + ' TEMPLATE ' + template) == 'CREATE DATABASE'
+        jest(stage, database, path, minimum, pattern)
+    assert not denied.exists()
+    receipt['denied_nonloopback_connections'] = 0
+    assert all(sha(root / path) == digest for path, digest in published.items())
+    assert all(sha(root / path) == digest for path, digest in candidate.items())
+    exit_code = 0
+except Exception as error:
+    receipt['error'] = str(error)
+finally:
+    if container:
+        subprocess.run(['docker', 'stop', '-t', '3', container], capture_output=True, timeout=25)
+        subprocess.run(['docker', 'rm', container], capture_output=True, timeout=20)
+    shutil.rmtree(scratch)
+    receipt['cleanup'] = {kind: not output('docker', *args, '--filter', label_filter) for kind, args in
+                          [('containers', ['ps', '-aq']), ('volumes', ['volume', 'ls', '-q']), ('networks', ['network', 'ls', '-q'])]}
+    receipt['cleanup']['scratch'] = not scratch.exists()
+    if not all(receipt['cleanup'].values()):
+        exit_code = 1
+    receipt['exit'] = exit_code
+    (raw / 'postgres-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    print(json.dumps({key: receipt[key] for key in ('exit', 'cleanup', 'error') if key in receipt}), flush=True)
+    raise SystemExit(exit_code)

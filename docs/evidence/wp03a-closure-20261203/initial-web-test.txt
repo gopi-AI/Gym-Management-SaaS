@@ -1,0 +1,75 @@
+COMMAND= npm run test -w @gym-management/web -- --runInBand --modulePathIgnorePatterns=/.next/
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand --modulePathIgnorePatterns=/.next/
+
+PASS src/lib/tenant-cache.test.tsx (8.438 s)
+FAIL src/components/members/PtTab.test.tsx (6.937 s)
+  ● Console
+
+    console.error
+      Warning: An update to PtTab inside a test was not wrapped in act(...).
+
+      When testing, code that causes React state updates should be wrapped into act(...):
+
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+          at PtTab (/home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/src/components/members/PtTab.tsx:39:33)
+          at QueryClientProvider (/home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/node_modules/@tanstack/react-query/src/QueryClientProvider.tsx:30:3)
+          at TabHarness (/home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web/src/components/members/memberTabTestUtils.tsx:112:3)
+
+      at printWarning (../../node_modules/react-dom/cjs/react-dom.development.js:86:30)
+      at error (../../node_modules/react-dom/cjs/react-dom.development.js:60:7)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-dom/cjs/react-dom.development.js:27628:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-dom/cjs/react-dom.development.js:25547:5)
+      at forceStoreRerender (../../node_modules/react-dom/cjs/react-dom.development.js:16158:5)
+      at handleStoreChange (../../node_modules/react-dom/cjs/react-dom.development.js:16134:7)
+      at ../../node_modules/@tanstack/query-core/src/notifyManager.ts:73:11
+      at notifyFn (../../node_modules/@tanstack/query-core/src/notifyManager.ts:21:5)
+      at ../../node_modules/@tanstack/query-core/src/notifyManager.ts:44:13
+          at Array.forEach (<anonymous>)
+      at ../../node_modules/@tanstack/query-core/src/notifyManager.ts:43:25
+      at batchNotifyFn (../../node_modules/@tanstack/query-core/src/notifyManager.ts:24:5)
+      at ../../node_modules/@tanstack/query-core/src/notifyManager.ts:42:9
+      at Timeout.task [as _onTimeout] (../../node_modules/jsdom/lib/jsdom/browser/Window.js:520:19)
+
+  ● renders the fetched enrollments, sessions and workout progress
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      105 | });
+      106 |
+    > 107 | test('renders the fetched enrollments, sessions and workout progress', async () => {
+          | ^
+      108 |   const body: PtTabResponse = { enrollments: [ENROLLMENT], sessions: [SESSION], workoutProgress: [PROGRESS] };
+      109 |   fetchMock.mockResolvedValueOnce(jsonResponse(body));
+      110 |
+
+      at Object.<anonymous> (src/components/members/PtTab.test.tsx:107:1)
+
+PASS src/lib/api.test.ts
+PASS src/components/members/LoyaltyTab.test.tsx
+PASS src/components/members/MembershipsTab.test.tsx
+PASS src/components/members/WorkoutsTab.test.tsx
+PASS src/components/members/DietTab.test.tsx
+PASS src/lib/request-lifecycle.test.ts
+
+Test Suites: 1 failed, 7 passed, 8 total
+Tests:       1 failed, 81 passed, 82 total
+Snapshots:   0 total
+Time:        36.979 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/source/apps/web
+npm error command failed
+npm error command sh -c jest --config jest.config.js --runInBand --modulePathIgnorePatterns=/.next/
+
+EXIT=1 ELAPSED_SECONDS=47

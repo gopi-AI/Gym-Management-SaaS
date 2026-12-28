@@ -1,0 +1,2 @@
+baseline_probe_exit=0
+APP_ROOT=/home/cyberbeast/Projects/gym-saas-sec05a-patches-ef3bcd10 node docs/evidence/sec06-serializer-20261216/raw/verify-qs-probe.js

@@ -1,0 +1,6 @@
+# WP-04C2-P4-V1 commit and tree identities
+starting-checkpoint 671dad9999f1ccb665c098556fa59a01ddfa8b7d tree 71bb1341162e738dd5fb30e35d8d8574d2d8d411
+commit-1 1607549bf3f4b7c8b16aff35bddde4b13b24e681 tree 3f7759e2b8486f3ddc4dc7fa33dbf90f3c1bbde6 parent 671dad9999f1ccb665c098556fa59a01ddfa8b7d
+commit-1 changed-paths: 6 R100 renames + 2 modified READMEs + 28 added evidence files (36 total, +1684/-3)
+commit-1 source-identity src=1dd331a8fe592fcfaeffb38965caa0331e1b0799 (unchanged from the accepted implementation)
+commit-2 the follow-up preservation commit; a commit cannot contain its own OID: identify with 'git log --oneline -1' after this package, message 'docs(finance): record the WP-04C2-P4-V1 post-commit preservation fingerprint', parent 1607549b

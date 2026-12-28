@@ -9,7 +9,15 @@
  * - Transparently refresh the access token once on a 401 and retry.
  */
 
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './token-store';
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  getSessionCacheKey,
+  newLifecycleGeneration,
+  setTokens,
+  subscribeSession,
+} from './token-store';
 import type { AuthTokens } from './types';
 
 export const API_BASE_URL =
@@ -17,19 +25,78 @@ export const API_BASE_URL =
 
 /** Reads the currently selected organization id (set by the org switcher). */
 const ORG_ID_KEY = 'gym.organizationId';
+const ORG_CONTEXT_KEY = 'gym.organizationContext';
+const organizationListeners = new Set<() => void>();
+
+/** Subscribe to organization changes in this tab and other browser tabs. */
+export function subscribeOrganizationId(listener: () => void): () => void {
+  organizationListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === ORG_ID_KEY || event.key === ORG_CONTEXT_KEY || event.key === null) listener();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', onStorage);
+  }
+  return () => {
+    organizationListeners.delete(listener);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', onStorage);
+    }
+  };
+}
+
+interface OrganizationContext {
+  id: string | null;
+  generation: string | null;
+}
+
+function getOrganizationContext(): OrganizationContext {
+  if (typeof window === 'undefined') return { id: null, generation: null };
+  const stored = window.localStorage.getItem(ORG_CONTEXT_KEY);
+  if (stored !== null) {
+    try {
+      const context = JSON.parse(stored) as OrganizationContext | null;
+      if (context && (context.id === null || typeof context.id === 'string')
+        && typeof context.generation === 'string') return context;
+    } catch {
+      // Fall back to the legacy selection if the metadata cannot be read.
+    }
+  }
+  return { id: window.localStorage.getItem(ORG_ID_KEY), generation: null };
+}
+
+/** Partition by the current session and the specific visit to the selected tenant. */
+export function getTenantCacheKey(): string {
+  const { id, generation } = getOrganizationContext();
+  return JSON.stringify([getSessionCacheKey(), generation, id]);
+}
+
+/** Subscribe to either half of the tenant cache key. */
+export function subscribeTenantCache(listener: () => void): () => void {
+  const unsubscribeSession = subscribeSession(listener);
+  const unsubscribeOrganization = subscribeOrganizationId(listener);
+  return () => {
+    unsubscribeSession();
+    unsubscribeOrganization();
+  };
+}
 
 export function getOrganizationId(): string | null {
-  if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(ORG_ID_KEY);
+  return getOrganizationContext().id;
 }
 
 export function setOrganizationId(orgId: string | null): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || getOrganizationId() === orgId) return;
+  // Publish the id and generation together so peer tabs cannot observe a half transition.
+  const context: OrganizationContext = { id: orgId, generation: newLifecycleGeneration() };
+  window.localStorage.setItem(ORG_CONTEXT_KEY, JSON.stringify(context));
+  // Keep the plain legacy key readable by existing clients of the organization picker.
   if (orgId) {
     window.localStorage.setItem(ORG_ID_KEY, orgId);
   } else {
     window.localStorage.removeItem(ORG_ID_KEY);
   }
+  organizationListeners.forEach((listener) => listener());
 }
 
 /**
@@ -63,6 +130,20 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * The operation outlived the frontend context that originated it.
+ */
+export class SessionChangedError extends Error {
+  constructor() {
+    super('Authentication session changed while the request was in flight');
+    this.name = 'SessionChangedError';
+  }
+}
+
+export function assertTenantContext(tenantKey: string): void {
+  if (getTenantCacheKey() !== tenantKey) throw new SessionChangedError();
+}
+
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   /** Skip attaching the Authorization header (used by auth endpoints). */
@@ -71,6 +152,20 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   skipRefresh?: boolean;
   /** Query string parameters appended to the URL. */
   query?: Record<string, string | number | boolean | undefined | null>;
+}
+
+/**
+ * The originating session and tenant. A retry can use a rotated access token
+ * only after confirming that the original context is still current.
+ */
+interface RequestSession {
+  accessToken: string | null;
+  refreshToken: string | null;
+  organizationId: string | null;
+  /** Token/session identity, excluding the organization. */
+  sessionKey: string;
+  /** Session plus organization, used to abort org changes too. */
+  tenantKey: string;
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -119,7 +214,11 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, message, details, parseRetryAfter(res));
 }
 
-async function performRequest(path: string, options: RequestOptions): Promise<Response> {
+async function performRequest(
+  path: string,
+  options: RequestOptions,
+  session: RequestSession | null,
+): Promise<Response> {
   const { body, skipAuth, query, headers, ...rest } = options;
 
   const finalHeaders = new Headers(headers);
@@ -128,12 +227,13 @@ async function performRequest(path: string, options: RequestOptions): Promise<Re
     finalHeaders.set('Content-Type', 'application/json');
   }
 
-  if (!skipAuth) {
-    const token = getAccessToken();
-    if (token) finalHeaders.set('Authorization', `Bearer ${token}`);
-
-    const orgId = getOrganizationId();
-    if (orgId) finalHeaders.set('X-Organization-Id', orgId);
+  if (!skipAuth && session) {
+    if (session.accessToken) {
+      finalHeaders.set('Authorization', `Bearer ${session.accessToken}`);
+    }
+    if (session.organizationId) {
+      finalHeaders.set('X-Organization-Id', session.organizationId);
+    }
   }
 
   return fetch(buildUrl(path, query), {
@@ -143,12 +243,16 @@ async function performRequest(path: string, options: RequestOptions): Promise<Re
   });
 }
 
-let refreshPromise: Promise<RefreshResult> | null = null;
+let refreshPromise: {
+  sessionKey: string;
+  refreshToken: string | null;
+  promise: Promise<RefreshResult>;
+} | null = null;
 
 /**
  * Outcome of an attempt to rotate the access token.
  *
- * - `refreshed` — the backend issued a new pair; the caller retries.
+ * - `refreshed` — the backend issued a new pair; the caller retries with it.
  * - `rejected` — the backend answered 401, i.e. this refresh token is invalid,
  *   expired, revoked or belongs to a gone account. The session is over.
  * - `unavailable` — the backend could not answer at all (5xx, 429, any other
@@ -156,19 +260,21 @@ let refreshPromise: Promise<RefreshResult> | null = null;
  *   the tokens are kept and the refresh failure is surfaced instead.
  */
 export type RefreshResult =
-  | { outcome: 'refreshed' }
+  | { outcome: 'refreshed'; accessToken: string }
   | { outcome: 'rejected' }
   | { outcome: 'unavailable'; error: ApiError };
 
-/** Attempt to rotate the access token using the stored refresh token. */
-async function refreshAccessToken(): Promise<RefreshResult> {
-  const refreshToken = getRefreshToken();
+/**
+ * Attempt to rotate the access token using **the refresh token captured when
+ * the request began**. It never reads the store's current refresh token, so a
+ * logout/login that happens while the refresh is in flight cannot make this
+ * request borrow the new session's credential.
+ */
+async function refreshAccessToken(
+  refreshToken: string | null,
+  sessionKey: string,
+): Promise<RefreshResult> {
   if (!refreshToken) {
-    // Nothing to rotate with, and this 401 came from a route that needs a live
-    // session — so there is no way back. Clear what is left and let the caller
-    // report the original 401: the user is signed out rather than left holding
-    // a session that will 401 on every request.
-    clearTokens();
     return { outcome: 'rejected' };
   }
 
@@ -192,7 +298,6 @@ async function refreshAccessToken(): Promise<RefreshResult> {
   // invalid, expired, revoked, wrong token type, or the account is gone
   // (see AuthService.refreshToken).
   if (res.status === 401) {
-    clearTokens();
     return { outcome: 'rejected' };
   }
 
@@ -216,43 +321,124 @@ async function refreshAccessToken(): Promise<RefreshResult> {
   }
   if (!tokens?.accessToken || !tokens?.refreshToken) return malformed();
 
+  // Rotation belongs to the session. If the user only switched organizations,
+  // commit the pair so that the session can still use its rotated credential.
+  // The initiating request must separately pass its tenant check to retry.
+  if (getSessionCacheKey() !== sessionKey || getRefreshToken() !== refreshToken) {
+    return { outcome: 'rejected' };
+  }
+
   setTokens(tokens);
-  return { outcome: 'refreshed' };
+  return { outcome: 'refreshed', accessToken: tokens.accessToken };
+}
+
+function refreshFor(session: RequestSession): Promise<RefreshResult> {
+  if (
+    refreshPromise?.sessionKey === session.sessionKey &&
+    refreshPromise.refreshToken === session.refreshToken
+  ) {
+    return refreshPromise.promise;
+  }
+
+  let promise: Promise<RefreshResult>;
+  promise = refreshAccessToken(session.refreshToken, session.sessionKey).finally(() => {
+    if (refreshPromise?.promise === promise) {
+      refreshPromise = null;
+    }
+  });
+  refreshPromise = { sessionKey: session.sessionKey, refreshToken: session.refreshToken, promise };
+  return promise;
+}
+
+function currentSession(): RequestSession {
+  const tenantKey = getTenantCacheKey();
+  const session = {
+    accessToken: getAccessToken(),
+    refreshToken: getRefreshToken(),
+    organizationId: getOrganizationId(),
+    sessionKey: getSessionCacheKey(),
+    tenantKey,
+  };
+  assertTenantContext(tenantKey);
+  return session;
 }
 
 /**
  * Core request helper. Returns the parsed JSON body (or `undefined` for 204).
+ *
+ * A request, its refresh and its retry are bound to the session and tenant
+ * that were current when it began. If either changes while it is in flight,
+ * the request is abandoned with `SessionChangedError` rather than replayed
+ * under different credentials or a different organization.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  let res = await performRequest(path, options);
-
-  // Refresh once on an expired access token, then retry the original request.
-  if (res.status === 401 && !options.skipAuth && !options.skipRefresh) {
-    refreshPromise = refreshPromise ?? refreshAccessToken().finally(() => {
-      refreshPromise = null;
-    });
-    const refresh = await refreshPromise;
-    if (refresh.outcome === 'refreshed') {
-      res = await performRequest(path, options);
-    } else if (refresh.outcome === 'unavailable') {
-      // The backend never declared the session invalid, so do not report it as
-      // one: surface the refresh failure itself rather than the stale 401 that
-      // triggered the refresh. The tokens are still in place, so a later retry
-      // can still succeed once the backend recovers.
-      throw refresh.error;
+  const session = options.skipAuth ? null : currentSession();
+  const assertCurrent = () => {
+    if (session) assertTenantContext(session.tenantKey);
+  };
+  const send = async () => {
+    assertCurrent();
+    try {
+      const response = await performRequest(path, options, session);
+      assertCurrent();
+      return response;
+    } catch (error) {
+      assertCurrent();
+      throw error;
     }
-    // `rejected` falls through and reports the original 401 below.
+  };
+  let res = await send();
+
+  if (res.status === 401 && !options.skipRefresh && session) {
+    assertCurrent();
+
+    // A same-session refresh may have completed since the request was sent.
+    const latestAccess = getAccessToken();
+    if (latestAccess && latestAccess !== session.accessToken) {
+      session.accessToken = latestAccess;
+      res = await send();
+    } else {
+      const refresh = await refreshFor(session);
+      assertCurrent();
+
+      const rotatedAccess = getAccessToken();
+      if (refresh.outcome === 'refreshed' || (rotatedAccess && rotatedAccess !== session.accessToken)) {
+        session.accessToken = rotatedAccess;
+        res = await send();
+      } else if (refresh.outcome === 'unavailable') {
+        throw refresh.error;
+      } else {
+        const error = await parseError(res);
+        assertCurrent();
+        // Another tab may have rotated the token while the 401 body was read.
+        if (getRefreshToken() === session.refreshToken && getAccessToken() === session.accessToken) {
+          clearTokens();
+          setOrganizationId(null);
+        }
+        throw error;
+      }
+    }
   }
 
   if (!res.ok) {
-    throw await parseError(res);
+    const error = await parseError(res);
+    assertCurrent();
+    throw error;
   }
 
   if (res.status === 204) {
+    assertCurrent();
     return undefined as T;
   }
 
-  const text = await res.text();
+  let text: string;
+  try {
+    text = await res.text();
+  } catch (error) {
+    assertCurrent();
+    throw error;
+  }
+  assertCurrent();
   return (text ? JSON.parse(text) : undefined) as T;
 }
 

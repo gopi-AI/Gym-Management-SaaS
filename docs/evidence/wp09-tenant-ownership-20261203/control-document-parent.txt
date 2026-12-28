@@ -1,0 +1,61 @@
+COMMAND= env -u JWT_SECRET RUN_DB_INTEGRATION=1 DEV_DB_PUBLISHED_PORT=55439 bash scripts/dev-db-env.sh --env-file /home/cyberbeast/Projects/gym-wp09.4fQ86i/real.env npm test -- --runInBand member-resource-ownership.integration.spec -t denies\ foreign\ and\ mismatched\ document\|hides\ legacy\ documents
+[dev-db] host target     : 127.0.0.1:55439/gym_test_outbox_wp09 (user postgres)
+[dev-db] container target: gym-postgres:5432 (published on host port 55439)
+[dev-db] exec: npm test -- --runInBand member-resource-ownership.integration.spec -t denies foreign and mismatched document|hides legacy documents
+
+> test
+> jest --passWithNoTests --runInBand member-resource-ownership.integration.spec -t denies foreign and mismatched document|hides legacy documents
+
+FAIL src/members/services/member-resource-ownership.integration.spec.ts (17.292 s)
+  member document and consent ownership (real PostgreSQL)
+    ✕ denies foreign and mismatched document operations without changing database or storage (350 ms)
+    ✕ hides legacy documents whose row matches the caller but whose parent belongs to another organization (253 ms)
+    ○ skipped uploads and reads an owned document, then soft-deletes metadata without touching the object
+    ○ skipped persists an owned grant and revocation with tenant-consistent outbox events
+    ○ skipped denies foreign consent operations and mismatched document references without changing rows, events or objects
+    ○ skipped redacts an unowned legacy document link without modifying the historical consent
+    ○ skipped rolls back a valid consent grant if its outbox envelope cannot be saved
+
+  ● member document and consent ownership (real PostgreSQL) › denies foreign and mismatched document operations without changing database or storage
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"document_type": "consent_form", "file_name": "consent.pdf", "file_size_bytes": null, "id": "1b8956e1-78f0-4715-8943-523358c5e523", "is_active": true, "member_id": "b9bda046-48c3-4412-8d3f-4451709afd9a", "mime_type": null, "organization_id": "0c66f33b-1aac-42d8-b3e6-e522b0767237", "s3_key": "orgs/0c66f33b-1aac-42d8-b3e6-e522b0767237/members/b9bda046-48c3-4412-8d3f-4451709afd9a/documents/41b04388-5c7f-45b5-9ad5-b8bb5d566705/consent.pdf", "uploaded_at": 2026-12-03T10:33:07.750Z, "uploaded_by": "a0bbbef6-5b2e-4666-a3aa-525680cf6419"}
+
+      153 |     const before = await snapshot();
+      154 |     writeObject.mockClear();
+    > 155 |     await expect(asA(() => docs.upload(memberB, upload, file))).rejects.toThrow('Member not found');
+          |           ^
+      156 |     await expect(asA(() => docs.findAll(memberB))).rejects.toThrow('Member not found');
+      157 |     for (const [parent, child] of [[memberA, foreign.id], [memberB, local.id], [sibling, local.id]]) {
+      158 |       await expect(asA(() => docs.findOne(parent, child))).rejects.toThrow('Document not found');
+
+      at expect (../../gym-saas-campaign-20261201/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:155:11)
+
+  ● member document and consent ownership (real PostgreSQL) › hides legacy documents whose row matches the caller but whose parent belongs to another organization
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: [{"document_type": "consent_form", "file_name": "consent.pdf", "file_size_bytes": null, "id": "9b78def6-e433-47c6-b98b-79ca10814643", "is_active": true, "member_id": "b9bda046-48c3-4412-8d3f-4451709afd9a", "mime_type": null, "organization_id": "0c66f33b-1aac-42d8-b3e6-e522b0767237", "s3_key": "orgs/bcb7868e-7571-4231-a6ea-83bd96743cb5/members/b9bda046-48c3-4412-8d3f-4451709afd9a/documents/02b3aa42-7927-42e0-bb59-b7fd3f27c375/consent.pdf", "uploaded_at": 2026-12-03T10:33:07.981Z, "uploaded_by": "add612ef-0be1-4fe1-b439-96cf941ab72c"}]
+
+      168 |     await documentRows.update({ id: foreign.id }, { organization_id: orgA });
+      169 |     const before = await snapshot();
+    > 170 |     await expect(asA(() => docs.findAll(memberB))).rejects.toThrow('Member not found');
+          |           ^
+      171 |     await expect(asA(() => docs.findOne(memberB, foreign.id))).rejects.toThrow('Document not found');
+      172 |     await expect(asA(() => docs.softDelete(memberB, foreign.id))).rejects.toThrow('Document not found');
+      173 |     expect(await snapshot()).toEqual(before);
+
+      at expect (../../gym-saas-campaign-20261201/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:170:11)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 5 skipped, 7 total
+Snapshots:   0 total
+Time:        17.722 s
+Ran all test suites matching /member-resource-ownership.integration.spec/i with tests matching "denies foreign and mismatched document|hides legacy documents".
+
+EXIT=1 ELAPSED_SECONDS=19

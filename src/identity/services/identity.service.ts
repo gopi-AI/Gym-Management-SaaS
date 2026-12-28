@@ -1,6 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository, In, EntityManager } from 'typeorm';
+import { isUUID } from 'class-validator';
+import { ServiceUnavailableWithRetryException } from '../../shared/cache/cache-unavailable.exception';
+import {
+  IDENTITY_EMAIL_CONFLICT_MESSAGE,
+  IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE,
+  identityEmailLookup,
+  isIdentityEmailUniquenessViolation,
+} from '../identity-email';
 import { IdentityUser } from '../entities/identity-users.entity';
 import { IdentityRole } from '../entities/identity-roles.entity';
 import { IdentityPermission } from '../entities/identity-permissions.entity';
@@ -27,7 +35,10 @@ export class IdentityService {
 
   async findUserByEmail(email: string): Promise<IdentityUser | null> {
     return this.userRepository.findOne({
-      where: { email, is_active: true },
+      where: {
+        email: identityEmailLookup(email),
+        is_active: true,
+      },
     });
   }
 
@@ -35,6 +46,18 @@ export class IdentityService {
     return this.userRepository.findOne({
       where: { id, is_active: true },
     });
+  }
+
+  async findActiveAuthenticationIdentity(id: string): Promise<Pick<IdentityUser, 'id' | 'email' | 'auth_generation'> | null> {
+    if (!isUUID(id)) return null;
+    try {
+      return await this.userRepository.findOne({
+        select: { id: true, email: true, auth_generation: true },
+        where: { id, is_active: true },
+      });
+    } catch {
+      throw new ServiceUnavailableWithRetryException('Authentication backend unavailable');
+    }
   }
 
   async findAllUsers(): Promise<IdentityUser[]> {
@@ -45,6 +68,8 @@ export class IdentityService {
   }
 
   async createUser(dto: { email: string; passwordHash: string; firstName: string; lastName: string; phone?: string }): Promise<IdentityUser> {
+    // The database trigger canonicalizes the stored email; the raw value is
+    // passed through and the canonical row is read back from the database.
     const user = this.userRepository.create({
       email: dto.email,
       password_hash: dto.passwordHash,
@@ -54,11 +79,28 @@ export class IdentityService {
       is_active: true,
       email_verified: false,
     });
-    return this.userRepository.save(user);
+    try {
+      const saved = await this.userRepository.save(user);
+      return await this.userRepository.findOneOrFail({ where: { id: saved.id } });
+    } catch (error) {
+      if (isIdentityEmailUniquenessViolation(error)) {
+        throw new ConflictException(IDENTITY_EMAIL_CONFLICT_MESSAGE);
+      }
+      throw error;
+    }
   }
 
-  async updateUser(id: string, updates: Partial<IdentityUser>): Promise<IdentityUser | null> {
-    await this.userRepository.update(id, updates);
+  async updateUser(id: string, updates: Partial<Omit<IdentityUser, 'auth_generation'>>): Promise<IdentityUser | null> {
+    // The database trigger canonicalizes any email in the update; the caller's
+    // object is passed unchanged and the row is re-read after the write.
+    try {
+      await this.userRepository.update(id, updates);
+    } catch (error) {
+      if (isIdentityEmailUniquenessViolation(error)) {
+        throw new ConflictException(IDENTITY_EMAIL_UPDATE_CONFLICT_MESSAGE);
+      }
+      throw error;
+    }
     return this.findUserById(id);
   }
 
@@ -145,28 +187,93 @@ export class IdentityService {
   // Permission check
 
   async hasPermission(userId: string, resource: string, action: string): Promise<boolean> {
-    // Get user's roles
+    // Get user's roles, including the role relation so we can enforce
+    // active-state on both the role and its permissions.
     const userRoles = await this.userRoleRepository.find({
       where: { user_id: userId },
       relations: ['role'],
     });
-    const roleIds = userRoles.map(ur => ur.role_id);
-    if (roleIds.length === 0) {
+    // Inactive roles must not grant access.
+    const activeRoleIds = userRoles
+      .filter(ur => ur.role?.is_active === true)
+      .map(ur => ur.role_id);
+    if (activeRoleIds.length === 0) {
       return false;
     }
 
-    // Get permission IDs linked to those roles
+    // Get permission IDs linked to those active roles, including the
+    // permission relation so we can enforce active-state on permissions.
     const rolePermissions = await this.rolePermissionRepository.find({
-      where: { role_id: In(roleIds) },
+      where: { role_id: In(activeRoleIds) },
+      relations: ['permission'],
     });
-    const permissionIds = rolePermissions.map(rp => rp.permission_id);
-    if (permissionIds.length === 0) {
+    // Inactive permissions must not grant access.
+    const activePermissionIds = rolePermissions
+      .filter(rp => rp.permission?.is_active === true)
+      .map(rp => rp.permission_id);
+    if (activePermissionIds.length === 0) {
       return false;
     }
 
-    // Check if any permission matches the required resource and action
+    // Check if any active permission matches the required resource and action.
     const permission = await this.permissionRepository.findOne({
-      where: { id: In(permissionIds), resource, action, is_active: true },
+      where: { id: In(activePermissionIds), resource, action, is_active: true },
+    });
+
+    return !!permission;
+  }
+
+  /**
+   * Organization-scoped permission check. The user must have an ACTIVE
+   * membership in the requested organization, that organization must itself be
+   * ACTIVE, that membership must reference an ACTIVE organization-level role,
+   * and that role must grant an ACTIVE permission matching the required
+   * resource and action.
+   *
+   * No fallback to the user's global roles or global permissions is allowed.
+   * A permission granted globally does not compensate for a missing permission
+   * in the organization role, and an organization permission does not require
+   * the same permission to exist globally.
+   */
+  async hasOrganizationPermission(
+    userId: string,
+    organizationId: string,
+    resource: string,
+    action: string,
+  ): Promise<boolean> {
+    // 1. Active membership in the requested organization is required.
+    const membership = await this.userOrganizationRepository.findOne({
+      where: {
+        user_id: userId,
+        organization_id: organizationId,
+        is_active: true,
+      },
+      relations: ['organization', 'role'],
+    });
+    if (!membership) return false;
+
+    // 2. A membership in a DEACTIVATED organization does not authorize, even if
+    // the membership row, its role and the permission are all still active.
+    if (membership.organization?.is_active !== true) return false;
+
+    // 3. A membership with a null role denies access.
+    if (!membership.role_id || !membership.role) return false;
+
+    // 4. The organization role must be active.
+    if (!membership.role.is_active) return false;
+
+    // 5. Check the organization role's permissions (no global fallback).
+    const rolePermissions = await this.rolePermissionRepository.find({
+      where: { role_id: membership.role_id },
+      relations: ['permission'],
+    });
+    const activePermissionIds = rolePermissions
+      .filter(rp => rp.permission?.is_active === true)
+      .map(rp => rp.permission_id);
+    if (activePermissionIds.length === 0) return false;
+
+    const permission = await this.permissionRepository.findOne({
+      where: { id: In(activePermissionIds), resource, action, is_active: true },
     });
 
     return !!permission;
@@ -209,8 +316,9 @@ export class IdentityService {
    * organization. This is the authoritative tenant-authorization check used
    * by the tenant-context enforcement (Correction #10).
    */
-  async isUserInOrganization(userId: string, organizationId: string): Promise<boolean> {
-    const membership = await this.userOrganizationRepository.findOne({
+  async isUserInOrganization(userId: string, organizationId: string, manager?: EntityManager): Promise<boolean> {
+    const repository = manager?.getRepository(IdentityUserOrganization) ?? this.userOrganizationRepository;
+    const membership = await repository.findOne({
       where: { user_id: userId, organization_id: organizationId, is_active: true },
     });
     return !!membership;

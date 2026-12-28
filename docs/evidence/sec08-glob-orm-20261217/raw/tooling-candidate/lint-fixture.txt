@@ -1,0 +1,4 @@
+export namespace Example {
+  // @ts-ignore - exercise lint diagnostic
+  export const item: any = ({} as { name?: { id: number } }).name?.id!;
+}

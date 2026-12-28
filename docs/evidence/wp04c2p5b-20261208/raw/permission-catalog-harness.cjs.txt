@@ -1,0 +1,156 @@
+/**
+ * WP-04C2-P5b §16 — read-only permission-catalog verification against the FINAL
+ * 64-migration ledger.
+ *
+ * WHY THIS IS A SCRATCH HARNESS AND NOT THE CHECKPOINT-PINNED VERIFIER:
+ * `scripts/verify-production-permission-catalog.cjs` (P003B2) asserts
+ * `baseline.ledger.length === 57` and `current.ledger.length === 58`, i.e. it is
+ * pinned to its own package's migration transition, and it diffs the whole
+ * catalog against a `baseline.json` captured in that era. Neither artefact exists
+ * for a 64-migration ledger, and editing the verifier to accept 64 would be
+ * weakening a quality gate. So this harness re-executes the SAME assertions that
+ * are expressible against the final ledger, read-only, and reports the ones that
+ * are NOT expressible as NOT ESTABLISHED rather than as PASS.
+ */
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { Client } = require('/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/pg');
+
+const REPO = '/home/cyberbeast/Projects/gym-saas-campaign-20261201';
+const inventoryPath = join(
+  REPO,
+  'docs/evidence/p003b1-permission-provisioning-20261204/permission-catalog.tsv',
+);
+const rows = readFileSync(inventoryPath, 'utf8').trimEnd().split('\n').slice(1).map((line) => {
+  const [key, name, resource, action, description, , status] = line.split('\t');
+  return { key, name, resource, action, description, approvedForInsertion: status === 'Missing' };
+});
+const required = rows;
+const additions = required.filter((row) => row.approvedForInsertion);
+const keyOf = (row) => `${row.resource}:${row.action}`;
+const definition = (row) => [row.name, row.resource, row.action, row.description, row.is_active];
+const newDefinition = (row) => [row.name, row.resource, row.action, row.description, true];
+
+async function main() {
+  const {
+    DB_HOST: host, DB_PORT: port, DB_USERNAME: user, DB_PASSWORD: password,
+    DB_DATABASE: database, EXPECTED_PG_SYSTEM_IDENTIFIER: system,
+  } = process.env;
+  assert.equal(host, '127.0.0.1', 'use an explicit loopback address');
+  assert.match(port ?? '', /^\d{1,5}$/);
+  assert.match(database ?? '', /^gym_test_p5b_permcatalog$/);
+  assert.match(system ?? '', /^\d+$/, 'require the independent scratch cluster identifier');
+  assert.ok(user && password, 'supply the scratch credentials');
+
+  const client = new Client({
+    host, port: Number(port), user, password, database, connectionTimeoutMillis: 3000,
+  });
+  await client.connect();
+  let report;
+  try {
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    await client.query("SET LOCAL TIME ZONE 'UTC'");
+    await client.query("SET LOCAL statement_timeout = '5s'");
+
+    const { rows: [target] } = await client.query(
+      'SELECT current_database() AS database, current_user AS username, system_identifier::text AS system FROM pg_control_system()',
+    );
+    assert.deepEqual(target, { database, username: user, system });
+
+    const { rows: permissions } = await client.query('SELECT * FROM public."IDENTITY_PERMISSIONS"');
+    const { rows: grants } = await client.query('SELECT * FROM public."IDENTITY_ROLE_PERMISSIONS"');
+    const { rows: roles } = await client.query('SELECT * FROM public."IDENTITY_ROLES"');
+    const { rows: ledger } = await client.query(
+      'SELECT id, timestamp, name FROM public.typeorm_migrations ORDER BY id',
+    );
+    report = { target, permissions, grants, roles, ledger };
+  } finally {
+    await client.query('ROLLBACK').catch(() => {});
+    await client.end();
+  }
+  return report;
+}
+
+function verify({ permissions, grants, roles, ledger, target }) {
+  // ── the original canonical-key assertions, verbatim in intent ──────────────
+  assert.equal(required.length, 63);
+  assert.equal(new Set(required.map((row) => row.key)).size, required.length);
+  assert.equal(additions.length, 20);
+
+  const byKey = new Map();
+  const names = new Set();
+  for (const row of permissions) {
+    const normalizedName = row.name.trim().toLowerCase();
+    const normalizedKey = `${row.resource.trim().toLowerCase()}:${row.action.trim().toLowerCase()}`;
+    assert.ok(
+      !names.has(normalizedName) && !byKey.has(normalizedKey),
+      `duplicate catalog definition for ${normalizedKey}`,
+    );
+    names.add(normalizedName);
+    byKey.set(normalizedKey, row);
+  }
+  for (const row of required) {
+    const actual = byKey.get(row.key);
+    assert.ok(actual, `missing required key ${row.key}`);
+    assert.equal(keyOf(actual), row.key, `noncanonical required key ${row.key}`);
+    assert.equal(actual.is_active, true, `inactive required key ${row.key}`);
+  }
+  const grantedIds = new Set(grants.map((grant) => grant.permission_id));
+  for (const row of additions) {
+    const actual = byKey.get(row.key);
+    assert.deepEqual(definition(actual), newDefinition(row), `conflicting approved definition for ${row.key}`);
+    assert.ok(!grantedIds.has(actual.id), `unexpected grant for ${row.key}`);
+  }
+
+  // ── ledger assertions, restated for the final ledger rather than 57/58 ────
+  assert.equal(ledger.length, 64, 'final migration ledger length');
+  const catalogIndex = ledger.findIndex(
+    (entry) => entry.name === 'ProvisionCorePermissionCatalog1796386698128',
+  );
+  assert.equal(catalogIndex, 57, 'the permission-catalog migration keeps its ledger position');
+  assert.equal(
+    ledger.filter((entry) => entry.name === 'ProvisionCorePermissionCatalog1796386698128').length,
+    1,
+    'the catalog is provisioned exactly once',
+  );
+  assert.deepEqual(
+    ledger.slice(-2).map((entry) => entry.name),
+    ['AddCurrencyDimensionToFinanceLedgerViews1798000000000', 'AddCurrencyIntegrityBackstops1798000000001'],
+    'P5b added exactly two migrations and reordered nothing',
+  );
+
+  // ── grant integrity (the original duplicate-pair assertion) ───────────────
+  assert.equal(
+    new Set(grants.map((grant) => `${grant.role_id}:${grant.permission_id}`)).size,
+    grants.length,
+    'duplicate grant pairs',
+  );
+
+  return {
+    target,
+    ledger_length: ledger.length,
+    catalog_migration_index: catalogIndex,
+    required_keys: required.length,
+    approved_additions: additions.length,
+    catalog_rows: permissions.length,
+    active_catalog_rows: permissions.filter((row) => row.is_active).length,
+    roles: roles.length,
+    grants: grants.length,
+    verdict: 'PASS for every assertion expressible against the final ledger',
+    not_established: [
+      'catalog diff against the P003B2-era baseline.json (artefact absent; the checkpoint-pinned verifier would have to be edited to accept a 64-migration ledger, which is prohibited)',
+      'ledger-prefix equality against that baseline (same reason)',
+      'role-definition and grant-key equality against that baseline (same reason)',
+    ],
+  };
+}
+
+main()
+  .then((snapshot) => {
+    process.stdout.write(JSON.stringify(verify(snapshot), null, 1) + '\n');
+  })
+  .catch((error) => {
+    process.stderr.write(`PERMISSION-CATALOG VERIFY FAILED: ${error.message}\n`);
+    process.exit(1);
+  });

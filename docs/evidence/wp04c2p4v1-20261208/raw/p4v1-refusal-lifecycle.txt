@@ -1,0 +1,13 @@
+PASS src/finance/services/p4v1-refusal-lifecycle.diagnostic.spec.ts (17.624 s)
+  WP-04C2-P4-V1 local refusal lifecycle on PostgreSQL
+    ✓ worker retry path: a locally refused payment is rescheduled then terminally failed with zero provider requests (729 ms)
+    ✓ zero-value gateway payment: refused locally, no request, no settlement, no success event (509 ms)
+    ✓ unsupported currency: refused without substituting the organization currency (570 ms)
+    ✓ a supported currency still charges after the same fixtures, proving the double is live (506 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        18.07 s
+Ran all test suites within paths "src/finance/services/p4v1-refusal-lifecycle.diagnostic.spec.ts".
+EXIT=0

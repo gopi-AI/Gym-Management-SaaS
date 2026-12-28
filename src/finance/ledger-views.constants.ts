@@ -47,7 +47,68 @@ export interface LedgerViewSqlOptions {
    * payments-only views and must keep rendering exactly those.
    */
   includeP302Terms?: boolean;
+
+  /**
+   * WP-04C2-P5 (P5-D1) — render the currency dimension from the AUTHORITATIVE
+   * financial transaction (`FINANCE_INVOICES.currency`) instead of the mutable
+   * organization setting (`TENANCY_ORGANIZATIONS.currency`).
+   *
+   * Defaults to `false`, and MUST keep defaulting to `false`: migrations
+   * 1788965263253 and 1788965263259 were shipped rendering the setting-joined
+   * shape, and a migration must replay as the statements it historically
+   * created. Only migration 1798000000000 passes `true` (see the append-only
+   * rule above).
+   *
+   * What changes when it is `true`:
+   *   - `currency` renders `i."currency"`, so an invoice recorded in EUR is
+   *     reported in EUR even when the organization setting has moved on (CUR-04),
+   *     and a pre-P2 row with `currency IS NULL` is reported as an unknown
+   *     group instead of being folded into the setting's group (CUR-10).
+   *   - every view groups by that currency, so one row per (…, currency) is
+   *     produced and no cross-denomination sum is ever formed in SQL.
+   * Nothing about the monetary arithmetic changes: the same SUMs, the same
+   * GREATEST floor, the same status filters.
+   */
+  includeTransactionCurrency?: boolean;
 }
+
+/**
+ * Currency expression for the builders that already select FROM
+ * `FINANCE_INVOICES i` (member outstanding, outstanding by status).
+ *
+ * Both arms are `character varying(3)`, which is what lets `CREATE OR REPLACE
+ * VIEW` replace an existing view in place: the column's name, position and type
+ * are unchanged, only the expression and the grouping are.
+ */
+function invoiceCurrencyExpression(includeTransactionCurrency: boolean): string {
+  return includeTransactionCurrency ? 'i."currency"' : 'o."currency"';
+}
+
+/**
+ * The organization join the pre-P5 shape needs, or nothing at all.
+ *
+ * When the currency comes from the transaction, `TENANCY_ORGANIZATIONS` is not
+ * referenced by the view at all, so the join is dropped rather than kept as dead
+ * weight (the foreign key still guarantees the organization exists).
+ */
+function organizationCurrencyJoin(includeTransactionCurrency: boolean, alias: string): string {
+  return includeTransactionCurrency
+    ? ''
+    : `\n        JOIN "TENANCY_ORGANIZATIONS" o ON o."id" = ${alias}."organization_id"`;
+}
+
+/**
+ * The invoice join the REVENUE view needs to inherit a payment's currency.
+ *
+ * `FINANCE_PAYMENTS.invoice_id` is `uuid NOT NULL`, so an inner join cannot drop
+ * a payment; a refund reaches its invoice through its payment.
+ */
+function invoiceCurrencyJoin(alias: string): string {
+  return `
+        JOIN "FINANCE_INVOICES" i
+            ON i."id" = ${alias}."invoice_id" AND i."organization_id" = ${alias}."organization_id"`;
+}
+
 
 /**
  * ## The append-only rule for these builders
@@ -146,6 +207,9 @@ function creditedAmountsPerInvoice(alias: string): string {
  */
 export function buildMemberOutstandingViewSql(options: LedgerViewSqlOptions = {}): string {
   const includeP302Terms = options.includeP302Terms ?? true;
+  const includeTransactionCurrency = options.includeTransactionCurrency ?? false;
+  const currency = invoiceCurrencyExpression(includeTransactionCurrency);
+  const currencyJoin = organizationCurrencyJoin(includeTransactionCurrency, 'i');
 
   const creditSub = includeP302Terms
     ? `
@@ -170,7 +234,7 @@ export function buildMemberOutstandingViewSql(options: LedgerViewSqlOptions = {}
         SELECT
             i."organization_id"                                                    AS organization_id,
             i."member_id"                                                          AS member_id,
-            o."currency"                                                           AS currency,
+            ${currency}                                                           AS currency,
             SUM(i."total_amount")                                                  AS total_invoiced,
             COALESCE(SUM(p.paid_amount), 0.00)                                     AS total_paid,
             GREATEST(
@@ -181,12 +245,11 @@ export function buildMemberOutstandingViewSql(options: LedgerViewSqlOptions = {}
             COUNT(*)                                                               AS invoice_count,
             MIN(i."due_date")                                                      AS oldest_due_date,
             GREATEST((CURRENT_DATE - MIN(i."due_date")::date), 0)                  AS days_overdue${creditColumn}
-        FROM "FINANCE_INVOICES" i
-        JOIN "TENANCY_ORGANIZATIONS" o ON o."id" = i."organization_id"
+        FROM "FINANCE_INVOICES" i${currencyJoin}
         LEFT JOIN ${paidAmountsPerInvoice('p')}
             ON p.invoice_id = i."id" AND p.organization_id = i."organization_id"${creditJoin}
         WHERE i."status" IN (${SQL_OUTSTANDING_STATUSES})
-        GROUP BY i."organization_id", i."member_id", o."currency"
+        GROUP BY i."organization_id", i."member_id", ${currency}
     `;
 }
 
@@ -225,7 +288,30 @@ export function buildMemberOutstandingViewSql(options: LedgerViewSqlOptions = {}
  */
 export function buildRevenueByPeriodViewSql(options: LedgerViewSqlOptions = {}): string {
   const includeP302Terms = options.includeP302Terms ?? true;
+  const includeTransactionCurrency = options.includeTransactionCurrency ?? false;
   const view = sqlIdentifier(FINANCE_LEDGER_VIEWS.REVENUE_BY_PERIOD);
+
+  // P3-01-era branch (no refunds). The currency comes from the payment's parent
+  // invoice when the transaction is the authority, otherwise from the setting.
+  const p301Currency = invoiceCurrencyExpression(includeTransactionCurrency);
+  const p301Join = includeTransactionCurrency
+    ? invoiceCurrencyJoin('p')
+    : organizationCurrencyJoin(false, 'p');
+
+  // P3-02-era branch: the two UNION arms are nested one level deeper, so their
+  // joins are written out with the indentation the rendered SQL has always had.
+  const paymentCurrencyJoin = includeTransactionCurrency
+    ? `
+            JOIN "FINANCE_INVOICES" i
+                ON i."id" = p."invoice_id" AND i."organization_id" = p."organization_id"`
+    : `
+            JOIN "TENANCY_ORGANIZATIONS" o ON o."id" = p."organization_id"`;
+  const refundCurrencyJoin = includeTransactionCurrency
+    ? `
+            JOIN "FINANCE_INVOICES" i
+                ON i."id" = pay."invoice_id" AND i."organization_id" = pay."organization_id"`
+    : `
+            JOIN "TENANCY_ORGANIZATIONS" o ON o."id" = r."organization_id"`;
 
   // The two shapes are written out in full rather than interleaved with template
   // fragments: the refund term changes the query STRUCTURE (a UNION ALL) rather
@@ -239,14 +325,13 @@ export function buildRevenueByPeriodViewSql(options: LedgerViewSqlOptions = {}):
         SELECT
             p."organization_id"    AS organization_id,
             p."branch_id"          AS branch_id,
-            o."currency"           AS currency,
+            ${p301Currency}           AS currency,
             p."payment_date"::date AS period_start,
             COUNT(*)               AS payment_count,
             SUM(p."amount")        AS revenue_amount
-        FROM "FINANCE_PAYMENTS" p
-        JOIN "TENANCY_ORGANIZATIONS" o ON o."id" = p."organization_id"
+        FROM "FINANCE_PAYMENTS" p${p301Join}
         WHERE p."status" = ${SQL_SUCCEEDED_PAYMENT}
-        GROUP BY p."organization_id", p."branch_id", o."currency", p."payment_date"::date
+        GROUP BY p."organization_id", p."branch_id", ${p301Currency}, p."payment_date"::date
     `;
   }
 
@@ -263,12 +348,11 @@ export function buildRevenueByPeriodViewSql(options: LedgerViewSqlOptions = {}):
             SELECT
                 p."organization_id"    AS organization_id,
                 p."branch_id"          AS branch_id,
-                o."currency"           AS currency,
+                ${p301Currency}           AS currency,
                 p."payment_date"::date AS period_start,
                 'payment'              AS entry_type,
                 p."amount"             AS signed_amount
-            FROM "FINANCE_PAYMENTS" p
-            JOIN "TENANCY_ORGANIZATIONS" o ON o."id" = p."organization_id"
+            FROM "FINANCE_PAYMENTS" p${paymentCurrencyJoin}
             WHERE p."status" = ${SQL_SUCCEEDED_PAYMENT}
 
             UNION ALL
@@ -276,14 +360,13 @@ export function buildRevenueByPeriodViewSql(options: LedgerViewSqlOptions = {}):
             SELECT
                 r."organization_id"     AS organization_id,
                 pay."branch_id"         AS branch_id,
-                o."currency"            AS currency,
+                ${p301Currency}            AS currency,
                 r."refund_date"::date   AS period_start,
                 'refund'                AS entry_type,
                 -r."amount"             AS signed_amount
             FROM "FINANCE_REFUNDS" r
             JOIN "FINANCE_PAYMENTS" pay
-                ON pay."id" = r."payment_id" AND pay."organization_id" = r."organization_id"
-            JOIN "TENANCY_ORGANIZATIONS" o ON o."id" = r."organization_id"
+                ON pay."id" = r."payment_id" AND pay."organization_id" = r."organization_id"${refundCurrencyJoin}
             WHERE r."status" = ${SQL_SUCCEEDED_REFUND}
         ) e
         GROUP BY e."organization_id", e."branch_id", e."currency", e."period_start"
@@ -304,6 +387,7 @@ export function buildRevenueByPeriodViewSql(options: LedgerViewSqlOptions = {}):
  */
 export function buildOutstandingByStatusViewSql(options: LedgerViewSqlOptions = {}): string {
   const includeP302Terms = options.includeP302Terms ?? true;
+  const includeTransactionCurrency = options.includeTransactionCurrency ?? false;
   const bucketCase = sqlAgeingBucketCase(SQL_DAYS_OVERDUE);
 
   const creditSub = includeP302Terms
@@ -326,6 +410,19 @@ export function buildOutstandingByStatusViewSql(options: LedgerViewSqlOptions = 
                 ON c.invoice_id = i."id" AND c.organization_id = i."organization_id"`
     : '';
 
+  // WP-04C2-P5 (P5-D1): the currency dimension. Both pieces are conditional so
+  // that every pre-P5 migration keeps rendering its exact bytes; the OUTER one is
+  // appended LAST because CREATE OR REPLACE VIEW may only add columns at the end.
+  const currencyInnerColumn = includeTransactionCurrency
+    ? `
+                i."currency"                 AS currency,`
+    : '';
+  const currencyColumn = includeTransactionCurrency
+    ? `,
+            b.currency                                                    AS currency`
+    : '';
+  const currencyGroupBy = includeTransactionCurrency ? ', b.currency' : '';
+
   return `
         CREATE OR REPLACE VIEW ${sqlIdentifier(FINANCE_LEDGER_VIEWS.OUTSTANDING_BY_STATUS)} AS
         SELECT
@@ -339,20 +436,20 @@ export function buildOutstandingByStatusViewSql(options: LedgerViewSqlOptions = 
                 SUM(b.total_amount)
                     - COALESCE(SUM(b.paid_amount), 0.00)${creditSub},
                 0.00
-            )                                                          AS outstanding_balance${creditColumn}
+            )                                                          AS outstanding_balance${creditColumn}${currencyColumn}
         FROM (
             SELECT
                 i."organization_id"          AS organization_id,
                 i."status"                   AS "status",
                 i."total_amount"             AS total_amount,
-                COALESCE(p.paid_amount, 0.00) AS paid_amount,${creditInnerColumn}
+                COALESCE(p.paid_amount, 0.00) AS paid_amount,${creditInnerColumn}${currencyInnerColumn}
                 ${bucketCase} AS ageing_bucket
             FROM "FINANCE_INVOICES" i
             LEFT JOIN ${paidAmountsPerInvoice('p')}
                 ON p.invoice_id = i."id" AND p.organization_id = i."organization_id"${creditJoin}
             WHERE i."status" IN (${SQL_OUTSTANDING_STATUSES})
         ) b
-        GROUP BY b.organization_id, b."status", b.ageing_bucket
+        GROUP BY b.organization_id, b."status", b.ageing_bucket${currencyGroupBy}
     `;
 }
 

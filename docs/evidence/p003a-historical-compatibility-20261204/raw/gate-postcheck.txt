@@ -1,0 +1,2 @@
+7715394188225359906|postgres|p003a|160015|0
+Scratch Redis DB 15 empty. Gate storage absent. Scratch runtime compile caches remained for normal teardown.

@@ -1,0 +1,12 @@
+node=v24.20.0 npm=11.19.0
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npm run build
+
+> build
+> npm run build:info && tsc
+
+
+> build:info
+> node scripts/build-info.js
+
+[build-info] sha256:b835c8cf183d1cc0fdd141bbfecf587b8a84056ded41f43c9e928ded56ef61fe (445 source files, revision 32021477b2ed)
+EXIT=0

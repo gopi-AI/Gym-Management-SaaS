@@ -1,0 +1,3 @@
+CMD npm ls --omit=dev --all --parseable | wc -l
+414
+EXIT=0

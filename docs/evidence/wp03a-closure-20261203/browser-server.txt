@@ -1,0 +1,9 @@
+COMMAND= env PORT=3001 HOSTNAME=127.0.0.1 NEXT_TELEMETRY_DISABLED=1 node apps/web/.next/standalone/apps/web/server.js
+   ▲ Next.js 15.5.25
+   - Local:        http://127.0.0.1:3001
+   - Network:      http://127.0.0.1:3001
+
+ ✓ Starting...
+ ✓ Ready in 606ms
+
+Loopback process stopped (PID 130226).

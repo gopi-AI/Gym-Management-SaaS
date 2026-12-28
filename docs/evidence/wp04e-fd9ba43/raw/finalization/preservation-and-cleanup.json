@@ -1,0 +1,19 @@
+{
+  "baseline": "fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8",
+  "tree": "eecdd048b654272864b78d000fd42858b0a67ba4",
+  "five_protected_snapshots_sha256": "460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095",
+  "campaign_register_sha256": "4eb5d9662b4049a52fa4cda30cffe0750493c2b109ab0da9906783ea7ea47542",
+  "matching_migration_hashes": 66,
+  "production_source_changes_local_only": true,
+  "synthetic_postgres_cleanup": {
+    "containers_absent": true,
+    "volumes_absent": true,
+    "networks_absent": true,
+    "scratch_absent": true
+  },
+  "removed_owned_scratch": [
+    "node_modules",
+    "packages/contracts/dist",
+    "packages/contracts/tsconfig.tsbuildinfo"
+  ]
+}

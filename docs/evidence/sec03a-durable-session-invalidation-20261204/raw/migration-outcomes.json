@@ -1,0 +1,55 @@
+{
+  "prior": 58,
+  "candidate": 59,
+  "migration": "AddIdentityAuthenticationGeneration1796428800000",
+  "repeatPending": 0,
+  "preservedRows": {
+    "IDENTITY_USERS": {
+      "count": 2,
+      "sha256": "2be255882da78a98e7f0dd99edff6957990514b7232a6ae2f8fa0fde3e10883f"
+    },
+    "IDENTITY_ROLES": {
+      "count": 1,
+      "sha256": "9dd1eb2aa6a19366fe9baba3a62f70e6c4a176d313e3e50a0ee71cb63318d17a"
+    },
+    "IDENTITY_ROLE_PERMISSIONS": {
+      "count": 57,
+      "sha256": "870e1ccb500f1677b98a0016654a45c8572e87e14f8a5145af8d9f7e68f56971"
+    },
+    "IDENTITY_PERMISSIONS": {
+      "count": 77,
+      "sha256": "e09de551b4396c36c61538fa80ba6fa097064d31a837bd7f1a6a63e32c709d12"
+    },
+    "IDENTITY_USER_ROLES": {
+      "count": 1,
+      "sha256": "567cc8c28f2efde2d397feca0d731f7deb9aa4e5fdb581cfec2dd83822e47187"
+    },
+    "IDENTITY_USER_ORGANIZATIONS": {
+      "count": 1,
+      "sha256": "8e988fbb7f5a2517b30bf0b070f4b4dde70b306603c1d12ab91fced1da2bd803"
+    },
+    "TENANCY_ORGANIZATIONS": {
+      "count": 1,
+      "sha256": "424d4d57a6c099a536fec5e1f00355c4fa34b7ec791eca3c23ce06df088183ef"
+    },
+    "TENANCY_BRANCHES": {
+      "count": 1,
+      "sha256": "03fff817854918ee4958e1057b8a1bdfd69321d38cccc8f250903212320306d7"
+    },
+    "MEMBERS_MEMBERS": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "sourceCompiledAndUpgradedSchemaSha256": "f6b3ebcdb0acaf599bc471b5f86ebe19fb218745e56b06e14a9248b33d2b6741",
+  "newDefaults": {
+    "active": 1,
+    "inactive": 1
+  },
+  "afterRefusedDown": 2,
+  "catalog": {
+    "active_catalog": 77,
+    "links": 57,
+    "users": 0
+  }
+}

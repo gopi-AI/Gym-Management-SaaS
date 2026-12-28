@@ -1,0 +1,37 @@
+const assert = require('node:assert/strict');
+const { AppDataSource } = require('./dist/data-source');
+const { IdentityService } = require('./dist/identity/services/identity.service');
+const entities = [
+  'identity-users', 'identity-roles', 'identity-permissions', 'identity-user-roles',
+  'identity-role-permissions', 'identity-user-organizations',
+];
+const repositories = entities.map(file => {
+  const [entity] = Object.values(require('./dist/identity/entities/' + file + '.entity'));
+  return AppDataSource.getRepository(entity);
+});
+const users = repositories[0];
+async function main() {
+  await AppDataSource.initialize();
+  try {
+    const service = new IdentityService(...repositories);
+    const user = await service.createUser({
+      email: 'repository-lifecycle-final@example.invalid', passwordHash: 'synthetic-repository-fixture',
+      firstName: 'Repository', lastName: 'Fixture',
+    });
+    const state = () => users.findOneOrFail({ where: { id: user.id }, select: { is_active: true, auth_generation: true } }).then(row => ({ is_active: row.is_active, auth_generation: row.auth_generation }));
+    assert.deepEqual(await state(), { is_active: true, auth_generation: 1 });
+    await service.updateUser(user.id, { is_active: false });
+    assert.deepEqual(await state(), { is_active: false, auth_generation: 2 });
+    await service.softDeleteUser(user.id);
+    assert.deepEqual(await state(), { is_active: false, auth_generation: 2 });
+    await service.updateUser(user.id, { is_active: true });
+    assert.deepEqual(await state(), { is_active: true, auth_generation: 2 });
+    await service.softDeleteUser(user.id);
+    assert.deepEqual(await state(), { is_active: false, auth_generation: 3 });
+    console.log('Generated user default, generic account updates and soft deactivation passed through real TypeORM repositories.');
+    await service.updateUser(user.id, { is_active: true });
+    const result = await AppDataSource.query('EXPLAIN (ANALYZE, BUFFERS, COSTS OFF) SELECT id,email,auth_generation FROM public."IDENTITY_USERS" WHERE id=$1 AND is_active=true LIMIT 1', [user.id]);
+    console.log(result.map(value => value['QUERY PLAN']).join('\n'));
+  } finally { await AppDataSource.destroy(); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

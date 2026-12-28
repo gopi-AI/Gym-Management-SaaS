@@ -1,0 +1,61 @@
+PASS src/finance/services/invoices.service.spec.ts (19.98 s)
+  InvoicesService
+    create
+      ✓ computes the totals server-side and issues the invoice as sent (35 ms)
+      ✓ holds the invoice as a draft when the caller asks for it (9 ms)
+      ✓ emits InvoiceCreated.v1 on the same transaction as the invoice and its lines (8 ms)
+      ✓ rejects a member outside the authorized organization before opening a transaction (6 ms)
+      ✓ refuses a client-attributable calculated overflow as a client error (49 ms)
+      ✓ still accepts the maximum representable amount and persists it exactly (6 ms)
+      ✓ keeps a configuration-induced header overflow as a server integrity failure (5 ms)
+    create — P3-04 tax
+      ✓ computes tax on the discounted amount, not the original membership price (6 ms)
+      ✓ leaves invoice generation unchanged when there is no active discount (6 ms)
+      ✓ stays untaxed when no line carries a tax_code (Phase 1 backwards compatibility) (7 ms)
+      ✓ adds tax on top and records one tax line per taxed line (7 ms)
+      ✓ keeps Invoice.tax_amount equal to the sum of its tax lines (11 ms)
+      ✓ leaves line_total as quantity x unit_price so the event payload is unchanged (6 ms)
+      ✓ rolls the invoice back when a tax_code does not resolve (5 ms)
+      ✓ names the offending codes when rejecting an invoice (5 ms)
+      ✓ records a zero-rated audit row for an exempt member and charges no tax (8 ms)
+      ✓ reads the exemption on the invoice transaction, not from a stale read (6 ms)
+      ✓ backs the tax out of the total when the rate is inclusive (6 ms)
+      ✓ resolves the rate as of the invoice instant, on the invoice transaction (7 ms)
+    voidInvoice
+      ✓ voids an issued invoice that has nothing collected against it (42 ms)
+      ✓ refuses to void an invoice that already has money against it (7 ms)
+      ✓ refuses to void a paid invoice (5 ms)
+      ✓ is idempotent-hostile on purpose: voiding twice is an error, not a silent no-op (5 ms)
+      ✓ names the real endpoints when refusing to void a paid invoice (§2 debt repayment) (7 ms)
+    outstanding balance — P3-02 credit notes (Model A)
+      ✓ reduces the reported balance by the credit notes on the invoice (13 ms)
+      ✓ reports zero outstanding for a fully credited invoice without changing its status (7 ms)
+      ✓ never reports a negative balance if credits and payments exceed the total (5 ms)
+      ✓ leaves an invoice with NO credit notes exactly as Phase 1 reported it (4 ms)
+      ✓ reads the credits for the whole page in ONE query, not per invoice (7 ms)
+
+PASS src/finance/money.spec.ts
+  WP-04C2-P1 exact money arithmetic
+    ✓ has the declared scale (2 ms)
+    ✓ C-06: the two identical exact products agree, and match the oracle (2 ms)
+    ✓ C-06: agrees with the oracle across an adversarial grid (6 ms)
+    ✓ C-07: half-cent ties round half away from zero, symmetrically (2 ms)
+    ✓ R-01: ten maximum numeric(15,2) amounts aggregate exactly (1 ms)
+    ✓ R-01: accumulation is exact against an integer oracle
+    ✓ R-05: malformed or non-finite values are refused, never coerced to zero (44 ms)
+    ✓ R-04: out-of-range amounts are refused with the correct error class (2 ms)
+    ✓ R-04 (C2): client-attributable and server-side overflow keep separate classes (5 ms)
+    ✓ emits canonical 2 dp strings and never exponential notation (1 ms)
+    ✓ C-15: the discount is rounded once and the net is derived (1 ms)
+    ✓ C1: authoritative Model A balance is exact (GAP-A/GAP-B) (1 ms)
+    ✓ C1: malformed stored money is refused, never coerced to zero
+    ✓ C1: credit-note proportional allocation matches a quotient/remainder oracle (4 ms)
+    ✓ C1: refundable and creditable differences are exact
+    ✓ isolation: mutating the decimal.js globals does not change Finance arithmetic (1 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       45 passed, 45 total
+Snapshots:   0 total
+Time:        23.285 s
+Ran all test suites within paths "src/finance/money.spec.ts", "src/finance/services/invoices.service.spec.ts".
+EXIT=0

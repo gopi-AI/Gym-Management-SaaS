@@ -1,0 +1,15 @@
+node=v24.20.0 npm=11.19.0
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npx jest --passWithNoTests
+redis_db15_dbsize_before=0
+redis_db15_dbsize_after=0
+jest_exit=0
+  - if you do not want TypeScript to process your `.js` files, in your Jest config change the `transform` key which value is `ts-jest` so that it does not match `.js` files anymore
+PASS src/shared/contracts.spec.ts
+PASS src/memberships/dto/create-membership.dto.spec.ts
+
+Test Suites: 40 skipped, 161 passed, 161 of 201 total
+Tests:       675 skipped, 2095 passed, 2770 total
+Snapshots:   0 total
+Time:        263.804 s
+Ran all test suites.
+EXIT=0

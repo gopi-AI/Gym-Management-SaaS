@@ -1,0 +1,19 @@
+audit-full.json
+  baseline_meta={"info":0,"low":0,"moderate":37,"high":8,"critical":0,"total":45} current_meta={"info":0,"low":0,"moderate":33,"high":8,"critical":0,"total":41}
+  added=[] removed=["body-parser","express","qs","stripe"] changed_severity=[]
+  fixed_qs_advisory_absent=true
+  critical_or_high_entries=["@typescript-eslint/eslint-plugin:high","@typescript-eslint/parser:high","@typescript-eslint/type-utils:high","@typescript-eslint/typescript-estree:high","@typescript-eslint/utils:high","brace-expansion:high","js-yaml:high","minimatch:high"]
+audit-production.json
+  baseline_meta={"info":0,"low":0,"moderate":13,"high":2,"critical":0,"total":15} current_meta={"info":0,"low":0,"moderate":9,"high":2,"critical":0,"total":11}
+  added=[] removed=["body-parser","express","qs","stripe"] changed_severity=[]
+  fixed_qs_advisory_absent=true
+  critical_or_high_entries=["brace-expansion:high","js-yaml:high"]
+audit-web-production.json
+  baseline_meta={"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0} current_meta={"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+  added=[] removed=[] changed_severity=[]
+  fixed_qs_advisory_absent=true
+  critical_or_high_entries=[]
+fixed_qs_advisory_ids=["GHSA-6pq8-jhm2-2vcw"]
+swagger_blocked_advisory_ids=["GHSA-2883-xcg3-v3hh","GHSA-52cp-r559-cp3m","GHSA-5p4m-2wfm-xmqj","GHSA-h67p-54hq-rp68","GHSA-mh29-5h37-fv8m"]
+swagger_note=js-yaml 4.1.0 nested under @nestjs/swagger 8.1.0 remains; no compatible Nest 10 Swagger parent; STOP for owner approval
+result=PASS

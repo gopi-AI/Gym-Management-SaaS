@@ -1,0 +1,42 @@
+PASS src/finance/services/p3v2-acceptance.integration.spec.ts (11.249 s)
+  WP-04C2-P3-V2 actual service-level acceptance on PostgreSQL
+    ✓ stock consumption acquires the organization lock before any lot row lock (lock ordering) (1605 ms)
+    ○ skipped purchase-order creation participates: it blocks on an open currency change and writes nothing while blocked
+    ○ skipped purchase-order receipt participates: it blocks on an open currency change and freezes after commit
+    ○ skipped stock consumption participates: it blocks on an open currency change and freezes after commit
+    ○ skipped a failed receipt rolls back and creates no freeze
+    ○ skipped a purely non-monetary inventory edit (catalog selling price) creates no applicable history
+    ○ skipped zero-value inventory cost is still financially meaningful (D-2): a zero-cost receipt freezes
+    ○ skipped PT package creation participates: it blocks on an open currency change and freezes after commit
+    ○ skipped PT package snapshots the currency resolved UNDER the lock (settings-first ordering)
+    ○ skipped PT package keeps an explicitly supplied currency snapshot
+    ○ skipped a rejected PT package rolls back and creates no freeze
+    ○ skipped a zero-price PT package is still applicable history (D-1)
+    ○ skipped a compatible membership sale succeeds and writes the invoice, membership and outbox
+    ○ skipped a known-incompatible membership sale is refused at the service level with no invoice, counter, membership or outbox write
+    ○ skipped a legacy incompatible plan is preserved, not rewritten, and remains editable for non-monetary fields
+    ○ skipped a compatible new plan can be created
+    ○ skipped an incompatible new plan is refused
+    ○ skipped G-1: an existing plan currency mutation is refused under the approved policy
+    ○ skipped G-1: a same-currency plan submission and a compatible pricing update are permitted
+    ○ skipped a known-incompatible renewal is refused before any invoice or payment write
+    ○ skipped an unknown (NULL) currency snapshot is neither invented nor blanket-refused
+    ○ skipped a compatible renewal succeeds and writes exactly one invoice
+    ○ skipped zero-value boundary: a compatible free membership is created with no invoice
+    ○ skipped zero-value boundary: a free membership on a known-incompatible plan is NOT refused (price > 0 guard)
+    ○ skipped zero-value boundary: a zero-total invoice is still applicable history (D-4)
+    ○ skipped zero-value boundary: a fully discounted membership sale still persists a zero-total invoice (D-4)
+    ○ skipped blocker evidence: a currency change held open makes a real writer wait on the organization row lock
+    ○ skipped the shared lock is held for the whole writer transaction (no early release)
+    ○ skipped two concurrent first writers in one organization both commit with distinct invoice numbers (no deadlock)
+    ○ skipped concurrent membership renewals in one organization do not deadlock and take sequential numbers
+    ○ skipped an operational record (member / plan / branch) creates no applicable financial history
+    ○ skipped all foreign keys that could erase qualifying history are NO ACTION (durability backstop)
+    ○ skipped qualifying history rows have no supported hard-delete entry point in the schema or services
+    ○ skipped a currency change committed while a writer is blocked is observed by that writer (no stale pre-lock read)
+
+Test Suites: 1 passed, 1 total
+Tests:       33 skipped, 1 passed, 34 total
+Snapshots:   0 total
+Time:        11.878 s, estimated 17 s
+Ran all test suites within paths "src/finance/services/p3v2-acceptance.integration.spec.ts".

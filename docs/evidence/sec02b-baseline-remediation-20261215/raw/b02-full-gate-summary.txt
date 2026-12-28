@@ -1,0 +1,5 @@
+inventory_lines=147
+inventory_sha256=aea98abff1c202785d0840b95c79a358ced4fc9446de18ccc934e775493f7255
+gate_exit=0
+TOTAL      pass 147  fail 0  skip 0
+RESULT: PASS (0 failed)

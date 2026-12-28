@@ -1,0 +1,8 @@
+CMD node -e require(decimal.js/package.json); npm ls decimal.js --omit=dev; ls node_modules/decimal.js
+installed 10.6.0 MIT {}
+import ok; 1.15 x 3.50 = 4.025
+install@ /home/cyberbeast/gym-saas-c2p1v2/install
+└── decimal.js@10.6.0
+
+lockfile: 10.6.0 sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==
+EXIT=$?

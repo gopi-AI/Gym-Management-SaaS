@@ -1,0 +1,41 @@
+-- WP-04C2-P5 upgrade fixture: representative known- and unknown-currency history,
+-- written into the accepted 62-migration schema BEFORE the P5 migrations run.
+\set ON_ERROR_STOP on
+
+INSERT INTO "TENANCY_ORGANIZATIONS" (id, name, timezone, locale, currency)
+VALUES ('00000000-0000-4000-8000-00000000a001', 'Upgrade fixture', 'UTC', 'en-US', 'USD');
+
+INSERT INTO "TENANCY_BRANCHES" (id, organization_id, name, address, phone)
+VALUES ('00000000-0000-4000-8000-00000000a002', '00000000-0000-4000-8000-00000000a001',
+        'Upgrade branch', 'Fixture street', '5550100');
+
+INSERT INTO "MEMBERS_MEMBERS" (id, organization_id, branch_id, global_uuid, local_id,
+                               first_name, last_name, is_active)
+VALUES ('00000000-0000-4000-8000-00000000a003', '00000000-0000-4000-8000-00000000a001',
+        '00000000-0000-4000-8000-00000000a002', '00000000-0000-4000-8000-00000000a004', 1,
+        'Upgrade', 'Fixture', true);
+
+INSERT INTO "FINANCE_INVOICES"
+  (id, organization_id, branch_id, member_id, invoice_number, invoice_date, due_date,
+   subtotal, tax_amount, total_amount, currency, status)
+VALUES
+  ('00000000-0000-4000-8000-00000000b001', '00000000-0000-4000-8000-00000000a001',
+   '00000000-0000-4000-8000-00000000a002', '00000000-0000-4000-8000-00000000a003',
+   'INV-UP-USD', now(), now(), '100.00', '0.00', '100.00', 'USD', 'sent'),
+  ('00000000-0000-4000-8000-00000000b002', '00000000-0000-4000-8000-00000000a001',
+   '00000000-0000-4000-8000-00000000a002', '00000000-0000-4000-8000-00000000a003',
+   'INV-UP-EUR', now(), now(), '50.00', '0.00', '50.00', 'EUR', 'sent'),
+  ('00000000-0000-4000-8000-00000000b003', '00000000-0000-4000-8000-00000000a001',
+   '00000000-0000-4000-8000-00000000a002', '00000000-0000-4000-8000-00000000a003',
+   'INV-UP-UNK', now(), now(), '30.00', '0.00', '30.00', NULL, 'sent');
+
+INSERT INTO "FINANCE_PAYMENTS"
+  (id, organization_id, branch_id, member_id, invoice_id, payment_method, amount,
+   payment_date, status, idempotency_key)
+VALUES
+  ('00000000-0000-4000-8000-00000000c001', '00000000-0000-4000-8000-00000000a001',
+   '00000000-0000-4000-8000-00000000a002', '00000000-0000-4000-8000-00000000a003',
+   '00000000-0000-4000-8000-00000000b001', 'cash', '40.00', now(), 'succeeded', 'upgrade-usd'),
+  ('00000000-0000-4000-8000-00000000c002', '00000000-0000-4000-8000-00000000a001',
+   '00000000-0000-4000-8000-00000000a002', '00000000-0000-4000-8000-00000000a003',
+   '00000000-0000-4000-8000-00000000b002', 'cash', '10.00', now(), 'succeeded', 'upgrade-eur');

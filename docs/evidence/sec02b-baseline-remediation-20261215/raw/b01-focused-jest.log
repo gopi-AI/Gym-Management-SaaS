@@ -1,0 +1,6 @@
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       48 skipped, 48 total
+Snapshots:   0 total
+Time:        24.517 s
+Ran all test suites matching /src\/finance\/services\/runtime-settlement.integration.spec.ts/i with tests matching "uses real operator HTTP authentication".
+Test results written to: docs/evidence/sec02b-baseline-remediation-20261215/raw/b01-focused-jest.json

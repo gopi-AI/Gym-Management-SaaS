@@ -1,0 +1,18 @@
+PASS src/identity/services/mfa-enable-reauth.integration.spec.ts (14.186 s)
+  MfaService.startEnrollment re-authentication (real Postgres)
+    MFA already enabled
+      ✓ refuses with no code and leaves the stored secret unchanged (51 ms)
+      ✓ refuses a wrong code and leaves the stored secret unchanged (19 ms)
+      ✓ replaces the secret when the current code verifies (32 ms)
+      ✓ accepts a code from inside the ±1 step window (existing verifyTotp semantics) (19 ms)
+      ✓ accepts the SAME code twice from verifyTotp (characterization, not a guarantee) (25 ms)
+    MFA not enabled (the ruled, accepted gap)
+      ✓ enrolls with no code and stores a new secret without enabling MFA (14 ms)
+      ✓ replaces a stored-but-unverified secret with no code (reachable state: enrollment that never verified) (15 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        14.572 s
+Ran all test suites matching /src\/identity\/services\/mfa-enable-reauth.integration.spec.ts/i.
+Test results written to: docs/evidence/sec08-glob-orm-20261217/raw/orm-final/mfa.json

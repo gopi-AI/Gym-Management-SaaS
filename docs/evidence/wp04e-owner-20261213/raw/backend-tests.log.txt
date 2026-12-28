@@ -1,0 +1,19 @@
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath src/app.boot.spec.ts src/finance/ledger.constants.spec.ts src/finance/services/invoices.service.spec.ts src/finance/services/payments.service.spec.ts src/finance/services/credit-notes.service.spec.ts src/finance/services/dunning.service.spec.ts src/finance/controllers/invoices.controller.spec.ts src/memberships/services/memberships.service.spec.ts src/migrations/__specs__/migration-loader.contract.spec.ts
+
+PASS src/finance/services/invoices.service.spec.ts (32.892 s)
+PASS src/app.boot.spec.ts (13.561 s)
+PASS src/memberships/services/memberships.service.spec.ts
+PASS src/finance/services/payments.service.spec.ts
+PASS src/finance/services/credit-notes.service.spec.ts
+PASS src/migrations/__specs__/migration-loader.contract.spec.ts
+PASS src/finance/services/dunning.service.spec.ts
+PASS src/finance/controllers/invoices.controller.spec.ts
+PASS src/finance/ledger.constants.spec.ts
+
+Test Suites: 9 passed, 9 total
+Tests:       198 passed, 198 total
+Snapshots:   0 total
+Time:        51.294 s
+Ran all test suites within paths "src/app.boot.spec.ts", "src/finance/ledger.constants.spec.ts", "src/finance/services/invoices.service.spec.ts", "src/finance/services/payments.service.spec.ts", "src/finance/services/credit-notes.service.spec.ts", "src/finance/services/dunning.service.spec.ts", "src/finance/controllers/invoices.controller.spec.ts", "src/memberships/services/memberships.service.spec.ts", "src/migrations/__specs__/migration-loader.contract.spec.ts".

@@ -1,0 +1,10 @@
+command=APP_ROOT=<candidate-worktree> node verify-js-yaml-probe.js
+candidate_js_yaml=4.3.2
+candidate_js_yaml_path=<APP_ROOT>/node_modules/js-yaml
+candidate_exit=0
+stderr_bytes=0
+command=APP_ROOT=<candidate-worktree> node verify-openapi-probe.js
+openapi_candidate_swagger=8.1.0
+openapi_candidate_js_yaml=4.3.2
+openapi_candidate_exit=0
+stderr_bytes=0

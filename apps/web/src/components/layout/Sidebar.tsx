@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { authApi, clearTokens, getRefreshToken, setOrganizationId } from '@/lib';
+import { signOutCurrentSession } from '@/lib';
 
 interface SidebarProps {
   activeMenu?: string;
@@ -194,22 +194,11 @@ function SidebarUserFooter({ userName, userRole, userAvatar }: SidebarUserFooter
   const router = useRouter();
   const [signingOut, setSigningOut] = React.useState(false);
 
-  // Same authenticated logout flow as the top navbar: revoke the refresh token
-  // server-side, clear the stored session, and route back to sign-in. Best
-  // effort on the server call — the local session is always cleared.
   const handleSignOut = async (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     if (signingOut) return;
     setSigningOut(true);
-    try {
-      await authApi.logout(getRefreshToken() ?? undefined);
-    } catch {
-      // Best-effort server logout; always clear locally.
-      clearTokens();
-    }
-    // Clear the selected tenant so no stale organization context survives.
-    setOrganizationId(null);
-    router.push('/login');
+    await signOutCurrentSession(() => router.push('/login'));
   };
 
   return (

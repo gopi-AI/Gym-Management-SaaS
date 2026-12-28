@@ -1,0 +1,24 @@
+=== C1 start 2026-12-08T12:21:20+05:30 target=src/finance/services/stripe-payment-gateway.adapter.ts ===
+### C1-1-candidate EXIT=0 :: Tests:       22 passed, 22 total
+### C1-typecheck EXIT=0
+### C1-2-mutant EXIT=1 :: Tests:       8 failed, 14 passed, 22 total
+### C1-3-restored EXIT=0 :: Tests:       22 passed, 22 total
+=== C1 end 2026-12-08T12:22:21+05:30 ===
+=== C2 start 2026-12-08T12:22:21+05:30 target=src/finance/services/payments.service.ts ===
+### C2-1-candidate EXIT=0 :: Tests:       14 passed, 14 total
+### C2-typecheck EXIT=0
+### C2-2-mutant EXIT=1 :: Tests:       1 failed, 13 passed, 14 total
+### C2-3-restored EXIT=0 :: Tests:       14 passed, 14 total
+=== C2 end 2026-12-08T12:23:36+05:30 ===
+=== C3 start 2026-12-08T12:23:37+05:30 target=src/finance/provider-money.ts ===
+### C3-1-candidate EXIT=0 :: Tests:       61 passed, 61 total
+### C3-typecheck EXIT=2
+### C3-2-mutant EXIT=1 :: Tests:       0 total
+### C3-3-restored EXIT=0 :: Tests:       61 passed, 61 total
+=== C3 end 2026-12-08T12:24:47+05:30 ===
+=== C4 start 2026-12-08T12:24:47+05:30 target=src/finance/provider-money.ts ===
+### C4-1-candidate EXIT=0 :: Tests:       61 passed, 61 total
+### C4-typecheck EXIT=0
+### C4-2-mutant EXIT=1 :: Tests:       22 failed, 39 passed, 61 total
+### C4-3-restored EXIT=0 :: Tests:       61 passed, 61 total
+=== C4 end 2026-12-08T12:25:46+05:30 ===

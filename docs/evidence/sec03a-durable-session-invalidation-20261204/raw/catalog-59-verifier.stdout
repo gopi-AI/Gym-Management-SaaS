@@ -1,0 +1,1223 @@
+{
+  "target": {
+    "database": "sec03a_compiled",
+    "username": "sec03a",
+    "system": "7715518810751365154"
+  },
+  "permissions": [
+    {
+      "id": "a84083c6-85fa-4a58-8882-a6c9218b5829",
+      "name": "ai:plan-performance",
+      "action": "plan-performance",
+      "resource": "ai",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Run AI membership plan performance analysis"
+    },
+    {
+      "id": "99320903-cfff-478f-95ca-a36ee393e6d1",
+      "name": "ai:retention-analysis",
+      "action": "retention-analysis",
+      "resource": "ai",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Run AI retention analysis"
+    },
+    {
+      "id": "55d5c4c1-b484-4a47-8667-68ce51c52017",
+      "name": "ai:usage-read",
+      "action": "usage-read",
+      "resource": "ai",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View organization AI usage and cost"
+    },
+    {
+      "id": "7a2920f1-001b-4672-a091-73251e98f991",
+      "name": "attendance:check-in",
+      "action": "check-in",
+      "resource": "attendance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Check members in"
+    },
+    {
+      "id": "4c720880-1b10-4a61-8095-4bbfba979069",
+      "name": "attendance:check-out",
+      "action": "check-out",
+      "resource": "attendance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Check members out"
+    },
+    {
+      "id": "a6dc9468-a255-42ab-9b25-a374c59163d0",
+      "name": "attendance:read",
+      "action": "read",
+      "resource": "attendance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read attendance records and access decisions"
+    },
+    {
+      "id": "4f587f09-d7e5-4538-8441-7994a3afb93c",
+      "name": "branch:create",
+      "action": "create",
+      "resource": "branch",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create branches"
+    },
+    {
+      "id": "00a7ec41-8f88-475f-a10a-00a220a645d6",
+      "name": "branch:read",
+      "action": "read",
+      "resource": "branch",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read branches"
+    },
+    {
+      "id": "a0d07be1-aff4-4d00-94e0-c874a5097bb2",
+      "name": "branch:update",
+      "action": "update",
+      "resource": "branch",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update branches"
+    },
+    {
+      "id": "08edf933-916d-48e9-b147-28330f837e87",
+      "name": "branch-settings:read",
+      "action": "read",
+      "resource": "branch-settings",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read effective branch settings"
+    },
+    {
+      "id": "9cd2c942-d5f3-4801-914a-2c3661b9142c",
+      "name": "branch-settings:update",
+      "action": "update",
+      "resource": "branch-settings",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create/overwrite branch settings and write audit history"
+    },
+    {
+      "id": "b17ae726-9af4-46d6-8195-2720c1442eb1",
+      "name": "crm:convert",
+      "action": "convert",
+      "resource": "crm",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Convert CRM leads to members"
+    },
+    {
+      "id": "7e2ed1ad-e3cc-40f4-b935-fd012fdc0fbc",
+      "name": "crm:create",
+      "action": "create",
+      "resource": "crm",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create CRM leads"
+    },
+    {
+      "id": "b9cd7e5d-56c4-4cbf-b054-407b562ee01a",
+      "name": "crm:read",
+      "action": "read",
+      "resource": "crm",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read CRM leads and pipeline"
+    },
+    {
+      "id": "93967eaa-cb66-4a27-b9c7-6f8a41f63fbe",
+      "name": "crm:update",
+      "action": "update",
+      "resource": "crm",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update CRM leads and activities"
+    },
+    {
+      "id": "5b466d14-ca92-45e8-ad72-ff62e4a17e5d",
+      "name": "diet:assignment-manage",
+      "action": "assignment-manage",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Assign/unassign diet plans"
+    },
+    {
+      "id": "9ac9736e-cca8-450e-91d1-2c562bac7210",
+      "name": "diet:assignment-read",
+      "action": "assignment-read",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View diet plan assignments"
+    },
+    {
+      "id": "6f57b5fe-ed80-4a7a-83b8-13631493aa5e",
+      "name": "diet:log-manage",
+      "action": "log-manage",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Log/edit meals"
+    },
+    {
+      "id": "bb685924-2379-4121-baf5-bf038b6499da",
+      "name": "diet:log-read",
+      "action": "log-read",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View nutrition logs"
+    },
+    {
+      "id": "33987ee0-c4d9-43b2-9d7c-779db5ddb664",
+      "name": "diet:plan-manage",
+      "action": "plan-manage",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create/edit diet plans"
+    },
+    {
+      "id": "fa5ec9a5-2d6e-4f78-9df1-9c3b080aca57",
+      "name": "diet:plan-read",
+      "action": "plan-read",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View diet plans"
+    },
+    {
+      "id": "3cfaa183-7a9e-4819-be0d-17a5c7d3aef2",
+      "name": "diet:template-manage",
+      "action": "template-manage",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create/edit meal templates"
+    },
+    {
+      "id": "e87d39d5-8524-4731-900b-3fd77a9e44b0",
+      "name": "diet:template-read",
+      "action": "template-read",
+      "resource": "diet",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View meal templates"
+    },
+    {
+      "id": "94c80972-0f69-4262-9ebc-4959c871ce95",
+      "name": "finance:admin",
+      "action": "admin",
+      "resource": "finance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Manage finance configuration (tax rates)"
+    },
+    {
+      "id": "5df91d12-225f-4f62-b330-632d72f7f854",
+      "name": "finance:create",
+      "action": "create",
+      "resource": "finance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create invoices"
+    },
+    {
+      "id": "731a53e7-04c4-4dcd-b337-be9aa62f9940",
+      "name": "finance:credit-note",
+      "action": "credit-note",
+      "resource": "finance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Issue credit notes against invoices"
+    },
+    {
+      "id": "f1e2b9ae-3e52-44de-893b-1cb1ae288d52",
+      "name": "finance:read",
+      "action": "read",
+      "resource": "finance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read invoices and payments"
+    },
+    {
+      "id": "9059a504-457e-40e9-8582-5a990aa9e9d2",
+      "name": "finance:record-payment",
+      "action": "record-payment",
+      "resource": "finance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Record payments against invoices"
+    },
+    {
+      "id": "85658932-751b-4b01-a513-86697d8080cc",
+      "name": "finance:refund",
+      "action": "refund",
+      "resource": "finance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Issue refunds against payments"
+    },
+    {
+      "id": "8e5bfe9d-e2ee-47b4-a377-0241c90e9a79",
+      "name": "finance:update",
+      "action": "update",
+      "resource": "finance",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Void invoices"
+    },
+    {
+      "id": "8b6a565e-0199-4083-8a75-a86912cc7e95",
+      "name": "inventory:create",
+      "action": "create",
+      "resource": "inventory",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create inventory records"
+    },
+    {
+      "id": "615a64af-f964-48cb-8382-3958bddbcb34",
+      "name": "inventory:read",
+      "action": "read",
+      "resource": "inventory",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read inventory"
+    },
+    {
+      "id": "9adf3281-a791-45d7-8d3b-a6504f54a7c5",
+      "name": "inventory:receive",
+      "action": "receive",
+      "resource": "inventory",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Receive purchase orders into inventory"
+    },
+    {
+      "id": "4db273bd-8fcc-44a6-a1d0-81b251fbdcbe",
+      "name": "inventory:update",
+      "action": "update",
+      "resource": "inventory",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update inventory records"
+    },
+    {
+      "id": "5b89b875-534c-4515-a675-d88c287fe29a",
+      "name": "loyalty:adjust",
+      "action": "adjust",
+      "resource": "loyalty",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Manually adjust a member loyalty point balance"
+    },
+    {
+      "id": "af048baf-419c-46d1-bcf2-f6171e6f18b2",
+      "name": "loyalty:read",
+      "action": "read",
+      "resource": "loyalty",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View loyalty account and point transactions"
+    },
+    {
+      "id": "7ccdeeb2-8290-4969-9ed0-8981e214c33b",
+      "name": "measurement:create",
+      "action": "create",
+      "resource": "measurement",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Log a new measurement for a member"
+    },
+    {
+      "id": "1122cf17-a2fa-47b8-8d63-b328f8deae3c",
+      "name": "measurement:read",
+      "action": "read",
+      "resource": "measurement",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View measurement history"
+    },
+    {
+      "id": "c0d27ee1-2f72-4251-8e89-7de58ff815cb",
+      "name": "member:consent-manage",
+      "action": "consent-manage",
+      "resource": "member",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Give/withdraw consents"
+    },
+    {
+      "id": "a4a73c8f-8aff-4fa2-96ca-32a08304d76b",
+      "name": "member:consent-read",
+      "action": "consent-read",
+      "resource": "member",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View member consents"
+    },
+    {
+      "id": "f89d73a2-de84-4a70-a65e-d605d633fe24",
+      "name": "member:document-delete",
+      "action": "document-delete",
+      "resource": "member",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Delete documents"
+    },
+    {
+      "id": "35fbd2bf-985e-496f-9159-249bb38bbdd3",
+      "name": "member:document-read",
+      "action": "document-read",
+      "resource": "member",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View/download documents"
+    },
+    {
+      "id": "90de3010-f104-4760-a0fa-458cda1fa181",
+      "name": "member:document-upload",
+      "action": "document-upload",
+      "resource": "member",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Upload documents"
+    },
+    {
+      "id": "77bab82f-ac68-45ae-8327-4682ea80de29",
+      "name": "membership:cancel",
+      "action": "cancel",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Cancel memberships"
+    },
+    {
+      "id": "3f91c975-c698-45f0-ac1a-9c4585a83b4b",
+      "name": "membership:create",
+      "action": "create",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create memberships"
+    },
+    {
+      "id": "9fec2e47-7660-4301-ae4e-124ed6b5c1f5",
+      "name": "membership:extend",
+      "action": "extend",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Extend memberships"
+    },
+    {
+      "id": "cc40e08c-bd66-4b41-9e01-fb78b0d53740",
+      "name": "membership:freeze",
+      "action": "freeze",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Freeze memberships"
+    },
+    {
+      "id": "abfbee71-701f-4239-9e4c-cbf778009054",
+      "name": "membership:pause",
+      "action": "pause",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Pause memberships"
+    },
+    {
+      "id": "1f08c89f-e8f0-4568-a9cc-75b84d6db4e5",
+      "name": "membership:read",
+      "action": "read",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read memberships"
+    },
+    {
+      "id": "e4917932-5300-4791-8e70-c51cf0afb2dd",
+      "name": "membership:resume",
+      "action": "resume",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Resume memberships"
+    },
+    {
+      "id": "40218d00-5182-4642-bfcb-c9c0d477b0a8",
+      "name": "membership:transfer",
+      "action": "transfer",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Transfer memberships"
+    },
+    {
+      "id": "d4a79b4c-f57a-4ee5-acbc-d95839bdbb08",
+      "name": "membership:unfreeze",
+      "action": "unfreeze",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Unfreeze memberships"
+    },
+    {
+      "id": "3db0f019-f43e-40f8-9b00-0fed4891ba37",
+      "name": "membership:update",
+      "action": "update",
+      "resource": "membership",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update memberships"
+    },
+    {
+      "id": "9a279d8b-6f03-477e-bc41-1a7056769ef6",
+      "name": "membership-plan:create",
+      "action": "create",
+      "resource": "membership-plan",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create membership plans"
+    },
+    {
+      "id": "9be90b4e-281e-4a29-8383-027fbee21879",
+      "name": "membership-plan:read",
+      "action": "read",
+      "resource": "membership-plan",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read membership plans"
+    },
+    {
+      "id": "fc18c9b5-79ff-4ea9-aa95-4644a0ca91ed",
+      "name": "membership-plan:update",
+      "action": "update",
+      "resource": "membership-plan",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update membership plans"
+    },
+    {
+      "id": "3d46a99b-5a10-410b-863d-198269f6bd71",
+      "name": "organization:create",
+      "action": "create",
+      "resource": "organization",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create organizations"
+    },
+    {
+      "id": "9aa6442d-d5ad-4209-b2fc-01a33dbc5c17",
+      "name": "organization:read",
+      "action": "read",
+      "resource": "organization",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read organizations"
+    },
+    {
+      "id": "7f1a06dc-e5a6-4538-9c04-f21014f5f68b",
+      "name": "organization:update",
+      "action": "update",
+      "resource": "organization",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update organizations"
+    },
+    {
+      "id": "f6d42c5f-dbb2-4ee2-990d-bd7eba84cb23",
+      "name": "pt:commission-read",
+      "action": "commission-read",
+      "resource": "pt",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View trainer commissions"
+    },
+    {
+      "id": "849d67fc-39f2-4210-99c0-0e37bb09bf3a",
+      "name": "pt:create",
+      "action": "create",
+      "resource": "pt",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create PT packages, enrollments"
+    },
+    {
+      "id": "5db4c395-a845-47c4-a33d-e79ceba14471",
+      "name": "pt:delete",
+      "action": "delete",
+      "resource": "pt",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Cancel enrollments, remove trainers"
+    },
+    {
+      "id": "e1586107-067c-4de4-ae10-29667f1be846",
+      "name": "pt:payout",
+      "action": "payout",
+      "resource": "pt",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create and process trainer commission payout runs"
+    },
+    {
+      "id": "84055ac9-dec5-4b0d-adfe-01702856132e",
+      "name": "pt:read",
+      "action": "read",
+      "resource": "pt",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View PT enrollments, sessions, trainers"
+    },
+    {
+      "id": "84674d3a-543f-4a58-8e0f-b382b436b20e",
+      "name": "pt:session-check-in",
+      "action": "session-check-in",
+      "resource": "pt",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Mark session as completed (staff-facing)"
+    },
+    {
+      "id": "b2596980-2b48-4755-8bc5-2007de97e2aa",
+      "name": "pt:update",
+      "action": "update",
+      "resource": "pt",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update enrollments, reschedule sessions"
+    },
+    {
+      "id": "6f8f8343-5110-46f0-925f-f0a8be0eb209",
+      "name": "tenant-settings:create",
+      "action": "create",
+      "resource": "tenant-settings",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create tenant settings"
+    },
+    {
+      "id": "44eff7ad-a74d-4e47-b2ad-2e7134dd6b67",
+      "name": "tenant-settings:read",
+      "action": "read",
+      "resource": "tenant-settings",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Read tenant settings"
+    },
+    {
+      "id": "6d67d72b-6ad1-412d-8629-5c68fa40b03f",
+      "name": "tenant-settings:update",
+      "action": "update",
+      "resource": "tenant-settings",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Update tenant settings"
+    },
+    {
+      "id": "d968596c-d8c2-45ce-bf86-5848d48354fd",
+      "name": "workout:assignment-manage",
+      "action": "assignment-manage",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Assign/unassign plans"
+    },
+    {
+      "id": "990dbe64-b361-4771-9d10-7612663b06f8",
+      "name": "workout:assignment-read",
+      "action": "assignment-read",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View plan assignments"
+    },
+    {
+      "id": "78e7a72e-df69-4b55-96a2-67abe57ad820",
+      "name": "workout:exercise-manage",
+      "action": "exercise-manage",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create/edit exercises"
+    },
+    {
+      "id": "6ca8d030-0fda-45b8-acf0-97bbf396ee10",
+      "name": "workout:exercise-read",
+      "action": "exercise-read",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View exercise library"
+    },
+    {
+      "id": "04cf6245-bb37-4acc-8b80-a4e9bbf64d67",
+      "name": "workout:session-manage",
+      "action": "session-manage",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Log/edit workout sessions"
+    },
+    {
+      "id": "b8985a52-de01-444a-b368-1717003f08cc",
+      "name": "workout:session-read",
+      "action": "session-read",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View workout sessions"
+    },
+    {
+      "id": "c6abe5ac-1103-4d87-9a29-7796d5b07768",
+      "name": "workout:template-manage",
+      "action": "template-manage",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "Create/edit templates"
+    },
+    {
+      "id": "05079345-6504-488c-8c8b-ed1205321493",
+      "name": "workout:template-read",
+      "action": "template-read",
+      "resource": "workout",
+      "is_active": true,
+      "created_at": "2026-12-04T18:44:58.846623+00:00",
+      "updated_at": "2026-12-04T18:44:58.846623+00:00",
+      "description": "View workout templates"
+    }
+  ],
+  "ledger": [
+    {
+      "id": 1,
+      "name": "InitialSchema1788965263227",
+      "timestamp": 1788965263227
+    },
+    {
+      "id": 2,
+      "name": "CreateMembershipSchema1788965263228",
+      "timestamp": 1788965263228
+    },
+    {
+      "id": 3,
+      "name": "CreateAiSchema1788965263229",
+      "timestamp": 1788965263229
+    },
+    {
+      "id": 4,
+      "name": "ProvisionAiRetentionPermission1788965263230",
+      "timestamp": 1788965263230
+    },
+    {
+      "id": 5,
+      "name": "ProvisionAiPlanPerformancePermission1788965263231",
+      "timestamp": 1788965263231
+    },
+    {
+      "id": 6,
+      "name": "ProvisionAiUsagePermission1788965263232",
+      "timestamp": 1788965263232
+    },
+    {
+      "id": 7,
+      "name": "CreateAttendanceSchema1788965263233",
+      "timestamp": 1788965263233
+    },
+    {
+      "id": 8,
+      "name": "CreateFinanceSchema1788965263234",
+      "timestamp": 1788965263234
+    },
+    {
+      "id": 9,
+      "name": "ProvisionAttendancePermissions1788965263235",
+      "timestamp": 1788965263235
+    },
+    {
+      "id": 10,
+      "name": "ProvisionFinancePermissions1788965263236",
+      "timestamp": 1788965263236
+    },
+    {
+      "id": 11,
+      "name": "CreateMeasurementLogTable1788965263237",
+      "timestamp": 1788965263237
+    },
+    {
+      "id": 12,
+      "name": "ProvisionMeasurementPermissions1788965263238",
+      "timestamp": 1788965263238
+    },
+    {
+      "id": 13,
+      "name": "CreateMemberDocumentTable1788965263239",
+      "timestamp": 1788965263239
+    },
+    {
+      "id": 14,
+      "name": "CreateConsentLogTable1788965263240",
+      "timestamp": 1788965263240
+    },
+    {
+      "id": 15,
+      "name": "ProvisionDocumentConsentPermissions1788965263241",
+      "timestamp": 1788965263241
+    },
+    {
+      "id": 16,
+      "name": "CreateWorkoutTables1788965263242",
+      "timestamp": 1788965263242
+    },
+    {
+      "id": 17,
+      "name": "CreateWorkoutAssignmentPartialUniqueIndex1788965263243",
+      "timestamp": 1788965263243
+    },
+    {
+      "id": 18,
+      "name": "ProvisionWorkoutPermissions1788965263244",
+      "timestamp": 1788965263244
+    },
+    {
+      "id": 19,
+      "name": "CreatePtTables1788965263245",
+      "timestamp": 1788965263245
+    },
+    {
+      "id": 20,
+      "name": "ProvisionPtPermissions1788965263246",
+      "timestamp": 1788965263246
+    },
+    {
+      "id": 21,
+      "name": "CreateDietTables1788965263247",
+      "timestamp": 1788965263247
+    },
+    {
+      "id": 22,
+      "name": "CreateDietAssignmentPartialUniqueIndex1788965263248",
+      "timestamp": 1788965263248
+    },
+    {
+      "id": 23,
+      "name": "ProvisionDietPermissions1788965263249",
+      "timestamp": 1788965263249
+    },
+    {
+      "id": 24,
+      "name": "AddLoyaltySchema1788965263250",
+      "timestamp": 1788965263250
+    },
+    {
+      "id": 25,
+      "name": "AddOrgPointsExpiryDays1788965263251",
+      "timestamp": 1788965263251
+    },
+    {
+      "id": 26,
+      "name": "AddDeadLetteredToOutbox1788965263252",
+      "timestamp": 1788965263252
+    },
+    {
+      "id": 27,
+      "name": "CreateFinanceLedgerViews1788965263253",
+      "timestamp": 1788965263253
+    },
+    {
+      "id": 28,
+      "name": "ProvisionFinanceAdminPermission1788965263254",
+      "timestamp": 1788965263254
+    },
+    {
+      "id": 29,
+      "name": "CreateFinanceTaxTables1788965263255",
+      "timestamp": 1788965263255
+    },
+    {
+      "id": 30,
+      "name": "AddMemberTaxExemption1788965263256",
+      "timestamp": 1788965263256
+    },
+    {
+      "id": 31,
+      "name": "ProvisionRefundAndCreditNotePermissions1788965263257",
+      "timestamp": 1788965263257
+    },
+    {
+      "id": 32,
+      "name": "CreateRefundAndCreditNoteTables1788965263258",
+      "timestamp": 1788965263258
+    },
+    {
+      "id": 33,
+      "name": "AddRefundsAndCreditNotesToFinanceLedgerViews1788965263259",
+      "timestamp": 1788965263259
+    },
+    {
+      "id": 34,
+      "name": "AddPaymentGatewayAndWebhookEvents1788965263260",
+      "timestamp": 1788965263260
+    },
+    {
+      "id": 35,
+      "name": "CreateFinancePaymentMethods1788965263261",
+      "timestamp": 1788965263261
+    },
+    {
+      "id": 36,
+      "name": "CreateMembershipDiscounts1788965263262",
+      "timestamp": 1788965263262
+    },
+    {
+      "id": 37,
+      "name": "CreateInvoiceDiscountSnapshots1788965263263",
+      "timestamp": 1788965263263
+    },
+    {
+      "id": 38,
+      "name": "CreateInventorySchema1788965263264",
+      "timestamp": 1788965263264
+    },
+    {
+      "id": 39,
+      "name": "ProvisionInventoryPermissions1788965263265",
+      "timestamp": 1788965263265
+    },
+    {
+      "id": 40,
+      "name": "CreateCrmLeadManagement1788965263266",
+      "timestamp": 1788965263266
+    },
+    {
+      "id": 41,
+      "name": "ProvisionCrmPermissions1788965263267",
+      "timestamp": 1788965263267
+    },
+    {
+      "id": 42,
+      "name": "CreateCrmFollowUpsAndSla1788965263268",
+      "timestamp": 1788965263268
+    },
+    {
+      "id": 43,
+      "name": "CreateFinanceDunningAttempts1788965263269",
+      "timestamp": 1788965263269
+    },
+    {
+      "id": 44,
+      "name": "CreatePtCommissionPayoutTables1788965263270",
+      "timestamp": 1788965263270
+    },
+    {
+      "id": 45,
+      "name": "ProvisionPtPayoutPermission1788965263271",
+      "timestamp": 1788965263271
+    },
+    {
+      "id": 46,
+      "name": "AddWebhookEventLease1788965263272",
+      "timestamp": 1788965263272
+    },
+    {
+      "id": 47,
+      "name": "ProvisionLoyaltyPermission1788965263273",
+      "timestamp": 1788965263273
+    },
+    {
+      "id": 48,
+      "name": "ProvisionLoyaltyAdjustPermission1792195200000",
+      "timestamp": 1792195200000
+    },
+    {
+      "id": 49,
+      "name": "AddLoyaltyAdjustIdempotencyAndActor1792195200001",
+      "timestamp": 1792195200001
+    },
+    {
+      "id": 50,
+      "name": "ProvisionMembershipExtendTransferPermission1792264431869",
+      "timestamp": 1792264431869
+    },
+    {
+      "id": 51,
+      "name": "AddMembershipExtendIdempotency1792264431870",
+      "timestamp": 1792264431870
+    },
+    {
+      "id": 52,
+      "name": "ProvisionBranchSettingsPermissions1792402551252",
+      "timestamp": 1792402551252
+    },
+    {
+      "id": 53,
+      "name": "CreateBranchSettingsTable1792402551252",
+      "timestamp": 1792402551252
+    },
+    {
+      "id": 54,
+      "name": "CreateBranchSettingsHistoryTable1792402551252",
+      "timestamp": 1792402551252
+    },
+    {
+      "id": 55,
+      "name": "AddMemberSearchIndexes1792402551256",
+      "timestamp": 1792402551256
+    },
+    {
+      "id": 56,
+      "name": "RepairHistoricalBranchSettingsIndex1792402551257",
+      "timestamp": 1792402551257
+    },
+    {
+      "id": 57,
+      "name": "DropRedundantBranchSettingsUniqueConstraint1792939267116",
+      "timestamp": 1792939267116
+    },
+    {
+      "id": 58,
+      "name": "ProvisionCorePermissionCatalog1796386698128",
+      "timestamp": 1796386698128
+    },
+    {
+      "id": 59,
+      "name": "AddIdentityAuthenticationGeneration1796428800000",
+      "timestamp": 1796428800000
+    }
+  ],
+  "grantKeys": [
+    "owner:ai:plan-performance",
+    "owner:ai:retention-analysis",
+    "owner:ai:usage-read",
+    "owner:attendance:check-in",
+    "owner:attendance:check-out",
+    "owner:attendance:read",
+    "owner:branch-settings:read",
+    "owner:branch-settings:update",
+    "owner:crm:convert",
+    "owner:crm:create",
+    "owner:crm:read",
+    "owner:crm:update",
+    "owner:diet:assignment-manage",
+    "owner:diet:assignment-read",
+    "owner:diet:log-manage",
+    "owner:diet:log-read",
+    "owner:diet:plan-manage",
+    "owner:diet:plan-read",
+    "owner:diet:template-manage",
+    "owner:diet:template-read",
+    "owner:finance:admin",
+    "owner:finance:create",
+    "owner:finance:credit-note",
+    "owner:finance:read",
+    "owner:finance:record-payment",
+    "owner:finance:refund",
+    "owner:finance:update",
+    "owner:inventory:create",
+    "owner:inventory:read",
+    "owner:inventory:receive",
+    "owner:inventory:update",
+    "owner:loyalty:adjust",
+    "owner:loyalty:read",
+    "owner:measurement:create",
+    "owner:measurement:read",
+    "owner:member:consent-manage",
+    "owner:member:consent-read",
+    "owner:member:document-delete",
+    "owner:member:document-read",
+    "owner:member:document-upload",
+    "owner:membership:extend",
+    "owner:membership:transfer",
+    "owner:pt:commission-read",
+    "owner:pt:create",
+    "owner:pt:delete",
+    "owner:pt:payout",
+    "owner:pt:read",
+    "owner:pt:session-check-in",
+    "owner:pt:update",
+    "owner:workout:assignment-manage",
+    "owner:workout:assignment-read",
+    "owner:workout:exercise-manage",
+    "owner:workout:exercise-read",
+    "owner:workout:session-manage",
+    "owner:workout:session-read",
+    "owner:workout:template-manage",
+    "owner:workout:template-read"
+  ],
+  "roleDefinitions": [
+    [
+      "owner",
+      "Owner role",
+      true
+    ]
+  ],
+  "authorization": {
+    "grants": {
+      "count": 57,
+      "sha256": "5aedebb4832617c2b5cbb876ce16b071d25cb529861b0f0a73766af7a695e634"
+    },
+    "roles": {
+      "count": 1,
+      "sha256": "2b5569b41e6c80f34e4c4aa6ff09035a083335b33e73b6bb77d6c6dcf1273911"
+    },
+    "userRoles": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "memberships": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "users": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "grantedPermissionIds": [
+    "04cf6245-bb37-4acc-8b80-a4e9bbf64d67",
+    "05079345-6504-488c-8c8b-ed1205321493",
+    "08edf933-916d-48e9-b147-28330f837e87",
+    "1122cf17-a2fa-47b8-8d63-b328f8deae3c",
+    "33987ee0-c4d9-43b2-9d7c-779db5ddb664",
+    "35fbd2bf-985e-496f-9159-249bb38bbdd3",
+    "3cfaa183-7a9e-4819-be0d-17a5c7d3aef2",
+    "40218d00-5182-4642-bfcb-c9c0d477b0a8",
+    "4c720880-1b10-4a61-8095-4bbfba979069",
+    "4db273bd-8fcc-44a6-a1d0-81b251fbdcbe",
+    "55d5c4c1-b484-4a47-8667-68ce51c52017",
+    "5b466d14-ca92-45e8-ad72-ff62e4a17e5d",
+    "5b89b875-534c-4515-a675-d88c287fe29a",
+    "5db4c395-a845-47c4-a33d-e79ceba14471",
+    "5df91d12-225f-4f62-b330-632d72f7f854",
+    "615a64af-f964-48cb-8382-3958bddbcb34",
+    "6ca8d030-0fda-45b8-acf0-97bbf396ee10",
+    "6f57b5fe-ed80-4a7a-83b8-13631493aa5e",
+    "731a53e7-04c4-4dcd-b337-be9aa62f9940",
+    "78e7a72e-df69-4b55-96a2-67abe57ad820",
+    "7a2920f1-001b-4672-a091-73251e98f991",
+    "7ccdeeb2-8290-4969-9ed0-8981e214c33b",
+    "7e2ed1ad-e3cc-40f4-b935-fd012fdc0fbc",
+    "84055ac9-dec5-4b0d-adfe-01702856132e",
+    "84674d3a-543f-4a58-8e0f-b382b436b20e",
+    "849d67fc-39f2-4210-99c0-0e37bb09bf3a",
+    "85658932-751b-4b01-a513-86697d8080cc",
+    "8b6a565e-0199-4083-8a75-a86912cc7e95",
+    "8e5bfe9d-e2ee-47b4-a377-0241c90e9a79",
+    "9059a504-457e-40e9-8582-5a990aa9e9d2",
+    "90de3010-f104-4760-a0fa-458cda1fa181",
+    "93967eaa-cb66-4a27-b9c7-6f8a41f63fbe",
+    "94c80972-0f69-4262-9ebc-4959c871ce95",
+    "990dbe64-b361-4771-9d10-7612663b06f8",
+    "99320903-cfff-478f-95ca-a36ee393e6d1",
+    "9ac9736e-cca8-450e-91d1-2c562bac7210",
+    "9adf3281-a791-45d7-8d3b-a6504f54a7c5",
+    "9cd2c942-d5f3-4801-914a-2c3661b9142c",
+    "9fec2e47-7660-4301-ae4e-124ed6b5c1f5",
+    "a4a73c8f-8aff-4fa2-96ca-32a08304d76b",
+    "a6dc9468-a255-42ab-9b25-a374c59163d0",
+    "a84083c6-85fa-4a58-8882-a6c9218b5829",
+    "af048baf-419c-46d1-bcf2-f6171e6f18b2",
+    "b17ae726-9af4-46d6-8195-2720c1442eb1",
+    "b2596980-2b48-4755-8bc5-2007de97e2aa",
+    "b8985a52-de01-444a-b368-1717003f08cc",
+    "b9cd7e5d-56c4-4cbf-b054-407b562ee01a",
+    "bb685924-2379-4121-baf5-bf038b6499da",
+    "c0d27ee1-2f72-4251-8e89-7de58ff815cb",
+    "c6abe5ac-1103-4d87-9a29-7796d5b07768",
+    "d968596c-d8c2-45ce-bf86-5848d48354fd",
+    "e1586107-067c-4de4-ae10-29667f1be846",
+    "e87d39d5-8524-4731-900b-3fd77a9e44b0",
+    "f1e2b9ae-3e52-44de-893b-1cb1ae288d52",
+    "f6d42c5f-dbb2-4ee2-990d-bd7eba84cb23",
+    "f89d73a2-de84-4a70-a65e-d605d633fe24",
+    "fa5ec9a5-2d6e-4f78-9df1-9c3b080aca57"
+  ]
+}

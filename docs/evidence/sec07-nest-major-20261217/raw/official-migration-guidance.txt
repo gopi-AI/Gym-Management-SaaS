@@ -1,0 +1,123 @@
+Sources fetched 2026-12-17 from official docs:
+- https://docs.nestjs.com/migration-guide
+- https://expressjs.com/en/guide/migrating-5.html
+
+=== Express 5 migration guide (relevant excerpts) ===
+ Upgrade to Express v5 · Express.js Skip to content Start typing... ⌘ K Switch to light mode Switch to dark mode English English Deutsch Español Français Italiano 日本語 한국어 Português 简体中文 繁體中文 Main menu Docs API Resources Blog Support v5.x v5.x v4.x Docs Getting started Installing Hello world Express generator Basic routing Serving static files Examples FAQ Guide Routing Writing middleware Using middleware Using template engines Error handling Debugging Behind proxies Database integration Overriding the Express API Migration guides Moving to Express 4 Moving to Express 5 Advanced topics Building template engines Performance best practices Security best practices Health checks & graceful shutdown Security updates v5.x v5.x v4.x v3.x (deprecated) API Overview express() Overview Methods Application Overview Properties Events Methods Request Overview Properties Methods Response Overview Properties Methods Router Overview Methods Resources Overview Community Glossary Contributing Utilities Changelog Middleware Middleware Overview body-parser compression cookie-parser cookie-session cors errorhandler method-override morgan multer response-time serve-favicon serve-index serve-static session timeout vhost Ad Guide Migrating 5 Edit on GitHub Upgrade to Express v5 Express 5 is not very different from Express 4; although it maintains the same basic API, there are still changes that break compatibility with the previous version. Therefore, an application built with Express 4 might not work if you update it to use Express 5. 
+ Installation 
+ To install this version, you need to have a Node.js version 18 or higher . Then, execute the following command in your application directory: 
+ npm yarn pnpm bun vlt Terminal window npm install "express@5" Terminal window yarn add "express@5" Terminal window pnpm add "express@5" Terminal window bun add "express@5" Terminal window vlt install "express@5" 
+ You can then run your automated tests to see what fails, and fix problems according to the updates listed below. After addressing test failures, run your app to see what errors occur. You’ll find out right away if the app uses any methods or properties that are not supported. 
+ Express 5 Codemods 
+ To help you migrate your express server, we have created a set of codemods that will help you automatically update your code to the latest version of Express. 
+ Run the following command for run all the codemods available: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/v5-migration-recipe Terminal window yarn dlx codemod@latest @expressjs/v5-migration-recipe Terminal window pnpm dlx codemod@latest @expressjs/v5-migration-recipe Terminal window bunx codemod@latest @expressjs/v5-migration-recipe Terminal window vlx codemod@latest @expressjs/v5-migration-recipe 
+ If you want to run a specific codemod, you can run the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/name-of-the-codemod Terminal window yarn dlx codemod@latest @expressjs/name-of-the-codemod Terminal window pnpm dlx codemod@latest @expressjs/name-of-the-codemod Terminal window bunx codemod@latest @expressjs/name-of-the-codemod Terminal window vlx codemod@latest @expressjs/name-of-the-codemod 
+ You can find the list of available codemods here . 
+ Removed methods and properties 
+ If you use any of these methods or properties in your app, it will crash. So, you’ll need to change your app after you update to version 5. 
+ app.del() 
+ Express 5 no longer supports the app.del() function. If you use this function, an error is thrown. For registering HTTP DELETE routes, use the app.delete() function instead. 
+ Initially, del was used instead of delete , because delete is a reserved keyword in JavaScript. However, as of ECMAScript 6, delete and other reserved keywords can legally be used as property names. 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/route-del-to-delete Terminal window yarn dlx codemod@latest @expressjs/route-del-to-delete Terminal window pnpm dlx codemod@latest @expressjs/route-del-to-delete Terminal window bunx codemod@latest @expressjs/route-del-to-delete Terminal window vlx codemod@latest @expressjs/route-del-to-delete 
+ Or you can update your code manually: 
+ app.del('/user/:id', (req, res) => { app.delete('/user/:id', (req, res) => { res.send(`DELETE /user/${req.params.id}`); }); {app.delete('/user/:id', (req, res) => { res.send(`DELETE /user/${req.params.id}`);});"> 
+ app.param(fn) 
+ The app.param(fn) signature was used for modifying the behavior of the app.param(name, fn) function. It has been deprecated since v4.11.0, and Express 5 no longer supports it at all. 
+ Pluralized method names 
+ The following method names have been pluralized. In Express 4, using the old methods resulted in a deprecation warning. Express 5 no longer supports them at all: 
+ req.acceptsCharset() is replaced by req.acceptsCharsets() . 
+ req.acceptsEncoding() is replaced by req.acceptsEncodings() . 
+ req.acceptsLanguage() is replaced by req.acceptsLanguages() . 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/pluralize-method-names Terminal window yarn dlx codemod@latest @expressjs/pluralize-method-names Terminal window pnpm dlx codemod@latest @expressjs/pluralize-method-names Terminal window bunx codemod@latest @expressjs/pluralize-method-names Terminal window vlx codemod@latest @expressjs/pluralize-method-names 
+ Or you can update your code manually: 
+ app.all('/', (req, res) => { req.acceptsCharset('utf-8'); req.acceptsEncoding('br'); req.acceptsLanguage('en'); req.acceptsCharsets('utf-8'); req.acceptsEncodings('br'); req.acceptsLanguages('en'); 
+ // ... }); { req.acceptsCharset('utf-8'); req.acceptsEncoding('br'); req.acceptsLanguage('en'); req.acceptsCharsets('utf-8'); req.acceptsEncodings('br'); req.acceptsLanguages('en'); // ...});"> 
+ Leading colon (:) in the name for app.param(name, fn) 
+ A leading colon character (:) in the name for the app.param(name, fn) function is a remnant of Express 3, and for the sake of backwards compatibility, Express 4 supported it with a deprecation notice. Express 5 will silently ignore it and use the name parameter without prefixing it with a colon. 
+ This should not affect your code if you follow the Express 4 documentation of app.param , as it makes no mention of the leading colon. 
+ req.param(name) 
+ This potentially confusing and dangerous method of retrieving form data has been removed. You will now need to specifically look for the submitted parameter name in the req.params , req.body , or req.query object. 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/explicit-request-params Terminal window yarn dlx codemod@latest @expressjs/explicit-request-params Terminal window pnpm dlx codemod@latest @expressjs/explicit-request-params Terminal window bunx codemod@latest @expressjs/explicit-request-params Terminal window vlx codemod@latest @expressjs/explicit-request-params 
+ Or you can update your code manually: 
+ app.post('/user', (req, res) => { const id = req.param('id'); const body = req.param('body'); const query = req.param('query'); const id = req.params.id; const body = req.body; const query = req.query; 
+ // ... }); { const id = req.param('id'); const body = req.param('body'); const query = req.param('query'); const id = req.params.id; const body = req.body; const query = req.query; // ...});"> 
+ res.json(obj, status) 
+ Express 5 no longer supports the signature res.json(obj, status) . Instead, set the status and then chain it to the res.json() method like this: res.status(status).json(obj) . 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/status-send-order Terminal window yarn dlx codemod@latest @expressjs/status-send-order Terminal window pnpm dlx codemod@latest @expressjs/status-send-order Terminal window bunx codemod@latest @expressjs/status-send-order Terminal window vlx codemod@latest @expressjs/status-send-order 
+ Or you can update your code manually: 
+ app.post('/user', (req, res) => { res.json({ name: 'Ruben' }, 201); res.status(201).json({ name: 'Ruben' }); }); { res.json({ name: 'Ruben' }, 201); res.status(201).json({ name: 'Ruben' });});"> 
+ res.jsonp(obj, status) 
+ Express 5 no longer supports the signature res.jsonp(obj, status) . Instead, set the status and then chain it to the res.jsonp() method like this: res.status(status).jsonp(obj) . 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/status-send-order Terminal window yarn dlx codemod@latest @expressjs/status-send-order Terminal window pnpm dlx codemod@latest @expressjs/status-send-order Terminal window bunx codemod@latest @expressjs/status-send-order Terminal window vlx codemod@latest @expressjs/status-send-order 
+ Or you can update your code manually: 
+ app.post('/user', (req, res) => { res.jsonp({ name: 'Ruben' }, 201); res.status(201).jsonp({ name: 'Ruben' }); }); { res.jsonp({ name: 'Ruben' }, 201); res.status(201).jsonp({ name: 'Ruben' });});"> 
+ res.redirect(url, status) 
+ Express 5 no longer supports the signature res.redirect(url, status) . Instead, use the following signature: res.redirect(status, url) . 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/redirect-arg-order Terminal window yarn dlx codemod@latest @expressjs/redirect-arg-order Terminal window pnpm dlx codemod@latest @expressjs/redirect-arg-order Terminal window bunx codemod@latest @expressjs/redirect-arg-order Terminal window vlx codemod@latest @expressjs/redirect-arg-order 
+ Or you can update your code manually: 
+ app.get('/user', (req, res) => { res.redirect('/users', 302); res.redirect(302, '/users'); }); 
+ // A redirect that relies on the default 302 status is unaffected app.get('/admin', (req, res) => { res.redirect('/dashboard'); }); { res.redirect('/users', 302); res.redirect(302, '/users');});// A redirect that relies on the default 302 status is unaffectedapp.get('/admin', (req, res) => { res.redirect('/dashboard');});"> 
+ res.redirect(‘back’) and res.location(‘back’) 
+ Express 5 no longer supports the magic string back in the res.redirect() and res.location() methods. Instead, use the req.get('Referrer') || '/' value to redirect back to the previous page. In Express 4, the res.redirect('back') and res.location('back') methods were deprecated. 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/back-redirect-deprecated Terminal window yarn dlx codemod@latest @expressjs/back-redirect-deprecated Terminal window pnpm dlx codemod@latest @expressjs/back-redirect-deprecated Terminal window bunx codemod@latest @expressjs/back-redirect-deprecated Terminal window vlx codemod@latest @expressjs/back-redirect-deprecated 
+ Or you can update your code manually: 
+ app.get('/user', (req, res) => { res.redirect('back'); res.redirect(req.get('Referrer') || '/'); }); { res.redirect('back'); res.redirect(req.get('Referrer') || '/');});"> 
+ res.send(body, status) 
+ Express 5 no longer supports the signature res.send(obj, status) . Instead, set the status and then chain it to the res.send() method like this: res.status(status).send(obj) . 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/status-send-order Terminal window yarn dlx codemod@latest @expressjs/status-send-order Terminal window pnpm dlx codemod@latest @expressjs/status-send-order Terminal window bunx codemod@latest @expressjs/status-send-order Terminal window vlx codemod@latest @expressjs/status-send-order 
+ Or you can update your code manually: 
+ app.get('/user', (req, res) => { res.send({ name: 'Ruben' }, 200); res.status(200).send({ name: 'Ruben' }); }); { res.send({ name: 'Ruben' }, 200); res.status(200).send({ name: 'Ruben' });});"> 
+ res.send(status) 
+ Express 5 no longer supports the signature res.send(status) , where status is a number. Instead, use the res.sendStatus(statusCode) function, which sets the HTTP response header status code and sends the text version of the code: “Not Found”, “Internal Server Error”, and so on.
+If you need to send a number by using the res.send() function, quote the number to convert it to a string, so that Express does not interpret it as an attempt to use the unsupported old signature. 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/status-send-order Terminal window yarn dlx codemod@latest @expressjs/status-send-order Terminal window pnpm dlx codemod@latest @expressjs/status-send-order Terminal window bunx codemod@latest @expressjs/status-send-order Terminal window vlx codemod@latest @expressjs/status-send-order 
+ Or you can update your code manually: 
+ app.get('/user', (req, res) => { res.send(200); res.sendStatus(200); }); { res.send(200); res.sendStatus(200);});"> 
+ res.sendfile() 
+ The res.sendfile() function has been replaced by a camel-cased version res.sendFile() in Express 5. 
+ How to update 
+ You can automatically update your code by running the following command: 
+ npm yarn pnpm bun vlt Terminal window npx codemod@latest @expressjs/camelcase-sendfile Terminal window yarn dlx codemod@latest @expressjs/camelcase-sendfile Terminal window pnp
+
+=== NestJS migration guide (excerpt) ===
+ 
+ Migration guide - FAQ | NestJS - A progressive Node.js framework 
+ Skip to content 
+ light_mode Courses Enterprise NEW
+ Observe Deploy with Mau Introduction Overview First steps Controllers Providers Modules Middleware Exception filters Pipes Guards Interceptors Custom decorators Fundamentals Custom providers Asynchronous providers Dynamic modules Injection scopes Circular dependency Module reference Lazy-loading modules Execution context Lifecycle events Discovery service Platform agnosticism Testing Application Configuration Validation Serialization Logging Events Task scheduling Queues HTTP client Internationalization Mail File storage Data Overview TypeORM Drizzle MongoDB Prisma MikroORM Sequelize Caching Security Authentication Authorization Encryption and Hashing Security headers CORS CSRF Protection Rate limiting HTTP Versioning Cookies Session File upload and streaming Compression Streaming responses Server-Sent Events Model-View-Controller HTTP adapters Webhooks NEW
+ Observability Overview SDK Manual instrumentation Distributed tracing Error monitoring Dashboard Production rules MCP server OpenTelemetry Choosing an APM Reliability Resilience Idempotency keys Transactional outbox Durable workflows Distributed locks Health checks Tutorials Overview REST API with JWT authentication Google login MongoDB CRUD API GraphQL API E-commerce backend Multi-tenant SaaS backend Project-management API Real-time chat backend Booking system Emails and background jobs File upload service Payments with webhooks AI chat backend MCP server Microservices with RabbitMQ GraphQL Quick start Resolvers Mutations Subscriptions Scalars Directives Interfaces Unions and Enums Field middleware Mapped types Plugins Complexity Extensions CLI Plugin Generating SDL Sharing models Other features Federation WebSockets Gateways Exception filters Pipes Guards Interceptors Adapters MCP Overview Primitives Transports Testing Migration AI Overview Models Tools Agents Embeddings Testing Microservices Overview Redis MQTT NATS RabbitMQ Kafka gRPC Custom transporters Exception filters Pipes Pre-request hooks Guards Interceptors Deployment Standalone apps CLI Overview Workspaces Libraries Usage Scripts OpenAPI Introduction Types and Parameters Operations Security Mapped Types Decorators CLI Plugin Other features Recipes REPL CRUD generator SWC (fast compiler) Passport (auth) Hot reload Router module CQRS Serve static Next.js Supabase Commander Async local storage Socket activation Coming to Nest From Express From Fastify From Spring Boot From ASP.NET Core From Django From FastAPI From Laravel FAQ Batteries included Nest vs Fastify, Express and Hono Serverless Cloudflare Workers HTTP adapter Keep-Alive connections Global path prefix Raw body Hybrid application HTTPS & multiple servers Request lifecycle Common errors Version compatibility Examples Devtools Overview CI/CD integration Migration guide API Reference Official courses Discover Who is using Nest? Jobs board Support us Get enterprise support See Version 11 On this page Migration guide Upgrading packages Node.js requirements ESM packages New project defaults Testing stack Linting defaults Route decorator schemas Standard Schema serialization GraphQL IDE configuration GraphQL subscriptions transport NATS v3 Lifecycle hook ordering @Optional() is no longer inherited by a redeclared constructor class-validator and class-transformer Config module Terminus module Webpack deprecation in CLI workflows New CLI commands and flags Route conflict diagnostics Machine-readable error codes Structured logging params Native observability support Other notable release changes Switching your project to ESM Moving your own code to ESM content_copy Copy markdown expand_more Migration guide This article walks you through migrating from NestJS version 11 to version 12. Version 12 centers on ESM packages, updated CLI defaults, first-class support for Standard Schema -based validation and serialization, and native observability support. Hint If your project is on a major version older than v11, see Version compatibility for the guides that bring it to v11 first.
+ Upgrading packages # Start by upgrading the Nest CLI itself, because the upgrade command used below ships with it: 
+$ npm i -g @nestjs/cli@latest @nestjs/schematics@latest
+ If your project keeps the CLI as a local dev dependency, update it there as well, together with TypeScript. @nestjs/schematics v12 requires TypeScript 6 as a peer dependency, so npm refuses to install it next to TypeScript 5: 
+$ npm i -D @nestjs/cli@latest @nestjs/schematics@latest typescript@^6
+ If npm still reports a peer dependency conflict, your lockfile most likely pins an older ts-jest or typescript-eslint release that doesn't accept TypeScript 6. Both come with projects generated by the v11 CLI. Run npm update ts-jest typescript-eslint to move them to newer releases within their current ranges, then run the command above again. With the latest CLI in place, run nest upgrade from the root of your project: 
+$ nest upgrade
+ The command moves every recognized @nestjs/* package to its v12-compatible major at once, so the framework, platform adapters, and companion packages stay in sync, and then installs them. It also bumps TypeScript to v6 and applies the mechanical parts of the migration described in this guide ( nest-cli.json webpack options, the GraphQL playground and subscriptions transport changes, the NATS package swap, and @nestjs/config validation options). Finally, it prints a report of everything it changed, plus notes on the behavioral changes it can't migrate for you. To see that report without touching your files, run the command with --dry-run first. See nest upgrade for the full list of steps and options. Hint nest upgrade replaces the manual npm-check-updates (ncu) flow previously recommended here. You can still upgrade packages manually if you prefer; what matters is that every Nest package moves to the same major at once. The command only bumps the CLI dependency inside your project, which is why you upgrade the global binary first.
+ Node.js requirements # The Node.js requirement differs depending on whether you are running an application or generating code with the CLI: What you are doing Minimum Node.js Running a Nest 12 application v20.19+ , or v22.12+ on the 22.x line nest new , nest generate , nest upgrade ( @nestjs/schematics ) v22.22.3+ , v24.15+ , or v26+ @nestjs/core itself still declares >= 20 , but the v12 packages are ESM-only, and consuming them from a CommonJS application relies on require(esm) , which is unflagged only from Node.js 20.19 and 22.12 onwards. The 21.x line never received it and is not supported. nest upgrade enforces exactly this and refuses to run on an older release. AWS Lambda disables require(esm) by default on its Node.js 20, 22, and 24 runtimes, even when the corresponding upstream Node.js release enables it. To run a CommonJS Nest 12 application on these Lambda runtimes, enable it through the function's NODE_OPTIONS environment variable: 
+NODE_OPTIONS=--experimental-require-module
+ If NODE_OPTIONS already contains other flags, append this flag to the existing value. See the AWS Lambda documentation for details and for the support limitations of experimental features. The CLI's schematics have a higher floor of their own: @nestjs/schematics requires Node.js v22.22.3+, v24.15+, or v26+ , inherited from the Angular devkit it builds on. Scaffolding and upgrading therefore need a newer runtime than running the framework does. The 23.x and 25.x lines, as well as earlier 22.x and 24.x releases, are excluded. Hint The simplest way to satisfy every requirement is to run the latest active LTS release. Pick the bare minimum only if you have a specific reason to stay there. If you do, keep in mind that Node.js 20.19 is enough to run your application, but not to use the CLI's generators.
+ ESM packages # All core Nest packages now ship as ESM. For most existing applications, this 
+=== NestJS v11 migration guide (2026-12-17) ===
+ 
+ Documentation | NestJS - A progressive Node.js framework 
+

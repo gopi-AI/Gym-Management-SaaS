@@ -1,0 +1,35 @@
+WP-10 closeout verification
+
+Initial observation before creating any WP-10 files:
+$ git status --porcelain=v1 --branch
+## integration/continuation-20261201
+
+Measured at 2026-12-03T18:32:01+05:30
+.dockerignore: OK
+.eslintrc.js: OK
+.github/workflows/ci.yml: OK
+.nvmrc: OK
+Dockerfile: OK
+apps/web/eslint.config.mjs: OK
+apps/web/jest.config.js: OK
+apps/web/next.config.js: OK
+apps/web/package.json: OK
+apps/web/playwright.config.ts: OK
+apps/web/tsconfig.json: OK
+apps/web/tsconfig.spec.json: OK
+docker-compose.yml: OK
+jest.config.js: OK
+package-lock.json: OK
+package.json: OK
+packages/contracts/package.json: OK
+packages/contracts/tsconfig.json: OK
+scripts/build-info.js: OK
+tsconfig.json: OK
+tsconfig.spec.json: OK
+Tracked source, config, migrations and dependency inputs diff EXIT=0
+Verified-source comparison outside docs EXIT=0
+Named worktree preservation comparison EXIT=0
+Tracked diff whitespace check EXIT=0
+Parsed advisory and inventory evidence, advisory coverage, gate count, local evidence links and credential-pattern review EXIT=0
+WP-10 scratch directory and temporary cache removed.
+Supplemental lint, typecheck and gate-list stdout have whitespace normalized. Audit and dependency inventory JSON is preserved.

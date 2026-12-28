@@ -1,0 +1,17 @@
+PASS src/members/services/measurement-logs.integration.spec.ts (15.964 s)
+  MeasurementLogsService (real Postgres, tenant-scoped writes)
+    ✓ returns the same refusal for foreign and missing measurement reads (90 ms)
+    ✓ refuses forged attribution without writing a log or updating the profile (37 ms)
+    ✓ refuses new measurements for an inactive member and retains readable history (49 ms)
+    ✓ persists a same-organization measurement and updates that member profile (29 ms)
+    ✓ ignores a conflicting body member_id and writes only to the URL member (27 ms)
+    ✓ rejects an Org-A caller targeting an Org-B member and performs no write (16 ms)
+    ✓ rejects a missing member and performs no write (14 ms)
+    ✓ rejects an Org-B caller targeting an Org-A member and performs no write (18 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        16.396 s
+Ran all test suites matching /src\/members\/services\/measurement-logs.integration.spec.ts/i.
+Test results written to: docs/evidence/sec04-upload-limits-20261217/raw/member-integration/jest-measurement_logs.json

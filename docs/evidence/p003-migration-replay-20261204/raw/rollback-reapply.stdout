@@ -1,0 +1,130 @@
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+48 migrations are already loaded in the database.
+56 migrations were found in the source code.
+ProvisionLoyaltyAdjustPermission1792195200000 is the last executed migration. It was executed on Sat Oct 17 2026 05:30:00 GMT+0530 (India Standard Time).
+8 migrations are new migrations must be executed.
+query: START TRANSACTION
+query: ALTER TABLE "LOYALTY_TRANSACTIONS" ADD COLUMN "created_by" uuid NULL
+query: CREATE UNIQUE INDEX "UQ_loyalty_admin_adjust_key"
+       ON "LOYALTY_TRANSACTIONS" ("account_id", "reference_type", "reference_id")
+       WHERE "reference_type" = 'admin_adjust'
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792195200001,"AddLoyaltyAdjustIdempotencyAndActor1792195200001"]
+Migration AddLoyaltyAdjustIdempotencyAndActor1792195200001 has been executed successfully.
+query: SELECT "id" FROM "IDENTITY_ROLES"
+     WHERE "name" = $1
+     ORDER BY "created_at" ASC, "id" ASC -- PARAMETERS: ["owner"]
+query: SELECT "id" FROM "IDENTITY_PERMISSIONS"
+     WHERE "resource" = $1 AND "action" = $2
+     ORDER BY "created_at" ASC, "id" ASC -- PARAMETERS: ["membership","extend"]
+query: INSERT INTO "IDENTITY_PERMISSIONS" ("name", "description", "resource", "action", "is_active")
+     VALUES ($1, $2, $3, $4, true)
+     RETURNING "id" -- PARAMETERS: ["membership:extend","Extend memberships","membership","extend"]
+query: SELECT "id" FROM "IDENTITY_ROLE_PERMISSIONS"
+     WHERE "role_id" = $1 AND "permission_id" = $2
+     ORDER BY "id" ASC
+     LIMIT 1 -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","3335b917-bf71-4258-b820-d27cb529b5d6"]
+query: INSERT INTO "IDENTITY_ROLE_PERMISSIONS" ("role_id", "permission_id")
+     VALUES ($1, $2) -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","3335b917-bf71-4258-b820-d27cb529b5d6"]
+query: SELECT "id" FROM "IDENTITY_PERMISSIONS"
+     WHERE "resource" = $1 AND "action" = $2
+     ORDER BY "created_at" ASC, "id" ASC -- PARAMETERS: ["membership","transfer"]
+query: INSERT INTO "IDENTITY_PERMISSIONS" ("name", "description", "resource", "action", "is_active")
+     VALUES ($1, $2, $3, $4, true)
+     RETURNING "id" -- PARAMETERS: ["membership:transfer","Transfer memberships","membership","transfer"]
+query: SELECT "id" FROM "IDENTITY_ROLE_PERMISSIONS"
+     WHERE "role_id" = $1 AND "permission_id" = $2
+     ORDER BY "id" ASC
+     LIMIT 1 -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","9f794d1f-4c7d-4a75-aaa0-6da0684cfabb"]
+query: INSERT INTO "IDENTITY_ROLE_PERMISSIONS" ("role_id", "permission_id")
+     VALUES ($1, $2) -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","9f794d1f-4c7d-4a75-aaa0-6da0684cfabb"]
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792264431869,"ProvisionMembershipExtendTransferPermission1792264431869"]
+Migration ProvisionMembershipExtendTransferPermission1792264431869 has been executed successfully.
+query: ALTER TABLE "MEMBERSHIPS_MEMBERSHIP_HISTORY" ADD COLUMN "reference_type" character varying(50) NULL
+query: ALTER TABLE "MEMBERSHIPS_MEMBERSHIP_HISTORY" ADD COLUMN "reference_id" character varying(255) NULL
+query: CREATE UNIQUE INDEX "UQ_membership_history_extend_key"
+       ON "MEMBERSHIPS_MEMBERSHIP_HISTORY" ("membership_id", "reference_type", "reference_id")
+       WHERE "reference_type" = 'extend'
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792264431870,"AddMembershipExtendIdempotency1792264431870"]
+Migration AddMembershipExtendIdempotency1792264431870 has been executed successfully.
+query: SELECT "id" FROM "IDENTITY_ROLES"
+     WHERE "name" = $1
+     ORDER BY "created_at" ASC, "id" ASC -- PARAMETERS: ["owner"]
+query: SELECT "id" FROM "IDENTITY_PERMISSIONS"
+     WHERE "resource" = $1 AND "action" = $2
+     ORDER BY "created_at" ASC, "id" ASC -- PARAMETERS: ["branch-settings","read"]
+query: INSERT INTO "IDENTITY_PERMISSIONS" ("name", "description", "resource", "action", "is_active")
+     VALUES ($1, $2, $3, $4, true)
+     RETURNING "id" -- PARAMETERS: ["branch-settings:read","Read effective branch settings","branch-settings","read"]
+query: SELECT "id" FROM "IDENTITY_ROLE_PERMISSIONS"
+     WHERE "role_id" = $1 AND "permission_id" = $2
+     ORDER BY "id" ASC
+     LIMIT 1 -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","0db14dc3-3ca0-4d0a-a501-a41146b95565"]
+query: INSERT INTO "IDENTITY_ROLE_PERMISSIONS" ("role_id", "permission_id")
+     VALUES ($1, $2) -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","0db14dc3-3ca0-4d0a-a501-a41146b95565"]
+query: SELECT "id" FROM "IDENTITY_PERMISSIONS"
+     WHERE "resource" = $1 AND "action" = $2
+     ORDER BY "created_at" ASC, "id" ASC -- PARAMETERS: ["branch-settings","update"]
+query: INSERT INTO "IDENTITY_PERMISSIONS" ("name", "description", "resource", "action", "is_active")
+     VALUES ($1, $2, $3, $4, true)
+     RETURNING "id" -- PARAMETERS: ["branch-settings:update","Create/overwrite branch settings and write audit history","branch-settings","update"]
+query: SELECT "id" FROM "IDENTITY_ROLE_PERMISSIONS"
+     WHERE "role_id" = $1 AND "permission_id" = $2
+     ORDER BY "id" ASC
+     LIMIT 1 -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","a92a8a81-466d-47c3-8f9b-56d2e4098aee"]
+query: INSERT INTO "IDENTITY_ROLE_PERMISSIONS" ("role_id", "permission_id")
+     VALUES ($1, $2) -- PARAMETERS: ["94f85817-2ea1-475e-a901-f14860bfa2fe","a92a8a81-466d-47c3-8f9b-56d2e4098aee"]
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792402551252,"ProvisionBranchSettingsPermissions1792402551252"]
+Migration ProvisionBranchSettingsPermissions1792402551252 has been executed successfully.
+query: CREATE TABLE "TENANCY_BRANCH_SETTINGS" (
+      "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+      "branch_id" uuid NOT NULL,
+      "organization_id" uuid NOT NULL,
+      "time_zone" varchar(100),
+      "locale" varchar(50),
+      "currency" varchar(3),
+      "created_at" timestamptz NOT NULL DEFAULT now(),
+      "updated_at" timestamptz NOT NULL DEFAULT now(),
+      CONSTRAINT "PK_branch_settings" PRIMARY KEY ("id")
+    )
+query: CREATE UNIQUE INDEX "IDX_branch_settings_branch_org"
+       ON "TENANCY_BRANCH_SETTINGS" ("branch_id", "organization_id")
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792402551252,"CreateBranchSettingsTable1792402551252"]
+Migration CreateBranchSettingsTable1792402551252 has been executed successfully.
+query: CREATE TABLE "TENANCY_BRANCH_SETTINGS_HISTORY" (
+      "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+      "branch_id" uuid NOT NULL,
+      "organization_id" uuid NOT NULL,
+      "changed_by" uuid,
+      "changes" jsonb,
+      "occurred_at" timestamptz NOT NULL DEFAULT now(),
+      CONSTRAINT "PK_branch_settings_history" PRIMARY KEY ("id")
+    )
+query: CREATE INDEX "IDX_branch_settings_history_branch_org"
+       ON "TENANCY_BRANCH_SETTINGS_HISTORY" ("branch_id", "organization_id")
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792402551252,"CreateBranchSettingsHistoryTable1792402551252"]
+Migration CreateBranchSettingsHistoryTable1792402551252 has been executed successfully.
+query: CREATE INDEX "IDX_members_members_organization_id" ON "MEMBERS_MEMBERS" ("organization_id")
+query: CREATE INDEX "IDX_members_members_organization_id_email" ON "MEMBERS_MEMBERS" ("organization_id", "email")
+query: CREATE INDEX "IDX_members_members_organization_id_phone" ON "MEMBERS_MEMBERS" ("organization_id", "phone")
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792402551256,"AddMemberSearchIndexes1792402551256"]
+Migration AddMemberSearchIndexes1792402551256 has been executed successfully.
+query:
+      SELECT 1
+      FROM pg_index i
+      JOIN pg_class t ON t.oid = i.indrelid
+      JOIN pg_class ix ON ix.oid = i.indexrelid
+      JOIN pg_namespace n ON n.oid = t.relnamespace
+      WHERE n.nspname = 'public'
+        AND t.relname = 'TENANCY_BRANCH_SETTINGS'
+        AND ix.relname = 'IDX_branch_settings_branch_org'
+        AND i.indisunique
+        AND i.indisvalid
+
+query: ALTER TABLE "TENANCY_BRANCH_SETTINGS" DROP CONSTRAINT IF EXISTS "UQ_branch_settings_branch_org"
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792939267116,"DropRedundantBranchSettingsUniqueConstraint1792939267116"]
+Migration DropRedundantBranchSettingsUniqueConstraint1792939267116 has been executed successfully.
+query: COMMIT

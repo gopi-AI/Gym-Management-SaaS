@@ -1,0 +1,18 @@
+PASS src/memberships/services/memberships-extend-transfer.integration.spec.ts (18.331 s)
+  Membership extend + transfer (real Postgres)
+    extend
+      ✓ two concurrent calls with the SAME key apply once; the loser replays (199 ms)
+      ✓ a later retry of the same key replays without another write (123 ms)
+      ✓ two concurrent calls with DIFFERENT keys both apply (133 ms)
+      ✓ rejects a cancelled membership, an open-ended membership, and an end-before-start result (103 ms)
+    transfer
+      ✓ two concurrent calls to the same branch write exactly one history row and one event (78 ms)
+      ✓ leaves the membership untouched for an unknown, cross-org, or inactive target (25 ms)
+      ✓ rejects a cancelled membership and a membership with no current branch (13 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        18.772 s
+Ran all test suites within paths "src/memberships/services/memberships-extend-transfer.integration.spec.ts".
+EXIT=0

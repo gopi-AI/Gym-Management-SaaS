@@ -1,0 +1,1 @@
+The repaired gate overlapped the end of the resumed WP-02B run. The gate owned the nonempty DB 15 at the postcheck. Later suites were blocked by the DB 15 precheck before execution. WP-02B and those suites were scheduled again serially after the gate and controls.

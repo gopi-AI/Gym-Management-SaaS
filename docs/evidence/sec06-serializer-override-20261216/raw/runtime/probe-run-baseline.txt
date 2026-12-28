@@ -1,0 +1,8 @@
+command=APP_ROOT=/home/cyberbeast/Projects/gym-saas-sec06-serializer-60f8f508 node verify-js-yaml-probe.js
+baseline_js_yaml=4.1.0
+baseline_exit=0
+stderr_bytes=0
+command=APP_ROOT=/home/cyberbeast/Projects/gym-saas-sec06-serializer-60f8f508 node verify-openapi-probe.js
+openapi_baseline_js_yaml=4.1.0
+openapi_baseline_exit=0
+stderr_bytes=0

@@ -1,0 +1,6 @@
+Error: Refusing to drop UQ_branch_settings_branch_org: the canonical unique index IDX_branch_settings_branch_org (from migration 1792402551252) is missing, invalid, or non-unique.
+    at DropRedundantBranchSettingsUniqueConstraint1792939267116.up (/tmp/gym-p003.89TyNVCW/candidate/src/migrations/1792939267116-DropRedundantBranchSettingsUniqueConstraint.ts:45:13)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async MigrationExecutor.executePendingMigrations (/tmp/gym-p003.89TyNVCW/candidate/node_modules/src/migration/MigrationExecutor.ts:346:17)
+    at async DataSource.runMigrations (/tmp/gym-p003.89TyNVCW/candidate/node_modules/src/data-source/DataSource.ts:404:13)
+    at async Object.handler (/tmp/gym-p003.89TyNVCW/candidate/node_modules/src/commands/MigrationRunCommand.ts:76:13)

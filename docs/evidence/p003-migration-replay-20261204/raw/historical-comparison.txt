@@ -1,0 +1,1 @@
+Before #42 and after #45 upgrade passed. The immediate post-#42 published history failed closed. Its schema, ledger, data and permission snapshots match before and after the failed transaction.

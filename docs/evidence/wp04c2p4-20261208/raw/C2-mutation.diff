@@ -1,0 +1,16 @@
+--- /tmp/wp04c2p4/raw/C2-pristine.ts	2026-12-08 12:09:31.000000000 +0530
++++ src/finance/services/payments.service.ts	2026-12-08 12:22:43.960679647 +0530
+@@ -356,10 +356,9 @@
+   private async resolveAuthoritativePaymentCurrency(payment: Payment): Promise<string | null> {
+     const row: { currency: string | null } | undefined = await this.dataSource
+       .createQueryBuilder()
+-      .select('invoice.currency', 'currency')
+-      .from('FINANCE_INVOICES', 'invoice')
+-      .where('invoice.id = :invoiceId AND invoice.organization_id = :organizationId', {
+-        invoiceId: payment.invoice_id,
++      .select('organization.currency', 'currency')
++      .from('TENANCY_ORGANIZATIONS', 'organization')
++      .where('organization.id = :organizationId', {
+         organizationId: payment.organization_id,
+       })
+       .getRawOne();

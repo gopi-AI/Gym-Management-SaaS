@@ -1,0 +1,66 @@
+{
+  "disposition": "HOLD - owner policy remains unresolved",
+  "baseline": "fd9ba437fe30f3b0c4f719eb85b9cf28f0aaf2f8",
+  "tree": "eecdd048b654272864b78d000fd42858b0a67ba4",
+  "tested_local_paths": {
+    "src/memberships/services/memberships.service.ts": "9edbd820fed1297fb8ffec4a8096dc04692ab0e3b0a27ae709cdc0b123661240",
+    "src/memberships/services/renewal-cancellation.integration.spec.ts": "b1e8dd757ff72984193d482ad18da333803f0cc88d1a1b78eb8b5b0182b174e1"
+  },
+  "verified_local_slice": "Terminal cancellation and truthful settlement under ML-01, ML-05, ML-06 and ML-08.",
+  "baseline_failures_resolved": [
+    "WP-04E ML-08 renewal and cancellation on owned PostgreSQL keeps a cancellation terminal after a successful in-flight manual renewal",
+    "WP-04E ML-08 renewal and cancellation on owned PostgreSQL keeps a cancellation terminal after a successful in-flight worker renewal"
+  ],
+  "focused_postgresql_passed": 5,
+  "replayed_lifecycle_regressions": [
+    "WP-02C lifecycle using real PostgreSQL keeps cancelled terminal for every operation",
+    "WP-02C lifecycle using real PostgreSQL keeps expired terminal for every operation",
+    "WP-02C lifecycle using real PostgreSQL allows pause then cancellation when both serialized transitions are legal",
+    "WP-02C lifecycle using real PostgreSQL allows freeze then cancellation when both serialized transitions are legal",
+    "WP-02C lifecycle using real PostgreSQL allows resume then cancellation when both serialized transitions are legal",
+    "WP-02C lifecycle using real PostgreSQL allows unfreeze then cancellation when both serialized transitions are legal",
+    "WP-02C lifecycle using real PostgreSQL cancellation first rejects waiting pause and preserves terminal state",
+    "WP-02C lifecycle using real PostgreSQL cancellation first rejects waiting freeze and preserves terminal state",
+    "WP-02C lifecycle using real PostgreSQL cancellation first rejects waiting resume and preserves terminal state",
+    "WP-02C lifecycle using real PostgreSQL cancellation first rejects waiting unfreeze and preserves terminal state"
+  ],
+  "hermetic_regressions": [
+    "MembershipsService renew (P3-09) scopes the target membership to the authorized organization and extends only after a succeeded payment",
+    "MembershipsService renew (P3-09) passes an active membership discount into the renewal invoice (P3-04b regression)",
+    "MembershipsService renew (P3-09) still renews at full price when the membership has no discount",
+    "MembershipsService renew (P3-09) does not extend or expire a membership when the renewal charge fails",
+    "MembershipsService renew (P3-09) rejects membership ids outside the authorized organization before opening a transaction",
+    "MembershipsService renew (P3-09) publishes MembershipRenewed.v1 on the extending transaction, with the documented payload",
+    "MembershipsService renew (P3-09) does not extend or re-publish when the cycle was already settled by a concurrent run",
+    "MembershipsService lifecycle transitions should cancel an active membership"
+  ],
+  "prior_evidence_sha256": {
+    "/home/cyberbeast/Projects/gym-saas-wp04c1b-b1-correction-02db9f6/docs/evidence/wp04c1b-20261209/raw/b1-remediation-6a8787dd/bounded-lifecycle.json": "5495e0a979c967629bc4594fc15b0b73ccb142c3df0007e641f8a1884741dfcc",
+    "/home/cyberbeast/Projects/gym-saas-wp04c1b-b2-b094cdc/docs/evidence/wp04c1b-20261209/raw/b2-b094cdc-final-2/full-hermetic.json": "48cc352dd869792ea43444433e0a6b278f9ce5f52de039298f28b5c8214e839b",
+    "/home/cyberbeast/Projects/gym-saas-wp04e-fd9ba43/docs/evidence/wp04e-fd9ba43/raw/closure-record-reconciliation.json": "a7b6540f86ff77ea9da8597e3cef4c764948e62281acd28d3e8726f2f0f629f4"
+  },
+  "technical_policy_boundary": {
+    "ML-08": "The owner has directed preservation of successful payment and terminal cancellation. Disposition of the settled money and reconciliation responsibility/workflow remain undecided.",
+    "P5-D5 / OD-C1B-41": "Provider-payment deferral is approved for a zero amount. Commercial fulfilment or formal retention of the deferral remains an owner disposition."
+  },
+  "baseline_runner_annotation": "The five baseline cases completed and their three passes and two assertion failures were recorded. The original runner then expired while awaiting source changes and cleaned up its fixture. Candidate verification used a fresh owned PostgreSQL.",
+  "no_candidate_commit_or_integration": true,
+  "no_closure_recorded": true,
+  "evidence_sha256": {
+    "candidate-input.json": "d32f8650b29bd16ad7aea94980fdb95087c312d45377341af7505f0a7519f512",
+    "candidate.json": "c74df472813705edfaccec77733ef8a2199db620fc47094b7accc1ff0ac6f0b4",
+    "candidate.log": "dfa5ea313400ca372c1445c4c24da649977903ca7fd78fd484ed94730ddd3809",
+    "hermetic.json": "208ec6826e2dd85d42b7ade9956464fee1a5fdbf8bb8cbdff94952a1c96b394c",
+    "hermetic.log": "be9acc14cb14dc13cc8f2032445cf6b000ea6b22ad968504533a42661f458d85",
+    "lifecycle-regression.json": "49f40fedda9cc0ebdf1a3441dc960251ae0dedefeb52abb957f7fac0b347a4e4",
+    "lifecycle-regression.log": "8cd8645523dfcff5637aa20e5700c69178c284c0b902b998fe1595c2376bef43",
+    "lint.log": "118b81dfbaeffbeaff41b321929064c75243b3ea04a5a9b1e86b29ef7fa9efae",
+    "migrations.log": "70ebf58d32960a1e2d4025a66a1901a05ed85091d9c260e6aa06be6eb78b6f15",
+    "postgres-receipt.json": "97990573ece523631d7b1346805fb8cfec7767894a452219603f6034b437b833",
+    "preservation-and-cleanup.json": "9cb81f26a84ec82a45210441d231c88ab514db96063f7a42c0568f9195ee2605",
+    "protected-exit.json": "460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095",
+    "run-postgres.py.txt": "0f56c204624d464188245f25726b654d74be6ae4497c5cd340948f55e10d9839",
+    "static-receipt.json": "c458d37b8b2556943a5b015ee1af78fdd3972cac2408d2ca3aa711ee3454bd07",
+    "typecheck.log": "bb11be1c8fb0147f92130ddaf78f810425efd021a405bde8778a638463c2efde"
+  }
+}

@@ -1,0 +1,18 @@
+PASS src/finance/services/monetary-precision.integration.spec.ts (38.961 s)
+  WP-04C2-P1 monetary precision on PostgreSQL
+    ✓ P-01 (C-06): two identical exact products persist the same rounded cent (1110 ms)
+    ✓ P-02 (C-15): discount rounded once, net derived from the rounded discount (400 ms)
+    ✓ P-03 (A-4): per-line exclusive tax is summed, never recomputed from the aggregate (837 ms)
+    ✓ P-04 (A-5): inclusive tax keeps net + tax = gross (837 ms)
+    ✓ P-05: exempt member keeps a zero-rated audit row (1296 ms)
+    ✓ P-06 (PR-3): manual payment canonical amount, replay and Model A balance (1058 ms)
+    ✓ P-07 (PR-5): a refund moves cash only and never the receivable (986 ms)
+    ✓ P-08 (PR-4, R-07): credit-note allocation and ceiling are unchanged (1462 ms)
+    ✓ P-09 (R-04): an amount beyond the storage bound is rejected, not persisted (625 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        40.647 s, estimated 46 s
+Ran all test suites within paths "src/finance/services/monetary-precision.integration.spec.ts".
+EXIT=0

@@ -1,0 +1,13 @@
+before-full-retry {"info":0,"low":0,"moderate":11,"high":18,"critical":4,"total":33} GHSA IDs: 55 other advisory IDs: 0 targeted: [true,true]
+before-full-batched {"info":0,"low":0,"moderate":11,"high":18,"critical":4,"total":33} GHSA IDs: 55 other advisory IDs: 0 targeted: [true,true]
+before-prod {"info":0,"low":0,"moderate":10,"high":8,"critical":3,"total":21} GHSA IDs: 47 other advisory IDs: 0 targeted: [true,true]
+after-full {"info":0,"low":0,"moderate":12,"high":14,"critical":3,"total":29} GHSA IDs: 53 other advisory IDs: 0 targeted: [false,false]
+after-full-batched {"info":0,"low":0,"moderate":14,"high":15,"critical":3,"total":32} GHSA IDs: 53 other advisory IDs: 0 targeted: [false,false]
+after-prod {"info":0,"low":0,"moderate":11,"high":6,"critical":2,"total":19} GHSA IDs: 45 other advisory IDs: 0 targeted: [false,false]
+after-web-prod {"info":0,"low":0,"moderate":0,"high":3,"critical":2,"total":5} GHSA IDs: 13 other advisory IDs: 0 targeted: [false,false]
+  brace-expansion high range <=1.1.20
+  cross-spawn critical range 7.0.0 - 7.0.6
+  next critical range <=15.5.28
+  sharp high range <0.35.5
+  source-map-js high range 1.0.0 - 1.2.1
+Full candidate reports have identical ID sets. Full and production ID deltas remove exactly the two targeted advisories.

@@ -1,0 +1,5 @@
+f7402b7abed5a362ad2e3d89de32829c8efebc74
+fb50f920ea78c38186477dbd87498e34735545a6
+docs(governance): record SEC-08 local integration
+v24.20.0
+11.19.0

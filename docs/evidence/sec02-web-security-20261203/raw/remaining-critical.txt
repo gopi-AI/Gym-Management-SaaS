@@ -1,0 +1,7 @@
+full cross-spawn 7.0.0 - 7.0.6 [{"title":"cross-spawn: Command injection on Windows when spawning batch files","url":"https://github.com/advisories/GHSA-ghv9-86vm-4v8m","range":">=7.0.0 <7.1.0"}]
+full handlebars 3.0.0 - 4.7.9 [{"title":"Handlebars: JavaScript Injection via Unsafe Inline Embedding of Precompiled Templates","url":"https://github.com/advisories/GHSA-xw65-4hp5-5hc7","range":">=4.0.0 <=4.7.9"},{"title":"Handlebars: JavaScript Injection via AST Type Confusion in compile (bypass of CVE-2026-33937)","url":"https://github.com/advisories/GHSA-8r5x-fm3f-whwj","range":">=4.0.0 <=4.7.9"},{"title":"Handlebars: JavaScript Injection via Own Property Check Bypass","url":"https://github.com/advisories/GHSA-p8wg-vrv2-v86f","range":">=3.0.0 <=4.7.9"}]
+production cross-spawn 7.0.0 - 7.0.6 [{"title":"cross-spawn: Command injection on Windows when spawning batch files","url":"https://github.com/advisories/GHSA-ghv9-86vm-4v8m","range":">=7.0.0 <7.1.0"}]
+web-production cross-spawn 7.0.0 - 7.0.6 [{"title":"cross-spawn: Command injection on Windows when spawning batch files","url":"https://github.com/advisories/GHSA-ghv9-86vm-4v8m","range":">=7.0.0 <7.1.0"}]
+SEC-01 to fresh pre-SEC-02 package-level propagation: @mapbox/node-pre-gyp absent -> high ["tar"]
+SEC-01 to fresh pre-SEC-02 package-level propagation: body-parser absent -> moderate ["qs"]
+SEC-01 to fresh pre-SEC-02 package-level propagation: stripe absent -> moderate ["qs"]

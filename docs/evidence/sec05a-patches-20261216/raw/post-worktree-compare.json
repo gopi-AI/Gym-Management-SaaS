@@ -1,0 +1,18 @@
+{
+  "protected_pretty_pre": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_pretty_post": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_canonical_pre": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_canonical_post": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_matches_pre_edit": true,
+  "changed_worktrees": {
+    "gym-saas-sec05a-patches-ef3bcd10": {
+      "pre_head": "ef3bcd102afcf0e0e674862ca198f4f3028cd4eb",
+      "post_head": "b51564027004ea8e069c5f8979245d4fbad0a86f"
+    }
+  },
+  "expected_changed": [
+    "gym-saas-sec05a-patches-ef3bcd10"
+  ],
+  "unexpected_changes": [],
+  "all_other_snapshotted_worktrees_match_pre_edit": true
+}

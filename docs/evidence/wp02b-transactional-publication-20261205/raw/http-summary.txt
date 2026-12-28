@@ -1,0 +1,7 @@
+PASS  crm-pub-01 lead creation commits its organization-scoped event            lead=201; business row and matching LeadCreated=true; events=1
+PASS  crm-pub-02 qualification publishes once and a repeated qualified update keeps the event count qualification=200; ordinary repeat=200; qualified events=1
+PASS  crm-pub-03 activity commits its actor and scoped contact event            activity=201; stored actor and matching event=true; events=1
+PASS  crm-pub-04 lead conversion commits member, conversion and both matching events foreign=404; conversion=201; business rows=1; events=1+1
+PASS  inv-pub-01 inventory creation commits the branch item and matching event once foreign=403; item=201; duplicate=409; events=1
+TOTAL      pass 129  fail 0  skip 0
+RESULT: PASS (0 failed)

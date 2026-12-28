@@ -1,0 +1,22 @@
+Current candidate SHA verification.
+src/shared/currency/release-currencies.ts: OK
+src/finance/provider-money.ts: OK
+src/pt/pt.constants.ts: OK
+src/pt/services/pt-enrollments.service.ts: OK
+src/pt/services/pt-enrollments.service.spec.ts: OK
+src/pt/services/commission-payouts.service.ts: OK
+docs/evidence/p3-11-p3-12-arithmetic-20261213/verify.cjs: OK
+docs/evidence/p3-11-p3-12-arithmetic-20261213/migrate.cjs: OK
+Protected worktree fingerprints.
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/p3-11-p3-12-arithmetic-20261213/raw/protected-before.json
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/p3-11-p3-12-arithmetic-20261213/raw/protected-after.json
+Original local PT evidence matched all 35 files.
+All 67 migration files matched. Historical manifests passed. Existing contracts, dependency manifests and tracked evidence match.
+ M docs/EXECUTION-STATE.md
+ M src/finance/provider-money.ts
+ M src/pt/pt.constants.ts
+ M src/pt/services/commission-payouts.service.ts
+ M src/pt/services/pt-enrollments.service.spec.ts
+ M src/pt/services/pt-enrollments.service.ts
+?? docs/evidence/p3-11-p3-12-arithmetic-20261213/
+?? src/shared/currency/release-currencies.ts

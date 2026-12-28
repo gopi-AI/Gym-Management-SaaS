@@ -1,0 +1,26 @@
+[
+  {
+    "wait": "advisory",
+    "granted": true,
+    "mode": "AccessExclusiveLock",
+    "relation": "\"TENANCY_BRANCH_SETTINGS\""
+  },
+  {
+    "wait": "advisory",
+    "granted": true,
+    "mode": "AccessShareLock",
+    "relation": "\"TENANCY_BRANCH_SETTINGS\""
+  },
+  {
+    "wait": "advisory",
+    "granted": true,
+    "mode": "ShareLock",
+    "relation": "\"TENANCY_BRANCH_SETTINGS\""
+  },
+  {
+    "wait": "relation",
+    "granted": false,
+    "mode": "RowExclusiveLock",
+    "relation": "\"TENANCY_BRANCH_SETTINGS\""
+  }
+]

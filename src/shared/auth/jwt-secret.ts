@@ -77,6 +77,8 @@ export function resolveJwtSecret(rawSecret: unknown, nodeEnv: unknown): string {
  * Extracted from `auth.module.ts` so the module factory is a one-line adapter
  * over the shared rule, unit-testable without building the module graph.
  */
+type JwtExpiresIn = NonNullable<NonNullable<JwtModuleOptions['signOptions']>['expiresIn']>;
+
 export function buildJwtSecretOptions(
   config: Pick<ConfigService, 'get'>,
 ): JwtModuleOptions {
@@ -86,7 +88,7 @@ export function buildJwtSecretOptions(
       config.get<string>('NODE_ENV'),
     ),
     signOptions: {
-      expiresIn: config.get<string>('JWT_EXPIRATION', '3600s'),
+      expiresIn: config.get<string>('JWT_EXPIRATION', '3600s') as JwtExpiresIn,
     },
   };
 }

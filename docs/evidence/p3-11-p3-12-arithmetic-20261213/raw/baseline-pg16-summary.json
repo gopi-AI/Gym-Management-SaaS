@@ -1,0 +1,80 @@
+{
+  "database": {
+    "kind": "database",
+    "database": "pt_commission_synthetic",
+    "username": "pt_verify",
+    "version": "PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "tcp_address": null,
+    "isolation": "read committed",
+    "migrations": 67
+  },
+  "cases": [
+    "cancel-first",
+    "payout-first",
+    "cancel-rollback-retry",
+    "payout-rollback-retry",
+    "create-rollback-retry",
+    "duplicate-cancel",
+    "duplicate-process",
+    "duplicate-create",
+    "cancel-during-snapshot",
+    "tenant-currency-period"
+  ],
+  "races": 6,
+  "rollbacks": [
+    "outbox",
+    "run",
+    "item"
+  ],
+  "precision": {
+    "amounts": [
+      {
+        "price": "0.35",
+        "percent": "90.00",
+        "commission": "d3ae8ca0-1745-4d72-adee-8f0b82b72c65",
+        "booked": "0.31",
+        "currency": "INR",
+        "earned_date": "2026-12-13",
+        "exact": "0.315000",
+        "exact_rounded": "0.32"
+      },
+      {
+        "price": "0.36",
+        "percent": "87.50",
+        "commission": "70309b4c-298c-4f5b-a2d1-56b8879de291",
+        "booked": "0.32",
+        "currency": "INR",
+        "earned_date": "2026-12-13",
+        "exact": "0.315000",
+        "exact_rounded": "0.32"
+      }
+    ],
+    "reconciliation": {
+      "persisted_total": "0.63",
+      "item_total": "0.63",
+      "items": 2
+    },
+    "exactRoundedTotal": "0.64"
+  },
+  "financeRelations": [
+    "FINANCE_CREDIT_NOTES",
+    "FINANCE_DUNNING_ATTEMPTS",
+    "FINANCE_INVOICES",
+    "FINANCE_INVOICE_DISCOUNTS",
+    "FINANCE_INVOICE_ITEMS",
+    "FINANCE_INVOICE_NUMBER_COUNTERS",
+    "FINANCE_PAYMENTS",
+    "FINANCE_PAYMENT_DISPATCH_ATTEMPTS",
+    "FINANCE_PAYMENT_METHODS",
+    "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS",
+    "FINANCE_PAYMENT_PROVIDER_OPERATIONS",
+    "FINANCE_REFUNDS",
+    "FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS",
+    "FINANCE_TAX_LINES",
+    "FINANCE_TAX_RATES",
+    "FINANCE_WEBHOOK_EVENTS",
+    "V_FINANCE_MEMBER_OUTSTANDING",
+    "V_FINANCE_OUTSTANDING_BY_STATUS",
+    "V_FINANCE_REVENUE_BY_PERIOD"
+  ]
+}

@@ -1,0 +1,4 @@
+protected_worktrees=5
+recorded_worktrees=15
+protected_fingerprint=e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce
+pre_and_post_equal=true

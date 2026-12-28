@@ -12,6 +12,7 @@ import { parseTrustProxy } from './shared/throttling/trust-proxy';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
+    bodyParser: false,
     rawBody: true,
   });
   app.useLogger(app.get(PinoLogger));
@@ -43,6 +44,11 @@ async function bootstrap() {
     );
   }
 
+  // Express 5 defaults to the "simple" query parser while Express 4 used
+  // "extended" (qs). Keep the Express 4 parsing contract (nested bracket keys,
+  // arrays) with the already-installed qs 6.16.1 before accepting any request.
+  app.set('query parser', 'extended');
+
   // Permit the current demo frontend origin only. The Next.js app runs on
   // port 3001 and makes authenticated requests (Authorization bearer,
   // X-Organization-Id tenant header) to this API on port 3000. CORS is
@@ -53,6 +59,10 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id'],
     credentials: true,
   });
+
+  // Preserve Nest's parser defaults and Stripe raw-body capture while rejecting inflation.
+  app.useBodyParser('json', { inflate: false });
+  app.useBodyParser('urlencoded', { extended: true, inflate: false });
 
   await app.listen(port);
 }

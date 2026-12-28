@@ -123,6 +123,14 @@ describeIntegration('MembershipDiscount duplicate guard (real Postgres)', () => 
     // Two overlapping in-force rows tied on `starts_at` AND `created_at`.
     tieIdMembership: randomUUID(),
   };
+  // These independently exercised memberships each need their own active slot.
+  const fixtureMembers = {
+    expiredOnlyMembership: randomUUID(),
+    futureOpenEndedMembership: randomUUID(),
+    orderedMembership: randomUUID(),
+    tieIdMembership: randomUUID(),
+  };
+
 
   // The two legal rows, in the order production would create them: the
   // time-bounded one first (it later expires), the open-ended one second.
@@ -184,6 +192,11 @@ describeIntegration('MembershipDiscount duplicate guard (real Postgres)', () => 
       global_uuid: randomUUID(), local_id: 1,
       first_name: 'Discount', last_name: 'Ambiguity', tax_exempt: false,
     });
+    await dataSource.getRepository(Member).save(Object.values(fixtureMembers).map((id, index) => ({
+      id, organization_id: ids.organization, branch_id: ids.branch,
+      global_uuid: randomUUID(), local_id: index + 2, first_name: 'Slot', last_name: 'Fixture',
+    })));
+
     // renewal_date deliberately far in the future: these memberships must never
     // be candidates for the expiry worker / renewal scan, so this spec stays
     // independent of the renewal spec if both run against one database.
@@ -194,13 +207,13 @@ describeIntegration('MembershipDiscount duplicate guard (real Postgres)', () => 
       price_at_signup: '100.00', currency_at_signup: 'USD',
     });
     await dataSource.getRepository(Membership).save({
-      id: ids.expiredOnlyMembership, organization_id: ids.organization, member_id: ids.member,
+      id: ids.expiredOnlyMembership, organization_id: ids.organization, member_id: fixtureMembers.expiredOnlyMembership,
       branch_id: ids.branch, status: 'active',
       start_date: '2026-01-01', end_date: '2027-01-01', renewal_date: '2027-01-01',
       price_at_signup: '100.00', currency_at_signup: 'USD',
     });
     await dataSource.getRepository(Membership).save({
-      id: ids.futureOpenEndedMembership, organization_id: ids.organization, member_id: ids.member,
+      id: ids.futureOpenEndedMembership, organization_id: ids.organization, member_id: fixtureMembers.futureOpenEndedMembership,
       branch_id: ids.branch, status: 'active',
       start_date: '2026-01-01', end_date: '2027-01-01', renewal_date: '2027-01-01',
       price_at_signup: '100.00', currency_at_signup: 'USD',
@@ -209,13 +222,13 @@ describeIntegration('MembershipDiscount duplicate guard (real Postgres)', () => 
     // test reads. Same non-candidate shape as above: the future `renewal_date`
     // keeps them out of the renewal / expiry scans.
     await dataSource.getRepository(Membership).save({
-      id: ids.orderedMembership, organization_id: ids.organization, member_id: ids.member,
+      id: ids.orderedMembership, organization_id: ids.organization, member_id: fixtureMembers.orderedMembership,
       branch_id: ids.branch, status: 'active',
       start_date: '2026-01-01', end_date: '2027-01-01', renewal_date: '2027-01-01',
       price_at_signup: '100.00', currency_at_signup: 'USD',
     });
     await dataSource.getRepository(Membership).save({
-      id: ids.tieIdMembership, organization_id: ids.organization, member_id: ids.member,
+      id: ids.tieIdMembership, organization_id: ids.organization, member_id: fixtureMembers.tieIdMembership,
       branch_id: ids.branch, status: 'active',
       start_date: '2026-01-01', end_date: '2027-01-01', renewal_date: '2027-01-01',
       price_at_signup: '100.00', currency_at_signup: 'USD',

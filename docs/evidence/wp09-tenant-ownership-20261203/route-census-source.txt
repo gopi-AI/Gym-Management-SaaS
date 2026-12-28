@@ -1,0 +1,51 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require(path.join(process.cwd(), 'node_modules/typescript'));
+
+function metadata(node) {
+  return (ts.getDecorators(node) ?? []).map(({ expression }) => {
+    if (!ts.isCallExpression(expression)) return { name: expression.getText(), value: '' };
+    return {
+      name: expression.expression.getText(),
+      value: expression.arguments.map((argument) => ts.isStringLiteral(argument) ? argument.text : argument.getText()).join(' '),
+    };
+  });
+}
+
+const verb = /^(Get|Post|Patch|Put|Delete)$/;
+const controllers = fs.readdirSync('src', { recursive: true, withFileTypes: true })
+  .filter((file) => file.isFile() && file.name.endsWith('.controller.ts'))
+  .map((file) => path.join(file.parentPath, file.name));
+const program = ts.createProgram(controllers, {
+  target: ts.ScriptTarget.ES2022, experimentalDecorators: true, skipLibCheck: true,
+});
+const types = program.getTypeChecker();
+for (const filename of controllers) {
+  const tree = program.getSourceFile(filename);
+  for (const node of tree.statements.filter(ts.isClassDeclaration)) {
+    const controller = metadata(node).find(({ name }) => name === 'Controller');
+    if (!controller) continue;
+    for (const method of node.members.filter(ts.isMethodDeclaration)) {
+      const decorators = metadata(method);
+      const route = decorators.find(({ name }) => verb.test(name));
+      if (!route) continue;
+      const url = [controller.value, route.value].map((part) => part.replace(/^\/+|\/+$/g, '')).filter(Boolean).join('/');
+      const body = method.body?.getText() ?? '';
+      const memberInputs = method.parameters
+        .filter((parameter) => metadata(parameter).some(({ name }) => name === 'Body' || name === 'Query'))
+        .flatMap((parameter) => types.getPropertiesOfType(types.getTypeAtLocation(parameter))
+          .map((property) => property.name)
+          .filter((name) => /member_?id/i.test(name)));
+      if (!memberInputs.length && !/member|consent|document|measurement|profile/i.test(url + ' ' + body)) continue;
+      const permission = [...decorators, ...metadata(node)].find(({ name }) => name === 'RequirePermissions');
+      const position = tree.getLineAndCharacterOfPosition(method.getStart());
+      const calls = [];
+      const visit = (child) => {
+        if (ts.isCallExpression(child) && /^this\./.test(child.expression.getText())) calls.push(child.expression.getText());
+        child.forEachChild(visit);
+      };
+      if (method.body) visit(method.body);
+      console.log([`${route.name.toUpperCase()} /${url}`, permission?.value ?? 'authentication-only', filename + ':' + (position.line + 1), calls.join(', '), memberInputs.join(', ')].join('\t'));
+    }
+  }
+}

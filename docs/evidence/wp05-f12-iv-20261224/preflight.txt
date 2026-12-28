@@ -1,0 +1,50 @@
+evidence=wp05-f12-iv-20261224-preflight
+captured_utc=2026-12-24T11:12:18Z
+campaign_branch=integration/continuation-20261201
+campaign_head=deacfe5053bfa10dc7375d9a224dca32a821f6fa
+campaign_tree=11f7f45ecc910928692a9a5abd108352f682e540
+campaign_write_tree=11f7f45ecc910928692a9a5abd108352f682e540
+campaign_status_lines_before_evidence_creation=0
+frozen_source_revision=7f76bd1bdfc1291b84298e7466f9a8b8469c921b
+frozen_source_tree=d2da3c7cff2afafee0f25fef8c740020684a9f1e
+frozen_source_parent=6c5e80190a662cb0d0a1bd757d71531bf23549fb
+frozen_source_is_ancestor_of_campaign=yes
+--- candidate diff (frozen parent..frozen source) ---
+A	src/migrations/1798000000007-AddMemberProfileMemberForeignKey.ts
+--- campaign HEAD change vs frozen source (docs only) ---
+ docs/EXECUTION-STATE.md                            |  8 +++
+ .../ordered-migration-ledger.tsv                   | 71 ++++++++++++++++++++++
+ 2 files changed, 79 insertions(+)
+--- local migration inventory ---
+local_migration_file_count=70
+ordered_ledger_lines=71
+ordered_ledger_sha256=e1ca1ab63087536fecf0e0649bf35852da306ff6a1c9487ed88da972784cd10f
+ordered_ledger_entries=70
+source_files_match_ordered_ledger=yes
+published_baseline_count=69
+published_baseline_ok_count=69
+contracts_accepted_count=12
+contracts_ok_count=12
+--- protected worktrees (accepted comparator) ---
+protected Gym-Management-SaaS ef54d8006f2a02ba5ad9f82f5f07a292a99757fe 30e97eb69906c87ccaf84167355c2a1274f5949e060346ad65a5398111574009 49 MATCH
+protected gym-saas-campaign-frontend-cache 9420f23d38b3f60d884def5e91076be4c8d2cba2 d177f7f0cf85e1e83c8428c3f972c8b97b6367ed6a2bc917f3cd6eca4aa96553 0 MATCH
+protected gym-saas-campaign-p006-20261201 456dac04b1585a35e26d26f64d0d58a5ae8aaa55 61ceae415c68c83516e63461d4c2574c62032198563c84ddb53e5d51ede0b97b 3 MATCH
+protected gym-saas-def-26-implementation afc6bf7b0eddef5c6543126ba9ba38d212d1fe85 ac4dcecb325ba6c48eb4e45f9048306cf220bbc82c3aaf671b0470495dadb4bd 2 MATCH
+protected gym-saas-def-26-organization-deactivation 900cfacb432a66c9e987ade064307b641add4a61 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 MATCH
+protected-canonical-sha256 e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce
+protected_all_match=yes
+--- verification worktrees ---
+worktree gym-saas-integrated-verification-7f76bd1b head=304ca5d0cf65cd3c6bafee8347ab477c012f8256 tree=57eed1a7169621361834b27454fc799044d5241e status_lines=0
+worktree gym-saas-artifact-assurance-7f76bd1b head=7f76bd1bdfc1291b84298e7466f9a8b8469c921b tree=d2da3c7cff2afafee0f25fef8c740020684a9f1e status_lines=0
+worktree gym-saas-independent-review-7f76bd1b head=7f76bd1bdfc1291b84298e7466f9a8b8469c921b tree=d2da3c7cff2afafee0f25fef8c740020684a9f1e status_lines=0
+--- sealed manifests ---
+integrated_verification_manifest_sha256=3b6ca40f9757c42db70bd19adfcd91bb99154540fc74b46d74ee9c2e7ad777bf
+integrated_verification_manifest_entries=86
+integrated_verification_manifest_check=OK
+artifact_assurance_manifest_sha256=1d6719a6642a27c24d96b220b5ddd18fe4f795c0b257c167d085b3bde7d6fbe1
+artifact_assurance_manifest_entries=3193
+artifact_assurance_manifest_check=OK
+profile_combined_manifest_sha256=49ed2c13890b39cb72cf83f959673acd9f58019a1882682513552a375e900a5b
+profile_combined_manifest_entries=107
+profile_combined_manifest_check=OK
+exit=0

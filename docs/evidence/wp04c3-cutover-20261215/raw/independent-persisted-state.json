@@ -1,0 +1,2577 @@
+[
+  {
+    "case": "",
+    "step": "disposable cluster",
+    "data": {
+      "version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "wp04c3_cutover_asjefjdz"
+    }
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery drains a live writer, fences stale principals and restarts interrupted signed-receipt processing",
+    "step": "migration inventory",
+    "data": [
+      "InitialSchema1788965263227",
+      "CreateMembershipSchema1788965263228",
+      "CreateAiSchema1788965263229",
+      "ProvisionAiRetentionPermission1788965263230",
+      "ProvisionAiPlanPerformancePermission1788965263231",
+      "ProvisionAiUsagePermission1788965263232",
+      "CreateAttendanceSchema1788965263233",
+      "CreateFinanceSchema1788965263234",
+      "ProvisionAttendancePermissions1788965263235",
+      "ProvisionFinancePermissions1788965263236",
+      "CreateMeasurementLogTable1788965263237",
+      "ProvisionMeasurementPermissions1788965263238",
+      "CreateMemberDocumentTable1788965263239",
+      "CreateConsentLogTable1788965263240",
+      "ProvisionDocumentConsentPermissions1788965263241",
+      "CreateWorkoutTables1788965263242",
+      "CreateWorkoutAssignmentPartialUniqueIndex1788965263243",
+      "ProvisionWorkoutPermissions1788965263244",
+      "CreatePtTables1788965263245",
+      "ProvisionPtPermissions1788965263246",
+      "CreateDietTables1788965263247",
+      "CreateDietAssignmentPartialUniqueIndex1788965263248",
+      "ProvisionDietPermissions1788965263249",
+      "AddLoyaltySchema1788965263250",
+      "AddOrgPointsExpiryDays1788965263251",
+      "AddDeadLetteredToOutbox1788965263252",
+      "CreateFinanceLedgerViews1788965263253",
+      "ProvisionFinanceAdminPermission1788965263254",
+      "CreateFinanceTaxTables1788965263255",
+      "AddMemberTaxExemption1788965263256",
+      "ProvisionRefundAndCreditNotePermissions1788965263257",
+      "CreateRefundAndCreditNoteTables1788965263258",
+      "AddRefundsAndCreditNotesToFinanceLedgerViews1788965263259",
+      "AddPaymentGatewayAndWebhookEvents1788965263260",
+      "CreateFinancePaymentMethods1788965263261",
+      "CreateMembershipDiscounts1788965263262",
+      "CreateInvoiceDiscountSnapshots1788965263263",
+      "CreateInventorySchema1788965263264",
+      "ProvisionInventoryPermissions1788965263265",
+      "CreateCrmLeadManagement1788965263266",
+      "ProvisionCrmPermissions1788965263267",
+      "CreateCrmFollowUpsAndSla1788965263268",
+      "CreateFinanceDunningAttempts1788965263269",
+      "CreatePtCommissionPayoutTables1788965263270",
+      "ProvisionPtPayoutPermission1788965263271",
+      "AddWebhookEventLease1788965263272",
+      "ProvisionLoyaltyPermission1788965263273",
+      "ProvisionLoyaltyAdjustPermission1792195200000",
+      "AddLoyaltyAdjustIdempotencyAndActor1792195200001",
+      "ProvisionMembershipExtendTransferPermission1792264431869",
+      "AddMembershipExtendIdempotency1792264431870",
+      "ProvisionBranchSettingsPermissions1792402551252",
+      "CreateBranchSettingsTable1792402551252",
+      "CreateBranchSettingsHistoryTable1792402551252",
+      "AddMemberSearchIndexes1792402551256",
+      "RepairHistoricalBranchSettingsIndex1792402551257",
+      "DropRedundantBranchSettingsUniqueConstraint1792939267116",
+      "ProvisionCorePermissionCatalog1796386698128",
+      "AddIdentityAuthenticationGeneration1796428800000",
+      "AddLoyaltyIntegrity1796428800001",
+      "EnforceActiveMembershipSlot1796515200000",
+      "AddFinanceInvoiceCurrency1797000000000",
+      "AddCurrencyDimensionToFinanceLedgerViews1798000000000",
+      "AddCurrencyIntegrityBackstops1798000000001",
+      "AddPaymentOperationIdentity1798000000002",
+      "AddProviderInteractionEvidence1798000000003",
+      "AddRenewalReconciliationAndNoChargeClosure1798000000004",
+      "AddSettlementDiscrepancies1798000000005"
+    ]
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery drains a live writer, fences stale principals and restarts interrupted signed-receipt processing",
+    "step": "committed preparation while provider response is in flight",
+    "data": {
+      "invoices": [
+        {
+          "id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+          "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+          "membership_id": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+          "invoice_number": "INV-000001",
+          "invoice_date": "2026-12-14T19:55:40.928Z",
+          "due_date": "2026-12-14T19:55:40.926Z",
+          "subtotal": "12.34",
+          "tax_amount": "0.00",
+          "total_amount": "12.34",
+          "status": "sent",
+          "paid_at": null,
+          "created_at": "2026-12-14T19:55:40.916Z",
+          "updated_at": "2026-12-14T19:55:40.916Z",
+          "currency": "EUR"
+        }
+      ],
+      "counter": {
+        "id": "66a279f9-5344-448f-8b17-2032d9ae46b8",
+        "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+        "last_invoice_number": 1
+      },
+      "payments": [
+        {
+          "id": "93861950-b024-4906-a87a-f727c6b086f7",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+          "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+          "invoice_id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+          "payment_method": "card",
+          "transaction_id": null,
+          "gateway_reference": null,
+          "gateway_status": null,
+          "gateway_response": null,
+          "amount": "12.34",
+          "payment_date": "2026-12-14T19:55:40.947Z",
+          "status": "pending",
+          "idempotency_key": "membership-renewal:fe1674cb-4ec8-488c-a0ba-6264b5ee18d7:2026-12-13",
+          "operation_kind": "renewal",
+          "request_binding": {
+            "kind": "renewal",
+            "version": 1,
+            "date_mode": "server",
+            "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+            "invoice_id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+            "date_instant": null,
+            "date_supplied": null,
+            "payment_method": "card",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "reference_value": null,
+            "amount_canonical": "12.34",
+            "reference_present": false
+          },
+          "request_binding_version": 1,
+          "retry_count": 0,
+          "last_attempt_at": null,
+          "next_retry_at": null,
+          "last_failure_reason": null,
+          "created_at": "2026-12-14T19:55:40.916Z"
+        }
+      ],
+      "operations": [
+        {
+          "id": "bed7a84f-cdcc-4e84-9735-450c95ae05f4",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "payment_id": "93861950-b024-4906-a87a-f727c6b086f7",
+          "provider_account_id": "acct_cutover_fixture",
+          "provider_environment": "test",
+          "provider_key": "membership-renewal:fe1674cb-4ec8-488c-a0ba-6264b5ee18d7:2026-12-13",
+          "request_identity": {
+            "amount": 1234,
+            "confirm": true,
+            "currency": "eur",
+            "customer": "cus_cutover",
+            "accountId": "acct_cutover_fixture",
+            "operation": "payment_intents.create",
+            "paymentId": "93861950-b024-4906-a87a-f727c6b086f7",
+            "apiVersion": "2025-08-27.basil",
+            "offSession": true,
+            "environment": "test",
+            "paymentMethod": "pm_cutover",
+            "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679"
+          },
+          "equivalence_sha256": "6ffd50c19799a5745438f3b87abb92a8e36be38bd900991b252ddcd6736b2942",
+          "state": "intent_recorded",
+          "ownership_generation": 1,
+          "lease_expires_at": "2026-12-14T19:59:00.983Z",
+          "created_at": "2026-12-14T19:55:40.916Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "9b86abdf-9477-4275-81bf-d636cec973af",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "provider_operation_id": "bed7a84f-cdcc-4e84-9735-450c95ae05f4",
+          "ownership_generation": 1,
+          "created_at": "2026-12-14T19:55:40.983Z"
+        }
+      ],
+      "membership": {
+        "id": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+        "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+        "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+        "plan_id": "caca68d9-abef-4b08-a1c2-4d6552d1401d",
+        "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+        "status": "active",
+        "start_date": "2020-01-01",
+        "end_date": "2026-12-13",
+        "renewal_date": "2026-12-13",
+        "cancelled_at": null,
+        "cancellation_reason": null,
+        "paused_at": null,
+        "pause_end_at": null,
+        "frozen_at": null,
+        "price_at_signup": "12.34",
+        "currency_at_signup": "EUR",
+        "created_at": "2026-12-14T19:55:40.256Z",
+        "updated_at": "2026-12-14T19:55:40.256Z"
+      },
+      "history": [],
+      "events": [
+        {
+          "id": "958c1157-5e61-488d-a0d3-d88868d5effa",
+          "type": "InvoiceCreated",
+          "envelope": {
+            "eventId": "7e055fb4-4f6c-48c6-bc61-140f0fb04c83",
+            "eventType": "InvoiceCreated",
+            "eventVersion": "v1",
+            "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "occurredAt": "2026-12-14T19:55:40.943Z",
+            "correlationId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+            "payload": {
+              "invoiceId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+              "memberId": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+              "invoiceNumber": "INV-000001",
+              "issueDate": "2026-12-14T19:55:40.928Z",
+              "dueDate": "2026-12-14T19:55:40.926Z",
+              "totalAmount": "12.34",
+              "lineItems": [
+                {
+                  "description": "Membership renewal: Cutover",
+                  "quantity": "1.00",
+                  "unitPrice": "12.34",
+                  "lineTotal": "12.34"
+                }
+              ]
+            },
+            "causationId": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7"
+          }
+        }
+      ],
+      "cases": [],
+      "journal": []
+    }
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery drains a live writer, fences stale principals and restarts interrupted signed-receipt processing",
+    "step": "interrupted drain with stale sessions fenced",
+    "data": {
+      "wait": {
+        "pid": 113,
+        "wait_event_type": "Lock",
+        "wait_event": "advisory"
+      },
+      "crashedWorkerPid": 200496,
+      "crashSignal": "SIGKILL",
+      "terminated": 3,
+      "deniedDb": [
+        "28000",
+        "42501"
+      ],
+      "rejectedTargets": [
+        [
+          "\"FINANCE_INVOICE_NUMBER_COUNTERS\"",
+          "last_invoice_number"
+        ],
+        [
+          "\"FINANCE_INVOICES\"",
+          "status"
+        ],
+        [
+          "\"FINANCE_PAYMENTS\"",
+          "status"
+        ],
+        [
+          "\"MEMBERSHIPS_MEMBERSHIPS\"",
+          "status"
+        ],
+        [
+          "\"shared\".\"outbox\"",
+          "processed"
+        ],
+        [
+          "\"FINANCE_WEBHOOK_EVENTS\"",
+          "status"
+        ],
+        [
+          "\"FINANCE_PAYMENT_PROVIDER_OPERATIONS\"",
+          "state"
+        ],
+        [
+          "\"FINANCE_SETTLEMENT_DISCREPANCIES\"",
+          "status"
+        ],
+        [
+          "\"FINANCE_SETTLEMENT_DISCREPANCY_JOURNAL\"",
+          "facts"
+        ]
+      ],
+      "deniedEgress": [
+        {
+          "cohort": "old",
+          "status": 403
+        },
+        {
+          "cohort": "next",
+          "status": 403
+        },
+        {
+          "cohort": "old",
+          "status": 403
+        }
+      ],
+      "interrupted": {
+        "invoices": [
+          {
+            "id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+            "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+            "membership_id": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:55:40.928Z",
+            "due_date": "2026-12-14T19:55:40.926Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T19:55:40.916Z",
+            "updated_at": "2026-12-14T19:55:40.916Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "66a279f9-5344-448f-8b17-2032d9ae46b8",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "93861950-b024-4906-a87a-f727c6b086f7",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+            "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+            "invoice_id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:55:40.947Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:fe1674cb-4ec8-488c-a0ba-6264b5ee18d7:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+              "invoice_id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:55:40.978Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:55:40.916Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "bed7a84f-cdcc-4e84-9735-450c95ae05f4",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "payment_id": "93861950-b024-4906-a87a-f727c6b086f7",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:fe1674cb-4ec8-488c-a0ba-6264b5ee18d7:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "93861950-b024-4906-a87a-f727c6b086f7",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679"
+            },
+            "equivalence_sha256": "6ffd50c19799a5745438f3b87abb92a8e36be38bd900991b252ddcd6736b2942",
+            "state": "observed_nonterminal",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:55:40.916Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "9b86abdf-9477-4275-81bf-d636cec973af",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "provider_operation_id": "bed7a84f-cdcc-4e84-9735-450c95ae05f4",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:55:40.983Z"
+          }
+        ],
+        "membership": {
+          "id": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+          "plan_id": "caca68d9-abef-4b08-a1c2-4d6552d1401d",
+          "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2026-12-13",
+          "renewal_date": "2026-12-13",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:40.256Z",
+          "updated_at": "2026-12-14T19:55:40.256Z"
+        },
+        "history": [],
+        "events": [
+          {
+            "id": "958c1157-5e61-488d-a0d3-d88868d5effa",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "7e055fb4-4f6c-48c6-bc61-140f0fb04c83",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+              "occurredAt": "2026-12-14T19:55:40.943Z",
+              "correlationId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+              "payload": {
+                "invoiceId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+                "memberId": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:55:40.928Z",
+                "dueDate": "2026-12-14T19:55:40.926Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7"
+            }
+          }
+        ],
+        "cases": [],
+        "journal": []
+      },
+      "claimed": {
+        "id": "071de8aa-b99e-43d3-9ff7-3e09e0ae76d1",
+        "provider": "stripe",
+        "provider_event_id": "evt_137a63ed-b983-44b7-88ea-dd6a30629e19",
+        "event_type": "payment_intent.succeeded",
+        "payload": {
+          "id": "evt_137a63ed-b983-44b7-88ea-dd6a30629e19",
+          "data": {
+            "object": {
+              "id": "pi_3890f3bbcd584c59a90f0f1136ac9f90",
+              "amount": 1234,
+              "status": "succeeded",
+              "currency": "eur",
+              "livemode": false,
+              "metadata": {
+                "paymentId": "93861950-b024-4906-a87a-f727c6b086f7",
+                "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679"
+              },
+              "amount_received": 1234
+            }
+          },
+          "type": "payment_intent.succeeded",
+          "account": "acct_cutover_fixture",
+          "livemode": false
+        },
+        "organization_id": null,
+        "status": "processing",
+        "error_message": null,
+        "attempts": 1,
+        "locked_at": "2026-12-14T19:55:46.794Z",
+        "created_at": "2026-12-14T19:55:41.183Z",
+        "processed_at": null
+      },
+      "committedDiscrepancy": {
+        "invoices": [
+          {
+            "id": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "branch_id": "bf062153-9f78-45ce-9830-ddd48a55a7c9",
+            "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+            "membership_id": "656fedf7-de0a-46b0-9686-318aa6bf5b12",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:55:40.527Z",
+            "due_date": "2026-12-14T19:55:40.524Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T19:55:40.499Z",
+            "updated_at": "2026-12-14T19:55:40.499Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "36b93fb7-6958-4713-ada6-b96f07b216f7",
+          "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "branch_id": "bf062153-9f78-45ce-9830-ddd48a55a7c9",
+            "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+            "invoice_id": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:55:40.569Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:656fedf7-de0a-46b0-9686-318aa6bf5b12:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+              "invoice_id": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:55:40.592Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:55:40.499Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "a26ef7b2-d0e7-46f4-89d0-e94d407fc231",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "payment_id": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:656fedf7-de0a-46b0-9686-318aa6bf5b12:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33"
+            },
+            "equivalence_sha256": "890c2ee1f6930d26a8bd31ff4ad6331916f48054960ae75a22b253759b9634c9",
+            "state": "observed_nonterminal",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:55:40.499Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "d7588937-f393-469a-833e-f91fc03bca53",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "provider_operation_id": "a26ef7b2-d0e7-46f4-89d0-e94d407fc231",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:55:40.601Z"
+          }
+        ],
+        "membership": {
+          "id": "656fedf7-de0a-46b0-9686-318aa6bf5b12",
+          "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+          "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+          "plan_id": "7ec88165-6597-475f-a14b-71b8404b6907",
+          "branch_id": "bf062153-9f78-45ce-9830-ddd48a55a7c9",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2026-12-13",
+          "renewal_date": "2026-12-13",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:40.337Z",
+          "updated_at": "2026-12-14T19:55:40.337Z"
+        },
+        "history": [],
+        "events": [
+          {
+            "id": "fec40957-2f14-4938-9206-35efbc5c3398",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "984bbdc4-3979-43d8-8026-757bb3049daa",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+              "occurredAt": "2026-12-14T19:55:40.563Z",
+              "correlationId": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+              "payload": {
+                "invoiceId": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+                "memberId": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:55:40.527Z",
+                "dueDate": "2026-12-14T19:55:40.524Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "656fedf7-de0a-46b0-9686-318aa6bf5b12"
+            }
+          }
+        ],
+        "cases": [
+          {
+            "id": "12ce3888-4398-43f7-a360-76a779f98471",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "provider_operation_id": "a26ef7b2-d0e7-46f4-89d0-e94d407fc231",
+            "status": "open",
+            "revision": 1,
+            "created_at": "2026-12-14T19:55:40.823Z"
+          }
+        ],
+        "journal": [
+          {
+            "id": "103a7c10-af56-42ef-a1c9-dca01475ebc8",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "discrepancy_id": "12ce3888-4398-43f7-a360-76a779f98471",
+            "kind": "evidence",
+            "entry_key": "5c972da18c25d443ba8da22ca810669d85ebcaa4d3e7387b415db2b88276c0bf",
+            "evidence_id": null,
+            "facts": {
+              "hash": "31ac5d439929b3697b32ea035674401067eeda082239ec21b343585af6771562",
+              "reason": "webhook_amount_conflict",
+              "expected": {
+                "amount": 1234,
+                "currency": "eur",
+                "accountId": "acct_cutover_fixture",
+                "environment": "test",
+                "capturedAmount": 1234
+              },
+              "observed": {
+                "amount": 1234,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_42b667e791294e25a316715159a581d2",
+                "accountId": "acct_cutover_fixture",
+                "paymentId": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+                "environment": "test",
+                "capturedAmount": 1000,
+                "organizationId": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33"
+              },
+              "sourceId": "evt_e95473fe-d26c-4125-95ad-935f39743896"
+            },
+            "created_at": "2026-12-14T19:55:40.825Z"
+          },
+          {
+            "id": "b051a739-6de5-4911-b8bc-a559c530ccec",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "discrepancy_id": "12ce3888-4398-43f7-a360-76a779f98471",
+            "kind": "confirmation",
+            "entry_key": "0bcec69c2ea6dfde387cfadf6a74294b4172877bd62b7de2cd560de34b2a2f09",
+            "evidence_id": "103a7c10-af56-42ef-a1c9-dca01475ebc8",
+            "facts": {
+              "hash": "31ac5d439929b3697b32ea035674401067eeda082239ec21b343585af6771562",
+              "reason": "webhook_amount_conflict"
+            },
+            "created_at": "2026-12-14T19:55:40.830Z"
+          }
+        ]
+      },
+      "queuedDigest": "243972374800d398efb9e6a51749f4905439e1214414aa7d5b675a2b1acc8efe"
+    }
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery drains a live writer, fences stale principals and restarts interrupted signed-receipt processing",
+    "step": "restart and compatible activation",
+    "data": {
+      "principal": {
+        "name": "cutover_next_writer",
+        "rolsuper": false
+      },
+      "restartedWorkerPid": 200594,
+      "workerResult": {
+        "code": 0,
+        "signal": null,
+        "result": {
+          "processed": 1
+        },
+        "diagnostics": ""
+      },
+      "recovered": {
+        "invoices": [
+          {
+            "id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+            "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+            "membership_id": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:55:40.928Z",
+            "due_date": "2026-12-14T19:55:40.926Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T19:55:54.122Z",
+            "created_at": "2026-12-14T19:55:40.916Z",
+            "updated_at": "2026-12-14T19:55:53.701Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "66a279f9-5344-448f-8b17-2032d9ae46b8",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "93861950-b024-4906-a87a-f727c6b086f7",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+            "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+            "invoice_id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+            "payment_method": "card",
+            "transaction_id": "pi_3890f3bbcd584c59a90f0f1136ac9f90",
+            "gateway_reference": "pi_3890f3bbcd584c59a90f0f1136ac9f90",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:55:40.947Z",
+            "status": "succeeded",
+            "idempotency_key": "membership-renewal:fe1674cb-4ec8-488c-a0ba-6264b5ee18d7:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+              "invoice_id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:55:40.978Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:55:40.916Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "bed7a84f-cdcc-4e84-9735-450c95ae05f4",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "payment_id": "93861950-b024-4906-a87a-f727c6b086f7",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:fe1674cb-4ec8-488c-a0ba-6264b5ee18d7:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "93861950-b024-4906-a87a-f727c6b086f7",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679"
+            },
+            "equivalence_sha256": "6ffd50c19799a5745438f3b87abb92a8e36be38bd900991b252ddcd6736b2942",
+            "state": "observed_terminal_success",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:55:40.916Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "9b86abdf-9477-4275-81bf-d636cec973af",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "provider_operation_id": "bed7a84f-cdcc-4e84-9735-450c95ae05f4",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:55:40.983Z"
+          }
+        ],
+        "membership": {
+          "id": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+          "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+          "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+          "plan_id": "caca68d9-abef-4b08-a1c2-4d6552d1401d",
+          "branch_id": "8a679fb1-a016-4379-8876-3a549e779671",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2027-01-12",
+          "renewal_date": "2027-01-12",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:40.256Z",
+          "updated_at": "2026-12-14T19:55:54.515Z"
+        },
+        "history": [
+          {
+            "id": "6da45238-dc07-429b-b7a5-7f75c231b503",
+            "membership_id": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+            "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+            "member_id": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+            "from_status": "active",
+            "to_status": "active",
+            "transition": "renew",
+            "reference_type": null,
+            "reference_id": null,
+            "reason": "Membership renewed after successful payment",
+            "changed_by": null,
+            "metadata": {
+              "end_date": "2027-01-12",
+              "invoice_id": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+              "payment_id": "93861950-b024-4906-a87a-f727c6b086f7"
+            },
+            "occurred_at": "2026-12-14T19:55:54.515Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "958c1157-5e61-488d-a0d3-d88868d5effa",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "7e055fb4-4f6c-48c6-bc61-140f0fb04c83",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+              "occurredAt": "2026-12-14T19:55:40.943Z",
+              "correlationId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+              "payload": {
+                "invoiceId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+                "memberId": "b759bef8-9b00-4f42-a48a-1d3ff809bd18",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:55:40.928Z",
+                "dueDate": "2026-12-14T19:55:40.926Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7"
+            }
+          },
+          {
+            "id": "6fd9a1d8-1c4c-4116-b40c-db871df8b49f",
+            "type": "PaymentSucceeded",
+            "envelope": {
+              "eventId": "26afaeed-4e1b-45cd-8b7f-038a7ee7da4c",
+              "eventType": "PaymentSucceeded",
+              "eventVersion": "v1",
+              "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+              "occurredAt": "2026-12-14T19:55:54.133Z",
+              "correlationId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+              "payload": {
+                "paymentId": "93861950-b024-4906-a87a-f727c6b086f7",
+                "invoiceId": "d85dc073-86ee-4245-ac70-2da0cdcbce36",
+                "amount": "12.34",
+                "paymentMethod": "card",
+                "paymentDate": "2026-12-14T19:55:54.034Z",
+                "transactionId": "pi_3890f3bbcd584c59a90f0f1136ac9f90"
+              }
+            }
+          },
+          {
+            "id": "05e64ce5-58e9-4467-bda9-973e0062644b",
+            "type": "MembershipRenewed",
+            "envelope": {
+              "eventId": "e1579a5e-97a3-4442-b76a-db827b1541fa",
+              "eventType": "MembershipRenewed",
+              "eventVersion": "v1",
+              "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+              "occurredAt": "2026-12-14T19:55:54.535Z",
+              "correlationId": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+              "payload": {
+                "membershipId": "fe1674cb-4ec8-488c-a0ba-6264b5ee18d7",
+                "renewalDate": "2026-12-13",
+                "nextPaymentDate": "2027-01-12",
+                "renewalFee": "12.34"
+              }
+            }
+          }
+        ],
+        "cases": [],
+        "journal": []
+      },
+      "newSettlement": {
+        "invoices": [
+          {
+            "id": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+            "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+            "branch_id": "0f299c73-b021-458f-b9ac-af68f3cc8a49",
+            "member_id": "b61f0226-b2b3-4380-bb06-a8e1ffd414fb",
+            "membership_id": "59167ef1-541d-4fb2-ad01-66afbcb3f1c7",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:55:54.705Z",
+            "due_date": "2026-12-14T19:55:54.704Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T19:55:55.024Z",
+            "created_at": "2026-12-14T19:55:54.692Z",
+            "updated_at": "2026-12-14T19:55:54.969Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "ae0622b6-8f9d-4f27-875c-e9144f4c900a",
+          "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "eaff029d-023b-4368-ad00-0146a140d6f2",
+            "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+            "branch_id": "0f299c73-b021-458f-b9ac-af68f3cc8a49",
+            "member_id": "b61f0226-b2b3-4380-bb06-a8e1ffd414fb",
+            "invoice_id": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+            "payment_method": "card",
+            "transaction_id": "pi_5236728800944b83a9e2ebdd61c74bb4",
+            "gateway_reference": "pi_5236728800944b83a9e2ebdd61c74bb4",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:55:54.724Z",
+            "status": "succeeded",
+            "idempotency_key": "membership-renewal:59167ef1-541d-4fb2-ad01-66afbcb3f1c7:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "b61f0226-b2b3-4380-bb06-a8e1ffd414fb",
+              "invoice_id": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:55:54.744Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:55:54.692Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "3628cfcd-3a65-470d-8b15-5a0dabc4589a",
+            "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+            "payment_id": "eaff029d-023b-4368-ad00-0146a140d6f2",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:59167ef1-541d-4fb2-ad01-66afbcb3f1c7:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "eaff029d-023b-4368-ad00-0146a140d6f2",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1"
+            },
+            "equivalence_sha256": "b0fa7ec733f0d0b3baad2019c33bc485f2fe47638665870a81648075dda8328d",
+            "state": "observed_terminal_success",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:55:54.692Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "50ba2df8-b6e5-48e5-83e9-1dd0d73014b0",
+            "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+            "provider_operation_id": "3628cfcd-3a65-470d-8b15-5a0dabc4589a",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:55:54.752Z"
+          }
+        ],
+        "membership": {
+          "id": "59167ef1-541d-4fb2-ad01-66afbcb3f1c7",
+          "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+          "member_id": "b61f0226-b2b3-4380-bb06-a8e1ffd414fb",
+          "plan_id": "582e988e-b995-44b1-acca-41465682d74b",
+          "branch_id": "0f299c73-b021-458f-b9ac-af68f3cc8a49",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2027-01-12",
+          "renewal_date": "2027-01-12",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:40.308Z",
+          "updated_at": "2026-12-14T19:55:55.038Z"
+        },
+        "history": [
+          {
+            "id": "26fde532-9402-4875-add0-1219250c695e",
+            "membership_id": "59167ef1-541d-4fb2-ad01-66afbcb3f1c7",
+            "organization_id": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+            "member_id": "b61f0226-b2b3-4380-bb06-a8e1ffd414fb",
+            "from_status": "active",
+            "to_status": "active",
+            "transition": "renew",
+            "reference_type": null,
+            "reference_id": null,
+            "reason": "Membership renewed after successful payment",
+            "changed_by": null,
+            "metadata": {
+              "end_date": "2027-01-12",
+              "invoice_id": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+              "payment_id": "eaff029d-023b-4368-ad00-0146a140d6f2"
+            },
+            "occurred_at": "2026-12-14T19:55:55.038Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "817aa5e0-8dd7-48b7-9c75-3ee7def44b19",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "2d963e98-3022-4298-8ebe-18fa02cba289",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+              "occurredAt": "2026-12-14T19:55:54.721Z",
+              "correlationId": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+              "payload": {
+                "invoiceId": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+                "memberId": "b61f0226-b2b3-4380-bb06-a8e1ffd414fb",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:55:54.705Z",
+                "dueDate": "2026-12-14T19:55:54.704Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "59167ef1-541d-4fb2-ad01-66afbcb3f1c7"
+            }
+          },
+          {
+            "id": "6fce973c-627e-4f5b-aec7-21c59e74be02",
+            "type": "PaymentSucceeded",
+            "envelope": {
+              "eventId": "ebd1ba50-eb66-491d-873d-52b61a524d3d",
+              "eventType": "PaymentSucceeded",
+              "eventVersion": "v1",
+              "organizationId": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+              "occurredAt": "2026-12-14T19:55:55.032Z",
+              "correlationId": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+              "payload": {
+                "paymentId": "eaff029d-023b-4368-ad00-0146a140d6f2",
+                "invoiceId": "abbe0cad-9d79-43b5-9269-fbe41cfc7aac",
+                "amount": "12.34",
+                "paymentMethod": "card",
+                "paymentDate": "2026-12-14T19:55:54.744Z",
+                "transactionId": "pi_5236728800944b83a9e2ebdd61c74bb4"
+              }
+            }
+          },
+          {
+            "id": "4bde139d-5055-4f7b-965a-6ace532c8dd5",
+            "type": "MembershipRenewed",
+            "envelope": {
+              "eventId": "d3211942-fb64-4778-a569-913bbc9d1cec",
+              "eventType": "MembershipRenewed",
+              "eventVersion": "v1",
+              "organizationId": "24fad904-ebf7-4934-ab2e-6c7413f7f2c1",
+              "occurredAt": "2026-12-14T19:55:55.047Z",
+              "correlationId": "59167ef1-541d-4fb2-ad01-66afbcb3f1c7",
+              "payload": {
+                "membershipId": "59167ef1-541d-4fb2-ad01-66afbcb3f1c7",
+                "renewalDate": "2026-12-13",
+                "nextPaymentDate": "2027-01-12",
+                "renewalFee": "12.34"
+              }
+            }
+          }
+        ],
+        "cases": [],
+        "journal": []
+      },
+      "replayed": {
+        "id": "071de8aa-b99e-43d3-9ff7-3e09e0ae76d1",
+        "provider": "stripe",
+        "provider_event_id": "evt_137a63ed-b983-44b7-88ea-dd6a30629e19",
+        "event_type": "payment_intent.succeeded",
+        "payload": {
+          "id": "evt_137a63ed-b983-44b7-88ea-dd6a30629e19",
+          "data": {
+            "object": {
+              "id": "pi_3890f3bbcd584c59a90f0f1136ac9f90",
+              "amount": 1234,
+              "status": "succeeded",
+              "currency": "eur",
+              "livemode": false,
+              "metadata": {
+                "paymentId": "93861950-b024-4906-a87a-f727c6b086f7",
+                "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679"
+              },
+              "amount_received": 1234
+            }
+          },
+          "type": "payment_intent.succeeded",
+          "account": "acct_cutover_fixture",
+          "livemode": false
+        },
+        "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+        "status": "processed",
+        "error_message": null,
+        "attempts": 2,
+        "locked_at": null,
+        "created_at": "2026-12-14T19:55:41.183Z",
+        "processed_at": "2026-12-14T19:55:54.147Z"
+      },
+      "retainedDiscrepancy": {
+        "invoices": [
+          {
+            "id": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "branch_id": "bf062153-9f78-45ce-9830-ddd48a55a7c9",
+            "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+            "membership_id": "656fedf7-de0a-46b0-9686-318aa6bf5b12",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:55:40.527Z",
+            "due_date": "2026-12-14T19:55:40.524Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T19:55:40.499Z",
+            "updated_at": "2026-12-14T19:55:40.499Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "36b93fb7-6958-4713-ada6-b96f07b216f7",
+          "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "branch_id": "bf062153-9f78-45ce-9830-ddd48a55a7c9",
+            "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+            "invoice_id": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:55:40.569Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:656fedf7-de0a-46b0-9686-318aa6bf5b12:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+              "invoice_id": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:55:40.592Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:55:40.499Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "a26ef7b2-d0e7-46f4-89d0-e94d407fc231",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "payment_id": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:656fedf7-de0a-46b0-9686-318aa6bf5b12:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33"
+            },
+            "equivalence_sha256": "890c2ee1f6930d26a8bd31ff4ad6331916f48054960ae75a22b253759b9634c9",
+            "state": "observed_nonterminal",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:55:40.499Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "d7588937-f393-469a-833e-f91fc03bca53",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "provider_operation_id": "a26ef7b2-d0e7-46f4-89d0-e94d407fc231",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:55:40.601Z"
+          }
+        ],
+        "membership": {
+          "id": "656fedf7-de0a-46b0-9686-318aa6bf5b12",
+          "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+          "member_id": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+          "plan_id": "7ec88165-6597-475f-a14b-71b8404b6907",
+          "branch_id": "bf062153-9f78-45ce-9830-ddd48a55a7c9",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2026-12-13",
+          "renewal_date": "2026-12-13",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:40.337Z",
+          "updated_at": "2026-12-14T19:55:40.337Z"
+        },
+        "history": [],
+        "events": [
+          {
+            "id": "fec40957-2f14-4938-9206-35efbc5c3398",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "984bbdc4-3979-43d8-8026-757bb3049daa",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+              "occurredAt": "2026-12-14T19:55:40.563Z",
+              "correlationId": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+              "payload": {
+                "invoiceId": "156933a2-7c1a-49b3-9c06-d4f75ad1eca7",
+                "memberId": "e83c80ce-aa63-49ea-9e83-440bbfae8907",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:55:40.527Z",
+                "dueDate": "2026-12-14T19:55:40.524Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "656fedf7-de0a-46b0-9686-318aa6bf5b12"
+            }
+          }
+        ],
+        "cases": [
+          {
+            "id": "12ce3888-4398-43f7-a360-76a779f98471",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "provider_operation_id": "a26ef7b2-d0e7-46f4-89d0-e94d407fc231",
+            "status": "open",
+            "revision": 1,
+            "created_at": "2026-12-14T19:55:40.823Z"
+          }
+        ],
+        "journal": [
+          {
+            "id": "103a7c10-af56-42ef-a1c9-dca01475ebc8",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "discrepancy_id": "12ce3888-4398-43f7-a360-76a779f98471",
+            "kind": "evidence",
+            "entry_key": "5c972da18c25d443ba8da22ca810669d85ebcaa4d3e7387b415db2b88276c0bf",
+            "evidence_id": null,
+            "facts": {
+              "hash": "31ac5d439929b3697b32ea035674401067eeda082239ec21b343585af6771562",
+              "reason": "webhook_amount_conflict",
+              "expected": {
+                "amount": 1234,
+                "currency": "eur",
+                "accountId": "acct_cutover_fixture",
+                "environment": "test",
+                "capturedAmount": 1234
+              },
+              "observed": {
+                "amount": 1234,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_42b667e791294e25a316715159a581d2",
+                "accountId": "acct_cutover_fixture",
+                "paymentId": "c12a42d2-2c9d-4a32-bb93-9e28bb29ee82",
+                "environment": "test",
+                "capturedAmount": 1000,
+                "organizationId": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33"
+              },
+              "sourceId": "evt_e95473fe-d26c-4125-95ad-935f39743896"
+            },
+            "created_at": "2026-12-14T19:55:40.825Z"
+          },
+          {
+            "id": "b051a739-6de5-4911-b8bc-a559c530ccec",
+            "organization_id": "9a69a0a4-10ca-4b0a-9e9c-2c1f7c777c33",
+            "discrepancy_id": "12ce3888-4398-43f7-a360-76a779f98471",
+            "kind": "confirmation",
+            "entry_key": "0bcec69c2ea6dfde387cfadf6a74294b4172877bd62b7de2cd560de34b2a2f09",
+            "evidence_id": "103a7c10-af56-42ef-a1c9-dca01475ebc8",
+            "facts": {
+              "hash": "31ac5d439929b3697b32ea035674401067eeda082239ec21b343585af6771562",
+              "reason": "webhook_amount_conflict"
+            },
+            "created_at": "2026-12-14T19:55:40.830Z"
+          }
+        ]
+      },
+      "queued": {
+        "id": "1d082922-6d27-481d-b063-5fc70c4092a1",
+        "provider": "stripe",
+        "provider_event_id": "evt_22f06f88-fd6f-443e-97dc-1e4026f44ba4",
+        "event_type": "payment_intent.succeeded",
+        "payload": {
+          "id": "evt_22f06f88-fd6f-443e-97dc-1e4026f44ba4",
+          "data": {
+            "object": {
+              "id": "pi_3890f3bbcd584c59a90f0f1136ac9f90",
+              "amount": 1234,
+              "status": "succeeded",
+              "currency": "eur",
+              "livemode": false,
+              "metadata": {
+                "paymentId": "93861950-b024-4906-a87a-f727c6b086f7",
+                "organizationId": "75b06190-bb3a-424f-a6fd-f0907e9b8679"
+              },
+              "amount_received": 1234
+            }
+          },
+          "type": "payment_intent.succeeded",
+          "account": "acct_cutover_fixture",
+          "livemode": false
+        },
+        "organization_id": "75b06190-bb3a-424f-a6fd-f0907e9b8679",
+        "status": "processed",
+        "error_message": null,
+        "attempts": 1,
+        "locked_at": null,
+        "created_at": "2026-12-14T19:55:54.592Z",
+        "processed_at": "2026-12-14T19:55:54.659Z"
+      },
+      "forwarded": [
+        {
+          "cohort": "old",
+          "key": "membership-renewal:656fedf7-de0a-46b0-9686-318aa6bf5b12:2026-12-13",
+          "amount": "1234",
+          "currency": "eur",
+          "objectId": "pi_42b667e791294e25a316715159a581d2"
+        },
+        {
+          "cohort": "old",
+          "key": "membership-renewal:fe1674cb-4ec8-488c-a0ba-6264b5ee18d7:2026-12-13",
+          "amount": "1234",
+          "currency": "eur",
+          "objectId": "pi_3890f3bbcd584c59a90f0f1136ac9f90"
+        },
+        {
+          "cohort": "next",
+          "key": "membership-renewal:59167ef1-541d-4fb2-ad01-66afbcb3f1c7:2026-12-13",
+          "amount": "1234",
+          "currency": "eur",
+          "objectId": "pi_5236728800944b83a9e2ebdd61c74bb4"
+        }
+      ],
+      "deniedEgress": [
+        {
+          "cohort": "old",
+          "status": 403
+        },
+        {
+          "cohort": "next",
+          "status": 403
+        },
+        {
+          "cohort": "old",
+          "status": 403
+        },
+        {
+          "cohort": "old",
+          "status": 403
+        }
+      ]
+    }
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery reverts an empty journal with uninterrupted writer exclusion and preserves financial rows",
+    "step": "migration inventory",
+    "data": [
+      "InitialSchema1788965263227",
+      "CreateMembershipSchema1788965263228",
+      "CreateAiSchema1788965263229",
+      "ProvisionAiRetentionPermission1788965263230",
+      "ProvisionAiPlanPerformancePermission1788965263231",
+      "ProvisionAiUsagePermission1788965263232",
+      "CreateAttendanceSchema1788965263233",
+      "CreateFinanceSchema1788965263234",
+      "ProvisionAttendancePermissions1788965263235",
+      "ProvisionFinancePermissions1788965263236",
+      "CreateMeasurementLogTable1788965263237",
+      "ProvisionMeasurementPermissions1788965263238",
+      "CreateMemberDocumentTable1788965263239",
+      "CreateConsentLogTable1788965263240",
+      "ProvisionDocumentConsentPermissions1788965263241",
+      "CreateWorkoutTables1788965263242",
+      "CreateWorkoutAssignmentPartialUniqueIndex1788965263243",
+      "ProvisionWorkoutPermissions1788965263244",
+      "CreatePtTables1788965263245",
+      "ProvisionPtPermissions1788965263246",
+      "CreateDietTables1788965263247",
+      "CreateDietAssignmentPartialUniqueIndex1788965263248",
+      "ProvisionDietPermissions1788965263249",
+      "AddLoyaltySchema1788965263250",
+      "AddOrgPointsExpiryDays1788965263251",
+      "AddDeadLetteredToOutbox1788965263252",
+      "CreateFinanceLedgerViews1788965263253",
+      "ProvisionFinanceAdminPermission1788965263254",
+      "CreateFinanceTaxTables1788965263255",
+      "AddMemberTaxExemption1788965263256",
+      "ProvisionRefundAndCreditNotePermissions1788965263257",
+      "CreateRefundAndCreditNoteTables1788965263258",
+      "AddRefundsAndCreditNotesToFinanceLedgerViews1788965263259",
+      "AddPaymentGatewayAndWebhookEvents1788965263260",
+      "CreateFinancePaymentMethods1788965263261",
+      "CreateMembershipDiscounts1788965263262",
+      "CreateInvoiceDiscountSnapshots1788965263263",
+      "CreateInventorySchema1788965263264",
+      "ProvisionInventoryPermissions1788965263265",
+      "CreateCrmLeadManagement1788965263266",
+      "ProvisionCrmPermissions1788965263267",
+      "CreateCrmFollowUpsAndSla1788965263268",
+      "CreateFinanceDunningAttempts1788965263269",
+      "CreatePtCommissionPayoutTables1788965263270",
+      "ProvisionPtPayoutPermission1788965263271",
+      "AddWebhookEventLease1788965263272",
+      "ProvisionLoyaltyPermission1788965263273",
+      "ProvisionLoyaltyAdjustPermission1792195200000",
+      "AddLoyaltyAdjustIdempotencyAndActor1792195200001",
+      "ProvisionMembershipExtendTransferPermission1792264431869",
+      "AddMembershipExtendIdempotency1792264431870",
+      "ProvisionBranchSettingsPermissions1792402551252",
+      "CreateBranchSettingsTable1792402551252",
+      "CreateBranchSettingsHistoryTable1792402551252",
+      "AddMemberSearchIndexes1792402551256",
+      "RepairHistoricalBranchSettingsIndex1792402551257",
+      "DropRedundantBranchSettingsUniqueConstraint1792939267116",
+      "ProvisionCorePermissionCatalog1796386698128",
+      "AddIdentityAuthenticationGeneration1796428800000",
+      "AddLoyaltyIntegrity1796428800001",
+      "EnforceActiveMembershipSlot1796515200000",
+      "AddFinanceInvoiceCurrency1797000000000",
+      "AddCurrencyDimensionToFinanceLedgerViews1798000000000",
+      "AddCurrencyIntegrityBackstops1798000000001",
+      "AddPaymentOperationIdentity1798000000002",
+      "AddProviderInteractionEvidence1798000000003",
+      "AddRenewalReconciliationAndNoChargeClosure1798000000004",
+      "AddSettlementDiscrepancies1798000000005"
+    ]
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery reverts an empty journal with uninterrupted writer exclusion and preserves financial rows",
+    "step": "empty journal reversion under two exclusive locks and writer fence",
+    "data": {
+      "empty": {
+        "cases": 0,
+        "journal": 0
+      },
+      "lock": {
+        "n": 2
+      },
+      "excludedPrincipals": [
+        "cutover_old_writer",
+        "cutover_next_writer"
+      ],
+      "intermediateMigrationCount": 67,
+      "restoredMigrationCount": 68,
+      "before": {
+        "invoices": [
+          {
+            "id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "branch_id": "a1ef59ed-0272-44b3-9724-08ca76bfe58b",
+            "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+            "membership_id": "03bba563-616d-4e9b-981c-c44671d95d11",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:55:57.722Z",
+            "due_date": "2026-12-14T19:55:57.720Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T19:55:58.135Z",
+            "created_at": "2026-12-14T19:55:57.699Z",
+            "updated_at": "2026-12-14T19:55:58.050Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "5f2d9662-d6c7-4cb8-9173-ad0a824f81d8",
+          "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "branch_id": "a1ef59ed-0272-44b3-9724-08ca76bfe58b",
+            "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+            "invoice_id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+            "payment_method": "card",
+            "transaction_id": "pi_3e7c8261971c4558b5a58582973861da",
+            "gateway_reference": "pi_3e7c8261971c4558b5a58582973861da",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:55:57.749Z",
+            "status": "succeeded",
+            "idempotency_key": "membership-renewal:03bba563-616d-4e9b-981c-c44671d95d11:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+              "invoice_id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:55:57.777Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:55:57.699Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "11c740ca-c5c1-4ccc-ae06-0ddaf764d005",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "payment_id": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:03bba563-616d-4e9b-981c-c44671d95d11:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38"
+            },
+            "equivalence_sha256": "cdabd2b38708bb2578e3dd46dcbdb1796fa74b0d15629131dccd42ff57cfc6c1",
+            "state": "observed_terminal_success",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:55:57.699Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "a24e2e07-0ec4-4d45-bf00-f2dcb4fd16d1",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "provider_operation_id": "11c740ca-c5c1-4ccc-ae06-0ddaf764d005",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:55:57.786Z"
+          }
+        ],
+        "membership": {
+          "id": "03bba563-616d-4e9b-981c-c44671d95d11",
+          "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+          "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+          "plan_id": "111eb44e-2c8a-4a2b-8d75-518f4e6c0b38",
+          "branch_id": "a1ef59ed-0272-44b3-9724-08ca76bfe58b",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2027-01-12",
+          "renewal_date": "2027-01-12",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:57.346Z",
+          "updated_at": "2026-12-14T19:55:58.169Z"
+        },
+        "history": [
+          {
+            "id": "721e3ace-82e9-41e7-bc72-2bd4546a2421",
+            "membership_id": "03bba563-616d-4e9b-981c-c44671d95d11",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+            "from_status": "active",
+            "to_status": "active",
+            "transition": "renew",
+            "reference_type": null,
+            "reference_id": null,
+            "reason": "Membership renewed after successful payment",
+            "changed_by": null,
+            "metadata": {
+              "end_date": "2027-01-12",
+              "invoice_id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "payment_id": "c21cf0dc-c1f4-4572-878a-5066a6868ebe"
+            },
+            "occurred_at": "2026-12-14T19:55:58.169Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "730c2550-c415-4e2e-b2f4-6d52d6368e92",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "eaa5e988-cd75-4712-adea-1cd837f02ac7",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "occurredAt": "2026-12-14T19:55:57.744Z",
+              "correlationId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "payload": {
+                "invoiceId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+                "memberId": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:55:57.722Z",
+                "dueDate": "2026-12-14T19:55:57.720Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "03bba563-616d-4e9b-981c-c44671d95d11"
+            }
+          },
+          {
+            "id": "d0c139de-313c-4835-9219-8081fb1fec34",
+            "type": "PaymentSucceeded",
+            "envelope": {
+              "eventId": "663a052a-f532-4846-9af9-75bba4d7f7be",
+              "eventType": "PaymentSucceeded",
+              "eventVersion": "v1",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "occurredAt": "2026-12-14T19:55:58.140Z",
+              "correlationId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "payload": {
+                "paymentId": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+                "invoiceId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+                "amount": "12.34",
+                "paymentMethod": "card",
+                "paymentDate": "2026-12-14T19:55:58.114Z",
+                "transactionId": "pi_3e7c8261971c4558b5a58582973861da"
+              }
+            }
+          },
+          {
+            "id": "84b65fdf-2cc6-428c-91cf-1b6a50774590",
+            "type": "MembershipRenewed",
+            "envelope": {
+              "eventId": "9b288a35-98f2-44d4-950e-302b9a09ce31",
+              "eventType": "MembershipRenewed",
+              "eventVersion": "v1",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "occurredAt": "2026-12-14T19:55:58.175Z",
+              "correlationId": "03bba563-616d-4e9b-981c-c44671d95d11",
+              "payload": {
+                "membershipId": "03bba563-616d-4e9b-981c-c44671d95d11",
+                "renewalDate": "2026-12-13",
+                "nextPaymentDate": "2027-01-12",
+                "renewalFee": "12.34"
+              }
+            }
+          }
+        ],
+        "cases": [],
+        "journal": []
+      },
+      "after": {
+        "invoices": [
+          {
+            "id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "branch_id": "a1ef59ed-0272-44b3-9724-08ca76bfe58b",
+            "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+            "membership_id": "03bba563-616d-4e9b-981c-c44671d95d11",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:55:57.722Z",
+            "due_date": "2026-12-14T19:55:57.720Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "paid",
+            "paid_at": "2026-12-14T19:55:58.135Z",
+            "created_at": "2026-12-14T19:55:57.699Z",
+            "updated_at": "2026-12-14T19:55:58.050Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "5f2d9662-d6c7-4cb8-9173-ad0a824f81d8",
+          "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "branch_id": "a1ef59ed-0272-44b3-9724-08ca76bfe58b",
+            "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+            "invoice_id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+            "payment_method": "card",
+            "transaction_id": "pi_3e7c8261971c4558b5a58582973861da",
+            "gateway_reference": "pi_3e7c8261971c4558b5a58582973861da",
+            "gateway_status": "succeeded",
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:55:57.749Z",
+            "status": "succeeded",
+            "idempotency_key": "membership-renewal:03bba563-616d-4e9b-981c-c44671d95d11:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+              "invoice_id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:55:57.777Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:55:57.699Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "11c740ca-c5c1-4ccc-ae06-0ddaf764d005",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "payment_id": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:03bba563-616d-4e9b-981c-c44671d95d11:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38"
+            },
+            "equivalence_sha256": "cdabd2b38708bb2578e3dd46dcbdb1796fa74b0d15629131dccd42ff57cfc6c1",
+            "state": "observed_terminal_success",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:55:57.699Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "a24e2e07-0ec4-4d45-bf00-f2dcb4fd16d1",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "provider_operation_id": "11c740ca-c5c1-4ccc-ae06-0ddaf764d005",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:55:57.786Z"
+          }
+        ],
+        "membership": {
+          "id": "03bba563-616d-4e9b-981c-c44671d95d11",
+          "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+          "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+          "plan_id": "111eb44e-2c8a-4a2b-8d75-518f4e6c0b38",
+          "branch_id": "a1ef59ed-0272-44b3-9724-08ca76bfe58b",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2027-01-12",
+          "renewal_date": "2027-01-12",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:57.346Z",
+          "updated_at": "2026-12-14T19:55:58.169Z"
+        },
+        "history": [
+          {
+            "id": "721e3ace-82e9-41e7-bc72-2bd4546a2421",
+            "membership_id": "03bba563-616d-4e9b-981c-c44671d95d11",
+            "organization_id": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+            "member_id": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+            "from_status": "active",
+            "to_status": "active",
+            "transition": "renew",
+            "reference_type": null,
+            "reference_id": null,
+            "reason": "Membership renewed after successful payment",
+            "changed_by": null,
+            "metadata": {
+              "end_date": "2027-01-12",
+              "invoice_id": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "payment_id": "c21cf0dc-c1f4-4572-878a-5066a6868ebe"
+            },
+            "occurred_at": "2026-12-14T19:55:58.169Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "730c2550-c415-4e2e-b2f4-6d52d6368e92",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "eaa5e988-cd75-4712-adea-1cd837f02ac7",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "occurredAt": "2026-12-14T19:55:57.744Z",
+              "correlationId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "payload": {
+                "invoiceId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+                "memberId": "259f5d97-ff08-45c6-bf74-31d9c8bc19c2",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:55:57.722Z",
+                "dueDate": "2026-12-14T19:55:57.720Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "03bba563-616d-4e9b-981c-c44671d95d11"
+            }
+          },
+          {
+            "id": "d0c139de-313c-4835-9219-8081fb1fec34",
+            "type": "PaymentSucceeded",
+            "envelope": {
+              "eventId": "663a052a-f532-4846-9af9-75bba4d7f7be",
+              "eventType": "PaymentSucceeded",
+              "eventVersion": "v1",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "occurredAt": "2026-12-14T19:55:58.140Z",
+              "correlationId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+              "payload": {
+                "paymentId": "c21cf0dc-c1f4-4572-878a-5066a6868ebe",
+                "invoiceId": "f5fb7b1b-c519-493c-a060-60afb1aed92b",
+                "amount": "12.34",
+                "paymentMethod": "card",
+                "paymentDate": "2026-12-14T19:55:58.114Z",
+                "transactionId": "pi_3e7c8261971c4558b5a58582973861da"
+              }
+            }
+          },
+          {
+            "id": "84b65fdf-2cc6-428c-91cf-1b6a50774590",
+            "type": "MembershipRenewed",
+            "envelope": {
+              "eventId": "9b288a35-98f2-44d4-950e-302b9a09ce31",
+              "eventType": "MembershipRenewed",
+              "eventVersion": "v1",
+              "organizationId": "411568e2-5ba4-4f56-80a9-0dcb1ab65c38",
+              "occurredAt": "2026-12-14T19:55:58.175Z",
+              "correlationId": "03bba563-616d-4e9b-981c-c44671d95d11",
+              "payload": {
+                "membershipId": "03bba563-616d-4e9b-981c-c44671d95d11",
+                "renewalDate": "2026-12-13",
+                "nextPaymentDate": "2027-01-12",
+                "renewalFee": "12.34"
+              }
+            }
+          }
+        ],
+        "cases": [],
+        "journal": []
+      },
+      "deniedEgress": [
+        {
+          "cohort": "old",
+          "status": 403
+        },
+        {
+          "cohort": "next",
+          "status": 403
+        }
+      ]
+    }
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery refuses reversion of a committed evidence-bearing journal and preserves its payload and financial rows",
+    "step": "migration inventory",
+    "data": [
+      "InitialSchema1788965263227",
+      "CreateMembershipSchema1788965263228",
+      "CreateAiSchema1788965263229",
+      "ProvisionAiRetentionPermission1788965263230",
+      "ProvisionAiPlanPerformancePermission1788965263231",
+      "ProvisionAiUsagePermission1788965263232",
+      "CreateAttendanceSchema1788965263233",
+      "CreateFinanceSchema1788965263234",
+      "ProvisionAttendancePermissions1788965263235",
+      "ProvisionFinancePermissions1788965263236",
+      "CreateMeasurementLogTable1788965263237",
+      "ProvisionMeasurementPermissions1788965263238",
+      "CreateMemberDocumentTable1788965263239",
+      "CreateConsentLogTable1788965263240",
+      "ProvisionDocumentConsentPermissions1788965263241",
+      "CreateWorkoutTables1788965263242",
+      "CreateWorkoutAssignmentPartialUniqueIndex1788965263243",
+      "ProvisionWorkoutPermissions1788965263244",
+      "CreatePtTables1788965263245",
+      "ProvisionPtPermissions1788965263246",
+      "CreateDietTables1788965263247",
+      "CreateDietAssignmentPartialUniqueIndex1788965263248",
+      "ProvisionDietPermissions1788965263249",
+      "AddLoyaltySchema1788965263250",
+      "AddOrgPointsExpiryDays1788965263251",
+      "AddDeadLetteredToOutbox1788965263252",
+      "CreateFinanceLedgerViews1788965263253",
+      "ProvisionFinanceAdminPermission1788965263254",
+      "CreateFinanceTaxTables1788965263255",
+      "AddMemberTaxExemption1788965263256",
+      "ProvisionRefundAndCreditNotePermissions1788965263257",
+      "CreateRefundAndCreditNoteTables1788965263258",
+      "AddRefundsAndCreditNotesToFinanceLedgerViews1788965263259",
+      "AddPaymentGatewayAndWebhookEvents1788965263260",
+      "CreateFinancePaymentMethods1788965263261",
+      "CreateMembershipDiscounts1788965263262",
+      "CreateInvoiceDiscountSnapshots1788965263263",
+      "CreateInventorySchema1788965263264",
+      "ProvisionInventoryPermissions1788965263265",
+      "CreateCrmLeadManagement1788965263266",
+      "ProvisionCrmPermissions1788965263267",
+      "CreateCrmFollowUpsAndSla1788965263268",
+      "CreateFinanceDunningAttempts1788965263269",
+      "CreatePtCommissionPayoutTables1788965263270",
+      "ProvisionPtPayoutPermission1788965263271",
+      "AddWebhookEventLease1788965263272",
+      "ProvisionLoyaltyPermission1788965263273",
+      "ProvisionLoyaltyAdjustPermission1792195200000",
+      "AddLoyaltyAdjustIdempotencyAndActor1792195200001",
+      "ProvisionMembershipExtendTransferPermission1792264431869",
+      "AddMembershipExtendIdempotency1792264431870",
+      "ProvisionBranchSettingsPermissions1792402551252",
+      "CreateBranchSettingsTable1792402551252",
+      "CreateBranchSettingsHistoryTable1792402551252",
+      "AddMemberSearchIndexes1792402551256",
+      "RepairHistoricalBranchSettingsIndex1792402551257",
+      "DropRedundantBranchSettingsUniqueConstraint1792939267116",
+      "ProvisionCorePermissionCatalog1796386698128",
+      "AddIdentityAuthenticationGeneration1796428800000",
+      "AddLoyaltyIntegrity1796428800001",
+      "EnforceActiveMembershipSlot1796515200000",
+      "AddFinanceInvoiceCurrency1797000000000",
+      "AddCurrencyDimensionToFinanceLedgerViews1798000000000",
+      "AddCurrencyIntegrityBackstops1798000000001",
+      "AddPaymentOperationIdentity1798000000002",
+      "AddProviderInteractionEvidence1798000000003",
+      "AddRenewalReconciliationAndNoChargeClosure1798000000004",
+      "AddSettlementDiscrepancies1798000000005"
+    ]
+  },
+  {
+    "case": "WP-04C3 synthetic writer cutover and recovery refuses reversion of a committed evidence-bearing journal and preserves its payload and financial rows",
+    "step": "guard refusal and complete committed state retained",
+    "data": {
+      "before": {
+        "invoices": [
+          {
+            "id": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "branch_id": "3fc4a57b-25b9-410e-a26d-dea1c711c932",
+            "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+            "membership_id": "d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:56:00.037Z",
+            "due_date": "2026-12-14T19:56:00.035Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T19:56:00.016Z",
+            "updated_at": "2026-12-14T19:56:00.016Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "15953f27-129f-4187-a007-ad2dc1c57976",
+          "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "branch_id": "3fc4a57b-25b9-410e-a26d-dea1c711c932",
+            "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+            "invoice_id": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:56:00.083Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+              "invoice_id": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:56:00.122Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:56:00.016Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "5bf5c0b2-d55e-4fb5-9086-b07957182593",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "payment_id": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "645b9534-b3b0-4501-a3ba-e4bd49de3806"
+            },
+            "equivalence_sha256": "4281ecac6071501cc2f906b0aafbf2cb686f137b6299b79efdd2e591977ea309",
+            "state": "observed_nonterminal",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:56:00.016Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "d5ce03fe-f123-4e57-84f5-fa7841b13900",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "provider_operation_id": "5bf5c0b2-d55e-4fb5-9086-b07957182593",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:56:00.136Z"
+          }
+        ],
+        "membership": {
+          "id": "d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5",
+          "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+          "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+          "plan_id": "df1e5fc0-b023-45ce-90a5-9893e43048a6",
+          "branch_id": "3fc4a57b-25b9-410e-a26d-dea1c711c932",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2026-12-13",
+          "renewal_date": "2026-12-13",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:59.846Z",
+          "updated_at": "2026-12-14T19:55:59.846Z"
+        },
+        "history": [],
+        "events": [
+          {
+            "id": "78cd64c9-6339-48df-803d-0bfb98749d4b",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "159a5993-428d-4c3f-b94f-f8ecea2bb5d9",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+              "occurredAt": "2026-12-14T19:56:00.073Z",
+              "correlationId": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+              "payload": {
+                "invoiceId": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+                "memberId": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:56:00.037Z",
+                "dueDate": "2026-12-14T19:56:00.035Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5"
+            }
+          }
+        ],
+        "cases": [
+          {
+            "id": "24fc91b6-a41c-4bed-995d-0394a25a667c",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "provider_operation_id": "5bf5c0b2-d55e-4fb5-9086-b07957182593",
+            "status": "open",
+            "revision": 1,
+            "created_at": "2026-12-14T19:56:00.322Z"
+          }
+        ],
+        "journal": [
+          {
+            "id": "49f157f9-801d-41ba-829e-5f1a9ccb4338",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "discrepancy_id": "24fc91b6-a41c-4bed-995d-0394a25a667c",
+            "kind": "evidence",
+            "entry_key": "207c8e4f2a3fd93d246b6c1bc18ec29d8d1871d4d63534e3eebc8baa244dc2fb",
+            "evidence_id": null,
+            "facts": {
+              "hash": "9200936f7ad5e1d8ffe8cea3985f32d8602cebe40eed4479c2e083af11e7020f",
+              "reason": "webhook_amount_conflict",
+              "expected": {
+                "amount": 1234,
+                "currency": "eur",
+                "accountId": "acct_cutover_fixture",
+                "environment": "test",
+                "capturedAmount": 1234
+              },
+              "observed": {
+                "amount": 1234,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_ec547b12a9b14eafb0152387762edfe7",
+                "accountId": "acct_cutover_fixture",
+                "paymentId": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+                "environment": "test",
+                "capturedAmount": 1000,
+                "organizationId": "645b9534-b3b0-4501-a3ba-e4bd49de3806"
+              },
+              "sourceId": "evt_40ca5aed-b030-4a15-9939-a15f71a2b906"
+            },
+            "created_at": "2026-12-14T19:56:00.325Z"
+          },
+          {
+            "id": "6910f259-fbbe-4bb9-b391-ba8bf14236d8",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "discrepancy_id": "24fc91b6-a41c-4bed-995d-0394a25a667c",
+            "kind": "confirmation",
+            "entry_key": "72ba970ea9d603d3d4c329b675eab16e5a4a260ed9c95ae09d294ce7d14c6f66",
+            "evidence_id": "49f157f9-801d-41ba-829e-5f1a9ccb4338",
+            "facts": {
+              "hash": "9200936f7ad5e1d8ffe8cea3985f32d8602cebe40eed4479c2e083af11e7020f",
+              "reason": "webhook_amount_conflict"
+            },
+            "created_at": "2026-12-14T19:56:00.331Z"
+          }
+        ]
+      },
+      "after": {
+        "invoices": [
+          {
+            "id": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "branch_id": "3fc4a57b-25b9-410e-a26d-dea1c711c932",
+            "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+            "membership_id": "d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5",
+            "invoice_number": "INV-000001",
+            "invoice_date": "2026-12-14T19:56:00.037Z",
+            "due_date": "2026-12-14T19:56:00.035Z",
+            "subtotal": "12.34",
+            "tax_amount": "0.00",
+            "total_amount": "12.34",
+            "status": "sent",
+            "paid_at": null,
+            "created_at": "2026-12-14T19:56:00.016Z",
+            "updated_at": "2026-12-14T19:56:00.016Z",
+            "currency": "EUR"
+          }
+        ],
+        "counter": {
+          "id": "15953f27-129f-4187-a007-ad2dc1c57976",
+          "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+          "last_invoice_number": 1
+        },
+        "payments": [
+          {
+            "id": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "branch_id": "3fc4a57b-25b9-410e-a26d-dea1c711c932",
+            "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+            "invoice_id": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+            "payment_method": "card",
+            "transaction_id": null,
+            "gateway_reference": null,
+            "gateway_status": null,
+            "gateway_response": null,
+            "amount": "12.34",
+            "payment_date": "2026-12-14T19:56:00.083Z",
+            "status": "pending",
+            "idempotency_key": "membership-renewal:d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5:2026-12-13",
+            "operation_kind": "renewal",
+            "request_binding": {
+              "kind": "renewal",
+              "version": 1,
+              "date_mode": "server",
+              "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+              "invoice_id": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+              "date_instant": null,
+              "date_supplied": null,
+              "payment_method": "card",
+              "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+              "reference_value": null,
+              "amount_canonical": "12.34",
+              "reference_present": false
+            },
+            "request_binding_version": 1,
+            "retry_count": 1,
+            "last_attempt_at": "2026-12-14T19:56:00.122Z",
+            "next_retry_at": null,
+            "last_failure_reason": null,
+            "created_at": "2026-12-14T19:56:00.016Z"
+          }
+        ],
+        "operations": [
+          {
+            "id": "5bf5c0b2-d55e-4fb5-9086-b07957182593",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "payment_id": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+            "provider_account_id": "acct_cutover_fixture",
+            "provider_environment": "test",
+            "provider_key": "membership-renewal:d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5:2026-12-13",
+            "request_identity": {
+              "amount": 1234,
+              "confirm": true,
+              "currency": "eur",
+              "customer": "cus_cutover",
+              "accountId": "acct_cutover_fixture",
+              "operation": "payment_intents.create",
+              "paymentId": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+              "apiVersion": "2025-08-27.basil",
+              "offSession": true,
+              "environment": "test",
+              "paymentMethod": "pm_cutover",
+              "organizationId": "645b9534-b3b0-4501-a3ba-e4bd49de3806"
+            },
+            "equivalence_sha256": "4281ecac6071501cc2f906b0aafbf2cb686f137b6299b79efdd2e591977ea309",
+            "state": "observed_nonterminal",
+            "ownership_generation": 1,
+            "lease_expires_at": null,
+            "created_at": "2026-12-14T19:56:00.016Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "d5ce03fe-f123-4e57-84f5-fa7841b13900",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "provider_operation_id": "5bf5c0b2-d55e-4fb5-9086-b07957182593",
+            "ownership_generation": 1,
+            "created_at": "2026-12-14T19:56:00.136Z"
+          }
+        ],
+        "membership": {
+          "id": "d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5",
+          "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+          "member_id": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+          "plan_id": "df1e5fc0-b023-45ce-90a5-9893e43048a6",
+          "branch_id": "3fc4a57b-25b9-410e-a26d-dea1c711c932",
+          "status": "active",
+          "start_date": "2020-01-01",
+          "end_date": "2026-12-13",
+          "renewal_date": "2026-12-13",
+          "cancelled_at": null,
+          "cancellation_reason": null,
+          "paused_at": null,
+          "pause_end_at": null,
+          "frozen_at": null,
+          "price_at_signup": "12.34",
+          "currency_at_signup": "EUR",
+          "created_at": "2026-12-14T19:55:59.846Z",
+          "updated_at": "2026-12-14T19:55:59.846Z"
+        },
+        "history": [],
+        "events": [
+          {
+            "id": "78cd64c9-6339-48df-803d-0bfb98749d4b",
+            "type": "InvoiceCreated",
+            "envelope": {
+              "eventId": "159a5993-428d-4c3f-b94f-f8ecea2bb5d9",
+              "eventType": "InvoiceCreated",
+              "eventVersion": "v1",
+              "organizationId": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+              "occurredAt": "2026-12-14T19:56:00.073Z",
+              "correlationId": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+              "payload": {
+                "invoiceId": "c3f1b3ef-55ec-4c5f-9fb4-af8b2801fbd1",
+                "memberId": "214731d2-5dcb-4061-8dfd-0b2c329ecf4f",
+                "invoiceNumber": "INV-000001",
+                "issueDate": "2026-12-14T19:56:00.037Z",
+                "dueDate": "2026-12-14T19:56:00.035Z",
+                "totalAmount": "12.34",
+                "lineItems": [
+                  {
+                    "description": "Membership renewal: Cutover",
+                    "quantity": "1.00",
+                    "unitPrice": "12.34",
+                    "lineTotal": "12.34"
+                  }
+                ]
+              },
+              "causationId": "d1ffebe8-3f78-4a11-95bb-c6ae2eb151d5"
+            }
+          }
+        ],
+        "cases": [
+          {
+            "id": "24fc91b6-a41c-4bed-995d-0394a25a667c",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "provider_operation_id": "5bf5c0b2-d55e-4fb5-9086-b07957182593",
+            "status": "open",
+            "revision": 1,
+            "created_at": "2026-12-14T19:56:00.322Z"
+          }
+        ],
+        "journal": [
+          {
+            "id": "49f157f9-801d-41ba-829e-5f1a9ccb4338",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "discrepancy_id": "24fc91b6-a41c-4bed-995d-0394a25a667c",
+            "kind": "evidence",
+            "entry_key": "207c8e4f2a3fd93d246b6c1bc18ec29d8d1871d4d63534e3eebc8baa244dc2fb",
+            "evidence_id": null,
+            "facts": {
+              "hash": "9200936f7ad5e1d8ffe8cea3985f32d8602cebe40eed4479c2e083af11e7020f",
+              "reason": "webhook_amount_conflict",
+              "expected": {
+                "amount": 1234,
+                "currency": "eur",
+                "accountId": "acct_cutover_fixture",
+                "environment": "test",
+                "capturedAmount": 1234
+              },
+              "observed": {
+                "amount": 1234,
+                "source": "webhook",
+                "status": "succeeded",
+                "currency": "eur",
+                "objectId": "pi_ec547b12a9b14eafb0152387762edfe7",
+                "accountId": "acct_cutover_fixture",
+                "paymentId": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+                "environment": "test",
+                "capturedAmount": 1000,
+                "organizationId": "645b9534-b3b0-4501-a3ba-e4bd49de3806"
+              },
+              "sourceId": "evt_40ca5aed-b030-4a15-9939-a15f71a2b906"
+            },
+            "created_at": "2026-12-14T19:56:00.325Z"
+          },
+          {
+            "id": "6910f259-fbbe-4bb9-b391-ba8bf14236d8",
+            "organization_id": "645b9534-b3b0-4501-a3ba-e4bd49de3806",
+            "discrepancy_id": "24fc91b6-a41c-4bed-995d-0394a25a667c",
+            "kind": "confirmation",
+            "entry_key": "72ba970ea9d603d3d4c329b675eab16e5a4a260ed9c95ae09d294ce7d14c6f66",
+            "evidence_id": "49f157f9-801d-41ba-829e-5f1a9ccb4338",
+            "facts": {
+              "hash": "9200936f7ad5e1d8ffe8cea3985f32d8602cebe40eed4479c2e083af11e7020f",
+              "reason": "webhook_amount_conflict"
+            },
+            "created_at": "2026-12-14T19:56:00.331Z"
+          }
+        ]
+      },
+      "originalReceipt": {
+        "id": "06a83fbe-f076-4eba-9b09-00a131bb0a06",
+        "provider": "stripe",
+        "provider_event_id": "evt_40ca5aed-b030-4a15-9939-a15f71a2b906",
+        "event_type": "payment_intent.succeeded",
+        "payload": {
+          "id": "evt_40ca5aed-b030-4a15-9939-a15f71a2b906",
+          "data": {
+            "object": {
+              "id": "pi_ec547b12a9b14eafb0152387762edfe7",
+              "amount": 1234,
+              "status": "succeeded",
+              "currency": "eur",
+              "livemode": false,
+              "metadata": {
+                "paymentId": "dc61cd7c-f6bb-4f68-8308-4a4ea0631e03",
+                "organizationId": "645b9534-b3b0-4501-a3ba-e4bd49de3806"
+              },
+              "amount_received": 1000
+            }
+          },
+          "type": "payment_intent.succeeded",
+          "account": "acct_cutover_fixture",
+          "livemode": false
+        },
+        "organization_id": null,
+        "status": "received",
+        "error_message": null,
+        "attempts": 0,
+        "locked_at": null,
+        "created_at": "2026-12-14T19:56:00.301Z",
+        "processed_at": null
+      },
+      "migrationCount": 68,
+      "deniedEgress": [
+        {
+          "cohort": "old",
+          "status": 403
+        }
+      ]
+    }
+  }
+]

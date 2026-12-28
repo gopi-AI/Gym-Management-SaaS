@@ -1,0 +1,11 @@
+COMMAND git rev-parse HEAD; git rev-parse HEAD^{tree}; git rev-parse --abbrev-ref HEAD; git status --porcelain=v1
+HEAD bb0f7b0c9b71a2df2e304f10bd6262ef35eb603c
+TREE bb96c6f784c4146129385744aec04404d60835ef
+BRANCH integration/continuation-20261201
+STATUS_ENTRIES 1
+EXPECTED HEAD bb0f7b0c9b71a2df2e304f10bd6262ef35eb603c
+EXPECTED TREE bb96c6f784c4146129385744aec04404d60835ef
+--- ancestry (b6a05ca3 must be an ancestor) ---
+b6a05ca3 IS ANCESTOR
+b6a05ca3 TREE 3693673f32430f3a23807c7a619fd5a521fe7d71
+EXPECTED PREVIOUS COVERAGE TREE 3693673f32430f3a23807c7a619fd5a521fe7d71

@@ -1,0 +1,10 @@
+gym-wp02b-redis 127.0.0.1:32771->6379/tcp
+gym-wp02b-pg 127.0.0.1:32770->5432/tcp
+<scratch>/results/final-gate.log:[WP-02B verified PostgreSQL identity] {"db":"postgres","username":"wp02a_fixture","system":"7715874745790107682","version":"160015"}
+<scratch>/results/final-gate.log:[WP-02B local bind] 127.0.0.1:33159
+<scratch>/results/final-gate.log:[WP-02B verified PostgreSQL identity] {"db":"gym_gate_wp02b_retry","username":"wp02a_fixture","system":"7715874745790107682","version":"160015"}
+<scratch>/results/final-gate.log:[WP-02B local bind] 127.0.0.1:46347
+<scratch>/results/final-app.log:[WP-02B verified PostgreSQL identity] {"db":"gym_gate_wp02b_retry","username":"wp02a_fixture","system":"7715874745790107682","version":"160015"}
+<scratch>/results/final-app.log:[WP-02B local bind] 127.0.0.1:33159
+<scratch>/results/final-app.log:[WP-02B verified PostgreSQL identity] {"db":"gym_gate_wp02b_retry","username":"wp02a_fixture","system":"7715874745790107682","version":"160015"}
+<scratch>/results/final-app.log:[WP-02B local bind] 127.0.0.1:46347

@@ -1,0 +1,401 @@
+{
+  "full": {
+    "before": {
+      "info": 0,
+      "low": 0,
+      "moderate": 26,
+      "high": 7,
+      "critical": 0,
+      "total": 33
+    },
+    "after": {
+      "info": 0,
+      "low": 0,
+      "moderate": 30,
+      "high": 0,
+      "critical": 0,
+      "total": 30
+    },
+    "removedEntries": [
+      "brace-expansion",
+      "typeorm",
+      "typescript-eslint"
+    ],
+    "addedEntries": [],
+    "removedAdvisories": [
+      "https://github.com/advisories/GHSA-23c5-xmqv-rm74",
+      "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+      "https://github.com/advisories/GHSA-3ppc-4f35-3m26",
+      "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p",
+      "https://github.com/advisories/GHSA-7r86-cg39-jmmj",
+      "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr",
+      "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+    ],
+    "addedAdvisories": [],
+    "residual": {
+      "@jest/core": {
+        "severity": "moderate",
+        "via": [
+          "@jest/reporters",
+          "@jest/transform",
+          "jest-config",
+          "jest-resolve-dependencies",
+          "jest-runner",
+          "jest-runtime",
+          "jest-snapshot"
+        ],
+        "nodes": [
+          "node_modules/@jest/core"
+        ]
+      },
+      "@jest/expect": {
+        "severity": "moderate",
+        "via": [
+          "jest-snapshot"
+        ],
+        "nodes": [
+          "node_modules/@jest/expect"
+        ]
+      },
+      "@jest/globals": {
+        "severity": "moderate",
+        "via": [
+          "@jest/expect"
+        ],
+        "nodes": [
+          "node_modules/@jest/globals"
+        ]
+      },
+      "@jest/reporters": {
+        "severity": "moderate",
+        "via": [
+          "@jest/transform",
+          "glob"
+        ],
+        "nodes": [
+          "node_modules/@jest/reporters"
+        ]
+      },
+      "@jest/transform": {
+        "severity": "moderate",
+        "via": [
+          "babel-plugin-istanbul"
+        ],
+        "nodes": [
+          "node_modules/@jest/transform"
+        ]
+      },
+      "@typescript-eslint/eslint-plugin": {
+        "severity": "moderate",
+        "via": [
+          "@typescript-eslint/type-utils",
+          "@typescript-eslint/utils",
+          "eslint"
+        ],
+        "nodes": [
+          "node_modules/@typescript-eslint/eslint-plugin"
+        ]
+      },
+      "@typescript-eslint/parser": {
+        "severity": "moderate",
+        "via": [
+          "@typescript-eslint/typescript-estree",
+          "eslint"
+        ],
+        "nodes": [
+          "node_modules/@typescript-eslint/parser"
+        ]
+      },
+      "@typescript-eslint/type-utils": {
+        "severity": "moderate",
+        "via": [
+          "@typescript-eslint/typescript-estree",
+          "@typescript-eslint/utils",
+          "eslint"
+        ],
+        "nodes": [
+          "node_modules/@typescript-eslint/type-utils"
+        ]
+      },
+      "@typescript-eslint/typescript-estree": {
+        "severity": "moderate",
+        "via": [
+          "minimatch"
+        ],
+        "nodes": [
+          "node_modules/@typescript-eslint/typescript-estree"
+        ]
+      },
+      "@typescript-eslint/utils": {
+        "severity": "moderate",
+        "via": [
+          "@typescript-eslint/typescript-estree",
+          "eslint"
+        ],
+        "nodes": [
+          "node_modules/@typescript-eslint/utils"
+        ]
+      },
+      "babel-jest": {
+        "severity": "moderate",
+        "via": [
+          "@jest/transform",
+          "babel-plugin-istanbul"
+        ],
+        "nodes": [
+          "node_modules/babel-jest"
+        ]
+      },
+      "babel-plugin-istanbul": {
+        "severity": "moderate",
+        "via": [
+          "test-exclude"
+        ],
+        "nodes": [
+          "node_modules/babel-plugin-istanbul"
+        ]
+      },
+      "create-jest": {
+        "severity": "moderate",
+        "via": [
+          "jest-config"
+        ],
+        "nodes": [
+          "node_modules/create-jest"
+        ]
+      },
+      "eslint": {
+        "severity": "moderate",
+        "via": [
+          "file-entry-cache"
+        ],
+        "nodes": [
+          "node_modules/eslint"
+        ]
+      },
+      "file-entry-cache": {
+        "severity": "moderate",
+        "via": [
+          "flat-cache"
+        ],
+        "nodes": [
+          "node_modules/file-entry-cache"
+        ]
+      },
+      "flat-cache": {
+        "severity": "moderate",
+        "via": [
+          "rimraf"
+        ],
+        "nodes": [
+          "node_modules/flat-cache"
+        ]
+      },
+      "glob": {
+        "severity": "moderate",
+        "via": [
+          "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g"
+        ],
+        "nodes": [
+          "node_modules/glob"
+        ]
+      },
+      "jest": {
+        "severity": "moderate",
+        "via": [
+          "@jest/core",
+          "jest-cli"
+        ],
+        "nodes": [
+          "node_modules/jest"
+        ]
+      },
+      "jest-circus": {
+        "severity": "moderate",
+        "via": [
+          "@jest/expect",
+          "jest-runtime",
+          "jest-snapshot"
+        ],
+        "nodes": [
+          "node_modules/jest-circus"
+        ]
+      },
+      "jest-cli": {
+        "severity": "moderate",
+        "via": [
+          "@jest/core",
+          "create-jest",
+          "jest-config"
+        ],
+        "nodes": [
+          "node_modules/jest-cli"
+        ]
+      },
+      "jest-config": {
+        "severity": "moderate",
+        "via": [
+          "babel-jest",
+          "glob",
+          "jest-circus",
+          "jest-runner"
+        ],
+        "nodes": [
+          "node_modules/jest-config"
+        ]
+      },
+      "jest-resolve-dependencies": {
+        "severity": "moderate",
+        "via": [
+          "jest-snapshot"
+        ],
+        "nodes": [
+          "node_modules/jest-resolve-dependencies"
+        ]
+      },
+      "jest-runner": {
+        "severity": "moderate",
+        "via": [
+          "@jest/transform",
+          "jest-runtime"
+        ],
+        "nodes": [
+          "node_modules/jest-runner"
+        ]
+      },
+      "jest-runtime": {
+        "severity": "moderate",
+        "via": [
+          "@jest/globals",
+          "@jest/transform",
+          "glob",
+          "jest-snapshot"
+        ],
+        "nodes": [
+          "node_modules/jest-runtime"
+        ]
+      },
+      "jest-snapshot": {
+        "severity": "moderate",
+        "via": [
+          "@jest/transform"
+        ],
+        "nodes": [
+          "node_modules/jest-snapshot"
+        ]
+      },
+      "minimatch": {
+        "severity": "moderate",
+        "via": [
+          "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+          "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+        ],
+        "nodes": [
+          "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"
+        ]
+      },
+      "rimraf": {
+        "severity": "moderate",
+        "via": [
+          "glob"
+        ],
+        "nodes": [
+          "node_modules/rimraf"
+        ]
+      },
+      "semver": {
+        "severity": "moderate",
+        "via": [
+          "https://github.com/advisories/GHSA-rfgr-cjwv-66j6"
+        ],
+        "nodes": [
+          "node_modules/@babel/core/node_modules/semver",
+          "node_modules/@babel/helper-compilation-targets/node_modules/semver",
+          "node_modules/babel-plugin-istanbul/node_modules/semver",
+          "node_modules/eslint-plugin-import/node_modules/semver",
+          "node_modules/eslint-plugin-react/node_modules/semver",
+          "node_modules/node-exports-info/node_modules/semver"
+        ]
+      },
+      "test-exclude": {
+        "severity": "moderate",
+        "via": [
+          "glob"
+        ],
+        "nodes": [
+          "node_modules/test-exclude"
+        ]
+      },
+      "ts-jest": {
+        "severity": "moderate",
+        "via": [
+          "@jest/transform",
+          "babel-jest",
+          "jest"
+        ],
+        "nodes": [
+          "node_modules/ts-jest"
+        ]
+      }
+    }
+  },
+  "production": {
+    "before": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 1,
+      "critical": 0,
+      "total": 4
+    },
+    "after": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "removedEntries": [
+      "brace-expansion",
+      "glob",
+      "minimatch",
+      "typeorm"
+    ],
+    "addedEntries": [],
+    "removedAdvisories": [
+      "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+      "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p",
+      "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+      "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+      "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr",
+      "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+    ],
+    "addedAdvisories": [],
+    "residual": {}
+  },
+  "web-production": {
+    "before": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "after": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "removedEntries": [],
+    "addedEntries": [],
+    "removedAdvisories": [],
+    "addedAdvisories": [],
+    "residual": {}
+  }
+}

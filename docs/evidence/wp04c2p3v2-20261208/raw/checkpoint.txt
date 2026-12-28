@@ -1,0 +1,60 @@
+WP-04C2-P3-V2 — mandatory starting checkpoint and preservation (read-only verification)
+Recorded: 2026-12-08
+Campaign worktree: /home/cyberbeast/Projects/gym-saas-campaign-20261201
+
+Branch            : integration/continuation-20261201
+HEAD (complete)   : 75a92d6cdcc4cf7d37bebb675a946a24f82adb4f   [EXPECTED - MATCH]
+HEAD tree         : 8f118929bb2861f5233a2f004603c9f105cc0c6c   [EXPECTED - MATCH]
+git status -uall  : (empty) - clean worktree at start
+
+Implementation commit : 8589e5bdd21fce0d2699128a0dac4b7be9d84e77   [EXPECTED - MATCH]
+Implementation tree   : d57e27fed907dfacc217f3a4e1362428a451dfe3   [EXPECTED - MATCH]
+
+Ancestry (git merge-base --is-ancestor <c> HEAD):
+  8589e5bd  feat(finance): enforce organization currency freeze ...    -> ancestor YES
+  b958e188  docs(finance): record WP-04C2-P3 ratification, ...         -> ancestor YES
+  75a92d6c  docs(finance): record WP-04C2-P3-V1 targeted verification  -> ancestor YES (= HEAD)
+
+Documentation-only difference since the implementation:
+  git diff --stat 8589e5bd HEAD -- src scripts packages apps   -> EMPTY
+  git diff --name-only 8589e5bd HEAD                          -> 19 files, all docs/evidence/**
+
+Migration inventory:
+  total *.ts migration files (excluding __specs__)                     : 62
+  published manifest src/migrations/__specs__/published-migrations.sha256 : 61 entries
+  sha256sum -c result                                                 : 61 OK, 0 FAILED
+  files absent from the published manifest                            : 1
+    1797000000000-AddFinanceInvoiceCurrency.ts
+      sha256 d6f58380614d060d2cf2043901b4dda39a2729301c674b1446690351458401f5
+      == accepted P2 record -> MATCH
+  -> all 62 accepted migration identities and hashes verified (raw/migration-hashes-62.txt)
+
+HTTP gate (node scripts/api-gate.js --list-checks):
+  live definitions           : 147
+  live unique identifiers    : 147 (0 duplicate ids)
+  diff vs recorded P3 snapshot : IDENTICAL (byte-for-byte, in order)
+  group counts: seed 11, boot 6, auth 8, auth-lifecycle 6, tenancy 14, inventory 19,
+                finance 17, crm 21, pt 3, loyalty 11, membership 22, webhook 9
+
+Dependencies / manifests:
+  decimal.js production dependency : 10.6.0 (exact), lock 10.6.0
+  package.json / package-lock.json / packages / .github : git diff 8589e5bd HEAD EMPTY
+  src/permissions / src/config / src/shared / src/migrations / scripts : EMPTY
+
+P1 monetary arithmetic preservation:
+  src/finance/finance.constants.ts sha256 = 28a113f6f3a06a6538063910cf3de62d0ee45561c8678271eed30b2b87c64572
+    == accepted P1 pristine -> preserved
+
+Protected-worktree before-state fingerprint (five worktrees, committed recorder):
+  artifact raw/preservation-before.json sha256 = 460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+    == expected prospective fingerprint (byte-identical) -> MATCH
+
+Pre-existing services observed before provisioning (never started/stopped/mutated):
+  gym-postgres  postgres:16-alpine  0.0.0.0:5433->5432  Up 11 hours (healthy)
+  gym-redis     redis:7-alpine      0.0.0.0:6379->6379  Up 11 hours (healthy)
+  system PostgreSQL 127.0.0.1:5432 (listening; not touched)
+
+Owned scratch resources provisioned for this session (separate from the above):
+  wp04c2p3v2-pg     postgres:16-alpine  127.0.0.1:55432->5432
+  wp04c2p3v2-redis  redis:7-alpine      127.0.0.1:56379->6379
+  cluster system_identifier = 7716649703502999586

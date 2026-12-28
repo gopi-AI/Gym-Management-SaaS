@@ -46,6 +46,10 @@ describe('GatewayWebhookService', () => {
       create: jest.fn((value) => value),
       save: jest.fn(async (value) => value),
     };
+    Object.assign(repository, { manager: {
+      transaction: async (_level: string, work: (manager: object) => Promise<unknown>) =>
+        work({ getRepository: () => repository }),
+    } });
     const service = new GatewayWebhookService(config as never, repository as never);
     const constructEvent = jest.fn().mockReturnValue(JSON.parse(raw.toString('utf8')));
     // With no key the service constructs no client at all; leave it undefined so the
@@ -120,6 +124,7 @@ describe('GatewayWebhookService', () => {
     // makes this a different path from the test above.
     const { service, repository } = setup();
     repository.save.mockRejectedValue(insertFailure('23505'));
+    repository.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'winner' });
 
     await expect(service.receive(raw, 't=1,v1=good')).resolves.toEqual({ received: true });
     expect(repository.save).toHaveBeenCalledTimes(1);

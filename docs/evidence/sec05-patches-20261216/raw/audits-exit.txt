@@ -1,0 +1,6 @@
+command=npm audit --json
+audit-full exit=1
+command=npm audit --omit=dev --json
+audit-production exit=1
+command=npm audit --omit=dev --workspace=@gym-management/web --json
+audit-web-production exit=1

@@ -1,0 +1,437 @@
+FAIL src/finance/provider-money.spec.ts (16.034 s)
+  provider-money (WP-04C2-P4)
+    capability scope (CUR-11 and the documented two-decimal rule)
+      ✓ admits exactly the seven approved target currencies, all two-decimal (7 ms)
+      ✓ admits neither JPY nor any other zero-decimal or unapproved currency (1 ms)
+      ✓ is frozen, so a caller cannot widen the provider capability at runtime (20 ms)
+      ✓ carries the documented eight-digit ceiling (1 ms)
+    exact conversion
+      ✕ converts USD 12.34 exactly (5 ms)
+      ✕ converts EUR 12.34 exactly (1 ms)
+      ✕ converts INR 12.34 exactly
+      ✕ converts GBP 12.34 exactly (1 ms)
+      ✕ converts CAD 12.34 exactly (1 ms)
+      ✕ converts AUD 12.34 exactly (1 ms)
+      ✕ converts AED 12.34 exactly (1 ms)
+      ✕ converts USD 0.01 exactly
+      ✕ converts USD 0.10 exactly (1 ms)
+      ✕ converts USD 1.00 exactly (1 ms)
+      ✕ converts USD 10.00 exactly (1 ms)
+      ✕ converts USD 12345.67 exactly
+      ✕ converts AED 2.00 exactly (1 ms)
+      ✕ converts GBP 0.30 exactly (1 ms)
+      ✕ is exact for the decimals that break a binary-float multiply (1 ms)
+      ✕ parses a numeric input and a padded scale exactly (1 ms)
+      ✕ normalises any accepted currency spelling to the same amount (1 ms)
+      ✕ accepts the documented ceiling exactly (1 ms)
+      ✕ returns a safe integer for every accepted amount (1 ms)
+  provider-money — refusals
+    ✓ refuses a null currency (unknown history) (1 ms)
+    ✓ refuses an undefined currency
+    ✓ refuses an empty currency
+    ✓ refuses a whitespace currency
+    ✓ refuses a non-string currency
+    ✓ refuses JPY (zero-decimal, deferred by CUR-11) (1 ms)
+    ✓ refuses a legacy plan currency
+    ✓ refuses a placeholder code
+    ✓ refuses a zero amount as not positive (1 ms)
+    ✓ refuses a zero without decimals amount as not positive
+    ✓ refuses a negative amount as not positive (1 ms)
+    ✓ refuses a a large negative amount as not positive
+    ✕ refuses a half cent instead of rounding it (1 ms)
+    ✕ refuses a third decimal instead of rounding it
+    ✕ refuses more precision than a cent instead of rounding it (1 ms)
+    ✓ refuses a float artefact instead of rounding it
+    ✓ refuses one minor unit over the ceiling (1 ms)
+    ✓ refuses the storage maximum
+    ✓ refuses a non-numeric string instead of converting it to zero (1 ms)
+    ✓ refuses a partially numeric string instead of converting it to zero
+    ✓ refuses an empty string instead of converting it to zero (1 ms)
+    ✓ refuses NaN as a string instead of converting it to zero
+    ✓ refuses Infinity as a string instead of converting it to zero
+    ✓ refuses -Infinity as a string instead of converting it to zero (1 ms)
+    ✓ refuses a javascript NaN instead of converting it to zero
+    ✓ refuses a javascript Infinity instead of converting it to zero (1 ms)
+    ✓ refuses null instead of converting it to zero
+    ✓ reports every refusal as a ProviderRequestRefusal with a message (1 ms)
+  providerCurrencyCode
+    ✓ normalises EUR to the provider form
+    ✓ normalises eur to the provider form
+    ✓ normalises  eur  to the provider form
+    ✓ normalises AED to the provider form
+    ✓ normalises INR to the provider form
+    ✓ refuses null (1 ms)
+    ✓ refuses undefined (1 ms)
+    ✓ refuses  (1 ms)
+    ✓ refuses JPY (1 ms)
+    ✓ refuses CHF (1 ms)
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts USD 12.34 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts EUR 12.34 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts INR 12.34 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts GBP 12.34 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts CAD 12.34 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts AUD 12.34 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts AED 12.34 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts USD 0.01 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 10
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts USD 0.10 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 10
+    Received: 100
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts USD 1.00 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 100
+    Received: 1000
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts USD 10.00 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1000
+    Received: 10000
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts USD 12345.67 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234567
+    Received: 12345670
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts AED 2.00 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 2000
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › converts GBP 0.30 exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 30
+    Received: 300
+
+      75 |       ['GBP', '0.30', 30],
+      76 |     ])('converts %s %s exactly', (currency, amount, expected) => {
+    > 77 |       expect(toProviderMinorUnits(amount, currency)).toBe(expected);
+         |                                                      ^
+      78 |     });
+      79 |
+      80 |     it('is exact for the decimals that break a binary-float multiply', () => {
+
+      at src/finance/provider-money.spec.ts:77:54
+
+  ● provider-money (WP-04C2-P4) › exact conversion › is exact for the decimals that break a binary-float multiply
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 7
+    Received: 70
+
+      83 |       // `4.35 * 100` is 434.99999999999994. No float is involved here, so the
+      84 |       // result cannot be an ulp away from the true integer.
+    > 85 |       expect(toProviderMinorUnits('0.07', 'USD')).toBe(7);
+         |                                                   ^
+      86 |       expect(toProviderMinorUnits('0.29', 'USD')).toBe(29);
+      87 |       expect(toProviderMinorUnits('1.15', 'USD')).toBe(115);
+      88 |       expect(toProviderMinorUnits('4.35', 'USD')).toBe(435);
+
+      at Object.<anonymous> (src/finance/provider-money.spec.ts:85:51)
+
+  ● provider-money (WP-04C2-P4) › exact conversion › parses a numeric input and a padded scale exactly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+      91 |
+      92 |     it('parses a numeric input and a padded scale exactly', () => {
+    > 93 |       expect(toProviderMinorUnits(12.34, 'USD')).toBe(1234);
+         |                                                  ^
+      94 |       expect(toProviderMinorUnits('0012.3400', 'USD')).toBe(1234);
+      95 |       expect(toProviderMinorUnits(' 12.34 ', 'USD')).toBe(1234);
+      96 |       expect(toProviderMinorUnits('+12.34'.slice(1), 'USD')).toBe(1234);
+
+      at Object.<anonymous> (src/finance/provider-money.spec.ts:93:50)
+
+  ● provider-money (WP-04C2-P4) › exact conversion › normalises any accepted currency spelling to the same amount
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1234
+    Received: 12340
+
+       98 |
+       99 |     it('normalises any accepted currency spelling to the same amount', () => {
+    > 100 |       expect(toProviderMinorUnits('12.34', 'eur')).toBe(1234);
+          |                                                    ^
+      101 |       expect(toProviderMinorUnits('12.34', ' eur ')).toBe(1234);
+      102 |       expect(toProviderMinorUnits('12.34', 'EUR')).toBe(1234);
+      103 |     });
+
+      at Object.<anonymous> (src/finance/provider-money.spec.ts:100:52)
+
+  ● provider-money (WP-04C2-P4) › exact conversion › accepts the documented ceiling exactly
+
+    ProviderRequestRefusal: The payment amount 999999990 (minor units of USD) exceeds the provider's documented maximum of 99999999.
+
+      204 |
+      205 |   if (scaled.greaterThan(String(PROVIDER_MAX_MINOR_UNITS))) {
+    > 206 |     throw new ProviderRequestRefusal(
+          |           ^
+      207 |       PROVIDER_REFUSAL_CODES.AMOUNT_EXCEEDS_MAXIMUM,
+      208 |       `The payment amount ${scaled.toFixed(0)} (minor units of ${code}) exceeds the provider's ` +
+      209 |         `documented maximum of ${PROVIDER_MAX_MINOR_UNITS}.`,
+
+      at toProviderMinorUnits (src/finance/provider-money.ts:206:11)
+      at Object.<anonymous> (src/finance/provider-money.spec.ts:106:34)
+
+  ● provider-money (WP-04C2-P4) › exact conversion › returns a safe integer for every accepted amount
+
+    ProviderRequestRefusal: The payment amount 999999990 (minor units of USD) exceeds the provider's documented maximum of 99999999.
+
+      204 |
+      205 |   if (scaled.greaterThan(String(PROVIDER_MAX_MINOR_UNITS))) {
+    > 206 |     throw new ProviderRequestRefusal(
+          |           ^
+      207 |       PROVIDER_REFUSAL_CODES.AMOUNT_EXCEEDS_MAXIMUM,
+      208 |       `The payment amount ${scaled.toFixed(0)} (minor units of ${code}) exceeds the provider's ` +
+      209 |         `documented maximum of ${PROVIDER_MAX_MINOR_UNITS}.`,
+
+      at toProviderMinorUnits (src/finance/provider-money.ts:206:11)
+      at Object.<anonymous> (src/finance/provider-money.spec.ts:111:57)
+
+  ● provider-money — refusals › refuses a half cent instead of rounding it
+
+    expected a ProviderRequestRefusal, but the call returned normally
+
+      123 |       throw error;
+      124 |     }
+    > 125 |     throw new Error('expected a ProviderRequestRefusal, but the call returned normally');
+          |           ^
+      126 |   }
+      127 |
+      128 |   it.each([
+
+      at refusalCode (src/finance/provider-money.spec.ts:125:11)
+      at src/finance/provider-money.spec.ts:160:12
+
+  ● provider-money — refusals › refuses a third decimal instead of rounding it
+
+    expected a ProviderRequestRefusal, but the call returned normally
+
+      123 |       throw error;
+      124 |     }
+    > 125 |     throw new Error('expected a ProviderRequestRefusal, but the call returned normally');
+          |           ^
+      126 |   }
+      127 |
+      128 |   it.each([
+
+      at refusalCode (src/finance/provider-money.spec.ts:125:11)
+      at src/finance/provider-money.spec.ts:160:12
+
+  ● provider-money — refusals › refuses more precision than a cent instead of rounding it
+
+    expected a ProviderRequestRefusal, but the call returned normally
+
+      123 |       throw error;
+      124 |     }
+    > 125 |     throw new Error('expected a ProviderRequestRefusal, but the call returned normally');
+          |           ^
+      126 |   }
+      127 |
+      128 |   it.each([
+
+      at refusalCode (src/finance/provider-money.spec.ts:125:11)
+      at src/finance/provider-money.spec.ts:160:12
+
+Test Suites: 1 failed, 1 total
+Tests:       22 failed, 39 passed, 61 total
+Snapshots:   0 total
+Time:        16.467 s
+Ran all test suites within paths "src/finance/provider-money.spec.ts".

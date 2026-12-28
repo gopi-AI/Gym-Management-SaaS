@@ -2,10 +2,10 @@ import { TenantContextService } from './tenant-context.service';
 import { IdentityService } from '../../identity/services/identity.service';
 import { Branch } from '../../tenancy/entities/branch.entity';
 import { Repository } from 'typeorm';
-import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
-import { tenantAsyncLocal } from './tenant-context.store';
+import { BadRequestException } from '@nestjs/common';
 
 describe('TenantContextService — Tenant Isolation (H4)', () => {
+  const organizationId = 'c0000000-0000-4000-8000-000000000001';
   let service: TenantContextService;
   let mockIdentityService: Record<string, jest.Mock>;
   let mockBranchRepository: Record<string, jest.Mock>;
@@ -31,7 +31,7 @@ describe('TenantContextService — Tenant Isolation (H4)', () => {
 
       await service.runWithContext({ userId: 'user-1' }, async () => {
         await expect(
-          service.requireOrganizationAccess('org-A'),
+          service.requireOrganizationAccess(organizationId),
         ).rejects.toThrowError('Access to this organization is not allowed');
       });
     });
@@ -41,19 +41,28 @@ describe('TenantContextService — Tenant Isolation (H4)', () => {
 
       await service.runWithContext({ userId: 'user-1' }, async () => {
         await expect(
-          service.requireOrganizationAccess('org-A'),
-        ).resolves.toBe('org-A');
+          service.requireOrganizationAccess(organizationId),
+        ).resolves.toBe(organizationId);
         expect(mockIdentityService.isUserInOrganization).toHaveBeenCalledWith(
           'user-1',
-          'org-A',
+          organizationId,
         );
+      });
+    });
+
+    it('rejects malformed context before looking up membership', async () => {
+      await service.runWithContext({ userId: 'user-1' }, async () => {
+        await expect(service.requireOrganizationAccess('invalid')).rejects.toBeInstanceOf(BadRequestException);
+        await expect(service.validateOrganizationAccess('invalid')).resolves.toBe(false);
+        expect(mockIdentityService.isUserInOrganization).not.toHaveBeenCalled();
+        expect(await service.getCurrentOrganizationId()).toBeNull();
       });
     });
 
     it('throws 401 when no authenticated user is in context', async () => {
       await service.runWithContext({}, async () => {
         await expect(
-          service.requireOrganizationAccess('org-A'),
+          service.requireOrganizationAccess(organizationId),
         ).rejects.toThrowError('Authentication required');
       });
     });
@@ -65,14 +74,14 @@ describe('TenantContextService — Tenant Isolation (H4)', () => {
     });
 
     it('allows branch access when branch belongs to the same org', async () => {
-      const branch = { id: 'branch-1', organization_id: 'org-A', is_active: true } as Branch;
+      const branch = { id: 'branch-1', organization_id: organizationId, is_active: true } as Branch;
       mockBranchRepository.findOne.mockResolvedValue(branch);
 
       await service.runWithContext({ userId: 'user-1' }, async () => {
-        const result = await service.requireBranchAccess('org-A', 'branch-1');
+        const result = await service.requireBranchAccess(organizationId, 'branch-1');
         expect(result).toBe(branch);
         expect(mockBranchRepository.findOne).toHaveBeenCalledWith({
-          where: { id: 'branch-1', organization_id: 'org-A', is_active: true },
+          where: { id: 'branch-1', organization_id: organizationId, is_active: true },
         });
       });
     });
@@ -82,7 +91,7 @@ describe('TenantContextService — Tenant Isolation (H4)', () => {
 
       await service.runWithContext({ userId: 'user-1' }, async () => {
         await expect(
-          service.requireBranchAccess('org-A', 'branch-of-org-B'),
+          service.requireBranchAccess(organizationId, 'branch-of-org-B'),
         ).rejects.toThrowError('Access to this branch is not allowed');
       });
     });
@@ -92,7 +101,7 @@ describe('TenantContextService — Tenant Isolation (H4)', () => {
 
       await service.runWithContext({ userId: 'user-1' }, async () => {
         await expect(
-          service.requireBranchAccess('org-A', 'inactive-branch'),
+          service.requireBranchAccess(organizationId, 'inactive-branch'),
         ).rejects.toThrowError('Access to this branch is not allowed');
       });
     });

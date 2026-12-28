@@ -1,0 +1,155 @@
+import { randomUUID } from 'node:crypto';
+import { DataSource } from 'typeorm';
+import { AppDataSource } from '../../data-source';
+import { IdentityUser } from '../../identity/entities/identity-users.entity';
+import { IdentityPermission } from '../../identity/entities/identity-permissions.entity';
+import { IdentityRolePermission } from '../../identity/entities/identity-role-permissions.entity';
+import { IdentityUserRole } from '../../identity/entities/identity-user-roles.entity';
+import { IdentityRole } from '../../identity/entities/identity-roles.entity';
+import { IdentityUserOrganization } from '../../identity/entities/identity-user-organizations.entity';
+import { IdentityService } from '../../identity/services/identity.service';
+import { Member } from '../../members/entities/member.entity';
+import { TenantContextService } from '../../shared/tenant/tenant-context.service';
+import { Branch } from '../../tenancy/entities/branch.entity';
+import { Organization } from '../../tenancy/entities/organization.entity';
+import { CreditNote } from '../entities/credit-note.entity';
+import { InvoiceNumberCounter } from '../entities/invoice-number-counter.entity';
+import { InvoiceItem } from '../entities/invoice-item.entity';
+import { Invoice } from '../entities/invoice.entity';
+import { Payment } from '../entities/payment.entity';
+import { TaxLine } from '../entities/tax-line.entity';
+import { TaxRate } from '../entities/tax-rate.entity';
+import { OutboxEntity } from '../../shared/outbox/outbox.entity';
+import { OutboxService } from '../../shared/outbox/outbox.service';
+import { InvoiceNumberService } from './invoice-number.service';
+import { InvoicesService } from './invoices.service';
+import { LedgerService } from './ledger.service';
+import { TaxRatesService } from './tax-rates.service';
+
+/**
+ * WP-04C2-P5 — TEMPORARY read-only characterization harness (isolated copy only).
+ *
+ * Reproduces, on genuine PostgreSQL, what the three Finance reporting objects
+ * actually return for a population containing known USD history, known EUR
+ * history and unknown (NULL) historical currency. It writes fixtures and reads
+ * back; it never asserts that the current behaviour is correct.
+ */
+const database = process.env.DB_DATABASE ?? '';
+const integration = process.env.RUN_DB_INTEGRATION === '1' &&
+  /^gym_test_p5_reporting$/.test(database) ? describe : describe.skip;
+
+integration('WP-04C2-P5 reporting characterization', () => {
+  let reader: DataSource;
+  let ledger: LedgerService;
+  let invoices: InvoicesService;
+  let scope: { org: string; branch: string; member: string };
+  const out: Record<string, unknown> = {};
+
+  beforeAll(async () => {
+    if (process.env.DB_HOST !== '127.0.0.1') throw new Error('loopback PostgreSQL required');
+    reader = await new DataSource(AppDataSource.options).initialize();
+    const repo = reader.getRepository.bind(reader) as DataSource['getRepository'];
+    const identity = new IdentityService(repo(IdentityUser), repo(IdentityRole), repo(IdentityPermission),
+      repo(IdentityUserRole), repo(IdentityRolePermission), repo(IdentityUserOrganization));
+    const tenant = new TenantContextService(identity, repo(Branch));
+    const outbox = new OutboxService(repo(OutboxEntity));
+    const allocator = new InvoiceNumberService(repo(InvoiceNumberCounter), reader);
+    const tax = new TaxRatesService(repo(TaxRate), tenant);
+    invoices = new InvoicesService(repo(Invoice), repo(InvoiceItem), repo(Payment), repo(TaxLine),
+      repo(CreditNote), reader, tenant, outbox, allocator, tax);
+    ledger = new LedgerService(reader, { findOne: async () => ({}) } as never, tenant);
+
+    const actor = (await repo(IdentityUser).save({
+      email: randomUUID() + '@example.test', password_hash: 'fixture',
+      first_name: 'P5', last_name: 'Reporting',
+    })).id;
+    const owner = (await repo(IdentityRole).findOneByOrFail({ name: 'owner' })).id;
+    const org = (await repo(Organization).save({
+      name: 'P5 reporting fixture', timezone: 'UTC', currency: 'USD', locale: 'en-US',
+    })).id;
+    const branch = (await repo(Branch).save({
+      organization_id: org, name: 'P5 branch', address: 'Fixture street', phone: '5550102',
+    })).id;
+    await repo(IdentityUserOrganization).insert({
+      user_id: actor, organization_id: org, role_id: owner, is_active: true,
+    });
+    const member = (await repo(Member).save({
+      organization_id: org, branch_id: branch, global_uuid: randomUUID(),
+      local_id: Math.floor(Math.random() * 1e9), first_name: 'P5', last_name: 'Fixture',
+      is_active: true,
+    })).id;
+    scope = { org, branch, member };
+    out.actor = actor;
+  }, 60000);
+
+  afterAll(async () => {
+    if (reader?.isInitialized) await reader.destroy();
+  });
+
+  it('records the actual reporting output for known, mixed and unknown currency history', async () => {
+    const repo = reader.getRepository.bind(reader) as DataSource['getRepository'];
+    const identity = new IdentityService(repo(IdentityUser), repo(IdentityRole), repo(IdentityPermission),
+      repo(IdentityUserRole), repo(IdentityRolePermission), repo(IdentityUserOrganization));
+    const tenant = new TenantContextService(identity, repo(Branch));
+    const run = <T>(fn: () => Promise<T>): Promise<T> =>
+      tenant.runWithContext({ userId: String(out.actor), requestedOrganizationId: scope.org }, fn);
+    const create = (unitPrice: number) => run(() => invoices.create({
+      member_id: scope.member, branch_id: scope.branch,
+      line_items: [{ description: 'Monthly membership', quantity: 1, unit_price: unitPrice }],
+    } as never));
+
+    const usd = await create(100);
+    const eur = await create(50);
+    const unknown = await create(30);
+
+    // Historical fixture: a EUR transaction, and one whose currency was never recorded.
+    await reader.query('UPDATE "FINANCE_INVOICES" SET currency = $2 WHERE id = $1', [eur.invoice.id, 'EUR']);
+    await reader.query('UPDATE "FINANCE_INVOICES" SET currency = NULL WHERE id = $1', [unknown.invoice.id]);
+
+    for (const row of [
+      { invoice: usd.invoice.id, amount: '40.00' },
+      { invoice: eur.invoice.id, amount: '10.00' },
+    ]) {
+      await reader.query(
+        `INSERT INTO "FINANCE_PAYMENTS"
+           ("organization_id","branch_id","member_id","invoice_id","payment_method","amount",
+            "payment_date","status","idempotency_key","retry_count")
+         VALUES ($1,$2,$3,$4,'cash',$5,now(),'succeeded',$6,0)`,
+        [scope.org, scope.branch, scope.member, row.invoice, row.amount, `p5-${randomUUID()}`],
+      );
+    }
+
+    out.invoiceRows = await reader.query(
+      `SELECT currency, status, total_amount FROM "FINANCE_INVOICES"
+        WHERE organization_id = $1 ORDER BY total_amount DESC`, [scope.org]);
+    out.organizationCurrency = (await reader.query(
+      'SELECT currency FROM "TENANCY_ORGANIZATIONS" WHERE id = $1', [scope.org]))[0];
+    out.memberOutstandingView = await reader.query(
+      'SELECT * FROM "V_FINANCE_MEMBER_OUTSTANDING" WHERE organization_id = $1', [scope.org]);
+    out.revenueView = await reader.query(
+      'SELECT * FROM "V_FINANCE_REVENUE_BY_PERIOD" WHERE organization_id = $1', [scope.org]);
+    out.outstandingByStatusView = await reader.query(
+      'SELECT * FROM "V_FINANCE_OUTSTANDING_BY_STATUS" WHERE organization_id = $1 ORDER BY status', [scope.org]);
+
+    out.apiMemberOutstanding = await run(() => ledger.getMemberOutstandingBalance(scope.member));
+    out.apiRevenueSummary = await run(() => ledger.getRevenueSummary({ period: 'month' } as never));
+    out.apiOutstandingByStatus = await run(() => ledger.getOutstandingByStatus());
+
+    out.constraints = await reader.query(
+      `SELECT t.relname AS table_name, c.conname, c.contype, c.convalidated,
+              pg_get_constraintdef(c.oid) AS definition
+         FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid
+        WHERE t.relname IN ('FINANCE_INVOICES','FINANCE_PAYMENTS','FINANCE_REFUNDS',
+                            'FINANCE_CREDIT_NOTES','TENANCY_ORGANIZATIONS','TENANCY_BRANCH_SETTINGS',
+                            'TENANCY_TENANT_SETTINGS')
+        ORDER BY t.relname, c.contype, c.conname`);
+    out.monetaryColumns = await reader.query(
+      `SELECT table_name, column_name, data_type, numeric_precision, numeric_scale, is_nullable
+         FROM information_schema.columns
+        WHERE table_schema = 'public' AND data_type = 'numeric' AND table_name LIKE 'FINANCE_%'
+        ORDER BY table_name, column_name`);
+
+    console.log('P5_CHARACTERIZATION ' + JSON.stringify(out, null, 2));
+    expect(out.apiMemberOutstanding).toBeDefined();
+  }, 180000);
+});

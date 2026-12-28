@@ -1,0 +1,45 @@
+{
+  "version": "7.1.0",
+  "resolved": "/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/cross-spawn/index.js",
+  "results": {
+    "sync_args_env": {
+      "status": 0,
+      "stdout": "{\"argv\":[\"hello world\",\"quote\\\"here\",\"semi;colon\",\"$HOME\",\"back\\\\slash\",\"single'quote\"],\"env\":\"probe-env\"}",
+      "stderr": "",
+      "error": null
+    },
+    "exit_code": {
+      "status": 7,
+      "stdout": "out",
+      "stderr": "err"
+    },
+    "missing_command": {
+      "status": null,
+      "error": "ENOENT"
+    },
+    "shell_true": {
+      "status": 0,
+      "stdout": "shell-ok\n",
+      "stderr": ""
+    },
+    "shebang_executable": {
+      "status": 0,
+      "stdout": "[\"from-shebang\",\"two words\"]",
+      "stderr": "",
+      "error": null
+    },
+    "spawn_async": {
+      "code": 3,
+      "signal": null,
+      "stdout": "async-out",
+      "stderr": "async-err"
+    },
+    "typeorm_cli_version": {
+      "status": 0,
+      "stdout": "0.3.31",
+      "stderr": ""
+    },
+    "platform": "linux",
+    "windows_batch_path_exercised": false
+  }
+}

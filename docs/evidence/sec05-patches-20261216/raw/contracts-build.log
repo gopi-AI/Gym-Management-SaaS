@@ -1,0 +1,6 @@
+command=npm run build --workspace=@gym-management/contracts
+
+> @gym-management/contracts@0.1.0 build
+> tsc
+
+EXIT=0

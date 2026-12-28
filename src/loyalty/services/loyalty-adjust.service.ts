@@ -16,6 +16,7 @@ import {
 } from '../loyalty.constants';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
 import { OutboxService } from '../../shared/outbox/outbox.service';
+import { assertLoyaltyBalance, lockLoyaltyAccount, loyaltyCutoff } from './loyalty-ledger';
 
 export interface AdjustLoyaltyPointsResult {
   transaction: LoyaltyTransaction;
@@ -26,26 +27,8 @@ export interface AdjustLoyaltyPointsResult {
 }
 
 /**
- * Single legal write path for manual loyalty-point adjustments (P2-08).
- *
- * One transaction does all of the following, in order:
- *   1. Resolve the organization from the tenant context — never from the body.
- *   2. Lock the member's `LOYALTY_ACCOUNTS` row (`SELECT ... FOR UPDATE`); 404 if
- *      the member has no account (the read route behaves the same way).
- *   3. Replay check: an existing `(account_id, reference_type='admin_adjust',
- *      reference_id=idempotency_key)` row is returned as-is, with no write.
- *   4. Reject a debit that would take the balance below zero (409).
- *   5. Insert the append-only `adjust` ledger row with the actor in `created_by`.
- *   6. Update `balance` with a SQL-level `increment`/`decrement` (never a
- *      read-modify-write); the lifetime counters are deliberately untouched —
- *      they track trigger-based earn and reward redemption only.
- *   7. Emit `LoyaltyPointsAdjusted.v1` through the outbox on the SAME
- *      transaction manager, so the event cannot survive a rolled-back write.
- *
- * The account row lock serializes concurrent adjustments for one member, which
- * makes the replay read and the non-negative guard safe under concurrency. The
- * partial unique index `UQ_loyalty_admin_adjust_key` (migration
- * `AddLoyaltyAdjustIdempotencyAndActor1792195200001`) is the DB-level backstop.
+ * Adjust one tenant-scoped account atomically with its credit allocation,
+ * audit ledger entry and outgoing event.
  */
 @Injectable()
 export class LoyaltyAdjustService {
@@ -85,10 +68,7 @@ export class LoyaltyAdjustService {
       const accountRepo = manager.getRepository(LoyaltyAccount);
       const transactionRepo = manager.getRepository(LoyaltyTransaction);
 
-      const account = await accountRepo.findOne({
-        where: { organization_id: organizationId, member_id: memberId },
-        lock: { mode: 'pessimistic_write' },
-      });
+      const account = await lockLoyaltyAccount(manager, organizationId, memberId);
       if (!account) {
         throw new NotFoundException('Loyalty account not found');
       }
@@ -108,16 +88,37 @@ export class LoyaltyAdjustService {
         };
       }
 
-      if (dto.points < 0 && account.balance + dto.points < 0) {
-        throw new ConflictException(
-          'Adjustment would take the loyalty balance below zero',
-        );
+      const cutoff = await loyaltyCutoff(manager);
+      await assertLoyaltyBalance(transactionRepo, account);
+      if (dto.points < 0) {
+        const credits = await transactionRepo.createQueryBuilder('txn')
+          .where('txn.account_id = :accountId', { accountId: account.id })
+          .andWhere('txn.remaining_points > 0')
+          .andWhere('(txn.expires_at IS NULL OR txn.expires_at >= :cutoff)', { cutoff })
+          .orderBy('txn.created_at', 'ASC')
+          .addOrderBy('txn.id', 'ASC')
+          .setLock('pessimistic_write')
+          .getMany();
+        if (credits.reduce((sum, credit) => sum + credit.remaining_points, 0) < -dto.points) {
+          throw new ConflictException('Adjustment exceeds eligible loyalty points');
+        }
+
+        let toConsume = -dto.points;
+        for (const credit of credits) {
+          if (toConsume === 0) break;
+          const consumed = Math.min(toConsume, credit.remaining_points);
+          await transactionRepo.decrement(
+            { id: credit.id, account_id: account.id }, 'remaining_points', consumed,
+          );
+          toConsume -= consumed;
+        }
       }
 
       const transaction = transactionRepo.create({
         account_id: account.id,
         transaction_type: LOYALTY_TRANSACTION_TYPES.ADJUST,
         points: Math.abs(dto.points),
+        balance_delta: dto.points,
         remaining_points: dto.points > 0 ? dto.points : 0,
         reference_type: LOYALTY_REFERENCE_TYPES.ADMIN_ADJUST,
         reference_id: dto.idempotency_key,
@@ -165,6 +166,8 @@ export class LoyaltyAdjustService {
         manager,
       );
 
+      // The signed delta is private ledger metadata, including on first write.
+      delete saved.balance_delta;
       return { transaction: saved, balance: balanceAfter, created: true };
     });
   }

@@ -1,0 +1,46 @@
+genuine baseline with candidate expectations exit=1
+historical
+--- <scratch>/unmodified-control.ts	2026-12-06 21:35:58.986613198 +0530
++++ src/finance/services/invoice-number.service.ts	2026-12-06 21:35:59.020352884 +0530
+@@ -51,7 +51,7 @@
+
+         // Only the transaction that created the counter can have encountered
+         // missing history. A concurrent winner may already have issued an invoice.
+-        if (initialized.raw.length > 0 && await entityManager.getRepository(Invoice).existsBy(where)) {
++        if (initialized.raw.length < 0 && await entityManager.getRepository(Invoice).existsBy(where)) {
+           throw new ConflictException('Invoice numbering counter is missing for existing invoices');
+         }
+       }
+exit=1 filter=refuses missing counters
+restored 5aabd368f296e4408eb790b6b33d00d5508a4d4d2f5df3fa1f66348f03421118  src/finance/services/invoice-number.service.ts
+counter-manager
+--- <scratch>/unmodified-control.ts	2026-12-06 21:36:39.873644149 +0530
++++ src/finance/services/invoices.service.ts	2026-12-06 21:36:39.907816106 +0530
+@@ -755,10 +755,7 @@
+
+     // Allocated on the caller's connection, under a row lock on the counter
+     // (see InvoiceNumberService), so concurrent sales cannot share a number.
+-    const invoiceNumber = await this.invoiceNumberService.nextInvoiceNumber(
+-      input.organizationId,
+-      manager,
+-    );
++    const invoiceNumber = await this.invoiceNumberService.nextInvoiceNumber(input.organizationId);
+
+     const invoiceRepository = manager.getRepository(Invoice);
+     const invoiceItemRepository = manager.getRepository(InvoiceItem);
+exit=1 filter=rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false
+restored eb8962723e607b14cc80504327130decc60407f378c2e1d8afc48216fa4a47d4  src/finance/services/invoices.service.ts
+event-manager
+--- <scratch>/unmodified-control.ts	2026-12-06 21:37:09.483666564 +0530
++++ src/finance/services/invoices.service.ts	2026-12-06 21:37:09.520709234 +0530
+@@ -851,7 +851,7 @@
+       payload,
+       invoice.id,                          // correlationId = invoice id (existing convention)
+       input.causationId,                   // the membership sale that caused it, if any
+-      manager,                             // transaction-scoped: commits/rolls back with the invoice
++      undefined,                           // fixture control: ambient outbox writes
+     );
+
+     return { invoice, items, taxLines: savedTaxLines };
+exit=1 filter=rolls back a paid sale after invoice and event writes
+restored eb8962723e607b14cc80504327130decc60407f378c2e1d8afc48216fa4a47d4  src/finance/services/invoices.service.ts

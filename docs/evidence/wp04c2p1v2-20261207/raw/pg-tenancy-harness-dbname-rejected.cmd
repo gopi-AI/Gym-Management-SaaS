@@ -1,0 +1,3 @@
+CWD /home/cyberbeast/Projects/gym-saas-campaign-20261201
+CMD env RUN_DB_INTEGRATION=1 DB_HOST=127.0.0.1 DB_PORT=55432 DB_USERNAME=scratch DB_PASSWORD=<redacted> REDIS_HOST=127.0.0.1 REDIS_PORT=56379 REDIS_DATABASE=15 DB_DATABASE=c2p1_membership  npx jest --runInBand --verbose --testTimeout=18000 --runTestsByPath src/inventory/services/inventory-tenancy.integration.spec.ts src/tenancy/services/branches.service.integration.spec.ts src/tenancy/services/branch-settings.service.integration.spec.ts src/members/services/members.service.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/identity/services/mfa-enable-reauth.integration.spec.ts
+PURPOSE tenant isolation across tenancy, inventory, members and identity

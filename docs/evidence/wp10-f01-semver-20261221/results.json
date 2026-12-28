@@ -1,0 +1,283 @@
+{
+  "toolingAndBuildParity": {
+    "dist": {
+      "files": 1725,
+      "inventorySha256": "6a47ee6e232d4dfac57631cb94adb178db3f0da304121af0425d044db9628186"
+    },
+    "packages/contracts/dist": {
+      "files": 40,
+      "inventorySha256": "bbc46e63afade770fee8c6586fb2cdc7cfd4512a47af7825c4f23f7215b0c19b"
+    },
+    "rootJest": {
+      "testCases": 18,
+      "coverage": {
+        "src/ai/config/ai-analysis-window.ts": {
+          "lines": {
+            "total": 8,
+            "covered": 8,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 1,
+            "covered": 1,
+            "skipped": 0,
+            "pct": 100
+          },
+          "statements": {
+            "total": 8,
+            "covered": 8,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 1,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 0
+          }
+        },
+        "src/ai/config/ai-usage-limits.ts": {
+          "lines": {
+            "total": 46,
+            "covered": 46,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 12,
+            "covered": 12,
+            "skipped": 0,
+            "pct": 100
+          },
+          "statements": {
+            "total": 46,
+            "covered": 46,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 15,
+            "covered": 14,
+            "skipped": 0,
+            "pct": 93.33
+          }
+        }
+      },
+      "assertionsSha256": "8bb31b88f99a88e4a03b25477aeb8258b62aae7b5e2e6b8ec1a2e56f103c6124"
+    },
+    "webJest": {
+      "testCases": 21,
+      "coverage": {
+        "apps/web/src/components/members/MembershipsTab.tsx": {
+          "lines": {
+            "total": 26,
+            "covered": 24,
+            "skipped": 0,
+            "pct": 92.3
+          },
+          "functions": {
+            "total": 6,
+            "covered": 2,
+            "skipped": 0,
+            "pct": 33.33
+          },
+          "statements": {
+            "total": 28,
+            "covered": 24,
+            "skipped": 0,
+            "pct": 85.71
+          },
+          "branches": {
+            "total": 25,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 60
+          }
+        },
+        "apps/web/src/lib/api.ts": {
+          "lines": {
+            "total": 169,
+            "covered": 127,
+            "skipped": 0,
+            "pct": 75.14
+          },
+          "functions": {
+            "total": 30,
+            "covered": 19,
+            "skipped": 0,
+            "pct": 63.33
+          },
+          "statements": {
+            "total": 179,
+            "covered": 132,
+            "skipped": 0,
+            "pct": 73.74
+          },
+          "branches": {
+            "total": 89,
+            "covered": 57,
+            "skipped": 0,
+            "pct": 64.04
+          }
+        }
+      },
+      "assertionsSha256": "c9eaa8c9dcce9dc7a932f4844979cac7b7fe64115bd096e8146ff5cb0deee15a"
+    },
+    "routes-manifest.json": {
+      "sha256": "c30457104597efd9af6ba601168df27399ad02764574869d86d5667d071d3cd9"
+    },
+    "prerender-manifest.json": {
+      "sha256": "7af51fa3e5762fb72d4baca535844d1a1aecd4f0c6a804c1c53ab129ac6434fa"
+    },
+    "server/app-paths-manifest.json": {
+      "sha256": "a06681645b225bf5975a983a109c9530a185d1095559ee113914b385083e56c0"
+    },
+    "webBuild": {
+      "routes": 21,
+      "routeInventorySha256": "b2517340b90d19c8f1efd73292121e2d30a089e41edfbdf00c92e9a5f6f718d9",
+      "standaloneSemver": {
+        "node_modules/semver/package.json": "7.8.6",
+        "node_modules/next/dist/compiled/semver/package.json": null
+      }
+    },
+    "root-lint": {
+      "diagnosticsSha256": "118b81dfbaeffbeaff41b321929064c75243b3ea04a5a9b1e86b29ef7fa9efae"
+    },
+    "web-lint": {
+      "diagnosticsSha256": "bb1c366ca78a5dff8398bfa45c2dfecd491bb8062fd9a1deb73e3c508d053b2c"
+    },
+    "root-typecheck": {
+      "diagnosticsSha256": "bb11be1c8fb0147f92130ddaf78f810425efd021a405bde8778a638463c2efde"
+    },
+    "web-typecheck": {
+      "diagnosticsSha256": "514277bdb4aaf68639e0d54e641b41fe92f22325e3f5985994b136010b45510d"
+    }
+  },
+  "audit": {
+    "full": {
+      "entries": 29,
+      "distinctAdvisories": [
+        "GHSA-c6wh-w8c3-cv3g",
+        "GHSA-c859-jr93-m5j4",
+        "GHSA-g3hv-75wg-m249"
+      ]
+    },
+    "production": {
+      "entries": 0,
+      "distinctAdvisories": []
+    },
+    "web-production": {
+      "entries": 0,
+      "distinctAdvisories": []
+    }
+  },
+  "signatures": {
+    "invalid": [],
+    "missing": []
+  },
+  "resolvedGraph": {
+    "installedRecords": 944,
+    "affected": [
+      {
+        "location": "node_modules/@babel/core/node_modules/semver",
+        "consumer": "node_modules/@babel/core",
+        "range": "^6.3.1",
+        "version": "6.3.2"
+      },
+      {
+        "location": "node_modules/@babel/helper-compilation-targets/node_modules/semver",
+        "consumer": "node_modules/@babel/helper-compilation-targets",
+        "range": "^6.3.1",
+        "version": "6.3.2"
+      },
+      {
+        "location": "node_modules/babel-plugin-istanbul/node_modules/semver",
+        "consumer": "node_modules/babel-plugin-istanbul/node_modules/istanbul-lib-instrument",
+        "range": "^6.3.0",
+        "version": "6.3.2"
+      },
+      {
+        "location": "node_modules/eslint-plugin-import/node_modules/semver",
+        "consumer": "node_modules/eslint-plugin-import",
+        "range": "^6.3.1",
+        "version": "6.3.2"
+      },
+      {
+        "location": "node_modules/eslint-plugin-react/node_modules/semver",
+        "consumer": "node_modules/eslint-plugin-react",
+        "range": "^6.3.1",
+        "version": "6.3.2"
+      },
+      {
+        "location": "node_modules/node-exports-info/node_modules/semver",
+        "consumer": "node_modules/node-exports-info",
+        "range": "^6.3.1",
+        "version": "6.3.2"
+      }
+    ],
+    "productionVersion": "7.8.6",
+    "productionConsumers": [
+      "jsonwebtoken",
+      "sharp"
+    ],
+    "installedGraphParity": true
+  },
+  "registryAndProvenance": {
+    "registry": "https://registry.npmjs.org/semver/6.3.2",
+    "tarball": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz",
+    "packageSha512": "198ac2003c29bbac95e4e02f721910dbb679c3033158010c83934d5a3c8787fe436e8145a9b75bbd8348bd9a2e429c57c9e30fa133a1d2f74f60a95fd19b3075",
+    "integrity": "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==",
+    "registrySignatureKeyIds": [
+      "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+    ],
+    "attestations": "https://registry.npmjs.org/-/npm/v1/attestations/semver@6.3.2",
+    "attestationTypes": [
+      "https://github.com/npm/attestation/tree/main/specs/publish/v0.1",
+      "https://slsa.dev/provenance/v1"
+    ],
+    "workflow": {
+      "ref": "refs/heads/release/v6",
+      "repository": "https://github.com/npm/node-semver",
+      "path": ".github/workflows/release-integration.yml"
+    },
+    "workflowSourceCommit": "bdac5f576d49ed652645b5c6c3cfcef714e68ab4",
+    "gitHeadAndTag": "43d35ae74c65bdb43e46793b679ac0fbebde2677",
+    "workflowDescendantChanges": [
+      ".github/workflows/release-integration.yml",
+      "scripts/template-oss/index.js",
+      "scripts/template-oss/release-integration-yml.hbs"
+    ],
+    "tagFileMatches": [
+      "semver.js",
+      "bin/semver.js"
+    ],
+    "consumerRanges": {
+      "node_modules/@babel/core/node_modules/semver": {
+        "consumer": "node_modules/@babel/core",
+        "range": "^6.3.1"
+      },
+      "node_modules/@babel/helper-compilation-targets/node_modules/semver": {
+        "consumer": "node_modules/@babel/helper-compilation-targets",
+        "range": "^6.3.1"
+      },
+      "node_modules/babel-plugin-istanbul/node_modules/semver": {
+        "consumer": "node_modules/babel-plugin-istanbul/node_modules/istanbul-lib-instrument",
+        "range": "^6.3.0"
+      },
+      "node_modules/eslint-plugin-import/node_modules/semver": {
+        "consumer": "node_modules/eslint-plugin-import",
+        "range": "^6.3.1"
+      },
+      "node_modules/eslint-plugin-react/node_modules/semver": {
+        "consumer": "node_modules/eslint-plugin-react",
+        "range": "^6.3.1"
+      },
+      "node_modules/node-exports-info/node_modules/semver": {
+        "consumer": "node_modules/node-exports-info",
+        "range": "^6.3.1"
+      }
+    },
+    "candidateLockSha256": "b8d4b4ab1f5a2bc093d73108e35d81eb9f1ec01c13e7ad745639e7b12b3cbf68"
+  }
+}

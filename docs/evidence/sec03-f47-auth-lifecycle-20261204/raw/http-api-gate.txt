@@ -1,0 +1,154 @@
+
+> api:gate
+> node scripts/api-gate.js --env-path=/tmp/gym-sec03.79EjOJeH/gate.env --scratch-name=gym_gate_sec03_79ejojeh --redis-db=15 --built --boot-timeout-ms=150000 --log=/tmp/gym-sec03.79EjOJeH/gate.local.log
+
+[dev-db] host target     : 127.0.0.1:32772/sec03_never_open (user sec03)
+[dev-db] container target: gym-postgres:5432 (published on host port 32772)
+[dev-db] exec: /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node /tmp/gym-sec03.79EjOJeH/scripts/api-gate.js --env-path=/tmp/gym-sec03.79EjOJeH/gate.env --scratch-name=gym_gate_sec03_79ejojeh --redis-db=15 --built --boot-timeout-ms=150000 --log=/tmp/gym-sec03.79EjOJeH/gate.local.log
+[api-gate] run f96c9f9d  2026-12-04T14:23:13.138Z
+[api-gate] guard      127.0.0.1:32772 -> scratch gym_gate_sec03_79ejojeh
+[api-gate] dev db     sec03_never_open (never opened by this run)
+[api-gate] redis      127.0.0.1:32773 db15
+[api-gate] app log    /tmp/gym-sec03.79EjOJeH/gate.local.log
+[api-gate] created    gym_gate_sec03_79ejojeh
+[api-gate] app        /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node dist/main.js (pid 193052)
+[api-gate] boot       healthy after 54.0s
+PASS  seed-01   register user A                                                POST /v1/auth/register -> 201
+PASS  seed-02   bootstrap:dev seeds permissions, owner role, org, membership   bootstrap:dev exit 0
+PASS  seed-03   login user A                                                   POST /v1/auth/login -> 200
+PASS  seed-04   organization A is reachable                                    GET /v1/organizations -> 200, Development Gym found
+PASS  seed-05   create branch A                                                POST /v1/branches -> 201
+PASS  seed-06   register user B                                                POST /v1/auth/register (B) -> 201
+PASS  seed-07   create organization B (a real second tenant)                   POST /v1/organizations -> 201
+PASS  seed-08   create organization C (non-member org for the 403 path)        POST /v1/organizations -> 201
+PASS  seed-09   seed user B's owner role and org-B membership (no HTTP route exists) granted owner role + membership to gate-b-f96c9f9d@example.com
+PASS  seed-10   login user B                                                   POST /v1/auth/login (B) -> 200
+PASS  seed-11   create branch B as user B (proves the membership is genuine)   POST /v1/branches (B) -> 201
+PASS  boot-01   GET /v1/health is public and ok                                GET /v1/health -> 200 status=ok
+PASS  boot-02   every migration applied on the fresh database                  typeorm_migrations rows=58, files=58
+PASS  boot-03   GET /v1/health is never throttled                              login probe 401,401,401,429; GET /v1/health x10 -> 200,200,200,200,200,200,200,200,200,200
+PASS  boot-04   an identity-encoded URL form can register a user               URL-encoded registration -> 201
+PASS  boot-05   reject compressed JSON and URL forms and unsupported request encodings gzip JSON, gzip form, unsupported encoding -> 415,415,415; health -> 200
+PASS  boot-06   malformed and oversized JSON produce controlled errors         malformed -> 400; over 100 KiB -> 413; health -> 200
+PASS  auth-01   wrong password is rejected                                     POST /v1/auth/login (wrong password) -> 401
+PASS  auth-02   no token on a protected route is 401                           GET /v1/inventory/suppliers (no token) -> 401
+PASS  auth-03   malformed bearer token is 401                                  GET /v1/inventory/suppliers (bad token) -> 401
+PASS  auth-04   repeated logins for one email are throttled (429 + Retry-After) POST /v1/auth/login x4 (same email) -> 401,401,401,429; retry-after=900
+PASS  auth-05   a different email from the same IP is not throttled            POST /v1/auth/login (other email, same IP) -> 401
+PASS  auth-06   an X-Forwarded-For header does not reset the login counter (TRUST_PROXY unset) POST /v1/auth/login (spoofed X-Forwarded-For, already-throttled email) -> 429
+PASS  auth-07   mfa-enable demands the CURRENT TOTP once MFA is enabled (owner ruling 2026-10-05) mfa-enable: off/enroll -> 200; verify -> 200; enabled/no code -> 401; enabled/wrong code -> 401; enabled/current code -> 200
+PASS  auth-08   the MFA write routes are throttled per authenticated user (DEF-22) mfa-enable x21 (user A) -> 200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,429; Retry-After=52; mfa-disable (user A, own bucket) -> 401; mfa-enable (user B, own bucket) -> 200
+PASS  auth-f47-01 an active synthetic identity can use tenant, system and auth-only operations before deactivation active paths -> 200,200,200; committed inactive users=1
+PASS  auth-f47-02 committed account deactivation denies issued tokens and fresh login across authentication paths inactive invoice=401, platform=401, MFA check=401, refresh=401, login=401
+PASS  auth-f47-03 deactivated identity writes are rejected without new members, branches or outbox events inactive member write=401, branch write=401; business and outbox counts preserved=true
+PASS  ten-01    a tenant route without X-Organization-Id is refused            GET /v1/branches (no org header) -> 403 "Organization context required"
+PASS  ten-02    a non-member organization is refused (X-Organization-Id is a request, not proof) GET /v1/branches (non-member org) -> 403 "Access to this organization is not allowed"
+PASS  ten-03    another tenant's branch id is refused                          GET /v1/inventory/items?branch_id=<org B branch> -> 403 "Access to this branch is not allowed"
+PASS  ten-04    creating a branch without address or phone is a 400, not a 500 POST /v1/branches: no address -> 400 "address must be longer than or equal to 1 characters; address should not be empty; address must be a string"; no phone -> 400 "phone must be longer than or equal to 1 characters; phone should not be empty; phone must be a string"; complete -> 201
+PASS  ten-05    malformed route and header organization IDs are rejected as bad input malformed route organization -> 400; malformed header organization -> 400
+PASS  ten-06    an active membership and role cannot authorize an inactive organization (P0-05-D2) active organization -> 200; inactive -> 403; restored -> 200
+PASS  ten-07    authentication-only member routes safely validate tenant context and token purpose member context: 400,404,401,401,401,200
+PASS  ten-08    malformed route organization and conflicting route/header both fail before work matching=200, conflict=403, invalid route=400
+PASS  ten-09    authorized member document operations use the route member and actual tenant uploads A/B/spare=201/201/201; metadata=200; delete=200; list=200
+PASS  ten-10    foreign member and parent/child document swaps have no row or object effects document responses=404,404,404,404,404,404,404; rows/events/objects unchanged=true
+PASS  ten-11    owned consent grant, history, status and revoke preserve tenant-correct outbox grant/current/revoke/history=201/200/201/200; owned events=true
+PASS  ten-12    foreign consent targets and document links have no ledger or outbox effects consent responses=404,404,404,404,404,404; rows/events/objects unchanged=true
+PASS  ten-13    measurement actor and URL bind the write; denied and inactive paths leave no changes write/foreign write/read/missing/spoof/inactive/history=201/404/404/404/403/403/200; denied rows/events/objects unchanged=true
+PASS  ten-14    membership, role and permission checks precede member resource access active/non-member/inactive member/inactive role/inactive permission/restored=200/403/403/403/403/200
+PASS  inv-01    create supplier                                                POST /v1/inventory/suppliers -> 201
+PASS  inv-02    create item in branch A                                        POST /v1/inventory/items -> 201
+PASS  inv-03    duplicate SKU in the same branch is 409, not 500               POST /v1/inventory/items (same SKU) -> 409 "An inventory item with this SKU already exists in this branch"
+PASS  inv-04    listing items without branch_id is 400 (OI-1: branch is required) GET /v1/inventory/items (no branch) -> 400
+PASS  inv-05    branch-scoped item list contains the item                      GET /v1/inventory/items?branch_id=<A> -> 200, contains item=true
+PASS  inv-06    item by id (control: same org, same branch)                    GET /v1/inventory/items/:id -> 200
+PASS  inv-07    PATCH price applies money formatting                           PATCH -> 200 selling_price=12.50
+PASS  inv-08    create an item in tenant B                                     POST /v1/inventory/items (B) -> 201
+PASS  inv-09    tenant A cannot read tenant B's item (cross-org 404)           GET /v1/inventory/items/<B item> as A -> 404 "Inventory item not found"
+PASS  inv-10    tenant B cannot read tenant A's item (reverse direction)       GET /v1/inventory/items/<A item> as B -> 404 "Inventory item not found"
+PASS  inv-11    create purchase order                                          POST /v1/inventory/purchase-orders -> 201
+PASS  inv-12    purchase order by id                                           GET /v1/inventory/purchase-orders/:id -> 200
+PASS  inv-13    receive the purchase order (creates a FIFO lot)                POST /v1/inventory/purchase-orders/:id/receive -> 201
+PASS  inv-14    lots are listed for the branch                                 GET /v1/inventory/lots?branch_id=<A> -> 200, contains LOT-f96c9f9d=true
+PASS  inv-15    stock matview reflects the receipt                             GET /v1/inventory/stock?branch_id=<A> -> 200, qty=10.0000
+PASS  inv-16    FIFO consume writes a transaction                              POST /v1/inventory/transactions/consume -> 201
+PASS  inv-17    listing purchase orders without branch_id is 400 (OI-2)        GET /v1/inventory/purchase-orders (no branch) -> 400
+PASS  inv-18    purchase-order list is branch-scoped (OI-2)                    GET /v1/inventory/purchase-orders?branch_id=<A> -> 200, contains po=true
+PASS  fin-01    create member fixture                                          POST /v1/members -> 201
+PASS  fin-02    create invoice                                                 POST /v1/invoices -> 201
+PASS  fin-03    invoice by id returns its detail                               GET /v1/invoices/:id -> 200, items=1
+PASS  fin-04    record payment against the invoice                             POST /v1/invoices/:id/payments -> 201
+PASS  fin-05    refund the payment                                             POST /v1/payments/:id/refunds -> 201
+PASS  fin-06    issue a credit note                                            POST /v1/invoices/:id/credit-notes -> 201
+PASS  fin-07    create a tax rate (finance:admin)                              POST /v1/tax-rates -> 201
+PASS  fin-08    revenue summary (ledger view) is readable                      GET /v1/financial-reports/revenue-summary -> 200
+PASS  fin-09    attach a gateway-referenced payment method                     POST /v1/members/:id/payment-methods -> 201
+PASS  fin-10    raw card data is rejected (@IsEmpty)                           POST payment-methods (card_number) -> 400 "Raw card data must not be submitted"
+PASS  fin-11    tenant B cannot read tenant A's invoice (cross-org 404)        GET /v1/invoices/<A invoice> as B -> 404 "Invoice not found"
+PASS  crm-01    create lead                                                    POST /v1/leads -> 201
+PASS  crm-02    lead by id                                                     GET /v1/leads/:id -> 200
+PASS  crm-03    log a lead activity                                            POST /v1/leads/:id/activities -> 201
+PASS  crm-04    schedule a follow-up (in the past, so it is due)               POST /v1/leads/:id/follow-ups -> 201
+PASS  crm-05    the due queue contains the follow-up                           GET /v1/follow-ups/due -> 200, contains follow-up=true
+PASS  crm-06    complete the follow-up                                         POST /v1/follow-ups/:id/complete -> 201
+PASS  crm-07    convert the lead (creates a member)                            POST /v1/leads/:id/convert -> 201
+PASS  crm-08    the converted status persisted                                 lead status=converted
+PASS  crm-09    create a lead in tenant B                                      POST /v1/leads (B) -> 201
+PASS  crm-10    tenant A cannot read tenant B's lead (cross-org 404)           GET /v1/leads/<B lead> as A -> 404 "Lead not found"
+PASS  crm-11    SLA report is readable                                         GET /v1/sla/reports -> 200
+PASS  crm-12    create an SLA policy                                           POST /v1/sla/policies -> 201
+PASS  crm-13    the policy is listed                                           GET /v1/sla/policies -> 200, contains policy=true
+PASS  pt-01     create a commission payout run (pt:payout)                     POST /v1/pt/commission-payouts -> 201
+PASS  pt-02     payout run by id (pt:read)                                     GET /v1/pt/commission-payouts/:id -> 200
+PASS  pt-03     cancelling an unknown enrollment is a scoped 404               POST /v1/pt/enrollments/<random>/cancel -> 404 (PTEnrollment not found)
+PASS  loyalty-01 seed a loyalty account and one ledger entry for the member fixture LOYALTY_ACCOUNTS id=26a75d42-da17-4415-85b1-4c32d5d38c8d + 1 ledger row
+PASS  loyalty-02 GET the loyalty tab with the provisioned permission -> 200, not 403 GET /v1/members/:id/loyalty -> 200, account=true, ledger=true
+PASS  loyalty-03 without the permission row the same token gets 403; restoring it returns 200 row removed=1; without -> 403 "Missing permission loyalty:read"; restored -> 200
+PASS  loyalty-04 POST /points/adjust credits the balance and writes one adjust row POST .../points/adjust -> 200, before=120, after=170, created=true
+PASS  loyalty-05 replaying the same idempotency key returns the original transaction and writes no second row replay -> 200, created=false, ledger rows=1, balance unchanged=true
+PASS  loyalty-06 a debit beyond the balance is rejected 409 and leaves the balance unchanged debit -100000 -> 409, balance 170 -> 170
+PASS  loyalty-07 tenant B cannot adjust a tenant A member (cross-org 404)       POST as tenant B for tenant A member -> 404
+PASS  loyalty-08 without loyalty:adjust the same token gets 403; restoring it returns 200 row removed=1; without -> 403 "Missing permission loyalty:adjust"; restored -> 200
+PASS  membership-01 create a membership plan fixture                               POST /v1/membership-plans -> 201
+PASS  membership-02 create the membership fixture (active, branch A, 30 days)      POST /v1/memberships -> 201
+PASS  membership-03 create a second active branch for the transfer target          POST /v1/branches (A2) -> 201
+PASS  membership-04 seed a cancelled membership and an open-ended membership       cancelled=1 open-ended=1
+PASS  membership-05 extend an active membership by +30 days (membership:extend)    POST /extend -> 200, created=true, end=2027-02-02 (expected 2027-02-02)
+PASS  membership-06 replaying the same extend key writes no second history row or event replay -> 200, created=false, end=2027-02-02; history=1, outbox=1
+PASS  membership-07 extend rejects a cancelled membership (400)                    POST /extend (cancelled) -> 400 "Cannot extend a membership with status 'cancelled'"
+PASS  membership-08 extend rejects a membership with no end date (400)             POST /extend (open-ended) -> 400 "Membership has no end date to extend"
+PASS  membership-09 extend rejects an end-before-start result (409)                POST /extend (end < start) -> 409 "Extended end date would fall before the membership start date"
+PASS  membership-10 transfer the membership to branch A2 (membership:transfer)     POST /transfer -> 200, branch=d156ff4d-2418-47d6-8d01-b286ad12fda8; history=1, outbox=1
+PASS  membership-11 transferring to the current branch is a no-op (no row, no event) no-op transfer -> 200, branch=d156ff4d-2418-47d6-8d01-b286ad12fda8; history=1, outbox=1
+PASS  membership-12 transfer rejects an unknown branch (404)                       POST /transfer (unknown) -> 404
+PASS  membership-13 transfer rejects a cancelled membership (400)                  POST /transfer (cancelled) -> 400 "Cannot transfer a membership with status 'cancelled'"
+PASS  membership-14 transfer rejects a cross-org branch as a scoped 404            POST /transfer (cross-org) -> 404 "Branch not found"
+PASS  wh-01     an unsigned webhook is rejected (fail closed)                  POST /v1/webhooks/payment-gateway (no signature) -> 400 "Invalid webhook signature"
+PASS  wh-02     a signature from the wrong secret is rejected                  POST /v1/webhooks/payment-gateway (wrong secret) -> 400 "Invalid webhook signature"
+PASS  wh-03     a correctly signed webhook is accepted                         POST /v1/webhooks/payment-gateway (signed) -> 201 received=true
+PASS  wh-04     the event is persisted in FINANCE_WEBHOOK_EVENTS               FINANCE_WEBHOOK_EVENTS rows=1 status=received
+PASS  wh-05     a replayed delivery is idempotent (one row, no 500)            replay -> 201, rows=1
+[api-gate] worker app /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node dist/main.js (pid 194738) WEBHOOK worker every 1000ms
+[api-gate] worker app healthy
+PASS  wh-06     the webhook worker drives a signed payment_intent.succeeded end to end event processed in 1263ms; payment succeeded, event org == payment org
+PASS  wh-07     an unhandled event type is recorded with no state change       event processed in 1260ms; payment still pending, organization_id NULL
+PASS  wh-08     signed webhooks are still accepted under the per-IP ceiling    POST /v1/webhooks/payment-gateway x3 (signed) -> 201,201,201
+PASS  wh-sec01-01 Stripe verifies the exact JSON bytes, including whitespace     identical JSON values with changed bytes -> 400; original signed bytes -> 201
+
+--- SUMMARY ---
+group      seed         pass  11  fail   0  skip   0
+group      boot         pass   6  fail   0  skip   0
+group      auth         pass   8  fail   0  skip   0
+group      auth-lifecycle pass   3  fail   0  skip   0
+group      tenancy      pass  14  fail   0  skip   0
+group      inventory    pass  18  fail   0  skip   0
+group      finance      pass  11  fail   0  skip   0
+group      crm          pass  13  fail   0  skip   0
+group      pt           pass   3  fail   0  skip   0
+group      loyalty      pass   8  fail   0  skip   0
+group      membership   pass  14  fail   0  skip   0
+group      webhook      pass   9  fail   0  skip   0
+TOTAL      pass 118  fail 0  skip 0
+log: /tmp/gym-sec03.79EjOJeH/gate.local.log
+RESULT: PASS (0 failed)
+[api-gate] cleanup: removed local storage /tmp/gym-sec03.79EjOJeH/gate-tmp/gym-api-gate-storage-T2q3xd
+[api-gate] cleanup: dropped gym_gate_sec03_79ejojeh

@@ -1,0 +1,73 @@
+PASS src/finance/provider-money.spec.ts (9.578 s)
+  provider-money (WP-04C2-P4)
+    capability scope (CUR-11 and the documented two-decimal rule)
+      ✓ admits exactly the seven approved target currencies, all two-decimal (8 ms)
+      ✓ admits neither JPY nor any other zero-decimal or unapproved currency (2 ms)
+      ✓ is frozen, so a caller cannot widen the provider capability at runtime (19 ms)
+      ✓ carries the documented eight-digit ceiling (1 ms)
+    exact conversion
+      ✓ converts USD 12.34 exactly (3 ms)
+      ✓ converts EUR 12.34 exactly (1 ms)
+      ✓ converts INR 12.34 exactly (1 ms)
+      ✓ converts GBP 12.34 exactly (1 ms)
+      ✓ converts CAD 12.34 exactly (1 ms)
+      ✓ converts AUD 12.34 exactly
+      ✓ converts AED 12.34 exactly (1 ms)
+      ✓ converts USD 0.01 exactly
+      ✓ converts USD 0.10 exactly
+      ✓ converts USD 1.00 exactly
+      ✓ converts USD 10.00 exactly (1 ms)
+      ✓ converts USD 12345.67 exactly (1 ms)
+      ✓ converts AED 2.00 exactly
+      ✓ converts GBP 0.30 exactly (1 ms)
+      ✓ is exact for the decimals that break a binary-float multiply (1 ms)
+      ✓ parses a numeric input and a padded scale exactly (2 ms)
+      ✓ normalises any accepted currency spelling to the same amount (1 ms)
+      ✓ accepts the documented ceiling exactly (1 ms)
+      ✓ returns a safe integer for every accepted amount (1 ms)
+  provider-money — refusals
+    ✓ refuses a null currency (unknown history) (1 ms)
+    ✓ refuses an undefined currency
+    ✓ refuses an empty currency
+    ✓ refuses a whitespace currency
+    ✓ refuses a non-string currency
+    ✓ refuses JPY (zero-decimal, deferred by CUR-11) (1 ms)
+    ✓ refuses a legacy plan currency
+    ✓ refuses a placeholder code (1 ms)
+    ✓ refuses a zero amount as not positive (1 ms)
+    ✓ refuses a zero without decimals amount as not positive (1 ms)
+    ✓ refuses a negative amount as not positive (1 ms)
+    ✓ refuses a a large negative amount as not positive
+    ✓ refuses a half cent instead of rounding it (1 ms)
+    ✓ refuses a third decimal instead of rounding it
+    ✓ refuses more precision than a cent instead of rounding it
+    ✓ refuses a float artefact instead of rounding it (1 ms)
+    ✓ refuses one minor unit over the ceiling
+    ✓ refuses the storage maximum
+    ✓ refuses a non-numeric string instead of converting it to zero
+    ✓ refuses a partially numeric string instead of converting it to zero
+    ✓ refuses an empty string instead of converting it to zero (1 ms)
+    ✓ refuses NaN as a string instead of converting it to zero
+    ✓ refuses Infinity as a string instead of converting it to zero
+    ✓ refuses -Infinity as a string instead of converting it to zero (1 ms)
+    ✓ refuses a javascript NaN instead of converting it to zero
+    ✓ refuses a javascript Infinity instead of converting it to zero
+    ✓ refuses null instead of converting it to zero (1 ms)
+    ✓ reports every refusal as a ProviderRequestRefusal with a message (1 ms)
+  providerCurrencyCode
+    ✓ normalises EUR to the provider form
+    ✓ normalises eur to the provider form
+    ✓ normalises  eur  to the provider form
+    ✓ normalises AED to the provider form (1 ms)
+    ✓ normalises INR to the provider form
+    ✓ refuses null (4 ms)
+    ✓ refuses undefined
+    ✓ refuses 
+    ✓ refuses JPY (1 ms)
+    ✓ refuses CHF (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       61 passed, 61 total
+Snapshots:   0 total
+Time:        10.217 s
+Ran all test suites within paths "src/finance/provider-money.spec.ts".

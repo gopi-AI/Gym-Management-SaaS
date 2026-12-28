@@ -1,0 +1,51 @@
+set -euo pipefail
+source ./testenv
+cd variant
+payments=src/finance/services/payments.service.ts
+invoices=src/finance/services/invoices.service.ts
+spec=src/finance/services/manual-settlement.integration.spec.ts
+hash_sources() { sha256sum "$payments" "$invoices"; }
+hash_sources > ../results/control-pristine.txt
+run_behavior() {
+  local label=$1 pattern=$2 expected=$3 status=0
+  ../runlog "$label" env DB_DATABASE=gym_test_wp04b_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath "$spec" -t "$pattern" || status=$?
+  [[ $status == "$expected" ]]
+}
+run_mutant() {
+  local label=$1 pattern=$2
+  ../runlog "control-$label-typecheck" npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+  hash_sources >"../results/control-$label.sha256"
+  local status=0
+  run_behavior "control-$label" "$pattern" 1 || status=$?
+  cp "../source/$payments" "$payments"
+  cp "../source/$invoices" "$invoices"
+  hash_sources | cmp - ../results/control-pristine.txt
+  return "$status"
+}
+edit() {
+  python3 - "$1" "$2" "$3" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+old, new = sys.argv[2:]
+source = p.read_text()
+assert source.count(old) == 1, old
+p.write_text(source.replace(old, new))
+PY
+}
+run_behavior control-reference 'accepts second and third|rechecks credits after|denies overpayment|serializes 60 then 50|settles a sent invoice' 0
+edit "$payments" 'if (!continuedPartial && !allowed.includes(nextStatus)) {' 'if (continuedPartial || !allowed.includes(nextStatus)) {'
+run_mutant partial-rejection 'accepts second and third'
+edit "$payments" "const alreadyCredited = credits.get(invoice.id) ?? '0.00';" "const alreadyCredited = '0.00'; void credits;"
+run_mutant stale-credit-validation 'rechecks credits after'
+edit "$invoices" "      lock: { mode: 'pessimistic_write' }," ''
+run_mutant no-invoice-lock 'serializes 60 then 50'
+edit "$payments" 'const fullyPaid = Number(remaining) <= 0;' 'const fullyPaid = Number(remaining) <= 100;'
+run_mutant premature-paid 'accepts second and third'
+edit "$payments" 'if (Number(amount) > Number(outstanding)) {' 'if (false) {'
+run_mutant accepted-excess 'denies overpayment'
+edit "$payments" $'      manager,\n    );\n    const amountPaid = totals.get(invoice.id)' $'    );\n    const amountPaid = totals.get(invoice.id)'
+run_mutant ambient-payment-totals 'settles a sent invoice'
+edit "$payments" 'manager,                               // transaction-scoped: atomic with the payment row' 'undefined,                             // fixture-only independently persisted event'
+run_mutant escaped-success-event 'serializes 60 then 50'
+touch ../controls-done

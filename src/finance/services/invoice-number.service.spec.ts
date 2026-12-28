@@ -1,6 +1,7 @@
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { InvoiceNumberService } from './invoice-number.service';
 import { InvoiceNumberCounter } from '../entities/invoice-number-counter.entity';
+import { Invoice } from '../entities/invoice.entity';
 
 /**
  * The invoice-number scheme, pinned down.
@@ -14,20 +15,37 @@ import { InvoiceNumberCounter } from '../entities/invoice-number-counter.entity'
 describe('InvoiceNumberService', () => {
   let counters: Map<string, InvoiceNumberCounter>;
   let counterRepository: Record<string, jest.Mock>;
+  let initialize: Record<string, jest.Mock>;
+  let historicalInvoices: { existsBy: jest.Mock };
   let dataSource: { transaction: jest.Mock };
   let service: InvoiceNumberService;
 
   beforeEach(() => {
     counters = new Map();
 
+    let pending: InvoiceNumberCounter;
+    initialize = {
+      insert: jest.fn().mockReturnThis(),
+      values: jest.fn((row: Omit<InvoiceNumberCounter, 'id'>) => {
+        pending = { ...row, id: `counter-${row.organization_id}` };
+        return initialize;
+      }),
+      onConflict: jest.fn().mockReturnThis(),
+      returning: jest.fn().mockReturnThis(),
+      execute: jest.fn(async () => {
+        counters.set(pending.organization_id, pending);
+        return { raw: [{ id: pending.id }] };
+      }),
+    };
+    historicalInvoices = { existsBy: jest.fn().mockResolvedValue(false) };
     counterRepository = {
       findOne: jest.fn(async ({ where }: { where: { organization_id: string } }) => {
         return counters.get(where.organization_id) ?? null;
       }),
-      create: jest.fn((row: Partial<InvoiceNumberCounter>) => ({
-        id: `counter-${row.organization_id}`,
-        ...row,
-      })),
+      findOneOrFail: jest.fn(async ({ where }: { where: { organization_id: string } }) =>
+        counters.get(where.organization_id),
+      ),
+      createQueryBuilder: jest.fn(() => initialize),
       save: jest.fn(async (row: InvoiceNumberCounter) => {
         counters.set(row.organization_id, row);
         return row;
@@ -38,7 +56,7 @@ describe('InvoiceNumberService', () => {
       transaction: jest.fn(
         async (callback: (manager: EntityManager) => Promise<unknown>) =>
           callback({
-            getRepository: () => counterRepository,
+            getRepository: (entity: unknown) => entity === Invoice ? historicalInvoices : counterRepository,
           } as unknown as EntityManager),
       ),
     };
@@ -87,7 +105,7 @@ describe('InvoiceNumberService', () => {
     });
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
     // the row is created on first use and then incremented
-    expect(counterRepository.create).toHaveBeenCalledWith({
+    expect(initialize.values).toHaveBeenCalledWith({
       organization_id: 'org-a',
       last_invoice_number: 0,
     });
@@ -96,7 +114,7 @@ describe('InvoiceNumberService', () => {
 
   it("allocates on the caller's transaction when a manager is supplied", async () => {
     const manager = {
-      getRepository: jest.fn(() => counterRepository),
+      getRepository: jest.fn((entity: unknown) => entity === Invoice ? historicalInvoices : counterRepository),
     } as unknown as EntityManager;
 
     await service.nextInvoiceNumber('org-a', manager);

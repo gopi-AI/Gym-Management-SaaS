@@ -1,0 +1,11 @@
+baseline_stale_fixture migrations_count=68 db=gym_test_wp04b_manual
+manual_settlement baseline_exit=1
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+Test Suites: 1 failed, 1 total
+Tests:       30 failed, 30 total
+webhook_event_lease baseline_exit=1
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+Test Suites: 1 failed, 1 total
+Tests:       21 failed, 21 total
+redis_db15_dbsize_after=0
+stale_script_exit=0

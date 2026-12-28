@@ -1,0 +1,38 @@
+sec01_evidence_ids=GHSA-ghv9-86vm-4v8m
+audit-full.json: metadata={"info":0,"low":0,"moderate":38,"high":13,"critical":2,"total":53} next_or_sharp=[] body_parser_or_proxy_addr=["body-parser"] cross_spawn=critical
+audit-production.json: metadata={"info":0,"low":0,"moderate":14,"high":6,"critical":1,"total":21} next_or_sharp=[] body_parser_or_proxy_addr=["body-parser"] cross_spawn=critical
+audit-web-production.json: metadata={"info":0,"low":0,"moderate":2,"high":2,"critical":1,"total":5} next_or_sharp=[] body_parser_or_proxy_addr=[] cross_spawn=critical
+targeted_advisory_id_absence:
+  audit-full.json GHSA-27r3-jxmh-p828 absent=true
+  audit-full.json GHSA-jqcg-44mw-7w3h absent=true
+  audit-full.json GHSA-2464-fhr4-w9xw absent=true
+  audit-full.json GHSA-4jqv-mc3x-m676 absent=true
+  audit-full.json GHSA-mcj8-r9mp-w47p absent=true
+  audit-full.json GHSA-p3m5-59mp-jv5r absent=true
+  audit-full.json GHSA-7qx7-33qx-rqx2 absent=true
+  audit-full.json GHSA-f3mh-rxg3-f5g2 absent=true
+  audit-full.json GHSA-pc58-hwjq-p385 absent=true
+  audit-full.json GHSA-wq5f-xc86-pv6w absent=true
+  audit-full.json proxy-addr_entry=false body-parser_via=["qs"]
+  audit-production.json GHSA-27r3-jxmh-p828 absent=true
+  audit-production.json GHSA-jqcg-44mw-7w3h absent=true
+  audit-production.json GHSA-2464-fhr4-w9xw absent=true
+  audit-production.json GHSA-4jqv-mc3x-m676 absent=true
+  audit-production.json GHSA-mcj8-r9mp-w47p absent=true
+  audit-production.json GHSA-p3m5-59mp-jv5r absent=true
+  audit-production.json GHSA-7qx7-33qx-rqx2 absent=true
+  audit-production.json GHSA-f3mh-rxg3-f5g2 absent=true
+  audit-production.json GHSA-pc58-hwjq-p385 absent=true
+  audit-production.json GHSA-wq5f-xc86-pv6w absent=true
+  audit-production.json proxy-addr_entry=false body-parser_via=["qs"]
+  audit-web-production.json GHSA-27r3-jxmh-p828 absent=true
+  audit-web-production.json GHSA-jqcg-44mw-7w3h absent=true
+  audit-web-production.json GHSA-2464-fhr4-w9xw absent=true
+  audit-web-production.json GHSA-4jqv-mc3x-m676 absent=true
+  audit-web-production.json GHSA-mcj8-r9mp-w47p absent=true
+  audit-web-production.json GHSA-p3m5-59mp-jv5r absent=true
+  audit-web-production.json GHSA-7qx7-33qx-rqx2 absent=true
+  audit-web-production.json GHSA-f3mh-rxg3-f5g2 absent=true
+  audit-web-production.json GHSA-pc58-hwjq-p385 absent=true
+  audit-web-production.json GHSA-wq5f-xc86-pv6w absent=true
+  audit-web-production.json proxy-addr_entry=false body-parser_via=null

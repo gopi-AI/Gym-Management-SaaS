@@ -1,0 +1,5 @@
+START 2026-12-03T18:23:38+05:30
+COMMAND node scripts/api-gate.js --list-checks (inventory only)
+CHECKS 111
+EXIT 0
+END 2026-12-03T18:23:38+05:30

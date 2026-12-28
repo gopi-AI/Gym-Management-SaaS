@@ -1,0 +1,89 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const npmHome = path.dirname(path.dirname(fs.realpathSync(path.join(path.dirname(process.execPath), 'npm'))));
+const semver = require(require.resolve('semver', { paths: [npmHome] }));
+const dir = 'docs/evidence/wp10-dependency-security-20261203';
+const read = f => JSON.parse(fs.readFileSync(path.join(dir,f)));
+const [lock,installed] = ['lock', 'installed'].map(k => new Map(read(k+'-graph.json').map(n=>[n.path,n])));
+const full = read('raw/audit-full-retry.stdout.json');
+const prod = read('raw/audit-production.stdout.json');
+const bulk = read('raw/bulk-full.stdout.json');
+const bp = read('raw/bulk-production.stdout.json');
+const roots = [['API','.'],['Web','apps/web'],['Contracts','packages/contracts']];
+const byTarget = new Map();
+const incoming = new Map();
+for (const [from,n] of lock) {
+  for (const edge of n.edges) {
+    if (!incoming.has(edge.to)) incoming.set(edge.to,[]);
+    incoming.get(edge.to).push({from, type:edge.type, requested:edge.specification});
+  }
+}
+for (const [component,root] of roots) {
+  for (const first of lock.get(root).edges) {
+    if (lock.get(first.to)?.link) continue;
+    const queue = [[first.to,[[root,first.type,first.to]],first.type==='dev']];
+    const seen = new Set();
+    for (let i=0;i<queue.length;i++) {
+      const [target,route,dev] = queue[i];
+      const visit = target + ':' + dev;
+      if (!target || seen.has(visit)) continue;
+      seen.add(visit);
+      if (!byTarget.has(target)) byTarget.set(target,[]);
+      byTarget.get(target).push({component, category: dev ? 'dev' : 'prod', route});
+      const n = lock.get(target);
+      if (n.link) queue.push([n.link, [...route,[n.path,'workspace link',n.link]],dev]);
+      for (const edge of n.edges) {
+        if (edge.type==='dev' && !roots.some(([,r])=>r===n.path)) continue;
+        if (edge.to && !edge.error) queue.push([edge.to,[...route,[n.path,edge.type,edge.to]],dev || edge.type==='dev']);
+      }
+    }
+  }
+}
+const advisoryRows=new Map();
+for (const [pkg,items] of Object.entries(bulk)) for (const a of items) {
+  const org = a.url.split('/').at(-1);
+  const key=org+'::'+pkg;
+  if(!advisoryRows.has(key)) advisoryRows.set(key,{id:org,package:pkg,title:a.title,severity:a.severity,url:a.url,records:[],locations:[]});
+  const row=advisoryRows.get(key);
+  row.records.push({id:a.id,range:a.vulnerable_versions,severity:a.severity, cvss:a.cvss, reportedByProdBulk:!!bp[pkg]?.some(b=>b.id===a.id)});
+}
+const matches = (n,r) => n.name===r.package && semver.valid(n.version) &&
+  r.records.some(a => semver.satisfies(n.version,a.range,{includePrerelease:true}));
+for (const row of advisoryRows.values()) {
+  row.locations=[...lock.values()].filter(n=>matches(n,row)).map(n=>({
+    path:n.path, version:n.version, installed:installed.get(n.path)?.version ?? null,
+    reportedByFullCLI:full.vulnerabilities[row.package]?.nodes.includes(n.path) || false,
+    reportedByProductionCLI:prod.vulnerabilities[row.package]?.nodes.includes(n.path) || false,
+    directAt:roots.filter(([,root]) => lock.get(root).edges.some(x=>x.to===n.path)).map(([c])=>c),
+    immediateParents: incoming.get(n.path) || [],
+    paths:byTarget.get(n.path) || [],
+  }));
+  row.installedOnly=[...installed.values()].filter(n=>matches(n,row)&&!row.locations.some(l=>l.path===n.path&&l.version===n.version)).map(n=>({path:n.path,version:n.version}));
+  row.npmFixAvailable=full.vulnerabilities[row.package]?.fixAvailable;
+}
+const format = arr => Object.fromEntries(Object.keys(arr).map(name=>[name,{severity:arr[name].severity,nodes:arr[name].nodes,via:arr[name].via.filter(v=>typeof v==='string')}]));
+const covered = [...advisoryRows.values()];
+const graph = {
+  roots, coverage:covered, cliPackageEntries:{full:format(full.vulnerabilities),production:format(prod.vulnerabilities)},
+  installedOnlyPhysicalPaths:[...installed.values()].filter(n=>!lock.has(n.path)).map(n=>({path:n.path,version:n.version})),
+  lockOnlyPhysicalPaths:[...lock.values()].filter(n=>!installed.has(n.path)).map(n=>({path:n.path,version:n.version,optional:n.optional,os:n.os,cpu:n.cpu,libc:n.libc})),
+  versionMismatches:[...lock.values()].filter(n=>installed.has(n.path)&&n.version!==installed.get(n.path).version).map(n=>({path:n.path,locked:n.version,installed:installed.get(n.path).version})),
+};
+fs.writeFileSync(path.join(dir,'advisory-paths.json'),JSON.stringify(graph,null,2)+'\n');
+function count(rows, scope = "full") {
+  const f=(list,k)=>Object.fromEntries([...new Set(list.map(r=>r[k]))].sort().map(v=>[v,list.filter(r=>r[k]===v).length]));
+  return {advisories:rows.length,packages:new Set(rows.map(r=>r.package)).size,severity:f(rows,'severity'), physicalAffectedLocations:new Set(rows.flatMap(r=>r.locations.filter(n=>scope === "full" || n.paths.some(p=>p.category===scope)).map(n=>n.path))).size};
+}
+console.log('CLI full',full.metadata);
+console.log('CLI prod',prod.metadata);
+console.log('bulk dedup',count(covered),'affected',count(covered.filter(r=>r.locations.length)));
+console.log('prod overlap',count(covered.filter(r=>r.locations.some(n=>n.paths.some(p=>p.category==='prod'))), "prod"));
+console.log('prod bulk',count(covered.filter(r=>r.records.some(p=>p.reportedByProdBulk)), "prod"));
+console.log('lock and installed',lock.size,installed.size,'lock only',graph.lockOnlyPhysicalPaths.length,'installed only',graph.installedOnlyPhysicalPaths.length,'version mismatch',graph.versionMismatches);
+for(const pkg of Object.keys(bulk).sort()) {
+  const r=covered.filter(r=>r.package===pkg);
+  const locations=r.flatMap(r=>r.locations);
+  const uniq=k=>[...new Set(k)].sort().join(',');
+  console.log(pkg,uniq(locations.map(n=>n.version)),uniq(locations.map(n=>n.installed)),uniq(locations.flatMap(n=>n.paths.map(p=>p.component+':'+p.category))),uniq(locations.flatMap(n=>n.paths.map(p=>p.route[0][2]))),
+    'direct='+uniq(locations.flatMap(n=>n.directAt)), 'locations='+uniq(locations.map(n=>n.path)));
+}

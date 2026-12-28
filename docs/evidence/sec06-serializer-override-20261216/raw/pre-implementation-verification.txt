@@ -1,0 +1,42 @@
+SEC-06 continuation pre-implementation verification (2026-12-16)
+accepted_campaign_head=60f8f5082dac7536d6560b67e50b2550b5cc62aa
+candidate_baseline=98fbf23f90bdd56ba2186b12fc5f892a7e8a48c0
+branch=fix/sec06-serializer-60f8f508
+owner_decision_register_commit=38ade2328f54bbdcc58253cf51de5309e7c9d044
+
+Authorized target js-yaml@4.3.2 (fresh registry metadata sealed in raw/):
+tarball=https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz
+integrity=sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==
+shasum=8e44fb14a2643c59726bb15787b5f1512cb3d3fb
+engines=none dependencies={"argparse":"^2.0.1"} license=MIT install_hooks=none
+signatures=2 attestations=none publish_time=2026-08-26T20:42:48.747Z
+registry_latest=5.6.0 (explicit authorized target 4.3.2; no substitution)
+lock_matches_registry_integrity=true
+argparse_resolved=2.0.1 satisfies=^2.0.1
+
+Advisory disposition (fresh OSV records sealed in raw/):
+GHSA-2883-xcg3-v3hh high affected ">=0 <4.3.2" fixed 4.3.2: 4.1.0 affected=true, 4.3.2 affected=false
+GHSA-52cp-r559-cp3m high affected ">=0 <4.3.0" fixed 4.3.0: 4.1.0 affected=true, 4.3.2 affected=false
+GHSA-5p4m-2wfm-xmqj high affected ">=0 <4.3.1" fixed 4.3.1: 4.1.0 affected=true, 4.3.2 affected=false
+GHSA-h67p-54hq-rp68 moderate affected ">=0 <4.2.0" fixed 4.2.0: 4.1.0 affected=true, 4.3.2 affected=false
+GHSA-mh29-5h37-fv8m moderate affected ">=0 <4.1.1" fixed 4.1.1: 4.1.0 affected=true, 4.3.2 affected=false
+osv_records_semantically_equal_to_prior_sealed=5/5
+
+Swagger parent matrix (fresh @nestjs/swagger packument):
+47 Nest 10.4.22-compatible versions (7.0.0..8.1.1) pin dependencies.js-yaml="4.1.0"; registry latest 12.1.3.
+The scoped nested override is the only authorized remediation path.
+
+Lock resolution:
+npm 11.19.0 reported the installed nested js-yaml@4.1.0 invalid under the new override but
+left package-lock.json unchanged on `npm install --package-lock-only` and `npm install`.
+The stale nested lock entry node_modules/@nestjs/swagger/node_modules/js-yaml was removed
+to force npm to re-resolve it under the override; npm then rewrote package-lock.json.
+Final lock delta: removed nested js-yaml@4.1.0; top-level js-yaml@4.3.2 unchanged resolved/
+integrity and dev flag removed (now shared production dependency). No other lock entry changed.
+
+Clean install:
+npm ci --no-audit --no-fund EXIT=0 (988 packages; single top-level js-yaml@4.3.2;
+@nestjs/swagger@8.1.0 resolves js-yaml@4.3.2 overridden; qs@6.16.1 preserved)
+npm audit signatures EXIT=0 (986 verified registry signatures, 132 verified attestations)
+
+Implementation commit: ef8cbc07edb510b0d914d9b53958daeb766f7050

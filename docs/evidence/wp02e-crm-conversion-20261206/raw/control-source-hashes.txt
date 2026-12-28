@@ -1,0 +1,27 @@
+control-pristine.txt
+dcfb69c98c819fd50757ec82ec9bfb76406dde6427c6b1aac76b40ec41db8a7d  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts
+control-escaped-outbox.sha256
+f418a723b0b179ef96d32355fa3845472085793767e699d6ca96d0e5658dec91  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts
+control-ignored-affected-rows.sha256
+88d34b05f6c0908cd647b80b85f5419503b3f698c227570ad3bcd717a4751ad6  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts
+control-independent-member.sha256
+2af16e21e7e3393ca6cbb07b9457e96eed5f5576e02005a953a9f4178be9e905  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts
+control-no-current-state-check.sha256
+23fd0e1b1470adfe146bf355df0036951105556742f2827a5585a67b31716bde  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts
+control-no-lead-lock.sha256
+035e8589a8c0bc6ad561644cc9f5f8f69d4b18d0c40ff74f58c5344ea5ec5bf1  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts
+control-no-patch-guard.sha256
+85f21c24ee86ac6af30f041707b304f5b725a890bd612d9560ac3fdf11607c4d  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts
+control-original-allocator.sha256
+dcfb69c98c819fd50757ec82ec9bfb76406dde6427c6b1aac76b40ec41db8a7d  src/crm/services/crm.service.ts
+8cbaab2e8641938fdab7b7d6257fd17520c1255ccbe04a9c557a5ed5c211674d  src/members/services/local-id.service.ts
+control-overbroad-conflict.sha256
+bc7184849e0974e5d49be95a51f3d57eb256a3d2ed910951bd670e030357e95c  src/crm/services/crm.service.ts
+784144137560cf568fcec967942ee28f10368803782337e622794b562abbda61  src/members/services/local-id.service.ts

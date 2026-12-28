@@ -1,0 +1,11 @@
+
+> build
+> npm run build:info && tsc
+
+
+> build:info
+> node scripts/build-info.js
+
+[build-info] sha256:a7ec32ad2e9abdd1a6baebf403e1309c6e963003a20c3bbdd77f3d167044ec40 (414 source files, revision unknown)
+
+EXIT=0

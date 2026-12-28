@@ -1,0 +1,8 @@
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npm run typecheck
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npm run lint
+command=cd apps/web && npm run typecheck
+command=cd apps/web && npm run lint
+root-typecheck: EXIT=0
+root-lint: EXIT=0
+web-typecheck: web_typecheck_exit=0
+web-lint: web_lint_exit=0 (0 errors, 20 warnings)

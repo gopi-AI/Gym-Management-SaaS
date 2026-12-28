@@ -1,0 +1,17 @@
+package_id=SEC-03B
+work_package=WP-10 bcrypt native-installation isolation
+owner_authorization_date=2026-12-16
+baseline=a6d8e39fd241584bf73b1f336592c920e39d0696
+baseline_tree=54d572714d6f28efca39ae5f212f95ac4e45e58a
+worktree=/home/cyberbeast/Projects/gym-saas-sec03b-bcrypt-a6d8e39f
+branch=fix/sec03b-bcrypt-a6d8e39f
+worktree_status_lines=1
+integration_head=a6d8e39fd241584bf73b1f336592c920e39d0696
+integration_status_lines=0
+clean_baseline=verified
+migration_count=68
+migration_digest=a159e1da40a0ea8807d041b3d885f2f3d8037d6c22507aeae3ce77de42c8cf0e
+migration_list_matches_sec02b=yes
+migration_check_exit=0
+worktree_status_lines_excluding_own_evidence=0
+worktree_status_note=one untracked entry is this package's docs/evidence/sec03b-bcrypt-20261216 directory

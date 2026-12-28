@@ -1,0 +1,21 @@
+fd93d7aec957fc796a383f7e19fa7b67e24e72ac 7d83382b0930ec63f572dbfee374d638615c58bf docs(campaign): assess production permission provisioning
+42b31743c07425189169731421837cf909aad9cc d60e6a470c6bc4196b17aad3ecdadcced88b4353 fix(migrations): repair historical branch-settings uniqueness
+integration/continuation-20261201
+0	32
+Pre-edit porcelain status was empty; source ancestor verified. Five protected hashes matched the P0-03B1 checkpoint.
+Tracked top-level baseline migration files: 57. Baseline gate inventory: 115.
+
+ISOLATED ENVIRONMENT
+v24.20.0
+11.19.0
+typeorm 0.3.31
+body-parser 1.20.9
+proxy-addr 2.0.8
+next 15.5.29
+sharp 0.35.6
+bcrypt 5.1.1
+83911f9a64d5a07946da8608111d0473f5b791c432554218ad00ae0f3f36507a  package-lock.json
+69b09b032c70f614e76d2569b9a30d5f907589afb607a27ea651066a08b85149  node_modules/bcrypt/lib/binding/napi-v3/bcrypt_lib.node
+5432/tcp -> 127.0.0.1:32770
+6379/tcp -> 127.0.0.1:32771
+7715422073567633441|p003b2_anchor|p003b2|160015

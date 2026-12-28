@@ -7,14 +7,17 @@
 
 'use client';
 
+import { useState } from 'react';
 import {
   useMutation,
   useQuery,
   useQueryClient,
+  type MutateOptions,
   type UseMutationOptions,
   type UseQueryOptions,
 } from '@tanstack/react-query';
 import { authApi } from './auth-api';
+import { assertTenantContext, getTenantCacheKey, SessionChangedError } from './api';
 import { branchesApi, organizationsApi, tenantSettingsApi } from './tenancy-api';
 import { membersApi } from './members-api';
 import { membershipPlansApi, membershipsApi } from './memberships-api';
@@ -81,81 +84,198 @@ import type {
   AuthTokens,
 } from './types';
 
+/**
+ * Every resource key is partitioned by the authenticated session and selected
+ * organization. The provider also remounts the QueryClient on the same key;
+ * this scoping is defence in depth for any code path that keeps a client alive
+ * across a transition.
+ */
+const scopedKey = <T extends readonly unknown[]>(...parts: T) =>
+  [getTenantCacheKey(), ...parts] as const;
+
+function useContextQuery<TData, TError>(
+  options: UseQueryOptions<TData, TError> & { queryKey: readonly [string, ...unknown[]] },
+) {
+  const { queryFn, queryKey } = options;
+  return useQuery({
+    ...options,
+    queryFn: typeof queryFn === 'function' ? (context) => {
+      assertTenantContext(queryKey[0]);
+      return queryFn(context);
+    } : queryFn,
+  });
+}
+
+/** Bind React Query's retained callbacks and retries to the mounted context. */
+function useContextMutation<TData, TError, TVariables>(
+  options: UseMutationOptions<TData, TError, TVariables> &
+    Required<Pick<UseMutationOptions<TData, TError, TVariables>, 'mutationFn'>>,
+) {
+  const [tenantKey] = useState(getTenantCacheKey);
+  const isCurrent = () => getTenantCacheKey() === tenantKey;
+  function whenCurrent<Args extends unknown[], Result>(callback?: (...args: Args) => Result) {
+    return (...args: Args) => isCurrent() ? callback?.(...args) : undefined;
+  }
+
+  const mutation = useMutation<TData, TError, TVariables>({
+    ...options,
+    mutationFn: async (...args) => {
+      assertTenantContext(tenantKey);
+      try {
+        const data = await options.mutationFn(...args);
+        assertTenantContext(tenantKey);
+        return data;
+      } catch (error) {
+        assertTenantContext(tenantKey);
+        throw error;
+      }
+    },
+    onMutate: (...args) => {
+      assertTenantContext(tenantKey);
+      return options.onMutate?.(...args);
+    },
+    onSuccess: whenCurrent(options.onSuccess),
+    onError: whenCurrent(options.onError),
+    onSettled: whenCurrent(options.onSettled),
+    throwOnError: (error) => isCurrent() && !(error instanceof SessionChangedError) && (
+      typeof options.throwOnError === 'function' ? options.throwOnError(error) : !!options.throwOnError
+    ),
+  });
+
+  function guardCallbacks(
+    callbacks?: MutateOptions<TData, TError, TVariables>,
+  ): MutateOptions<TData, TError, TVariables> | undefined {
+    if (!callbacks) return;
+    return {
+      onSuccess: whenCurrent(callbacks.onSuccess),
+      onError: whenCurrent(callbacks.onError),
+      onSettled: whenCurrent(callbacks.onSettled),
+    };
+  }
+
+  return {
+    ...mutation,
+    mutate: (variables: TVariables, callbacks?: MutateOptions<TData, TError, TVariables>) => {
+      if (isCurrent()) mutation.mutate(variables, guardCallbacks(callbacks));
+    },
+    mutateAsync: async (variables: TVariables, callbacks?: MutateOptions<TData, TError, TVariables>) => {
+      assertTenantContext(tenantKey);
+      try {
+        const data = await mutation.mutateAsync(variables, guardCallbacks(callbacks));
+        assertTenantContext(tenantKey);
+        return data;
+      } catch (error) {
+        assertTenantContext(tenantKey);
+        throw error;
+      }
+    },
+  };
+}
+
 export const queryKeys = {
   members: {
-    all: ['members'] as const,
-    list: (params: ListMembersParams) => ['members', 'list', params] as const,
-    detail: (id: string) => ['members', 'detail', id] as const,
+    get all() {
+      return scopedKey('members');
+    },
+    list: (params: ListMembersParams) => scopedKey('members', 'list', params),
+    detail: (id: string) => scopedKey('members', 'detail', id),
   },
   organizations: {
-    all: ['organizations'] as const,
-    detail: (id: string) => ['organizations', 'detail', id] as const,
+    get all() {
+      return scopedKey('organizations');
+    },
+    detail: (id: string) => scopedKey('organizations', 'detail', id),
   },
   branches: {
-    all: ['branches'] as const,
-    detail: (id: string) => ['branches', 'detail', id] as const,
+    get all() {
+      return scopedKey('branches');
+    },
+    detail: (id: string) => scopedKey('branches', 'detail', id),
   },
   tenantSettings: {
-    detail: (orgId: string) => ['tenant-settings', orgId] as const,
+    detail: (orgId: string) => scopedKey('tenant-settings', orgId),
   },
   membershipPlans: {
-    all: ['membership-plans'] as const,
+    get all() {
+      return scopedKey('membership-plans');
+    },
     list: (params: QueryMembershipPlanParams) =>
-      ['membership-plans', 'list', params] as const,
-    detail: (id: string) => ['membership-plans', 'detail', id] as const,
+      scopedKey('membership-plans', 'list', params),
+    detail: (id: string) => scopedKey('membership-plans', 'detail', id),
   },
   memberships: {
-    all: ['memberships'] as const,
-    list: (params: QueryMembershipParams) => ['memberships', 'list', params] as const,
-    detail: (id: string) => ['memberships', 'detail', id] as const,
+    get all() {
+      return scopedKey('memberships');
+    },
+    list: (params: QueryMembershipParams) =>
+      scopedKey('memberships', 'list', params),
+    detail: (id: string) => scopedKey('memberships', 'detail', id),
     byMember: (memberId: string, params: QueryMembershipParams) =>
-      ['memberships', 'member', memberId, params] as const,
+      scopedKey('memberships', 'member', memberId, params),
   },
   ai: {
-    all: ['ai'] as const,
+    get all() {
+      return scopedKey('ai');
+    },
     retentionAnalysis: (orgId: string, params: RetentionAnalysisRequest) =>
-      ['ai', 'retention-analysis', orgId, params] as const,
+      scopedKey('ai', 'retention-analysis', orgId, params),
     planPerformance: (orgId: string, params: PlanPerformanceRequest) =>
-      ['ai', 'plan-performance', orgId, params] as const,
-    usage: (orgId: string) => ['ai', 'usage', orgId] as const,
+      scopedKey('ai', 'plan-performance', orgId, params),
+    usage: (orgId: string) => scopedKey('ai', 'usage', orgId),
   },
   attendance: {
-    all: ['attendance'] as const,
+    get all() {
+      return scopedKey('attendance');
+    },
     records: (params: QueryAttendanceRecordsParams) =>
-      ['attendance', 'records', params] as const,
-    record: (id: string) => ['attendance', 'record', id] as const,
+      scopedKey('attendance', 'records', params),
+    record: (id: string) => scopedKey('attendance', 'record', id),
     accessDecisions: (params: QueryAccessDecisionParams) =>
-      ['attendance', 'access-decisions', params] as const,
+      scopedKey('attendance', 'access-decisions', params),
   },
   invoices: {
-    all: ['invoices'] as const,
-    list: (params: QueryInvoiceParams) => ['invoices', 'list', params] as const,
-    detail: (id: string) => ['invoices', 'detail', id] as const,
+    get all() {
+      return scopedKey('invoices');
+    },
+    list: (params: QueryInvoiceParams) => scopedKey('invoices', 'list', params),
+    detail: (id: string) => scopedKey('invoices', 'detail', id),
   },
   payments: {
-    all: ['payments'] as const,
-    list: (params: QueryPaymentParams) => ['payments', 'list', params] as const,
-    detail: (id: string) => ['payments', 'detail', id] as const,
+    get all() {
+      return scopedKey('payments');
+    },
+    list: (params: QueryPaymentParams) => scopedKey('payments', 'list', params),
+    detail: (id: string) => scopedKey('payments', 'detail', id),
   },
   member360: {
-    all: ['member-360'] as const,
-    header: (memberId: string) => ['member-360', 'header', memberId] as const,
+    get all() {
+      return scopedKey('member-360');
+    },
+    header: (memberId: string) => scopedKey('member-360', 'header', memberId),
   },
   pt: {
-    all: ['pt'] as const,
-    tab: (memberId: string) => ['pt', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('pt');
+    },
+    tab: (memberId: string) => scopedKey('pt', 'tab', memberId),
   },
   workouts: {
-    all: ['workouts'] as const,
-    tab: (memberId: string) => ['workouts', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('workouts');
+    },
+    tab: (memberId: string) => scopedKey('workouts', 'tab', memberId),
   },
   diet: {
-    all: ['diet'] as const,
-    tab: (memberId: string) => ['diet', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('diet');
+    },
+    tab: (memberId: string) => scopedKey('diet', 'tab', memberId),
   },
   loyalty: {
-    all: ['loyalty'] as const,
-    tab: (memberId: string) => ['loyalty', 'tab', memberId] as const,
+    get all() {
+      return scopedKey('loyalty');
+    },
+    tab: (memberId: string) => scopedKey('loyalty', 'tab', memberId),
   },
 };
 
@@ -164,7 +284,7 @@ export const queryKeys = {
 export function useLogin(
   options?: UseMutationOptions<LoginResponse, Error, LoginRequest>,
 ) {
-  return useMutation<LoginResponse, Error, LoginRequest>({
+  return useContextMutation<LoginResponse, Error, LoginRequest>({
     mutationFn: (payload) => authApi.login(payload),
     ...options,
   });
@@ -173,7 +293,7 @@ export function useLogin(
 export function useRegister(
   options?: UseMutationOptions<RegisterResponse, Error, RegisterRequest>,
 ) {
-  return useMutation<RegisterResponse, Error, RegisterRequest>({
+  return useContextMutation<RegisterResponse, Error, RegisterRequest>({
     mutationFn: (payload) => authApi.register(payload),
     ...options,
   });
@@ -182,7 +302,7 @@ export function useRegister(
 export function useVerifyMfa(
   options?: UseMutationOptions<AuthTokens, Error, VerifyMfaRequest>,
 ) {
-  return useMutation<AuthTokens, Error, VerifyMfaRequest>({
+  return useContextMutation<AuthTokens, Error, VerifyMfaRequest>({
     mutationFn: (payload) => authApi.verifyMfa(payload),
     ...options,
   });
@@ -194,7 +314,7 @@ export function useMembers(
   params: ListMembersParams = {},
   options?: Omit<UseQueryOptions<Paginated<Member>, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Paginated<Member>, Error>({
+  return useContextQuery<Paginated<Member>, Error>({
     queryKey: queryKeys.members.list(params),
     queryFn: () => membersApi.list(params),
     ...options,
@@ -205,7 +325,7 @@ export function useMember(
   id: string,
   options?: Omit<UseQueryOptions<Member, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Member, Error>({
+  return useContextQuery<Member, Error>({
     queryKey: queryKeys.members.detail(id),
     queryFn: () => membersApi.get(id),
     enabled: !!id,
@@ -217,7 +337,7 @@ export function useCreateMember(
   options?: UseMutationOptions<Member, Error, CreateMemberRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Member, Error, CreateMemberRequest>({
+  return useContextMutation<Member, Error, CreateMemberRequest>({
     mutationFn: (payload) => membersApi.create(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -235,7 +355,7 @@ export function useUpdateMember(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Member, Error, { id: string; payload: UpdateMemberRequest }>({
+  return useContextMutation<Member, Error, { id: string; payload: UpdateMemberRequest }>({
     mutationFn: ({ id, payload }) => membersApi.update(id, payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -253,7 +373,7 @@ export function useUpdateMember(
 export function useOrganizations(
   options?: Omit<UseQueryOptions<Organization[], Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Organization[], Error>({
+  return useContextQuery<Organization[], Error>({
     queryKey: queryKeys.organizations.all,
     queryFn: () => organizationsApi.list(),
     ...options,
@@ -264,7 +384,7 @@ export function useCreateOrganization(
   options?: UseMutationOptions<Organization, Error, CreateOrganizationRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Organization, Error, CreateOrganizationRequest>({
+  return useContextMutation<Organization, Error, CreateOrganizationRequest>({
     mutationFn: (payload) => organizationsApi.create(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -282,7 +402,7 @@ export function useUpdateOrganization(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<
+  return useContextMutation<
     Organization,
     Error,
     { id: string; payload: UpdateOrganizationRequest }
@@ -301,7 +421,7 @@ export function useUpdateOrganization(
 export function useBranches(
   options?: Omit<UseQueryOptions<Branch[], Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Branch[], Error>({
+  return useContextQuery<Branch[], Error>({
     queryKey: queryKeys.branches.all,
     queryFn: () => branchesApi.list(),
     ...options,
@@ -312,7 +432,7 @@ export function useCreateBranch(
   options?: UseMutationOptions<Branch, Error, CreateBranchRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Branch, Error, CreateBranchRequest>({
+  return useContextMutation<Branch, Error, CreateBranchRequest>({
     mutationFn: (payload) => branchesApi.create(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -330,7 +450,7 @@ export function useUpdateBranch(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Branch, Error, { id: string; payload: UpdateBranchRequest }>({
+  return useContextMutation<Branch, Error, { id: string; payload: UpdateBranchRequest }>({
     mutationFn: ({ id, payload }) => branchesApi.update(id, payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -346,7 +466,7 @@ export function useTenantSettings(
   orgId: string,
   options?: Omit<UseQueryOptions<TenantSettings, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<TenantSettings, Error>({
+  return useContextQuery<TenantSettings, Error>({
     queryKey: queryKeys.tenantSettings.detail(orgId),
     queryFn: () => tenantSettingsApi.get(orgId),
     enabled: !!orgId,
@@ -362,7 +482,7 @@ export function useUpdateTenantSettings(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<
+  return useContextMutation<
     TenantSettings,
     Error,
     { orgId: string; payload: UpdateTenantSettingsRequest }
@@ -384,7 +504,7 @@ export function useMembershipPlans(
   params: QueryMembershipPlanParams = {},
   options?: Omit<UseQueryOptions<Paginated<MembershipPlan>, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Paginated<MembershipPlan>, Error>({
+  return useContextQuery<Paginated<MembershipPlan>, Error>({
     queryKey: queryKeys.membershipPlans.list(params),
     queryFn: () => membershipPlansApi.list(params),
     ...options,
@@ -395,7 +515,7 @@ export function useMembershipPlan(
   id: string,
   options?: Omit<UseQueryOptions<MembershipPlan, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<MembershipPlan, Error>({
+  return useContextQuery<MembershipPlan, Error>({
     queryKey: queryKeys.membershipPlans.detail(id),
     queryFn: () => membershipPlansApi.get(id),
     enabled: !!id,
@@ -407,7 +527,7 @@ export function useCreateMembershipPlan(
   options?: UseMutationOptions<MembershipPlan, Error, CreateMembershipPlanRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<MembershipPlan, Error, CreateMembershipPlanRequest>({
+  return useContextMutation<MembershipPlan, Error, CreateMembershipPlanRequest>({
     mutationFn: (payload) => membershipPlansApi.create(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -425,7 +545,7 @@ export function useUpdateMembershipPlan(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<
+  return useContextMutation<
     MembershipPlan,
     Error,
     { id: string; payload: UpdateMembershipPlanRequest }
@@ -448,7 +568,7 @@ export function useMemberships(
   params: QueryMembershipParams = {},
   options?: Omit<UseQueryOptions<Paginated<Membership>, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Paginated<Membership>, Error>({
+  return useContextQuery<Paginated<Membership>, Error>({
     queryKey: queryKeys.memberships.list(params),
     queryFn: () => membershipsApi.list(params),
     ...options,
@@ -459,7 +579,7 @@ export function useMembership(
   id: string,
   options?: Omit<UseQueryOptions<Membership, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Membership, Error>({
+  return useContextQuery<Membership, Error>({
     queryKey: queryKeys.memberships.detail(id),
     queryFn: () => membershipsApi.get(id),
     enabled: !!id,
@@ -471,7 +591,7 @@ export function useCreateMembership(
   options?: UseMutationOptions<Membership, Error, CreateMembershipRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Membership, Error, CreateMembershipRequest>({
+  return useContextMutation<Membership, Error, CreateMembershipRequest>({
     mutationFn: (payload) => membershipsApi.create(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -489,7 +609,7 @@ export function useUpdateMembership(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Membership, Error, { id: string; payload: UpdateMembershipRequest }>({
+  return useContextMutation<Membership, Error, { id: string; payload: UpdateMembershipRequest }>({
     mutationFn: ({ id, payload }) => membershipsApi.update(id, payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -514,7 +634,7 @@ export function useMembershipLifecycleAction(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<
+  return useContextMutation<
     Membership,
     Error,
     { id: string; action: string; payload?: LifecycleActionRequest }
@@ -557,7 +677,7 @@ export function useRetentionAnalysis(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<
+  return useContextMutation<
     RetentionAnalysisResponse,
     Error,
     { orgId: string; payload: RetentionAnalysisRequest }
@@ -592,7 +712,7 @@ export function usePlanPerformanceAnalysis(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<
+  return useContextMutation<
     PlanPerformanceResponse,
     Error,
     { orgId: string; payload: PlanPerformanceRequest }
@@ -621,7 +741,7 @@ export function useAiUsage(
   orgId: string | null,
   options?: Omit<UseQueryOptions<AiUsageResponse, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<AiUsageResponse, Error>({
+  return useContextQuery<AiUsageResponse, Error>({
     ...options,
     queryKey: queryKeys.ai.usage(orgId ?? ''),
     queryFn: () => aiApi.usage(orgId as string),
@@ -635,7 +755,7 @@ export function useAttendanceRecords(
   params: QueryAttendanceRecordsParams = {},
   options?: Omit<UseQueryOptions<Paginated<AttendanceRecord>, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Paginated<AttendanceRecord>, Error>({
+  return useContextQuery<Paginated<AttendanceRecord>, Error>({
     queryKey: queryKeys.attendance.records(params),
     queryFn: () => attendanceApi.listRecords(params),
     ...options,
@@ -646,7 +766,7 @@ export function useAttendanceRecord(
   id: string,
   options?: Omit<UseQueryOptions<AttendanceRecord, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<AttendanceRecord, Error>({
+  return useContextQuery<AttendanceRecord, Error>({
     queryKey: queryKeys.attendance.record(id),
     queryFn: () => attendanceApi.getRecord(id),
     enabled: Boolean(id) && (options?.enabled ?? true),
@@ -661,7 +781,7 @@ export function useAccessDecisions(
     'queryKey' | 'queryFn'
   >,
 ) {
-  return useQuery<Paginated<AttendanceAccessDecision>, Error>({
+  return useContextQuery<Paginated<AttendanceAccessDecision>, Error>({
     queryKey: queryKeys.attendance.accessDecisions(params),
     queryFn: () => attendanceApi.listAccessDecisions(params),
     ...options,
@@ -680,7 +800,7 @@ export function useCheckIn(
   options?: UseMutationOptions<AttendanceEventResult, Error, AttendanceEventRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<AttendanceEventResult, Error, AttendanceEventRequest>({
+  return useContextMutation<AttendanceEventResult, Error, AttendanceEventRequest>({
     mutationFn: (payload) => attendanceApi.checkIn(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -694,7 +814,7 @@ export function useCheckOut(
   options?: UseMutationOptions<AttendanceEventResult, Error, AttendanceEventRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<AttendanceEventResult, Error, AttendanceEventRequest>({
+  return useContextMutation<AttendanceEventResult, Error, AttendanceEventRequest>({
     mutationFn: (payload) => attendanceApi.checkOut(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -713,7 +833,7 @@ export function useInvoices(
     'queryKey' | 'queryFn'
   >,
 ) {
-  return useQuery<Paginated<InvoiceListItem>, Error>({
+  return useContextQuery<Paginated<InvoiceListItem>, Error>({
     queryKey: queryKeys.invoices.list(params),
     queryFn: () => invoicesApi.list(params),
     ...options,
@@ -724,7 +844,7 @@ export function useInvoice(
   id: string,
   options?: Omit<UseQueryOptions<InvoiceDetail, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<InvoiceDetail, Error>({
+  return useContextQuery<InvoiceDetail, Error>({
     queryKey: queryKeys.invoices.detail(id),
     queryFn: () => invoicesApi.get(id),
     enabled: Boolean(id) && (options?.enabled ?? true),
@@ -736,7 +856,7 @@ export function useCreateInvoice(
   options?: UseMutationOptions<InvoiceDetail, Error, CreateInvoiceRequest>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<InvoiceDetail, Error, CreateInvoiceRequest>({
+  return useContextMutation<InvoiceDetail, Error, CreateInvoiceRequest>({
     mutationFn: (payload) => invoicesApi.create(payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -748,7 +868,7 @@ export function useCreateInvoice(
 
 export function useVoidInvoice(options?: UseMutationOptions<Invoice, Error, string>) {
   const queryClient = useQueryClient();
-  return useMutation<Invoice, Error, string>({
+  return useContextMutation<Invoice, Error, string>({
     mutationFn: (id) => invoicesApi.void(id),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -763,7 +883,7 @@ export function usePayments(
   params: QueryPaymentParams = {},
   options?: Omit<UseQueryOptions<Paginated<Payment>, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Paginated<Payment>, Error>({
+  return useContextQuery<Paginated<Payment>, Error>({
     queryKey: queryKeys.payments.list(params),
     queryFn: () => paymentsApi.list(params),
     ...options,
@@ -784,7 +904,7 @@ export function useRecordPayment(
   >,
 ) {
   const queryClient = useQueryClient();
-  return useMutation<Payment, Error, { invoiceId: string; payload: RecordPaymentRequest }>({
+  return useContextMutation<Payment, Error, { invoiceId: string; payload: RecordPaymentRequest }>({
     mutationFn: ({ invoiceId, payload }) => paymentsApi.record(invoiceId, payload),
     ...options,
     onSuccess: (data, variables, onMutateResult, context) => {
@@ -803,7 +923,7 @@ export function useMember360Header(
   memberId: string,
   options?: Omit<UseQueryOptions<Member360HeaderResponse, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Member360HeaderResponse, Error>({
+  return useContextQuery<Member360HeaderResponse, Error>({
     ...options,
     queryKey: queryKeys.member360.header(memberId),
     queryFn: () => member360Api.getHeader(memberId),
@@ -828,7 +948,7 @@ export function useMemberMemberships(
   params: QueryMembershipParams = {},
   options?: Omit<UseQueryOptions<Paginated<Membership>, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<Paginated<Membership>, Error>({
+  return useContextQuery<Paginated<Membership>, Error>({
     staleTime: Infinity,
     gcTime: Infinity,
     ...options,
@@ -842,7 +962,7 @@ export function useMemberPtTab(
   memberId: string,
   options?: Omit<UseQueryOptions<PtTabResponse, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<PtTabResponse, Error>({
+  return useContextQuery<PtTabResponse, Error>({
     staleTime: Infinity,
     gcTime: Infinity,
     ...options,
@@ -856,7 +976,7 @@ export function useMemberWorkoutsTab(
   memberId: string,
   options?: Omit<UseQueryOptions<WorkoutsTabResponse, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<WorkoutsTabResponse, Error>({
+  return useContextQuery<WorkoutsTabResponse, Error>({
     staleTime: Infinity,
     gcTime: Infinity,
     ...options,
@@ -870,7 +990,7 @@ export function useMemberDietTab(
   memberId: string,
   options?: Omit<UseQueryOptions<DietTabResponse, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<DietTabResponse, Error>({
+  return useContextQuery<DietTabResponse, Error>({
     staleTime: Infinity,
     gcTime: Infinity,
     ...options,
@@ -884,7 +1004,7 @@ export function useMemberLoyaltyTab(
   memberId: string,
   options?: Omit<UseQueryOptions<LoyaltyTabResponse, Error>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery<LoyaltyTabResponse, Error>({
+  return useContextQuery<LoyaltyTabResponse, Error>({
     staleTime: Infinity,
     gcTime: Infinity,
     ...options,
@@ -893,4 +1013,3 @@ export function useMemberLoyaltyTab(
     enabled: Boolean(memberId) && (options?.enabled ?? true),
   });
 }
-

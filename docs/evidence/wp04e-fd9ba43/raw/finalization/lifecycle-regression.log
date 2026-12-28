@@ -1,0 +1,47 @@
+PASS src/memberships/services/memberships-lifecycle.integration.spec.ts (15.2 s)
+  WP-02C lifecycle using real PostgreSQL
+    ✓ keeps cancelled terminal for every operation (76 ms)
+    ✓ keeps expired terminal for every operation (37 ms)
+    ✓ allows pause then cancellation when both serialized transitions are legal (75 ms)
+    ✓ allows freeze then cancellation when both serialized transitions are legal (56 ms)
+    ✓ allows resume then cancellation when both serialized transitions are legal (65 ms)
+    ✓ allows unfreeze then cancellation when both serialized transitions are legal (60 ms)
+    ✓ cancellation first rejects waiting pause and preserves terminal state (31 ms)
+    ✓ cancellation first rejects waiting freeze and preserves terminal state (48 ms)
+    ✓ cancellation first rejects waiting resume and preserves terminal state (47 ms)
+    ✓ cancellation first rejects waiting unfreeze and preserves terminal state (66 ms)
+    ○ skipped pause from active commits coherent lifecycle evidence
+    ○ skipped freeze from active commits coherent lifecycle evidence
+    ○ skipped resume from paused commits coherent lifecycle evidence
+    ○ skipped unfreeze from frozen commits coherent lifecycle evidence
+    ○ skipped cancel from active commits coherent lifecycle evidence
+    ○ skipped cancel from paused commits coherent lifecycle evidence
+    ○ skipped cancel from frozen commits coherent lifecycle evidence
+    ○ skipped expire from active commits coherent lifecycle evidence
+    ○ skipped expire from paused commits coherent lifecycle evidence
+    ○ skipped expire from frozen commits coherent lifecycle evidence
+    ○ skipped rejects cross-operation resume and unfreeze and keeps both rows intact
+    ○ skipped rejects foreign-organization membership access without side effects
+    ○ skipped only commits the leading pause when the waiting freeze is invalid
+    ○ skipped only commits the leading freeze when the waiting pause is invalid
+    ○ skipped only commits the leading pause when the waiting pause is invalid
+    ○ skipped scheduled expiry first rejects waiting pause
+    ○ skipped scheduled expiry revalidates the paused state after waiting for a pause
+    ○ skipped protects an unconsumed due cycle across bounded expiry and restart without extending access (OD-C1B-42)
+    ○ skipped scheduled expiry does not expire a membership ending on the batch UTC day
+    ○ skipped extension first makes the scanned expiry candidate ineligible
+    ○ skipped expiry first rejects an extension still waiting on the same row
+    ○ skipped unfreeze computes the extension from the end date committed by a waiting PATCH
+    ○ skipped PATCH waiting behind unfreeze applies its explicit date without reverting the transition
+    ○ skipped resume clears pause dates and preserves the scheduled end date
+    ○ skipped rolls back on PostgreSQL rejection at membership update and supports retry
+    ○ skipped rolls back on PostgreSQL rejection at history persistence and supports retry
+    ○ skipped rolls back on PostgreSQL rejection at outbox persistence and supports retry
+    ○ skipped rolls back after the real outbox insert and leaves no dispatchable event
+
+Test Suites: 1 passed, 1 total
+Tests:       28 skipped, 10 passed, 38 total
+Snapshots:   0 total
+Time:        15.594 s
+Ran all test suites within paths "src/memberships/services/memberships-lifecycle.integration.spec.ts".
+Test results written to: docs/evidence/wp04e-fd9ba43/raw/finalization/lifecycle-regression.json

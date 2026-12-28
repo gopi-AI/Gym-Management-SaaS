@@ -1,0 +1,112 @@
+from pathlib import Path
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+result_dir = Path("../results")
+services = "src/loyalty/services/"
+accrual = services + "loyalty-accrual.service.ts"
+expiry = services + "loyalty-expiry.service.ts"
+adjust = services + "loyalty-adjust.service.ts"
+ledger = services + "loyalty-ledger.ts"
+module = "src/loyalty/loyalty.module.ts"
+spec = services + "loyalty-accrual.integration.spec.ts"
+
+variants = {
+    "durable-dedup": (
+        "binds sequential redelivery",
+        [(accrual, "receipt.outcome !== 'historical_unknown') {", "receipt.outcome !== 'historical_unknown' && receipt.outcome !== 'awarded') {")],
+        r"Expected: false.*Received: true",
+    ),
+    "correlation-only": (
+        "processes checkout and two legitimate",
+        [(module, "envelopeId: envelope.eventId,", "envelopeId: envelope.correlationId,")],
+        r"Expected: 3.*Received: 1",
+    ),
+    "swallowed-failure": (
+        "rolls back receipts and business effects when PostgreSQL rejects shared.outbox",
+        [(accrual, "    });\n  }\n\n  private async completeAttendance(", """    }).catch(() => ({ awarded: false, reason: 'swallowed failure' }));
+  }
+
+  private async completeAttendance(""")],
+        r"Expected: 0.*Received: 1",
+    ),
+    "missing-account-lock": (
+        "serializes independent adjustments",
+        [(ledger, "    lock: { mode: 'pessimistic_write' },\n", "")],
+        r"Expected pattern: /LOYALTY_ACCOUNTS.*Received string:",
+    ),
+    "stale-expiry": (
+        "expiry uses the current credit remainder",
+        [
+            (expiry, "  member_id: string;\n", "  member_id: string;\n  scanned_points: number;\n"),
+            (expiry, ".select('txn.id', 'credit_id')", ".select('txn.id', 'credit_id')\n      .addSelect('txn.remaining_points', 'scanned_points')"),
+            (expiry, "const pointsToExpire = credit.remaining_points;", "const pointsToExpire = candidate.scanned_points;"),
+        ],
+        r"Expected: 1.*Received: 0",
+    ),
+    "no-credit-allocation": (
+        "allocates eligible expiring and non-expiring credits FIFO",
+        [(adjust, """          await transactionRepo.decrement(
+            { id: credit.id, account_id: account.id }, 'remaining_points', consumed,
+          );
+""", "")],
+        r"expect\(received\).toEqual\(expected\).*\+\s+5,.*\+\s+6,",
+    ),
+    "missing-tenant-ownership": (
+        "scopes a shared transport ID across tenants",
+        [
+            (accrual, "WHERE source.id = $1 AND source.organization_id = $2", "WHERE source.id = $1 AND $2::uuid IS NOT NULL"),
+            (ledger, """  if (!await manager.getRepository(Member).existsBy({ id: memberId, organization_id: organizationId })) {
+    return null;
+  }
+""", ""),
+        ],
+        r"Received promise resolved instead of rejected",
+    ),
+    "historical-replay": (
+        "does not earn again for a verified historical award",
+        [(accrual, """      if (historicAward) {
+        return this.completeAttendance(manager, scope, 'historical_award', historicAward.id);
+      }
+""", "")],
+        r'Expected: "historical_award".*Received: "awarded"',
+    ),
+}
+
+assert os.environ["DB_HOST"] == "127.0.0.1"
+assert os.environ["DB_DATABASE"] == "gym_test_wp02a_loyalty"
+
+for name in sys.argv[1:] or variants:
+    test, changes, assertion = variants[name]
+    originals = {}
+    try:
+        for path, old, new in changes:
+            file = Path(path)
+            current = file.read_text()
+            originals.setdefault(file, current)
+            assert current.count(old) == 1, (name, path, old)
+            file.write_text(current.replace(old, new, 1))
+
+        compile_args = ["node_modules/.bin/tsc", "--noEmit", "-p", "tsconfig.json",
+                        "--incremental", "--tsBuildInfoFile", ".wp02a-control.tsbuildinfo"]
+        jest_args = ["node_modules/.bin/jest", "--runInBand", "--runTestsByPath", spec, "-t", re.escape(test)]
+        outcome = {"control": name, "test": test, "assertionPattern": assertion}
+        for label, args in [("typecheck", compile_args), ("execution", jest_args)]:
+            start = time.monotonic()
+            run = subprocess.run(args, capture_output=True, text=True, timeout=150)
+            captured = run.stdout + run.stderr
+            (result_dir / f"control-{name}.{label}.log").write_text(captured)
+            outcome[label] = {"command": args, "exit": run.returncode, "durationMs": round((time.monotonic()-start) * 1000)}
+
+        outcome["detected"] = (outcome["typecheck"]["exit"] == 0 and run.returncode == 1
+                               and re.search(r"Tests:\s+1 failed,", captured) is not None
+                               and re.search(assertion, captured, re.S) is not None
+                               and "Exceeded timeout" not in captured)
+        print(json.dumps(outcome), flush=True)
+    finally:
+        for file, original in originals.items():
+            file.write_text(original)

@@ -1,0 +1,25 @@
+=== gym_test_p5_backstops ===
+[4mMigration EnforceActiveMembershipSlot1796515200000 has been executed successfully.[24m
+[4mMigration AddFinanceInvoiceCurrency1797000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyDimensionToFinanceLedgerViews1798000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyIntegrityBackstops1798000000001 has been executed successfully.[24m
+EXIT=0
+=== gym_test_p2_currency ===
+[4mMigration EnforceActiveMembershipSlot1796515200000 has been executed successfully.[24m
+[4mMigration AddFinanceInvoiceCurrency1797000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyDimensionToFinanceLedgerViews1798000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyIntegrityBackstops1798000000001 has been executed successfully.[24m
+EXIT=0
+=== gym_test_p3_currency ===
+[4mMigration EnforceActiveMembershipSlot1796515200000 has been executed successfully.[24m
+[4mMigration AddFinanceInvoiceCurrency1797000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyDimensionToFinanceLedgerViews1798000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyIntegrityBackstops1798000000001 has been executed successfully.[24m
+EXIT=0
+=== gym_test_p4_provider ===
+[4mMigration EnforceActiveMembershipSlot1796515200000 has been executed successfully.[24m
+[4mMigration AddFinanceInvoiceCurrency1797000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyDimensionToFinanceLedgerViews1798000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyIntegrityBackstops1798000000001 has been executed successfully.[24m
+EXIT=0
+DONE

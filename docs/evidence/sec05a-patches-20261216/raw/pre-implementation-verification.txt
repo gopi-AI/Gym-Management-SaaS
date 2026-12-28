@@ -1,0 +1,22 @@
+SEC-05A pre-implementation verification (2026-12-16)
+baseline=ef3bcd102afcf0e0e674862ca198f4f3028cd4eb campaign baseline
+registry_check=registry.npmjs.org direct metadata files saved
+
+Approved target and registry identity:
+cross-spawn@7.1.1 tarball=https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.1.tgz integrity=sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA== shasum=8be22fc31701a24c57d5a0f624cfce8503bac5af engines.node=">= 8" publish_time=2026-11-28T23:09:49.985Z registry_latest=8.0.0 install_hooks=none scripts.prepare=husky (not run for tarball install)
+cross-spawn@7.1.1 dependencies={"which":"^2.0.1","path-key":"^3.1.0","shebang-command":"^2.0.0"}
+dist.signatures=1 attestations=none (from sealed registry JSON); npm audit signatures exit 0 (987 verified signatures / 132 verified attestations across installed tree)
+
+Dependency reachability (baseline lock):
+cross-spawn: single hoisted copy node_modules/cross-spawn@7.1.0; prod path node_modules/typeorm -> node_modules/glob@10.5.0 -> node_modules/foreground-child@3.3.1 -> cross-spawn; dev paths node_modules/eslint@8.57.1, apps/web/node_modules/eslint@9.39.5, node_modules/execa@5.1.1
+
+Parent range compatibility (semver):
+cross-spawn 7.1.1 satisfies apps/web/node_modules/eslint ^7.0.6 = true
+cross-spawn 7.1.1 satisfies node_modules/eslint ^7.0.2 = true
+cross-spawn 7.1.1 satisfies node_modules/execa ^7.0.3 = true
+cross-spawn 7.1.1 satisfies node_modules/foreground-child ^7.0.6 = true
+
+Advisory applicability (OSV GHSA-w3gc-668g-rf8f, aliases=CVE-2026-137197, affected >=7.0.0 <7.1.1):
+cross-spawn GHSA-w3gc-668g-rf8f (high): 7.1.0 affected=true; 7.1.1 affected=false (fixed 7.1.1)
+osv_published=2026-12-04T19:52:52Z osv_modified=2026-12-05T18:47:40.252503507Z
+No substitution, unrelated upgrade or fallback selected.

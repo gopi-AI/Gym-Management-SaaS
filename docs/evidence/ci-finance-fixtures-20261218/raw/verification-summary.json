@@ -1,0 +1,18 @@
+{
+  "historicalGate": "PASS",
+  "historicalCasesPerRun": 54,
+  "parallelRuns": 2,
+  "uniqueHistoricalDatabases": 4,
+  "sharedIntegrationFiles": 38,
+  "sharedGate": "FAIL",
+  "sharedExit": 1,
+  "sharedFailedSuites": 4,
+  "sharedFailedTests": 80,
+  "sharedPassedTests": 183,
+  "sharedSkippedTests": 366,
+  "baselineFailedTests": 80,
+  "failedIdentitiesReproducedAtBaseline": 80,
+  "candidateOnlyFailures": [],
+  "productionFindings": 0,
+  "webProductionFindings": 0
+}

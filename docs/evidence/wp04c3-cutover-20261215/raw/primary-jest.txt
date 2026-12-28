@@ -1,0 +1,20 @@
+[31m[Nest] 197503  - [39m12/15/2026, 1:23:13 AM [31m  ERROR[39m [38;5;3m[ProviderDispatchService] [39m[31mObject:[39m
+{
+  "code": "provider_settlement_evidence_conflict",
+  "organizationId": "3f0bc57a-b2a6-4854-baed-b7de8e8ff63a",
+  "paymentId": "56a73313-1a2d-451d-b19d-2e2eb00d612a",
+  "operationId": "984cc818-a911-4443-8c8a-9fa4e756e70d"
+}
+
+PASS src/finance/services/settlement-cutover.integration.spec.ts (64.235 s)
+  WP-04C3 synthetic writer cutover and recovery
+    ✓ drains a live writer, fences stale principals and restarts interrupted signed-receipt processing (28823 ms)
+    ✓ reverts an empty journal with uninterrupted writer exclusion and preserves financial rows (2116 ms)
+    ✓ refuses reversion of a committed evidence-bearing journal and preserves its payload and financial rows (1762 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        65.07 s
+Ran all test suites within paths "src/finance/services/settlement-cutover.integration.spec.ts".
+Test results written to: ../../../../tmp/wp04c3-cutover-primary-final/jest.json

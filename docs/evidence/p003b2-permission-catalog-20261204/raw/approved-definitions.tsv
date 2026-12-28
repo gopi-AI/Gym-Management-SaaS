@@ -1,0 +1,21 @@
+key	name	resource	action	description	route context	active on insertion
+branch:create	branch:create	branch	create	Create branches	Organization-scoped	true
+branch:read	branch:read	branch	read	Read branches	Organization-scoped	true
+branch:update	branch:update	branch	update	Update branches	Organization-scoped	true
+membership-plan:create	membership-plan:create	membership-plan	create	Create membership plans	Organization-scoped	true
+membership-plan:read	membership-plan:read	membership-plan	read	Read membership plans	Organization-scoped	true
+membership-plan:update	membership-plan:update	membership-plan	update	Update membership plans	Organization-scoped	true
+membership:cancel	membership:cancel	membership	cancel	Cancel memberships	Organization-scoped	true
+membership:create	membership:create	membership	create	Create memberships	Organization-scoped	true
+membership:freeze	membership:freeze	membership	freeze	Freeze memberships	Organization-scoped	true
+membership:pause	membership:pause	membership	pause	Pause memberships	Organization-scoped	true
+membership:read	membership:read	membership	read	Read memberships	Organization-scoped	true
+membership:resume	membership:resume	membership	resume	Resume memberships	Organization-scoped	true
+membership:unfreeze	membership:unfreeze	membership	unfreeze	Unfreeze memberships	Organization-scoped	true
+membership:update	membership:update	membership	update	Update memberships	Organization-scoped	true
+organization:create	organization:create	organization	create	Create organizations	System-wide	true
+organization:read	organization:read	organization	read	Read organizations	System-wide	true
+organization:update	organization:update	organization	update	Update organizations	System-wide	true
+tenant-settings:create	tenant-settings:create	tenant-settings	create	Create tenant settings	Organization-scoped	true
+tenant-settings:read	tenant-settings:read	tenant-settings	read	Read tenant settings	Organization-scoped	true
+tenant-settings:update	tenant-settings:update	tenant-settings	update	Update tenant settings	Organization-scoped	true

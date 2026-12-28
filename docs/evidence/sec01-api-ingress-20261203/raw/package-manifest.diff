@@ -1,0 +1,7 @@
+diff --git a/package.json b/package.json
+index 09d8f6eb..93c8ec36 100644
+--- a/package.json
++++ b/package.json
+@@ -11 +11 @@
+-    "body-parser": "1.20.8",
++    "body-parser": "1.20.9",

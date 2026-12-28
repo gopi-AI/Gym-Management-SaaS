@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+scratch=$PWD
+cd controls
+source ../testenv
+log=../results/controls-index.txt
+: > "$log"
+(
+  cd "$scratch/baseline"
+  ../runlog ../results/control-baseline-typecheck.txt npm run typecheck -- --incremental --tsBuildInfoFile "$scratch/baseline-control.tsbuildinfo"
+  rc=0
+  ../runlog ../results/control-baseline.txt env DB_DATABASE=gym_test_wp04d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts -t 'cold manual allocations|keeps a linked manual invoice' || rc=$?
+  printf 'genuine baseline with candidate expectations exit=%d\n' "$rc" >> ../results/controls-index.txt
+  test "$rc" = 1
+  rg -q 'duplicate key value violates unique constraint' ../results/control-baseline.txt
+  rg -q 'deadlock detected' ../results/control-baseline.txt
+  ! rg -q 'Exceeded timeout|Test suite failed to run' ../results/control-baseline.txt
+)
+for variant in historical counter-manager event-manager; do
+  case "$variant" in
+    historical) file=src/finance/services/invoice-number.service.ts; pattern='refuses missing counters';;
+    counter-manager) file=src/finance/services/invoices.service.ts; pattern='rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false';;
+    event-manager) file=src/finance/services/invoices.service.ts; pattern='rolls back a paid sale after invoice and event writes';;
+  esac
+  before=$(sha256sum "$file")
+  cp "$file" "$scratch/unmodified-control.ts"
+  trap 'cp "$scratch/unmodified-control.ts" "$file"' EXIT
+  python3 - "$variant" "$file" <<'PY'
+from pathlib import Path
+import sys
+variant, name = sys.argv[1:]
+path = Path(name)
+code = path.read_text()
+if variant == 'historical':
+    old = "initialized.raw.length > 0 && await entityManager.getRepository(Invoice).existsBy(where)"
+    new = "initialized.raw.length < 0 && await entityManager.getRepository(Invoice).existsBy(where)"
+elif variant == 'counter-manager':
+    old = "this.invoiceNumberService.nextInvoiceNumber(\n      input.organizationId,\n      manager,\n    )"
+    new = "this.invoiceNumberService.nextInvoiceNumber(input.organizationId)"
+else:
+    old = "manager,                             // transaction-scoped: commits/rolls back with the invoice"
+    new = "undefined,                           // fixture control: ambient outbox writes"
+assert code.count(old) == 1
+path.write_text(code.replace(old, new))
+PY
+  printf '%s\n' "$variant" >> "$log"
+  diff -u "$scratch/unmodified-control.ts" "$file" >> "$log" || [[ "$?" == 1 ]]
+  ../runlog "../results/control-$variant-typecheck.txt" npm run typecheck -- --incremental --tsBuildInfoFile "$scratch/control.tsbuildinfo"
+  rc=0
+  ../runlog "../results/control-$variant.txt" env DB_DATABASE=gym_test_wp04d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts -t "$pattern" || rc=$?
+  printf 'exit=%d filter=%s\n' "$rc" "$pattern" >> "$log"
+  cp "$scratch/unmodified-control.ts" "$file"
+  trap - EXIT
+  after=$(sha256sum "$file")
+  [[ "$before" == "$after" ]]
+  printf 'restored %s\n' "$after" >> "$log"
+  test "$rc" = 1
+  rg -q 'Expected:|Expected value:|Expected object:|Expected pattern:|Matcher error:|expect\(received\)' "../results/control-$variant.txt"
+  ! rg -q 'Exceeded timeout|Test suite failed to run' "../results/control-$variant.txt"
+done
+rm "$scratch/unmodified-control.ts"

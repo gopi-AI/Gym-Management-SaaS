@@ -1,0 +1,3 @@
+{'PASS': 145}
+{'id': 'fin-number-01', 'group': 'finance', 'title': 'fresh organizations allocate invoice numbers independently and publish one event per invoice', 'status': 'PASS', 'evidence': 'create=201/201/201; numbers=INV-000001,INV-000002/INV-000001; events=2/1'}
+{'id': 'fin-number-02', 'group': 'finance', 'title': 'linked draft retains its number on void and denied links leave numbering and outbox unchanged', 'status': 'PASS', 'evidence': 'draft/void=201/200; number=INV-000013; denied=400/400; unchanged=true'}

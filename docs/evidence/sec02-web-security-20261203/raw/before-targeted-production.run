@@ -1,0 +1,2 @@
+COMMAND=npm ls next sharp react react-dom body-parser proxy-addr --all --omit=dev --json
+EXIT=1 ELAPSED_SECONDS=3

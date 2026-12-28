@@ -1,0 +1,15 @@
+Gate database after gate cleanup: 0
+Dedicated Redis index 14 post-verification keys: 0
+Dedicated Redis index 15 post-verification keys: 0
+Gate storage absent: /tmp/gym-api-gate-storage-nGN5zG
+Gate storage absent: /tmp/gym-api-gate-storage-6N4Psg
+Verification processes matching the owned scratch workspace: 0
+gym-wp02a-20uvqhg6-pg
+gym-wp02a-20uvqhg6-redis
+Container absent after Docker automatic cleanup: gym-wp02a-20uvqhg6-pg
+Container absent after Docker automatic cleanup: gym-wp02a-20uvqhg6-redis
+Docker confirmed removed volume: d9b649b8211c050719ba47454a958dd5f2d19b690e5564a304855d1283f9d12b
+Docker confirmed removed volume: f85e2b2074eec96ab04bcde3a3c3c18f8b5ffd4e0cd5e54da7b5f9c7103f5de4
+Pre-existing service still running: gym-postgres 0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+Pre-existing service still running: gym-redis 0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+Owned scratch workspace removed: /tmp/gym-wp02a.20UVQHG6

@@ -1,0 +1,42 @@
+PURPOSE residual-resource ownership verification and removal (this campaign package only)
+
+--- /tmp/c1 residual artifacts (previous attempt of this same package) ---
+/tmp/c1:
+total 656
+drwxr-xr-x.  3 cyberbeast cyberbeast    220 Dec  7 17:46 .
+drwxrwxrwt. 58 root       root         1780 Dec  7 18:51 ..
+-rw-r--r--.  1 cyberbeast cyberbeast  14522 Dec  7 17:46 http_list_now.txt
+-rw-r--r--.  1 cyberbeast cyberbeast   1436 Dec  7 17:46 ids_sorted.txt
+-rw-r--r--.  1 cyberbeast cyberbeast 370299 Dec  7 17:35 migrate.log
+-rw-r--r--.  1 cyberbeast cyberbeast   2582 Dec  7 17:38 pg-manual.log
+-rw-r--r--.  1 cyberbeast cyberbeast 145375 Dec  7 17:38 pg-numbering.log
+-rw-r--r--.  1 cyberbeast cyberbeast 121865 Dec  7 17:38 pg-precision.log
+drwxr-xr-x.  2 cyberbeast cyberbeast    100 Dec  7 17:39 preserve
+-rw-r--r--.  1 cyberbeast cyberbeast      0 Dec  7 17:34 tsc2.log
+-rw-r--r--.  1 cyberbeast cyberbeast    301 Dec  7 17:33 tsc.log
+
+/tmp/c1/preserve:
+total 12
+drwxr-xr-x. 2 cyberbeast cyberbeast  100 Dec  7 17:39 .
+drwxr-xr-x. 3 cyberbeast cyberbeast  220 Dec  7 17:46 ..
+-rw-r--r--. 1 cyberbeast cyberbeast 2842 Dec  7 17:39 after.json
+-rw-r--r--. 1 cyberbeast cyberbeast 2842 Dec  7 17:29 before.json
+-rw-r--r--. 1 cyberbeast cyberbeast 1653 Dec  7 17:29 recorder.py
+
+--- other /tmp scratch created by this package ---
+-rw-r--r--. 1 cyberbeast cyberbeast 3965 Dec  7 17:46 /tmp/a.txt
+-rw-r--r--. 1 cyberbeast cyberbeast    7 Dec  7 17:51 /tmp/bgtest.log
+-rw-r--r--. 1 cyberbeast cyberbeast 3965 Dec  7 17:46 /tmp/b.txt
+-rw-r--r--. 1 cyberbeast cyberbeast   65 Dec  7 17:49 /tmp/pg-run.out
+-rw-r--r--. 1 cyberbeast cyberbeast 6782 Dec  7 14:55 /tmp/wp04c2_base.sha256
+-rw-r--r--. 1 cyberbeast cyberbeast 2756 Dec  7 14:55 /tmp/wp04c2_mig_list.txt
+-rw-r--r--. 1 cyberbeast cyberbeast 6782 Dec  7 14:55 /tmp/wp04c2_now.sha256
+
+--- ownership: every path above is owned by cyberbeast and was created during this package (17:29-18:5x) ---
+cyberbeast /tmp/c1
+cyberbeast /tmp/c1/preserve/before.json
+cyberbeast /tmp/wp04c2_base.sha256
+
+--- pre-existing services BEFORE removal (must be unchanged after) ---
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 Running=true StartedAt=2026-12-07T08:18:41.42203331Z
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 Running=true StartedAt=2026-12-07T08:18:39.990376353Z

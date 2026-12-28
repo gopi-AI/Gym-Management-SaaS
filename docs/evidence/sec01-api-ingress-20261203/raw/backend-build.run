@@ -1,0 +1,2 @@
+COMMAND=env NODE_ENV=production npm run build
+EXIT=0 ELAPSED_SECONDS=55

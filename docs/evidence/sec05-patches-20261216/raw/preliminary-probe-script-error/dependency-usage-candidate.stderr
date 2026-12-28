@@ -1,0 +1,13 @@
+(node:251491) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Error: "src/app.css" is not in the SourceMap.
+    at BasicSourceMapConsumer.SourceMapConsumer_sourceContentFor [as sourceContentFor] (/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/source-map-js/lib/source-map-consumer.js:802:13)
+    at probeSourceMapJs (/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/docs/evidence/sec05-patches-20261216/raw/verify-dependency-usage.js:193:46)
+    at /home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/docs/evidence/sec05-patches-20261216/raw/verify-dependency-usage.js:370:20
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/docs/evidence/sec05-patches-20261216/raw/verify-dependency-usage.js:376:3)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)

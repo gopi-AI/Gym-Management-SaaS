@@ -1,0 +1,20 @@
+Isolated candidate HEAD, tree and continuation
+9001ed51723c8d6fe05f2fb1a7bbb72af48082cd
+0199e02fd0b1762fd8f10b3e76c83db4e0e38db9
+9001ed51723c8d6fe05f2fb1a7bbb72af48082cd
+Candidate working files are intentionally uncommitted. No ref advance, publication or deployment.
+All 67 migration hashes and the 35 original PT evidence file hashes match their accepted manifests.
+Published contracts, dependency manifests and accepted tracked evidence match 9001ed51.
+Five protected worktree fingerprints matched entry and the accepted prior receipt.
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/wp04c3-runtime-20261213/raw/protected-before.json
+2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97  docs/evidence/wp04c3-runtime-20261213/raw/protected-current.json
+466f75c6a90112e1445cfd2f9cf2e018bdf63e604ac96d1c14dcc48b2ae75409  docs/evidence/wp04c3-runtime-20261213/raw/reviewed-inputs.sha256
+Primary and independent mandatory results match all 48 case identities. Both passed 48/0/0.
+6ade764d6fbb4c5e1336883d286f8e03ced895adfa147346b964e95fd8a99702  docs/evidence/wp04c3-runtime-20261213/raw/primary-jest.json
+a919a2f84d37c177c66c8fe1ed57865023f2d8b9344c04fd5055b1eaa4168bbc  docs/evidence/wp04c3-runtime-20261213/raw/independent-jest.json
+08e7c7bccd7bc77c07c60963e48584f05ca5003e474fadf08fd2192b92419b71  docs/evidence/wp04c3-runtime-20261213/raw/primary-persisted-state.json
+7b530946048d5fff3566b9527c904439cf68d73b23399a9bc3be0a9c64742c0b  docs/evidence/wp04c3-runtime-20261213/raw/independent-persisted-state.json
+a529b57bd4ffe4c53e204255318c868ce7838292e2d06cf90d0f465fd4a2255d  docs/evidence/wp04c3-runtime-20261213/raw/regression-results.txt
+6eda05d648076c01b24fbd82a9e38c979f1cd750396ca190404d39d1b2a828a7  docs/evidence/wp04c3-runtime-20261213/raw/primary-cleanup.txt
+5c077cce007782c75ac6aa59d51c5929e0ea71f95d672195649c2183459df73a  docs/evidence/wp04c3-runtime-20261213/raw/independent-cleanup.txt
+Candidate-local dependencies, build outputs and scratch directories removed. Source and evidence retained.

@@ -1,0 +1,6 @@
+Test Suites: 1 skipped, 0 of 1 total
+Tests:       17 skipped, 17 total
+Snapshots:   0 total
+Time:        9.656 s
+Ran all test suites matching /src\/memberships\/services\/renewal-cancellation.integration.spec.ts/i.
+Test results written to: docs/evidence/sec04-multer-20261216/raw/runtime/integration/jest-renewal_cancellation.json

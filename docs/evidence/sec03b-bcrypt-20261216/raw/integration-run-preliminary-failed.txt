@@ -1,0 +1,8 @@
+integration_pg_port=32776 redis_port=32777
+redis_db15_dbsize_before=0
+identity_authorization migrations_count=68
+identity_authorization exit=1
+Test Suites: 1 failed, 1 total
+Tests:       22 failed, 22 total
+Snapshots:   0 total
+Time:        9.552 s

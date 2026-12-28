@@ -1,9 +1,12 @@
+import * as money from './money';
+
 /**
  * Finance domain constants.
  *
  * Invoice states follow the Invoice state machine in `docs/domain-map.md`:
  *
  *   draft -> sent -> partially_paid -> paid
+ *   sent -> closed_no_charge (fulfilled, fully discounted renewal)
  *   draft | sent | partially_paid -> void
  *   paid -> [*] ; void -> [*]
  *
@@ -18,6 +21,7 @@ export const INVOICE_STATUS = {
   SENT: 'sent',
   PARTIALLY_PAID: 'partially_paid',
   PAID: 'paid',
+  CLOSED_NO_CHARGE: 'closed_no_charge',
   VOID: 'void',
 } as const;
 
@@ -30,8 +34,7 @@ export const PAYABLE_INVOICE_STATUSES: string[] = [
 ];
 
 /**
- * Invoice states that still represent money owed by the member: everything
- * except `paid` and `void`.
+ * Invoice states included in receivables and ageing.
  */
 export const OUTSTANDING_INVOICE_STATUSES: string[] = [
   INVOICE_STATUS.DRAFT,
@@ -42,9 +45,10 @@ export const OUTSTANDING_INVOICE_STATUSES: string[] = [
 /** Legal invoice state transitions (docs/domain-map.md). */
 export const VALID_INVOICE_TRANSITIONS: Record<string, string[]> = {
   [INVOICE_STATUS.DRAFT]: [INVOICE_STATUS.SENT, INVOICE_STATUS.VOID],
-  [INVOICE_STATUS.SENT]: [INVOICE_STATUS.PARTIALLY_PAID, INVOICE_STATUS.PAID, INVOICE_STATUS.VOID],
+  [INVOICE_STATUS.SENT]: [INVOICE_STATUS.PARTIALLY_PAID, INVOICE_STATUS.PAID, INVOICE_STATUS.VOID, INVOICE_STATUS.CLOSED_NO_CHARGE],
   [INVOICE_STATUS.PARTIALLY_PAID]: [INVOICE_STATUS.PAID, INVOICE_STATUS.VOID],
   [INVOICE_STATUS.PAID]: [],
+  [INVOICE_STATUS.CLOSED_NO_CHARGE]: [],
   [INVOICE_STATUS.VOID]: [],
 };
 
@@ -127,6 +131,7 @@ export const INVOICE_STATUS_MESSAGES: Record<string, string> = {
   [INVOICE_STATUS.DRAFT]: 'Invoice is a draft; issue it before recording a payment',
   [INVOICE_STATUS.VOID]: 'Invoice has been voided',
   [INVOICE_STATUS.PAID]: 'Invoice has already been paid',
+  [INVOICE_STATUS.CLOSED_NO_CHARGE]: 'Invoice was closed without a charge',
 };
 
 /** Default retry policy for the payment retry worker. */
@@ -141,18 +146,26 @@ export const PAYMENT_RETRY_DEFAULTS = {
 /**
  * Normalise a numeric-ish value to a 2-decimal money string.
  *
- * Amounts are persisted as NUMERIC(15,2) and compared as numbers, so every
- * arithmetic result is rounded back to 2 decimals before it is stored.
+ * WP-04C2-P1: this is now an EXACT conversion (see `src/finance/money.ts`) and
+ * the only rounding boundary for money. A value that is not a finite decimal is
+ * rejected rather than silently coerced to '0.00' — an invalid monetary value is
+ * an integrity failure, not zero money.
  */
 export function toMoney(value: number | string): string {
-  const parsed = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(parsed)) return '0.00';
-  return (Math.round(parsed * 100) / 100).toFixed(2);
+  return money.canonical(money.parseMoney(value));
 }
 
-/** Currency-safe sum of a list of money values. */
+/**
+ * Parse a caller-supplied amount, reporting an out-of-range or non-finite value
+ * as a client input error (HTTP 400) instead of an internal failure.
+ */
+export function toMoneyInput(value: number | string, field = 'amount'): string {
+  return money.canonical(money.parseMoneyInput(value, field));
+}
+
+/** Exact sum of a list of money values, rounded once at the boundary. */
 export function sumMoney(values: Array<number | string>): string {
-  return toMoney(values.reduce<number>((total, value) => total + Number(value || 0), 0));
+  return money.sumMoneyValues(values);
 }
 
 /** Backoff delay (ms) before the given retry attempt (1-based). */
@@ -258,25 +271,51 @@ export function computeLineTax(input: TaxableLineInput): TaxedLineAmounts {
     return { netAmount: gross, taxAmount: toMoney(0), grossAmount: gross };
   }
 
-  const rate = Number(input.ratePercent);
-  if (!Number.isFinite(rate) || rate <= 0) {
+  const rate = parseRate(input.ratePercent);
+  if (!rate) {
     return { netAmount: gross, taxAmount: toMoney(0), grossAmount: gross };
   }
 
-  const grossValue = Number(gross);
+  const grossValue = money.parseMoney(gross);
+  const hundred = money.hundred();
 
   // Exclusive: tax sits ON TOP of the line total.
   //   gross 100 @ 18%  ->  tax 18.00, net 100.00, total 118.00
   // Inclusive: tax is ALREADY INSIDE the line total, so it is the share of the
   // gross that the rate represents (gross * r / (100 + r)).
   //   gross 118 @ 18%  ->  tax 18.00, net 100.00, total 118.00
-  const tax = input.isInclusive
-    ? toMoney((grossValue * rate) / (100 + rate))
-    : toMoney((grossValue * rate) / 100);
+  //
+  // WP-04C2-P1: the division is exact (40 significant digits) and the tax is
+  // rounded ONCE here; `net` is then DERIVED so `net + tax === gross` exactly in
+  // both directions. Rounding net and tax independently is what lets a line fail
+  // to add up to its own total.
+  const tax = money.canonical(
+    input.isInclusive
+      ? grossValue.times(rate).dividedBy(hundred.plus(rate))
+      : grossValue.times(rate).dividedBy(hundred),
+  );
 
-  const net = input.isInclusive ? toMoney(grossValue - Number(tax)) : gross;
+  const net = input.isInclusive
+    ? money.canonical(money.subtract(grossValue, money.parseMoney(tax)))
+    : gross;
 
-  return { netAmount: net, taxAmount: tax, grossAmount: toMoney(Number(net) + Number(tax)) };
+  return { netAmount: net, taxAmount: tax, grossAmount: money.sumMoneyValues([net, tax]) };
+}
+
+/**
+ * Parse a tax rate percentage, tolerating a malformed value as "no tax".
+ *
+ * Deliberately tolerant: this is a pure arithmetic helper and rejecting a bad
+ * rate is the caller's job (`TaxRatesService` never hands out one). A non-finite
+ * or non-positive rate means no tax, not an exception.
+ */
+function parseRate(value: number | string): money.Money | null {
+  try {
+    const rate = money.parseMoney(value, 'rate');
+    return money.lessThanOrEqual(rate, money.parseMoney(0)) ? null : rate;
+  } catch {
+    return null;
+  }
 }
 
 /**

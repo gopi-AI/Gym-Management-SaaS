@@ -1,0 +1,10 @@
+sha256_before      6e7750949f4a03cd10bc3ba7987beda5e9e62348dcc085f62ba81935051027d5
+sha256_mutant      389b857832356f5fc32f2c78fb3727677aeaa688aece7529c5483e7c1bab7e6f
+sha256_restored    6e7750949f4a03cd10bc3ba7987beda5e9e62348dcc085f62ba81935051027d5
+restored_matches   True
+typecheck          EXIT=0
+build              EXIT=0
+mutant_gate        EXIT=1
+rebuild            EXIT=0
+restored_gate      EXIT=0
+EXIT=0

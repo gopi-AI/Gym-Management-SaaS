@@ -1,0 +1,6 @@
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npm run lint
+
+> lint
+> eslint . --ext .ts
+
+EXIT=0

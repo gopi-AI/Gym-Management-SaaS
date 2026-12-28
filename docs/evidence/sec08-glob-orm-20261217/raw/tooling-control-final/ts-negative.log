@@ -1,0 +1,1 @@
+../gym-saas-sec08-a14d5b5b/docs/evidence/sec08-glob-orm-20261217/raw/tooling-control-final/ts-negative.ts(2,14): error TS2322: Type 'bigint' is not assignable to type 'number'.

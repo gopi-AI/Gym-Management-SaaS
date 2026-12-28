@@ -1,0 +1,29 @@
+SEC-06 continuation dependency behavior probe comparison (2026-12-16)
+baseline_js_yaml=4.1.0 candidate_js_yaml=4.3.2
+baseline_path=<APP_ROOT>/node_modules/@nestjs/swagger/node_modules/js-yaml candidate_path=<APP_ROOT>/node_modules/js-yaml
+module_exports_count=14 module_exports_identical=true
+load_control_cases=15 load_control_results_identical=true
+load_all_cases=2 load_all_results_identical=true
+malformed_cases=12 malformed_results_identical=true
+merge_sequence_limit_baseline_threw=false candidate_threw=true candidate_reason="abnormal merge sequence size"
+dump_cases=15 dump_outputs_identical=true
+dump_invalid_and_anchors_identical=true
+hostile_empty_merge_sources_max3: baseline_threw=false candidate_threw=true reason="merge keys exceeded maxTotalMergeKeys (3)"
+hostile_repeated_alias_merge_max4: baseline_threw=false candidate_threw=true reason="merge keys exceeded maxTotalMergeKeys (4)"
+hostile_merge_chain_max5: baseline_threw=false candidate_threw=true reason="merge keys exceeded maxTotalMergeKeys (5)"
+hostile_merge_control_within_budget_identical=true
+hostile_merge_proto_key_into_b: baseline_proto=custom/inherits_polluted=true -> candidate_proto=Object.prototype/own_proto=true/inherits_polluted=false
+hostile_merge_inline_proto_key_into_a: baseline_proto=custom/inherits_polluted=true -> candidate_proto=Object.prototype/own_proto=true/inherits_polluted=false
+hostile_direct_proto_key_control_identical=true
+--- OpenAPI/Swagger probe ---
+baseline_swagger=8.1.0 baseline_js_yaml=4.1.0
+candidate_swagger=8.1.0 candidate_js_yaml=4.3.2
+baseline: refs=5 unresolved=0 endpoints=4 schemas=5 json_eq=true yaml_eq=true yaml_sha256=d5761dd9556d1e60…
+candidate: refs=5 unresolved=0 endpoints=4 schemas=5 json_eq=true yaml_eq=true yaml_sha256=d5761dd9556d1e60…
+openapi_baseline_vs_candidate_document_identical=true document_sha256=c41eff8ac16006adb0af9cfb63677d9a38ad8a1164a6080739d026eaf1fa4e31
+openapi_yaml_text_identical=true
+endpoint_inventory=DELETE /members/{memberId}/consents/{consentId}; GET /members/{memberId}/consents; POST /members/{memberId}/consents; POST /members/{memberId}/documents
+schemas=ConsentResponseDto,DocumentRefDto,GrantConsentDto,RevokeConsentDto,UploadDocumentDto
+security_schemes=bearer document_security=[{"bearer":[]}]
+platform=linux
+result=PASS

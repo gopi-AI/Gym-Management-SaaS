@@ -1,0 +1,20 @@
+COMMAND grep decimal.js package.json package-lock.json; node -e require(decimal.js/package.json)
+--- declared production dependency ---
+35:    "decimal.js": "10.6.0",
+--- lockfile entry ---
+root dependency range : 10.6.0
+resolved             : 10.6.0
+tarball              : https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz
+integrity            : sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==
+--- installed and importable in production runtime ---
+installed version: 10.6.0
+license         : MIT
+runtime deps    : {}
+runtime import  : ok, Decimal.precision = 20
+exact product   : 4.025
+
+--- the accepted dependency commit touched only the manifest and the lockfile ---
+5f81a1a4 build(deps): add decimal.js 10.6.0 as an exact production dependency
+ package-lock.json | 2 +-
+ package.json      | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)

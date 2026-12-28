@@ -1,0 +1,6 @@
+### contracts 2026-12-09T00:44:41+05:30
+
+> @gym-management/contracts@0.1.0 build
+> tsc
+
+EXIT=0

@@ -4,6 +4,7 @@ import { NotFoundException } from '@nestjs/common';
 import { PaymentMethod } from '../entities/payment-method.entity';
 import { PaymentMethodsService } from './payment-methods.service';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
+import { Member } from '../../members/entities/member.entity';
 import { MembersService } from '../../members/services/members.service';
 
 describe('PaymentMethodsService', () => {
@@ -12,18 +13,26 @@ describe('PaymentMethodsService', () => {
   let service: PaymentMethodsService;
   let repository: Record<string, jest.Mock>;
   let membersService: { findOne: jest.Mock };
+  let lockedMember: { findOne: jest.Mock };
+  let writes: Record<string, jest.Mock>;
 
   beforeEach(async () => {
-    repository = {
+    writes = {
       update: jest.fn().mockResolvedValue({ affected: 1 }),
       create: jest.fn().mockImplementation((value) => value),
       save: jest.fn().mockImplementation(async (value) => ({ id: 'method-1', ...value })),
-      findOne: jest.fn().mockResolvedValue(null),
+    };
+    lockedMember = { findOne: jest.fn().mockResolvedValue({ id: memberId }) };
+    repository = { findOne: jest.fn().mockResolvedValue(null) };
+    const manager = {
+      transaction: jest.fn(async (_isolation, work) => work({
+        getRepository: (entity: typeof Member | typeof PaymentMethod) => entity === Member ? lockedMember : writes,
+      })),
     };
     const module = await Test.createTestingModule({
       providers: [
         PaymentMethodsService,
-        { provide: getRepositoryToken(PaymentMethod), useValue: repository },
+        { provide: getRepositoryToken(PaymentMethod), useValue: { ...repository, manager } },
         {
           provide: TenantContextService,
           useValue: { getCurrentOrganizationId: jest.fn().mockResolvedValue(organizationId) },
@@ -41,7 +50,12 @@ describe('PaymentMethodsService', () => {
       card_brand: 'visa',
       card_last4: '4242',
     });
-    expect(repository.update).toHaveBeenCalledWith(
+    expect(lockedMember.findOne).toHaveBeenCalledWith({
+      select: { id: true },
+      where: { id: memberId, organization_id: organizationId, is_active: true },
+      lock: { mode: 'for_no_key_update' },
+    });
+    expect(writes.update).toHaveBeenCalledWith(
       { organization_id: organizationId, member_id: memberId },
       { is_default: false },
     );
@@ -66,6 +80,7 @@ describe('PaymentMethodsService', () => {
 
   it('rejects attach and lookup for a member outside the authorized organization', async () => {
     membersService.findOne.mockResolvedValue({ id: memberId, organization_id: 'other-org' });
+    lockedMember.findOne.mockResolvedValue(null);
 
     await expect(service.attachPaymentMethod(memberId, {
       stripe_customer_id: 'cus_1',
@@ -74,7 +89,7 @@ describe('PaymentMethodsService', () => {
       card_last4: '4242',
     })).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.getDefaultPaymentMethod(memberId)).rejects.toBeInstanceOf(NotFoundException);
-    expect(repository.update).not.toHaveBeenCalled();
+    expect(writes.update).not.toHaveBeenCalled();
     expect(repository.findOne).not.toHaveBeenCalled();
   });
 });

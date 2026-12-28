@@ -1,0 +1,201 @@
+{
+  "database": {
+    "kind": "database",
+    "database": "pt_commission_synthetic",
+    "username": "pt_verify",
+    "version": "PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "tcp_address": null,
+    "isolation": "read committed",
+    "migrations": 67
+  },
+  "cases": [
+    "cancel-first",
+    "payout-first",
+    "cancel-rollback-retry",
+    "payout-rollback-retry",
+    "create-rollback-retry",
+    "duplicate-cancel",
+    "duplicate-process",
+    "duplicate-create",
+    "cancel-during-snapshot",
+    "tenant-currency-period",
+    "precision-corrected",
+    "approved-currency-accrual",
+    "unsupported-currency-atomic-rejection",
+    "historical-booked-amounts"
+  ],
+  "lockChains": 6,
+  "rollbackPoints": [
+    "outbox",
+    "run",
+    "item"
+  ],
+  "corrected": {
+    "amounts": [
+      {
+        "price": "0.35",
+        "percent": "90.00",
+        "commission": "d6f8518c-3523-4aa1-95fe-cab57bfe652a",
+        "booked": "0.32",
+        "currency": "INR",
+        "earned_date": "2026-12-13",
+        "exact": "0.315000",
+        "exact_rounded": "0.32"
+      },
+      {
+        "price": "0.36",
+        "percent": "87.50",
+        "commission": "46821ae1-375d-463a-a63e-8fe7be7612b0",
+        "booked": "0.32",
+        "currency": "INR",
+        "earned_date": "2026-12-13",
+        "exact": "0.315000",
+        "exact_rounded": "0.32"
+      }
+    ],
+    "pending": {
+      "persisted_total": "0.64",
+      "item_total": "0.64",
+      "items": 2
+    },
+    "reconciliation": {
+      "persisted_total": "0.64",
+      "item_total": "0.64",
+      "items": 2
+    }
+  },
+  "supported": [
+    "INR",
+    "USD",
+    "EUR",
+    "GBP",
+    "CAD",
+    "AUD",
+    "AED"
+  ],
+  "refused": [
+    {
+      "currency": "KWD",
+      "status": 400,
+      "before": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      },
+      "after": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      }
+    },
+    {
+      "currency": "JPY",
+      "status": 400,
+      "before": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      },
+      "after": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      }
+    },
+    {
+      "currency": "CHF",
+      "status": 400,
+      "before": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      },
+      "after": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      }
+    },
+    {
+      "currency": "1X?",
+      "status": 400,
+      "before": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      },
+      "after": {
+        "enrollments": [],
+        "commissions": [],
+        "runs": [],
+        "items": [],
+        "events": []
+      }
+    }
+  ],
+  "historical": {
+    "booked": [
+      {
+        "amount": 0.02,
+        "currency": "JPY"
+      },
+      {
+        "amount": 99999999.99,
+        "currency": "JPY"
+      },
+      {
+        "amount": 7.45,
+        "currency": "CHF"
+      },
+      {
+        "amount": 0.31,
+        "currency": "JPY"
+      }
+    ],
+    "pending": {
+      "persisted_total": "100000000.32",
+      "item_total": "100000000.32",
+      "items": 3
+    },
+    "reconciliation": {
+      "persisted_total": "100000000.32",
+      "item_total": "100000000.32",
+      "items": 3
+    }
+  },
+  "financeRelations": [
+    "FINANCE_CREDIT_NOTES",
+    "FINANCE_DUNNING_ATTEMPTS",
+    "FINANCE_INVOICES",
+    "FINANCE_INVOICE_DISCOUNTS",
+    "FINANCE_INVOICE_ITEMS",
+    "FINANCE_INVOICE_NUMBER_COUNTERS",
+    "FINANCE_PAYMENTS",
+    "FINANCE_PAYMENT_DISPATCH_ATTEMPTS",
+    "FINANCE_PAYMENT_METHODS",
+    "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS",
+    "FINANCE_PAYMENT_PROVIDER_OPERATIONS",
+    "FINANCE_REFUNDS",
+    "FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS",
+    "FINANCE_TAX_LINES",
+    "FINANCE_TAX_RATES",
+    "FINANCE_WEBHOOK_EVENTS",
+    "V_FINANCE_MEMBER_OUTSTANDING",
+    "V_FINANCE_OUTSTANDING_BY_STATUS",
+    "V_FINANCE_REVENUE_BY_PERIOD"
+  ]
+}

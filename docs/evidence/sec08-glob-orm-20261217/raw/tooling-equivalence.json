@@ -1,0 +1,42 @@
+{
+  "root": {
+    "rules": 83,
+    "ruleSettingsEqual": true,
+    "diagnostics": [
+      {
+        "ruleId": "@typescript-eslint/no-namespace",
+        "severity": 2,
+        "line": 3,
+        "column": 8,
+        "message": "ES2015 module syntax is preferred over namespaces."
+      },
+      {
+        "ruleId": "@typescript-eslint/ban-ts-comment",
+        "severity": 2,
+        "line": 4,
+        "column": 3,
+        "message": "Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free."
+      },
+      {
+        "ruleId": "@typescript-eslint/no-non-null-asserted-optional-chain",
+        "severity": 2,
+        "line": 5,
+        "column": 28,
+        "message": "Optional chain expressions can return undefined by design - using a non-null assertion is unsafe and wrong."
+      }
+    ]
+  },
+  "web": {
+    "rules": 67,
+    "ruleSettingsEqual": true,
+    "diagnostics": [
+      {
+        "ruleId": "react-hooks/rules-of-hooks",
+        "severity": 2,
+        "line": 9,
+        "column": 16,
+        "message": "React Hook \"useState\" is called conditionally. React Hooks must be called in the exact same order in every component render."
+      }
+    ]
+  }
+}

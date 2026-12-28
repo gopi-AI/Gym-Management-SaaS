@@ -1,0 +1,5 @@
+8bea63c0fad7aa405a0bade37d91da80c550c201240114f7b459ea862f90240c  src/pt/services/pt-packages.service.ts
+ac1cc85c8852ce55caf396c28d8d77fee1b2c7c6d2a885370db35d6424066f9a  src/pt/services/pt-packages.service.spec.ts
+c75a9bb567e275c91438b8c9bd5a997dd642488389998ecd60372b60dcaff653  docs/evidence/cur11-pt-package-currency-20261213/verify.cjs
+60d3860b98e559b2c369f39a4b9c154bee348f1af5dc14d2be72eab9c59b21a2  dist/pt/services/pt-packages.service.js
+fa3834a9c48a1731c52bab03cf5619b4634b14df34150dbd41fc95bc8eb41da7  dist/build-info.json

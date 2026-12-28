@@ -1,0 +1,17 @@
+{
+  "sharedSuites": 35,
+  "sharedPassed": 186,
+  "sharedFailed": 0,
+  "workflowDefaultWorkerReplay": "PASS",
+  "dedicatedPassed": 77,
+  "historicalFinancePassed": 54,
+  "priorFailuresNowPass": 80,
+  "unchangedOptInSkips": 366,
+  "httpGate": {
+    "passed": 147,
+    "failed": 0,
+    "skipped": 0
+  },
+  "productionAuditFindings": 0,
+  "webProductionAuditFindings": 0
+}

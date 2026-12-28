@@ -1,0 +1,3 @@
+TARGET=gym_p003_a HOST=127.0.0.1:32772
+COMMAND=npm run typeorm -- migration:show
+EXIT=0 ELAPSED_SECONDS=21

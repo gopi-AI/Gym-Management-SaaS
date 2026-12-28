@@ -1,0 +1,2 @@
+COMMAND=env CIRCLE_NODE_TOTAL=3 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--require=/tmp/gym-sec01.k90sdfcP/loopback.cjs npm run build
+EXIT=0 ELAPSED_SECONDS=82

@@ -1,0 +1,65 @@
+Source checkpoint git log -1 --oneline and git rev-parse HEAD HEAD^{tree}
+13867f8e fix(web): bind frontend effects to their session and tenant visit
+13867f8e74a669554b88d959168f0c426251fe9b
+b78414351788835f24d7d2d320b23780c9478e91
+Index tree at source checkpoint (git write-tree)
+b78414351788835f24d7d2d320b23780c9478e91
+Comparing committed web paths with the candidate hash manifest
+apps/web/src/app/providers.tsx: OK
+apps/web/src/components/auth/AuthGuard.tsx: OK
+apps/web/src/components/auth/RegisterForm.tsx: OK
+apps/web/src/components/layout/Navbar.tsx: OK
+apps/web/src/components/layout/Sidebar.tsx: OK
+apps/web/src/lib/api.ts: OK
+apps/web/src/lib/auth-api.ts: OK
+apps/web/src/lib/hooks.ts: OK
+apps/web/src/lib/request-lifecycle.test.ts: OK
+apps/web/src/lib/tenant-cache.test.tsx: OK
+apps/web/src/lib/token-store.ts: OK
+apps/web/tests/e2e/wp03a-context.e2e.ts: OK
+Preservation snapshot after work. cmp preservation.before preservation.after EXIT=0
+Gym-Management-SaaS
+ccc5bccb6bfb3e2a1349f37a1c818e9047e99592
+3445cd051100b40a1033709d21555861ffef27ed
+status-lines 53
+status-sha256 ac9586fdd7326c42f85083383944198cc0cd801618209d6192d01afb986f9cf0  -
+working-diff-sha256 bde81e268e4e956ca348a566512945af16c0fd9fa6e4817bb239800110ed71ea  -
+index-diff-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+untracked-path-and-content-manifest-sha256 0880f22d718f75887473f8c09306007e5806bec046f19ccf9ea08aaae4a7fad8  -
+gym-saas-campaign-frontend-cache
+9420f23d38b3f60d884def5e91076be4c8d2cba2
+c98b5dbf44f1a7bc41c26ff6ef140348fc278476
+status-lines 3
+status-sha256 ad648052871df380e805aafdaaadd1deb39b7a59561e703c3de249d05fafdae3  -
+working-diff-sha256 5b6e10dfdc36b6cf0ad7045677055056833331af361c28c29fb37674fb727a25  -
+index-diff-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+untracked-path-and-content-manifest-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+gym-saas-campaign-p006-20261201
+456dac04b1585a35e26d26f64d0d58a5ae8aaa55
+59424256b3b3ce9ae0d35f00df1ea03fe2a64225
+status-lines 8
+status-sha256 a9d2ae4c712d9cd7e1d77b31b032433a8d8e529bda729a1862e558b59ca82ec6  -
+working-diff-sha256 999d4b540c4f03728af5fecf4191bc49497bd0121256efe67fda1180d8dbb1a9  -
+index-diff-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+untracked-path-and-content-manifest-sha256 064fe1cb8e66a0f4af007062f0365243e7d70ed9a1cd6091f91c108a0bd7d8c8  -
+gym-saas-def-26-implementation
+afc6bf7b0eddef5c6543126ba9ba38d212d1fe85
+a504262f15ca7751fc9c49504dc5a31aa00f2908
+status-lines 7
+status-sha256 ff5627ca25f92d537d63430723f735d14b365321912c73b749c5f745f493ae17  -
+working-diff-sha256 6345e0a86eeca8b21a5445c1ed561e970b1417e3e20294412acc38abbd23585d  -
+index-diff-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+untracked-path-and-content-manifest-sha256 164b4ed50373ac76de106f8cbd3694fb617a08382c445e799211a07aec3a67c7  -
+gym-saas-def-26-organization-deactivation
+900cfacb432a66c9e987ade064307b641add4a61
+d7128bebcc1e97bfeeb28a7c4907ff17a956af2e
+status-lines 0
+status-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+working-diff-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+index-diff-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+untracked-path-and-content-manifest-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+Browser server PID 130226 exited. ss -ltn filter for TCP 3001 follows.
+State Recv-Q Send-Q Local Address:Port Peer Address:Port
+PostgreSQL and Redis resources created by this package: zero.
+Removing only disposable workspace /home/cyberbeast/Projects/gym-wp03a-closure.661OS9.
+Disposable workspace absence confirmed. Cleanup EXIT=0.

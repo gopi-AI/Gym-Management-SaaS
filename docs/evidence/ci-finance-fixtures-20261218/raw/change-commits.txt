@@ -1,0 +1,6 @@
+ad7dac883ab1bbf149b303e6f1a6c7340ce65922 e2d03692c7ac2b4c1124eca703cda4b20834aa4b fix(ci): provision isolated pre-66 finance fixture databases
+1201ac883ff111ef990bcb77dc9bb518e16f33b2 f28833327b41309b9f87c8558c102faf5ed63303 fix(ci): own provider scratch files and handle step signals directly
+413717a24142faf3d74b02a90c2add551588ec9a 84cacaf0e9f57dd8f0535b1b0181d050e6017151 fix(ci): isolate historical Jest discovery and cache
+91a4274b08d6e12ef288b89da30a150c56cb96e9 4c731b9b5808dbd5a80ae2b777dd065db9e8eec8 docs(governance): record pre-66 finance CI provisioning authorization
+be9b07b35088e7729c21096b5f8d17794d7745cf 08d6e333c0bf071e0e4ff4d6883148222e0ef7a6 fix(ci): stage migration 65 before starting Jest hooks
+d1b4cb4f47e8d37c384ced0152b0bcbd128fbf60 d14dd170630d0dbf9fcf01e514cfde5b27046c2e docs(ci): describe the isolated webhook fixture invocation

@@ -1,0 +1,2 @@
+COMMAND=node scripts/api-gate.js --list-checks
+EXIT=0 ELAPSED_SECONDS=0

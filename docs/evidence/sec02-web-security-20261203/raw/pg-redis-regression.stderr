@@ -1,0 +1,15 @@
+PASS src/members/services/members.service.integration.spec.ts (18.379 s)
+PASS src/identity/services/identity-authorization.integration.spec.ts (10.285 s)
+PASS src/shared/auth/permissions.guard.integration.spec.ts (7.954 s)
+[SEC-02 local bind] 127.0.0.1:46471
+[SEC-02 local bind] 127.0.0.1:33539
+PASS src/shared/throttling/redis-throttler-storage.integration.spec.ts (5.266 s)
+PASS src/members/services/measurement-logs.integration.spec.ts
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+PASS src/identity/services/mfa-enable-reauth.integration.spec.ts
+
+Test Suites: 7 passed, 7 total
+Tests:       94 passed, 94 total
+Snapshots:   0 total
+Time:        53.704 s
+Ran all test suites matching /src\/shared\/auth\/permissions.guard.integration.spec.ts|src\/identity\/services\/identity-authorization.integration.spec.ts|src\/members\/services\/member-resource-ownership.integration.spec.ts|src\/members\/services\/measurement-logs.integration.spec.ts|src\/members\/services\/members.service.integration.spec.ts|src\/identity\/services\/mfa-enable-reauth.integration.spec.ts|src\/shared\/throttling\/redis-throttler-storage.integration.spec.ts/i.

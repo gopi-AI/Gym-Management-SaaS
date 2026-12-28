@@ -1,0 +1,18 @@
+command=npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+up to date in 3s
+EXIT=0
+
+command=npm install --ignore-scripts --no-audit --no-fund
+
+up to date in 3s
+EXIT=0
+
+# npm 11.19.0 did not re-evaluate the added nested override for an existing lock entry.
+# Remove only the stale nested lock entry so npm re-resolves it under the override; npm rewrites the lock.
+command=node -e "delete package-lock.packages['node_modules/@nestjs/swagger/node_modules/js-yaml']"
+EXIT=0
+command=npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+up to date in 2s
+EXIT=0

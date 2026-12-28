@@ -1,0 +1,9 @@
+Local validation proposal passes git apply --check; application source was not staged.
+Backup policy reviewed without backup or restore execution.
+132181d38f7492302e90674b83a25ac3d505b95727236f11da66211b6c12389b  docs/database-plan.md
+da9178e486817539fa3b83ed501374dcd70d5d66497133dba91305a5f3d71a9b  docs/architecture.md
+c68c96ae16543b19a1063745942cc65906853b6db88d1ba2297044582e15a99d  docs/task-backlog.md
+6960b76621ea2e63a1bd48cd93cace30cb3375b15b6c4669e353a93f73519514  .github/workflows/ci.yml
+b7af3f28326f066b95f4f0a78c0a668dcc70eba8bbd8d0fee4ffbf149e25cec3  /home/cyberbeast/Projects/Gym-Management-SaaS/INDEPENDENT-ARCHITECTURE-AUDIT-2026-12-02.md
+84d58ef6052f6a1f57060575b56d6603f957a5aba0e41c801a216947bcdda939  /home/cyberbeast/Projects/Gym-Management-SaaS/FINAL_RECOVERY_AUDIT_RECONCILIATION_REPORT.md
+305c6cea5e63dfdb582587b61e7447da048514d2b29ce4984fb7e358568cea4b  /home/cyberbeast/Projects/Gym-Management-SaaS/docs/backup-execution-plan.md

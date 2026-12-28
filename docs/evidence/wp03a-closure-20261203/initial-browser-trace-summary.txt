@@ -1,0 +1,21 @@
+Projection of the raw Playwright assertions. Authorization is reduced to present/absent.
+Trace inspection during the run distinguished dashboard page size 1 from the member directory page size 20.
+
+2) tests/e2e/wp03a-context.e2e.ts:229:1 › delayed tenant A query cannot appear after a cross-tab switch to B
+GET /v1/members organization=None authenticated=True
+GET /v1/members organization=10000000-0000-4000-8000-000000000001 authenticated=True
+GET /v1/members organization=10000000-0000-4000-8000-000000000002 authenticated=True
+GET /v1/members organization=10000000-0000-4000-8000-000000000002 authenticated=True
+
+4) tests/e2e/wp03a-context.e2e.ts:290:1 › cross-tab logout clears the peer and guards its protected route
+GET /v1/members organization=10000000-0000-4000-8000-000000000001 authenticated=True
+GET /v1/members organization=None authenticated=False
+
+5) tests/e2e/wp03a-context.e2e.ts:344:1 › peer refresh rotates the same user’s tokens without discarding the current cache
+GET /v1/members organization=None authenticated=True
+GET /v1/members organization=10000000-0000-4000-8000-000000000001 authenticated=True
+
+6) tests/e2e/wp03a-context.e2e.ts:369:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens
+GET /v1/members organization=None authenticated=True
+GET /v1/members organization=None authenticated=True
+GET /v1/members organization=None authenticated=False

@@ -1,0 +1,50 @@
+[api-gate] run 55965168  2026-12-15T08:32:22.265Z
+[api-gate] guard      127.0.0.1:32776 -> scratch gym_gate_review_d418bc98
+[api-gate] dev db     sec02b_review_dev (never opened by this run)
+[api-gate] redis      127.0.0.1:32777 db15
+[api-gate] app log    /tmp/sec02b-remediation-b02-baseline/app.log
+[api-gate] created    gym_gate_review_d418bc98
+[api-gate] app        /home/cyberbeast/Projects/gym-saas-sec02b-remediation-47dbd88f/node_modules/.bin/ts-node --transpile-only src/main.ts (pid 134547)
+[api-gate] boot       healthy after 22.7s
+PASS  seed-01   register user A                                                POST /v1/auth/register -> 201
+PASS  seed-02   bootstrap:dev seeds permissions, owner role, org, membership   bootstrap:dev exit 0
+PASS  seed-03   login user A                                                   POST /v1/auth/login -> 200
+PASS  seed-04   organization A is reachable                                    GET /v1/organizations -> 200, Development Gym found
+PASS  seed-05   create branch A                                                POST /v1/branches -> 201
+PASS  seed-06   register user B                                                POST /v1/auth/register (B) -> 201
+PASS  seed-07   create organization B (a real second tenant)                   POST /v1/organizations -> 201
+PASS  seed-08   create organization C (non-member org for the 403 path)        POST /v1/organizations -> 201
+PASS  seed-09   seed user B's owner role and org-B membership (no HTTP route exists) granted owner role + membership to gate-b-55965168@example.com
+PASS  seed-10   login user B                                                   POST /v1/auth/login (B) -> 200
+PASS  seed-11   create branch B as user B (proves the membership is genuine)   POST /v1/branches (B) -> 201
+PASS  fin-01    create member fixture                                          POST /v1/members -> 201
+PASS  fin-02    create invoice                                                 POST /v1/invoices -> 201
+PASS  wh-01     an unsigned webhook is rejected (fail closed)                  POST /v1/webhooks/payment-gateway (no signature) -> 400 "Invalid webhook signature"
+PASS  wh-02     a signature from the wrong secret is rejected                  POST /v1/webhooks/payment-gateway (wrong secret) -> 400 "Invalid webhook signature"
+PASS  wh-03     a correctly signed webhook is accepted                         POST /v1/webhooks/payment-gateway (signed) -> 201 received=true
+PASS  wh-04     the event is persisted in FINANCE_WEBHOOK_EVENTS               FINANCE_WEBHOOK_EVENTS rows=1 status=received
+PASS  wh-05     a replayed delivery is idempotent (one row, no 500)            replay -> 201, rows=1
+[api-gate] worker app /home/cyberbeast/Projects/gym-saas-sec02b-remediation-47dbd88f/node_modules/.bin/ts-node --transpile-only src/main.ts (pid 134861) WEBHOOK worker every 1000ms
+[api-gate] worker app healthy
+FAIL  wh-06     the webhook worker drives a signed payment_intent.succeeded end to end event row status=processed attempts=1 error=ambiguous; payment status=pending
+PASS  wh-07     an unhandled event type is recorded with no state change       event processed in 762ms; payment still pending, organization_id NULL
+PASS  wh-08     signed webhooks are still accepted under the per-IP ceiling    POST /v1/webhooks/payment-gateway x3 (signed) -> 201,201,201
+PASS  wh-sec01-01 Stripe verifies the exact JSON bytes, including whitespace     identical JSON values with changed bytes -> 400; original signed bytes -> 201
+
+--- SUMMARY ---
+group      seed         pass  11  fail   0  skip   0
+group      finance      pass   2  fail   0  skip   0
+group      webhook      pass   8  fail   1  skip   0
+TOTAL      pass 21  fail 1  skip 0
+
+FAILURES
+  wh-06: event row status=processed attempts=1 error=ambiguous; payment status=pending
+
+APP LOG (error lines)
+  {"level":40,"time":1797323582500,"pid":134861,"hostname":"fedora","context":"Sentry","msg":"SENTRY_DSN is not set — Sentry error tracking is DISABLED. Set SENTRY_DSN in your environment to enable error tracking."}
+  {"level":40,"time":1797323583497,"pid":134861,"hostname":"fedora","context":"WebhookEventProcessor","msg":"Webhook event evt_gate_55965168 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 02bd2c8d-66f8-4378-97e8-ec1f731c9346)"}
+  {"level":40,"time":1797323583529,"pid":134861,"hostname":"fedora","context":"WebhookEventProcessor","msg":"Webhook event evt_gate_worker_a_55965168 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 52f8ccc4-330a-4207-823a-cd6c16343959)"}
+log: /tmp/sec02b-remediation-b02-baseline/app.log
+RESULT: FAIL (1 failed)
+[api-gate] cleanup: removed local storage /tmp/gym-api-gate-storage-mfW9TD
+[api-gate] cleanup: dropped gym_gate_review_d418bc98

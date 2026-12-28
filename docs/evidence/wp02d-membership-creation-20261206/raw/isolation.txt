@@ -1,0 +1,7 @@
+PostgreSQL 127.0.0.1:32768
+Redis 127.0.0.1:32769
+[WP-02D local bind] 127.0.0.1:37853
+[WP-02D local bind] 127.0.0.1:43771
+[WP-02D verified PostgreSQL identity] {"db":"gym_gate_wp02d","username":"wp02d_fixture","system":"7716052966916575266","version":"160015"}
+[WP-02D verified PostgreSQL identity] {"db":"postgres","username":"wp02d_fixture","system":"7716052966916575266","version":"160015"}
+Redis DB 15 had size zero before and after the compiled HTTP gate. Gate scratch database was removed.

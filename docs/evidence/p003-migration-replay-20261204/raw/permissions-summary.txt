@@ -1,0 +1,10 @@
+registeredRoutes 135
+permissionEnforcedRoutes 116
+requiredPermissionKeys 63
+distinctCatalogKeys 57
+missing ["branch:create","branch:read","branch:update","membership-plan:create","membership-plan:read","membership-plan:update","membership:cancel","membership:create","membership:freeze","membership:pause","membership:read","membership:resume","membership:unfreeze","membership:update","organization:create","organization:read","organization:update","tenant-settings:create","tenant-settings:read","tenant-settings:update"]
+unmapped []
+bootstrapCovers ["branch:create","branch:read","branch:update","membership-plan:create","membership-plan:read","membership-plan:update","membership:cancel","membership:create","membership:freeze","membership:pause","membership:read","membership:resume","membership:unfreeze","membership:update","organization:create","organization:read","organization:update","tenant-settings:create","tenant-settings:read","tenant-settings:update"]
+bootstrapDoesNotCover []
+cleanTenantMembershipCount 0
+systemWide [{"controller":"OrganizationsController","method":"GET","prefix":"v1/organizations","route":":id","systemWide":true,"required":[{"resource":"organization","action":"read"}]},{"controller":"OrganizationsController","method":"GET","prefix":"v1/organizations","route":"/","systemWide":true,"required":[{"resource":"organization","action":"read"}]},{"controller":"OrganizationsController","method":"PATCH","prefix":"v1/organizations","route":":id","systemWide":true,"required":[{"resource":"organization","action":"update"}]},{"controller":"OrganizationsController","method":"POST","prefix":"v1/organizations","route":"/","systemWide":true,"required":[{"resource":"organization","action":"create"}]}]

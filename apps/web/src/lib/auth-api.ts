@@ -2,8 +2,8 @@
  * Auth API endpoints (all public / pre-token).
  */
 
-import { api } from './api';
-import { clearTokens, setTokens } from './token-store';
+import { api, setOrganizationId } from './api';
+import { clearTokens, getRefreshToken, getSessionCacheKey, setTokens } from './token-store';
 import type {
   AuthTokens,
   LoginRequest,
@@ -30,15 +30,8 @@ export const authApi = {
   verifyMfa: (payload: VerifyMfaRequest) =>
     api.post<AuthTokens>('/v1/auth/verify-mfa', payload, { skipAuth: true }),
 
-  logout: async (refreshToken?: string) => {
-    try {
-      return await api.post<{ success: boolean }>('/v1/auth/logout', {
-        refreshToken,
-      });
-    } finally {
-      clearTokens();
-    }
-  },
+  logout: (refreshToken?: string) =>
+    api.post<{ success: boolean }>('/v1/auth/logout', { refreshToken }, { skipRefresh: true }),
 };
 
 /**
@@ -46,5 +39,20 @@ export const authApi = {
  * calls are authenticated.
  */
 export function persistSession(tokens: AuthTokens): void {
-  setTokens(tokens);
+  setOrganizationId(null);
+  setTokens(tokens, { newSession: true });
+}
+
+/** Sign out only if this attempt still owns the session that initiated it. */
+export async function signOutCurrentSession(onSignedOut: () => void): Promise<void> {
+  const owner = getSessionCacheKey();
+  try {
+    await authApi.logout(getRefreshToken() ?? undefined);
+  } catch {
+    // Revocation is best effort. The owner check also covers transport failures.
+  }
+  if (getSessionCacheKey() !== owner) return;
+  clearTokens();
+  setOrganizationId(null);
+  onSignedOut();
 }

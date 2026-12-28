@@ -1,0 +1,31 @@
+PASS src/finance/services/stripe-payment-gateway.adapter.spec.ts (14.209 s)
+  StripePaymentGatewayAdapter
+    ✓ charges a USD invoice with its idempotency key and the exact request body (17 ms)
+    ✓ charges a EUR invoice in 12.34, not in USD (2 ms)
+    ✓ charges a INR invoice in 12.34, not in USD (2 ms)
+    ✓ charges a GBP invoice in 0.07, not in USD (3 ms)
+    ✓ charges a CAD invoice in 1.00, not in USD (3 ms)
+    ✓ charges a AUD invoice in 10.10, not in USD (2 ms)
+    ✓ charges a AED invoice in 2.00, not in USD (2 ms)
+    ✓ normalises a lowercase or padded stored currency to the provider form (2 ms)
+    ✓ charges a saved method with the Stripe customer and off-session confirmation (2 ms)
+    ✓ delegates attempt to charge (2 ms)
+  StripePaymentGatewayAdapter — local refusals make no provider request
+    ✓ refuses an unknown historical currency (2 ms)
+    ✓ refuses an empty currency (3 ms)
+    ✓ refuses a zero-decimal currency (JPY, deferred by CUR-11) (2 ms)
+    ✓ refuses a currency outside the approved scope (1 ms)
+    ✓ refuses a zero amount (2 ms)
+    ✓ refuses a negative amount (1 ms)
+    ✓ refuses an amount with more precision than the currency unit (2 ms)
+    ✓ refuses an amount above the documented provider ceiling (3 ms)
+    ✓ refuses a malformed amount (2 ms)
+    ✓ accepts the documented ceiling exactly and refuses one minor unit beyond it (3 ms)
+    ✓ refuses to construct a provider refund at all (1 ms)
+    ✓ reports an unconfigured provider without touching the payment (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        14.861 s
+Ran all test suites within paths "src/finance/services/stripe-payment-gateway.adapter.spec.ts".

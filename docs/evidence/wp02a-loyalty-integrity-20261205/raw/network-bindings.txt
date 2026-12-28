@@ -1,0 +1,11 @@
+gym-wp02a-20uvqhg6-redis 127.0.0.1:32771->6379/tcp
+gym-wp02a-20uvqhg6-pg 127.0.0.1:32770->5432/tcp
+160015
+[WP-02A verified PostgreSQL identity] {"db":"gym_gate_wp02a_final","username":"wp02a_fixture","system":"7715536884156842018","version":"160015"}
+[WP-02A local bind] 127.0.0.1:36003
+[WP-02A verified PostgreSQL identity] {"db":"gym_gate_wp02a_final","username":"wp02a_fixture","system":"7715536884156842018","version":"160015"}
+[WP-02A local bind] 127.0.0.1:43797
+[WP-02A verified PostgreSQL identity] {"db":"postgres","username":"wp02a_fixture","system":"7715536884156842018","version":"160015"}
+[WP-02A local bind] 127.0.0.1:36003
+[WP-02A verified PostgreSQL identity] {"db":"gym_gate_wp02a_final","username":"wp02a_fixture","system":"7715536884156842018","version":"160015"}
+[WP-02A local bind] 127.0.0.1:43797

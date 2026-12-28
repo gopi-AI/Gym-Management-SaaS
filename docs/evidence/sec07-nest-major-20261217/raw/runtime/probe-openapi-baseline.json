@@ -1,0 +1,125 @@
+{
+  "node_version": "v24.20.0",
+  "swagger_version": "8.1.0",
+  "swagger_js_yaml_dependency": "4.1.0",
+  "js_yaml_version": "4.3.2",
+  "js_yaml_path": "<APP_ROOT>/node_modules/js-yaml",
+  "document_canonical_sha256": "c41eff8ac16006adb0af9cfb63677d9a38ad8a1164a6080739d026eaf1fa4e31",
+  "schemas_count": 5,
+  "schemas_names": [
+    "ConsentResponseDto",
+    "DocumentRefDto",
+    "GrantConsentDto",
+    "RevokeConsentDto",
+    "UploadDocumentDto"
+  ],
+  "schemas_sha256": "ca33c003d6673fdc07aa515e7c1c9bca3412a2921ad129ef03a5a97c779bfeaf",
+  "ref_count": 8,
+  "unique_ref_count": 5,
+  "refs": [
+    "#/components/schemas/ConsentResponseDto",
+    "#/components/schemas/DocumentRefDto",
+    "#/components/schemas/GrantConsentDto",
+    "#/components/schemas/RevokeConsentDto",
+    "#/components/schemas/UploadDocumentDto"
+  ],
+  "unresolved_refs": [],
+  "refs_resolve": true,
+  "endpoint_count": 4,
+  "endpoints": [
+    {
+      "method": "DELETE",
+      "path": "/members/{memberId}/consents/{consentId}",
+      "operationId": "ConsentController_revoke",
+      "tags": [
+        "members"
+      ],
+      "responseCodes": [
+        "200"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/members/{memberId}/consents",
+      "operationId": "ConsentController_list",
+      "tags": [
+        "members"
+      ],
+      "responseCodes": [
+        "200"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/members/{memberId}/consents",
+      "operationId": "ConsentController_grant",
+      "tags": [
+        "members"
+      ],
+      "responseCodes": [
+        "201",
+        "400"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/members/{memberId}/documents",
+      "operationId": "DocumentController_upload",
+      "tags": [
+        "members"
+      ],
+      "responseCodes": [
+        "201"
+      ]
+    }
+  ],
+  "endpoint_inventory_sha256": "1d7cb4b4a874eee81455d85aecb9c95a48566e6467f0806187d20ce4b2b317a3",
+  "document_security": [
+    {
+      "bearer": []
+    }
+  ],
+  "security_schemes": {
+    "bearer": {
+      "scheme": "bearer",
+      "bearerFormat": "JWT",
+      "type": "http",
+      "description": "JWT access token"
+    }
+  },
+  "security_schemes_sha256": "b911321bd5d661d5d34dd870a3815a2c622c086f30adfdea2c1af4a7613efaaf",
+  "operation_security": {
+    "GET /members/{memberId}/consents": [
+      {
+        "bearer": []
+      }
+    ],
+    "POST /members/{memberId}/consents": [
+      {
+        "bearer": []
+      }
+    ],
+    "DELETE /members/{memberId}/consents/{consentId}": [
+      {
+        "bearer": []
+      }
+    ],
+    "POST /members/{memberId}/documents": [
+      {
+        "bearer": []
+      }
+    ]
+  },
+  "security_declarations_sha256": "fae9fb0140b4e2f81db97c4d10d9cd2223e947a82a41512d95945db9349dbe20",
+  "http_json_status": 200,
+  "http_json_content_type": "application/json; charset=utf-8",
+  "http_yaml_status": 200,
+  "http_yaml_content_type": "text/yaml; charset=utf-8",
+  "yaml_length": 5894,
+  "yaml_sha256": "d5761dd9556d1e60613d158f157d10e67504d0d052f2a16bd61e2604afe2e4fb",
+  "http_yaml_sha256": "d5761dd9556d1e60613d158f157d10e67504d0d052f2a16bd61e2604afe2e4fb",
+  "direct_dump_equals_http_yaml": true,
+  "json_parse_equals_document": true,
+  "yaml_parse_equals_document": true,
+  "yaml_parse_equals_http_json": true
+}

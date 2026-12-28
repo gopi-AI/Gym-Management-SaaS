@@ -1,0 +1,10 @@
+shared_migrations=68 redis_before=0
+parallel_historical_exits=0,0
+identity_match=54_each separate_databases=4 pre_seed_ledger=65 final_ledger=68
+failure_exit=1 interruption_exit=1 child_and_group_terminated=true shared_database_equal=true
+redis_after_historical=0
+shared_discovery_preserved=38 historical_suites_reassigned=2
+Test Suites: 4 failed, 17 skipped, 17 passed, 21 of 38 total
+Tests:       80 failed, 366 skipped, 183 passed, 629 total
+shared_exit=1 redis_after_shared=0
+removed_containers=ci-finance-pg-cd1d358d28,ci-finance-redis-cd1d358d28

@@ -1,0 +1,2 @@
+COMMAND=npm run api:gate -- --env-path=/tmp/gym-sec01.k90sdfcP/gate.env --redis-db=15 --built --log=/tmp/gym-sec01.k90sdfcP/api-gate-loopback.local.log
+EXIT=0 ELAPSED_SECONDS=90

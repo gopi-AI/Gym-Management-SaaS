@@ -1,0 +1,3 @@
+TARGET=gym_gate_p003_89tynvcw HOST=127.0.0.1:32772
+COMMAND=npm run api:gate -- --env-path=/tmp/gym-p003.89TyNVCW/gate.env --scratch-name=gym_gate_p003_89tynvcw --redis-db=15 --built --boot-timeout-ms=150000 --log=/tmp/gym-p003.89TyNVCW/gate.local.log
+EXIT=0 ELAPSED_SECONDS=89

@@ -1,0 +1,94 @@
+COMMAND= env -u JWT_SECRET RUN_DB_INTEGRATION=1 DEV_DB_PUBLISHED_PORT=55439 bash scripts/dev-db-env.sh --env-file /home/cyberbeast/Projects/gym-wp09.4fQ86i/gate.env npm test -- --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+[dev-db] host target     : 127.0.0.1:55439/gym_test_wp09 (user postgres)
+[dev-db] container target: gym-postgres:5432 (published on host port 55439)
+[dev-db] exec: npm test -- --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+
+PASS src/members/services/members.service.integration.spec.ts (79.855 s)
+PASS src/identity/services/identity-authorization.integration.spec.ts (25.533 s)
+PASS src/shared/auth/permissions.guard.integration.spec.ts (18.979 s)
+PASS src/members/services/measurement-logs.integration.spec.ts (8.96 s)
+FAIL src/members/services/member-resource-ownership.integration.spec.ts (9.683 s)
+  ● member document and consent ownership (real PostgreSQL) › uploads and reads an owned document, then soft-deletes metadata without touching the object
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"data": [115, 121, 110, 116, 104, 101, 116, 105, 99, 32, …], "type": "Buffer"}
+    Received: undefined
+
+      138 |     });
+      139 |     expect((await asA(() => docs.findAll(memberA))).map((row) => row.id)).toEqual([document.id]);
+    > 140 |     expect(storage.get(document.s3_key)).toEqual(file);
+          |                                          ^
+      141 |     await asA(() => docs.softDelete(memberA, document.id));
+      142 |     expect(await documentRows.findOneByOrFail({ id: document.id })).toMatchObject({ is_active: false });
+      143 |     expect(await asA(() => docs.findAll(memberA))).toEqual([]);
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:140:42)
+
+FAIL src/shared/outbox/outbox-lease.integration.spec.ts
+  ● Outbox leases on PostgreSQL › skips a held row lock and splits pending rows across concurrent claimants
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rejects expired, foreign, and older same-worker grants before mutating state
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › increments once per lease and atomically dead-letters the last failure
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rolls back transactional envelope writes and permits one inbox acknowledgement
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       5 failed, 79 passed, 84 total
+Snapshots:   0 total
+Time:        145.436 s
+Ran all test suites matching /src\/shared\/auth\/permissions.guard.integration.spec.ts|src\/identity\/services\/identity-authorization.integration.spec.ts|src\/members\/services\/member-resource-ownership.integration.spec.ts|src\/members\/services\/measurement-logs.integration.spec.ts|src\/members\/services\/members.service.integration.spec.ts|src\/shared\/outbox\/outbox-lease.integration.spec.ts/i.
+
+EXIT=1 ELAPSED_SECONDS=148

@@ -1,0 +1,2 @@
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  <scratch>/protected-after.json
+All five protected worktrees match the accepted snapshot exactly.

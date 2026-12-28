@@ -1,0 +1,21 @@
+PASS src/pt/services/pt-enrollments.service.spec.ts (33.527 s)
+PASS src/pt/services/pt-sessions.service.spec.ts
+PASS src/pt/services/commission-payouts.service.spec.ts
+PASS src/finance/money.spec.ts
+PASS src/finance/services/stripe-payment-gateway.adapter.spec.ts (7.497 s)
+PASS src/finance/provider-money.spec.ts
+PASS src/pt/services/pt-packages.service.spec.ts
+PASS src/pt/pt.module.spec.ts (16.52 s)
+PASS src/shared/currency/organization-currency.spec.ts
+PASS src/pt/services/personal-trainers.service.spec.ts
+PASS src/pt/controllers/pt-tab.controller.spec.ts
+PASS src/migrations/__specs__/1788965263271-ProvisionPtPayoutPermission.spec.ts
+PASS src/pt/controllers/commission-payouts.controller.spec.ts
+PASS src/migrations/__specs__/1788965263270-CreatePtCommissionPayoutTables.spec.ts
+PASS src/pt/controllers/pt-enrollments.controller.spec.ts
+
+Test Suites: 15 passed, 15 total
+Tests:       225 passed, 225 total
+Snapshots:   0 total
+Time:        78.923 s
+Ran all test suites matching /src\/pt|src\/finance\/money.spec.ts|src\/finance\/provider-money.spec.ts|src\/finance\/services\/stripe-payment-gateway.adapter.spec.ts|src\/shared\/currency\/organization-currency.spec.ts|src\/migrations\/__specs__\/1788965263270-CreatePtCommissionPayoutTables.spec.ts|src\/migrations\/__specs__\/1788965263271-ProvisionPtPayoutPermission.spec.ts/i.

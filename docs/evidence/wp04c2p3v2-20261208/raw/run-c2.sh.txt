@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# WP-04C2-P3-V2 — Batch C (second pass): C3 and C4 with detectors that actually
+# discriminate the coordination (the INSERT-time organization FK already serialises
+# against a FOR UPDATE currency change, so "does it block" alone cannot).
+set -u
+ISO=/tmp/wp04c2p3v2/iso
+RAW=/tmp/wp04c2p3v2/raw
+COMMON=(env RUN_DB_INTEGRATION=1 DB_HOST=127.0.0.1 DB_PORT=55432 DB_USERNAME=scratch
+        DB_PASSWORD=scratchpw REDIS_HOST=127.0.0.1 REDIS_PORT=56379 REDIS_DATABASE=15)
+PT=src/pt/services/pt-packages.service.ts
+INV=src/inventory/services/inventory.service.ts
+ACC=src/finance/services/p3v2-acceptance.integration.spec.ts
+: > "$RAW/c2-runner.txt"
+
+run_case() {
+  local name=$1 db=$2 spec=$3 pattern=$4
+  ( cd "$ISO" && "${COMMON[@]}" DB_DATABASE="$db" npx jest --runInBand --verbose \
+      --testTimeout=30000 --runTestsByPath "$spec" -t "$pattern" > "$RAW/c2-$name.txt" 2>&1 )
+  local code=$?
+  echo "$code" > "$RAW/c2-$name.exit"
+  echo "### $name EXIT=$code :: $(grep -E '^Tests: ' "$RAW/c2-$name.txt" | tail -1)" | tee -a "$RAW/c2-runner.txt"
+}
+
+control() {
+  local id=$1 db=$2 spec=$3 pattern=$4 mut=$5
+  echo "=== $id start $(date -Is) ===" | tee -a "$RAW/c2-runner.txt"
+  run_case "$id-1-candidate" "$db" "$spec" "$pattern"
+  cp -p "$ISO/$mut" "$RAW/c2-$id-pristine.ts"
+  python3 "$RAW/c-$id-mutation.py" "$ISO/$mut" || { echo "### $id MUTATION FAILED" | tee -a "$RAW/c2-runner.txt"; return; }
+  ( cd "$ISO" && sha256sum "$mut" ) > "$RAW/c2-$id-mutant.sha256"
+  ( cd "$ISO" && diff -u "$RAW/c2-$id-pristine.ts" "$mut" ) > "$RAW/c2-$id-mutation.diff"
+  ( cd "$ISO" && npx tsc --noEmit -p tsconfig.spec.json > "$RAW/c2-$id-typecheck.txt" 2>&1; echo $? > "$RAW/c2-$id-typecheck.exit" )
+  echo "### $id-typecheck EXIT=$(cat "$RAW/c2-$id-typecheck.exit")" | tee -a "$RAW/c2-runner.txt"
+  run_case "$id-2-mutant" "$db" "$spec" "$pattern"
+  cp -p "$RAW/c2-$id-pristine.ts" "$ISO/$mut"
+  ( cd "$ISO" && sha256sum "$mut" ) > "$RAW/c2-$id-restored.sha256"
+  run_case "$id-3-restored" "$db" "$spec" "$pattern"
+  echo "=== $id end $(date -Is) ===" | tee -a "$RAW/c2-runner.txt"
+}
+
+control C3 gym_test_p3v2_accept "$ACC" 'no stale pre-lock read' "$PT"
+control C4 gym_test_p3v2_accept "$ACC" 'lock ordering' "$INV"
+echo "### C2 STAGES FINISHED $(date -Is)" | tee -a "$RAW/c2-runner.txt"

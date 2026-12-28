@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# WP-04C1A behavioural controls — durable run (output inside the repository).
+#
+# Three mutants of the replay decision rule. Each must compile, be killed by the candidate
+# assertions, and be restored with a matching sha256. The first attempt at M1 used
+# `if (false && …)` and FAILED TYPECHECK (TS18047) — a non-compiling mutant is not
+# detection, so the mutant was redesigned rather than counted.
+set -uo pipefail
+ROOT=/home/cyberbeast/Projects/gym-saas-campaign-20261201
+SRC=$ROOT/src/finance/payment-identity.ts
+OUT=$ROOT/docs/evidence/wp04c1a-20261209/raw
+export PGPASSWORD=postgres
+PRIS=/tmp/payment-identity.pristine.ts
+cp "$SRC" "$PRIS"
+PRISTINE=$(sha256sum "$PRIS" | cut -d' ' -f1)
+echo "# pristine sha256=$PRISTINE"
+
+reclone() {
+  psql -h 127.0.0.1 -p 55441 -U postgres -d postgres -tAc \
+    "DROP DATABASE IF EXISTS gym_test_c1a_identity WITH (FORCE)" >/dev/null 2>&1
+  psql -h 127.0.0.1 -p 55441 -U postgres -d postgres -tAc \
+    "CREATE DATABASE gym_test_c1a_identity TEMPLATE c1a_template" >/dev/null 2>&1
+}
+
+run_pair() {
+  local label=$1
+  cd "$ROOT" || return 90
+  npx tsc --noEmit -p tsconfig.spec.json > "$OUT/$label.typecheck.txt" 2>&1
+  echo "### $label typecheck EXIT=$?"
+  npx jest --runInBand --runTestsByPath src/finance/payment-identity.spec.ts \
+    > "$OUT/$label.hermetic.txt" 2>&1
+  echo "### $label hermetic EXIT=$? :: $(grep -aE '^Tests:' "$OUT/$label.hermetic.txt" | tail -1)"
+  reclone
+  RUN_DB_INTEGRATION=1 DB_HOST=127.0.0.1 DB_PORT=55441 DB_USERNAME=postgres \
+    DB_PASSWORD=postgres DB_DATABASE=gym_test_c1a_identity \
+    npx jest --runInBand --runTestsByPath src/finance/services/payment-identity.integration.spec.ts \
+    > "$OUT/$label.integration.txt" 2>&1
+  echo "### $label integration EXIT=$? :: $(grep -aE '^Tests:' "$OUT/$label.integration.txt" | tail -1)"
+}
+
+mutate() {
+  python3 - "$SRC" "$PRIS" "$1" "$2" <<'PY'
+import sys
+src, pris, old, new = sys.argv[1:5]
+text = open(pris).read()
+assert text.count(old) == 1, f'ambiguous mutation anchor: {old!r}'
+open(src, 'w').write(text.replace(old, new))
+PY
+}
+
+# M1 — stop comparing the canonical amount (compiling form).
+mutate "if (binding.amount_canonical !== facts.amountCanonical) {" \
+       "if (binding.amount_canonical !== facts.amountCanonical && facts.amountCanonical.length < 0) {"
+echo "### M1 mutated sha256=$(sha256sum "$SRC" | cut -d' ' -f1)"
+run_pair M1
+
+# M2 — stop comparing the trusted kind, so the renewal namespace is not reserved.
+mutate "if (existing.operation_kind !== facts.kind) {" \
+       "if (existing.operation_kind !== facts.kind && facts.kind.length < 0) {"
+echo "### M2 mutated sha256=$(sha256sum "$SRC" | cut -d' ' -f1)"
+run_pair M2
+
+# M3 — treat an unclassified historical row as a replay.
+mutate "return { outcome: 'conflict', reason: 'unverifiable_kind' };" \
+       "return { outcome: 'replay' };"
+echo "### M3 mutated sha256=$(sha256sum "$SRC" | cut -d' ' -f1)"
+run_pair M3
+
+cp "$PRIS" "$SRC"
+RESTORED=$(sha256sum "$SRC" | cut -d' ' -f1)
+echo "# restored sha256=$RESTORED"
+[ "$RESTORED" = "$PRISTINE" ] && echo 'RESTORE_IDENTICAL=yes' || echo 'RESTORE_IDENTICAL=no'
+reclone
+cd "$ROOT" && RUN_DB_INTEGRATION=1 DB_HOST=127.0.0.1 DB_PORT=55441 DB_USERNAME=postgres \
+  DB_PASSWORD=postgres DB_DATABASE=gym_test_c1a_identity \
+  npx jest --runInBand --runTestsByPath src/finance/services/payment-identity.integration.spec.ts \
+  > "$OUT/candidate.integration.txt" 2>&1
+echo "### candidate integration EXIT=$? :: $(grep -aE '^Tests:' "$OUT/candidate.integration.txt" | tail -1)"
+echo CONTROLDONE

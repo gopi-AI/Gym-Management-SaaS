@@ -1,0 +1,2 @@
+/tmp/gym-sec01.k90sdfcP/browser-baseline-web.local.log:[SEC-01 local bind] 127.0.0.1:3001
+/tmp/gym-sec01.k90sdfcP/browser-baseline-api.local.log:[SEC-01 local bind] 127.0.0.1:3000

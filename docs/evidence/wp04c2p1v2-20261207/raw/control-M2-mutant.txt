@@ -1,0 +1,37 @@
+FAIL src/finance/c2p1v2-controls.spec.ts (15.991 s)
+  WP-04C2-P1-V2 behavioral controls
+    ✕ CTL-2: the widest supported product is exact, not truncated (11 ms)
+    ○ skipped CTL-1: a half-cent tie rounds half away from zero
+    ○ skipped CTL-3: inclusive tax is the gross share r/(100+r)
+    ○ skipped CTL-4: the credit-note ratio is exact at a rounding boundary
+    ○ skipped CTL-5: the Model A balance keeps a legitimate parsed value exact
+
+  ● WP-04C2-P1-V2 behavioral controls › CTL-2: the widest supported product is exact, not truncated
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "a": "9999999999999.99",
+    -   "actual": "12345678901234487654321098.77",
+    +   "actual": "12345678901234487654000000.00",
+        "b": "1234567890123.45",
+      }
+
+      41 |         b: pair[1],
+      42 |         actual: canonical(multiply(parseMoney(pair[0]), parseMoney(pair[1]))),
+    > 43 |       }).toEqual({ a: pair[0], b: pair[1], actual: expected });
+         |          ^
+      44 |     }
+      45 |   });
+      46 |
+
+      at Object.<anonymous> (src/finance/c2p1v2-controls.spec.ts:43:10)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 skipped, 5 total
+Snapshots:   0 total
+Time:        16.553 s, estimated 18 s
+Ran all test suites within paths "src/finance/c2p1v2-controls.spec.ts".

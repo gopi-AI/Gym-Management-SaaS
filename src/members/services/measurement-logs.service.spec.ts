@@ -17,6 +17,7 @@ describe('MeasurementLogsService', () => {
   let mockTenantContext: Record<string, jest.Mock>;
 
   const orgId = 'org-123';
+  const actor = 'c0000000-0000-4000-8000-000000000001';
   const memberId = 'member-uuid-1';
   const validDto = {
     measurement_type: MeasurementType.WEIGHT,
@@ -40,7 +41,7 @@ describe('MeasurementLogsService', () => {
     };
 
     mockMemberRepo = {
-      findOne: jest.fn().mockResolvedValue({ id: memberId, organization_id: orgId }),
+      findOne: jest.fn().mockResolvedValue({ id: memberId, organization_id: orgId, is_active: true }),
     };
 
     mockDataSource = {
@@ -57,6 +58,7 @@ describe('MeasurementLogsService', () => {
     };
 
     mockTenantContext = {
+      assertAuthenticated: jest.fn().mockResolvedValue(actor),
       getCurrentOrganizationId: jest.fn().mockResolvedValue(orgId),
       getRequestedOrganizationId: jest.fn(),
       requireOrganizationAccess: jest.fn(),
@@ -110,7 +112,7 @@ describe('MeasurementLogsService', () => {
       unit: 'kg',
       measured_at: new Date('2026-09-15T10:00:00Z'),
       notes: null,
-      measured_by: null,
+      measured_by: actor,
     };
     mockMeasurementLogRepo.save.mockResolvedValue(savedMeasurement);
 
@@ -191,6 +193,12 @@ describe('MeasurementLogsService', () => {
         service.create(memberId, { ...validDto, measurement_type: MeasurementType.BODY_FAT, value: 15, unit: 'kg' }),
       ).rejects.toThrow(BadRequestException);
     });
+  });
+
+  it('rejects forged attribution before any measurement or profile write', async () => {
+    await expect(service.create(memberId, { ...validDto, measured_by: 'c0000000-0000-4000-8000-000000000002' }))
+      .rejects.toThrow('Measurement actor must match the authenticated user');
+    expect(mockDataSource.transaction).not.toHaveBeenCalled();
   });
 
   describe('findAll', () => {

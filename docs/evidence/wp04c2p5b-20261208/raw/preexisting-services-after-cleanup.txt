@@ -1,0 +1,4 @@
+/gym-postgres StartedAt=2026-12-08T16:23:37.945646118Z Image=postgres:16-alpine
+/gym-redis StartedAt=2026-12-08T16:23:39.399541618Z Image=redis:7-alpine
+gym-postgres Up 2 hours (healthy)
+gym-redis Up 2 hours (healthy)

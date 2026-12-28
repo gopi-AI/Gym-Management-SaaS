@@ -1,0 +1,30 @@
+
+> api:gate
+> node scripts/api-gate.js --env-path=/tmp/gym-sec01.k90sdfcP/gate.env --redis-db=15 --built --log=/tmp/gym-sec01.k90sdfcP/negative-http.local.log --only=boot,webhook --boot-timeout-ms=150000
+
+[dev-db] host target     : 127.0.0.1:32768/gym_test_sec01 (user sec01_test)
+[dev-db] container target: gym-postgres:5432 (published on host port 32768)
+[dev-db] exec: /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node /tmp/gym-sec01.k90sdfcP/candidate/scripts/api-gate.js --env-path=/tmp/gym-sec01.k90sdfcP/gate.env --redis-db=15 --built --log=/tmp/gym-sec01.k90sdfcP/negative-http.local.log --only=boot,webhook --boot-timeout-ms=150000
+[api-gate] run 305bbbab  2026-12-03T17:13:52.956Z
+[api-gate] guard      127.0.0.1:32768 -> scratch gym_gate_305bbbab
+[api-gate] dev db     gym_test_sec01 (never opened by this run)
+[api-gate] redis      127.0.0.1:32769 db15
+[api-gate] app log    /tmp/gym-sec01.k90sdfcP/negative-http.local.log
+[api-gate] created    gym_gate_305bbbab
+[api-gate] app        /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node dist/main.js (pid 31751)
+[api-gate] boot       healthy after 20.3s
+FAIL  seed-02   bootstrap:dev seeds permissions, owner role, org, membership   bootstrap:dev exit 1: [bootstrap:dev] reused link owner -> pt:session-check-in | [bootstrap:dev] reused link owner -> pt:commission-read | [bootstrap:dev] created organization Development Gym | [bootstrap:dev] FAILED: Error: [bootstrap:dev] user test2@example.com not found. Register it first via POST /v1/auth/register. |     at main (/tmp/gym-sec01.k90sdfcP/candidate/src/scripts/bootstrap-dev.ts:191:13) |     at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+--- SUMMARY ---
+group      seed         pass   0  fail   1  skip   0
+TOTAL      pass 0  fail 1  skip 0
+
+FAILURES
+  seed-02: bootstrap:dev exit 1: [bootstrap:dev] reused link owner -> pt:session-check-in | [bootstrap:dev] reused link owner -> pt:commission-read | [bootstrap:dev] created organization Development Gym | [bootstrap:dev] FAILED: Error: [bootstrap:dev] user test2@example.com not found. Register it first via POST /v1/auth/register. |     at main (/tmp/gym-sec01.k90sdfcP/candidate/src/scripts/bootstrap-dev.ts:191:13) |     at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+APP LOG (error lines)
+  {"level":40,"time":1796318053068,"pid":31751,"hostname":"fedora","context":"Sentry","msg":"SENTRY_DSN is not set — Sentry error tracking is DISABLED. Set SENTRY_DSN in your environment to enable error tracking."}
+log: /tmp/gym-sec01.k90sdfcP/negative-http.local.log
+RESULT: COULD NOT RUN (1 failed)
+[api-gate] cleanup: removed local storage /tmp/gym-api-gate-storage-WIt63J
+[api-gate] cleanup: dropped gym_gate_305bbbab

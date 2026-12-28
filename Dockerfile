@@ -1,4 +1,6 @@
-FROM node:24-alpine AS builder
+FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS node-base
+
+FROM node-base AS builder
 
 WORKDIR /app
 
@@ -35,7 +37,29 @@ COPY src src
 RUN npx -w packages/contracts tsc && npm run build
 
 
-FROM node:24-alpine AS production
+FROM node-base AS production-dependencies
+
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+
+# Use a clean Alpine stage so npm, Corepack and Yarn never enter the runtime
+# layers. The pinned Alpine image predates the BusyBox fixes in v3.25 main.
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS production
+
+RUN apk add --no-cache \
+        busybox=1.38.0-r13 \
+        busybox-binsh=1.38.0-r13 \
+        ssl_client=1.38.0-r13 \
+        libatomic=15.2.0-r9 \
+        libgcc=15.2.0-r9 \
+        libstdc++=15.2.0-r9 \
+    && addgroup -g 1000 node \
+    && adduser -u 1000 -G node -s /bin/sh -D node
+
+COPY --from=node-base /usr/local/bin/node /usr/local/bin/docker-entrypoint.sh /usr/local/bin/
 
 WORKDIR /app
 
@@ -50,9 +74,8 @@ ENV NODE_ENV=production
 ARG PORT=3000
 ENV PORT=$PORT
 
-COPY package.json package-lock.json ./
-
-RUN npm ci --omit=dev
+COPY --from=production-dependencies /app/package.json /app/package-lock.json ./
+COPY --from=production-dependencies /app/node_modules ./node_modules
 
 COPY --from=builder /app/dist ./dist
 # Copy the compiled contracts package so runtime imports resolve
@@ -62,4 +85,5 @@ USER node
 
 EXPOSE $PORT
 
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "dist/main.js"]

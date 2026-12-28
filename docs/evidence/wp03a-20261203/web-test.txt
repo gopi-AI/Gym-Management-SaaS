@@ -1,0 +1,17 @@
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand
+
+PASS src/components/members/WorkoutsTab.test.tsx
+PASS src/lib/api.test.ts
+PASS src/lib/tenant-cache.test.tsx
+PASS src/components/members/DietTab.test.tsx
+PASS src/components/members/PtTab.test.tsx
+PASS src/components/members/MembershipsTab.test.tsx
+PASS src/components/members/LoyaltyTab.test.tsx
+
+Test Suites: 7 passed, 7 total
+Tests:       50 passed, 50 total
+Snapshots:   0 total
+Time:        7.201 s
+Ran all test suites.

@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "UQ_finance_invoice_number_counters_org" ON public."FINANCE_INVOICE_NUMBER_COUNTERS" USING btree (organization_id)
+CREATE UNIQUE INDEX "UQ_finance_invoices_org_number" ON public."FINANCE_INVOICES" USING btree (organization_id, invoice_number)

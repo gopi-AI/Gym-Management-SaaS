@@ -1,0 +1,251 @@
+import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { DataSource } from 'typeorm';
+import { AppDataSource } from '../../data-source';
+import { CreditNote } from '../../finance/entities/credit-note.entity';
+import { InvoiceItem } from '../../finance/entities/invoice-item.entity';
+import { InvoiceNumberCounter } from '../../finance/entities/invoice-number-counter.entity';
+import { Invoice } from '../../finance/entities/invoice.entity';
+import { PaymentDispatchAttempt } from '../../finance/entities/payment-dispatch-attempt.entity';
+import { PaymentMethod } from '../../finance/entities/payment-method.entity';
+import { PaymentProviderObservation } from '../../finance/entities/payment-provider-observation.entity';
+import { PaymentProviderOperation } from '../../finance/entities/payment-provider-operation.entity';
+import { Payment } from '../../finance/entities/payment.entity';
+import { Refund } from '../../finance/entities/refund.entity';
+import { TaxLine } from '../../finance/entities/tax-line.entity';
+import { TaxRate } from '../../finance/entities/tax-rate.entity';
+import { SyntheticProviderSupervisor } from '../../finance/services/__fixtures__/provider-crash-child';
+import { recordingHttpClient } from '../../finance/services/__fixtures__/recording-http-client';
+import { InvoiceNumberService } from '../../finance/services/invoice-number.service';
+import { InvoicesService } from '../../finance/services/invoices.service';
+import { LedgerService } from '../../finance/services/ledger.service';
+import { PaymentMethodsService } from '../../finance/services/payment-methods.service';
+import { PaymentsService } from '../../finance/services/payments.service';
+import { ProviderDispatchService } from '../../finance/services/provider-dispatch.service';
+import { StripePaymentGatewayAdapter } from '../../finance/services/stripe-payment-gateway.adapter';
+import { TaxRatesService } from '../../finance/services/tax-rates.service';
+import { Member } from '../../members/entities/member.entity';
+import { OutboxEntity } from '../../shared/outbox/outbox.entity';
+import { OutboxService } from '../../shared/outbox/outbox.service';
+import { TenantContextService } from '../../shared/tenant/tenant-context.service';
+import { Branch } from '../../tenancy/entities/branch.entity';
+import { Organization } from '../../tenancy/entities/organization.entity';
+import { MembershipDiscount } from '../entities/membership-discount.entity';
+import { MembershipHistory } from '../entities/membership-history.entity';
+import { MembershipPlan } from '../entities/membership-plan.entity';
+import { Membership } from '../entities/membership.entity';
+import { MembershipsService } from './memberships.service';
+
+const integration = process.env.RUN_DB_INTEGRATION === '1' && process.env.DB_DATABASE === 'gym_test_wp04e'
+  ? describe : describe.skip;
+const config = new ConfigService({
+  STRIPE_ACCOUNT_ID: 'acct_wp04e_synthetic', STRIPE_ENVIRONMENT: 'test', STRIPE_SECRET_KEY: 'sk_test_synthetic',
+});
+const cycleDate = '2020-02-01';
+
+function heldResponse(outcome: 'success' | 'timeout') {
+  const recording = recordingHttpClient([outcome === 'success'
+    ? { status: 200, body: { id: `pi_${randomUUID()}`, status: 'succeeded' } }
+    : Object.assign(new Error('Synthetic timeout'), { code: 'ETIMEDOUT' })]);
+  const request = recording.client.makeRequest.bind(recording.client);
+  let announce!: () => void;
+  let release!: () => void;
+  const entered = new Promise<void>((resolve) => { announce = resolve; });
+  const hold = new Promise<void>((resolve) => { release = resolve; });
+  recording.client.makeRequest = async (...args) => {
+    announce();
+    await hold;
+    return request(...args);
+  };
+  return { recording, entered, release };
+}
+
+integration('WP-04E ML-08 renewal and cancellation on owned PostgreSQL', () => {
+  let a: DataSource;
+  let b: DataSource;
+  let observer: DataSource;
+  let supervisor: SyntheticProviderSupervisor;
+  let scratch: string;
+
+  beforeAll(async () => {
+    if (process.env.DB_HOST !== '127.0.0.1' || !process.env.DB_PORT || !process.env.DB_PASSWORD || !process.env.WP04E_SCRATCH) {
+      throw new Error('WP-04E requires its owned loopback database and synthetic scratch');
+    }
+    const connect = (application_name: string) => new DataSource({ ...AppDataSource.options,
+      extra: { application_name, statement_timeout: 8_000 } }).initialize();
+    a = await connect('wp04e-renewal');
+    b = await connect('wp04e-cancellation');
+    observer = await connect('wp04e-observer');
+    const [{ count }] = await observer.query('SELECT count(*)::int FROM typeorm_migrations');
+    expect(count).toBe(66);
+    scratch = await mkdtemp(join(process.env.WP04E_SCRATCH, 'authority-'));
+    supervisor = await SyntheticProviderSupervisor.start(observer, scratch);
+  }, 30_000);
+
+  afterAll(async () => {
+    for (const source of [observer, b, a]) if (source?.isInitialized) await source.destroy();
+    if (scratch) await rm(scratch, { recursive: true });
+  });
+
+  async function fixture(recording: ReturnType<typeof recordingHttpClient>) {
+    const { id: organization_id } = await observer.getRepository(Organization).save({
+      name: 'WP-04E synthetic', timezone: 'UTC', locale: 'en-US', currency: 'USD',
+    });
+    const { id: branch_id } = await observer.getRepository(Branch).save({
+      organization_id, name: 'Synthetic branch', address: 'Fixture street', phone: '5550100',
+    });
+    const { id: member_id } = await observer.getRepository(Member).save({
+      organization_id, branch_id, first_name: 'Synthetic', last_name: 'Member', local_id: 1, global_uuid: randomUUID(),
+    });
+    const { id: plan_id } = await observer.getRepository(MembershipPlan).save({
+      organization_id, name: 'Synthetic renewal', price: '12.34', currency: 'USD', billing_period: 'monthly', duration_days: 30,
+    });
+    const membership = await observer.getRepository(Membership).save({
+      organization_id, branch_id, member_id, plan_id, status: 'active', start_date: '2020-01-01',
+      end_date: cycleDate, renewal_date: cycleDate, price_at_signup: '12.34', currency_at_signup: 'USD',
+    });
+    await observer.getRepository(PaymentMethod).save({
+      organization_id, member_id, stripe_customer_id: 'cus_wp04e', stripe_payment_method_id: 'pm_wp04e', is_default: true,
+    });
+    const tenant = (org: string) => ({ getCurrentOrganizationId: async () => org,
+      getCurrentUserId: async () => null }) as TenantContextService;
+    const gateway = new StripePaymentGatewayAdapter(config, recording.client);
+    const charge = jest.spyOn(gateway, 'charge');
+    const services = (writer: DataSource, org = organization_id) => {
+      const repo = writer.getRepository.bind(writer) as DataSource['getRepository'];
+      const context = tenant(org);
+      const outbox = new OutboxService(repo(OutboxEntity));
+      const invoices = new InvoicesService(repo(Invoice), repo(InvoiceItem), repo(Payment), repo(TaxLine), repo(CreditNote),
+        writer, context, outbox, new InvoiceNumberService(repo(InvoiceNumberCounter), writer), new TaxRatesService(repo(TaxRate), context));
+      const dispatch = new ProviderDispatchService(writer, config, gateway, supervisor.service());
+      const payments = new PaymentsService(repo(Payment), repo(Invoice), writer, context, outbox, invoices,
+        new PaymentMethodsService(repo(PaymentMethod), context, undefined as never), gateway, dispatch);
+      return new MembershipsService(repo(Membership), repo(MembershipPlan), repo(MembershipHistory), repo(MembershipDiscount),
+        writer, context, outbox, invoices, payments);
+    };
+    const renewal = services(a);
+    const cancellation = services(b);
+    const foreign = services(b, randomUUID());
+    const ledger = new LedgerService(observer, undefined as never, tenant(organization_id));
+    const state = async () => {
+      const scope = { organization_id };
+      const invoices = await observer.getRepository(Invoice).findBy({ ...scope, membership_id: membership.id });
+      return {
+        membership: await observer.getRepository(Membership).findOneByOrFail({ ...scope, id: membership.id }),
+        history: await observer.getRepository(MembershipHistory).findBy({ ...scope, membership_id: membership.id }),
+        invoices, payments: await observer.getRepository(Payment).findBy(scope),
+        bindings: await observer.getRepository(PaymentProviderOperation).findBy(scope),
+        attempts: await observer.getRepository(PaymentDispatchAttempt).findBy(scope),
+        observations: await observer.getRepository(PaymentProviderObservation).findBy(scope),
+        refunds: await observer.getRepository(Refund).findBy(scope), credits: await observer.getRepository(CreditNote).findBy(scope),
+        membershipEvents: await observer.getRepository(OutboxEntity).findBy({ correlationId: membership.id }),
+        invoiceEvents: invoices[0] ? await observer.getRepository(OutboxEntity).findBy({ correlationId: invoices[0].id }) : [],
+      };
+    };
+    return { membership, charge, renewal, cancellation, foreign, ledger, state };
+  }
+
+  async function observeHeld<T>(flight: ReturnType<typeof heldResponse>, action: Promise<T>, wait: () => Promise<void>) {
+    try {
+      await Promise.race([flight.entered, action.then(() => { throw new Error('Expected one held provider response'); })]);
+      await wait();
+    } finally {
+      flight.release();
+      await action;
+    }
+    return action;
+  }
+
+  it.each(['manual', 'worker'])('keeps a cancellation terminal after a successful in-flight %s renewal', async entry => {
+    const flight = heldResponse('success');
+    const f = await fixture(flight.recording);
+    const action: Promise<Awaited<ReturnType<MembershipsService['renewDueMemberships']>> |
+      Awaited<ReturnType<MembershipsService['renew']>>> = entry === 'worker'
+      ? f.renewal.renewDueMemberships({ limit: 1 }) : f.renewal.renew(f.membership.id);
+    const result = await observeHeld(flight, action, async () => {
+      const before = await f.state();
+      expect(before.payments).toEqual([expect.objectContaining({ status: 'pending' })]);
+      expect(before.bindings).toEqual([expect.objectContaining({ state: 'intent_recorded' })]);
+      expect(before.attempts).toHaveLength(1);
+      await expect(f.foreign.cancel(f.membership.id)).rejects.toThrow('Membership not found');
+      await expect(f.cancellation.cancel(f.membership.id, { reason: 'Synthetic cancellation' })).resolves.toMatchObject({
+        status: 'cancelled', end_date: cycleDate, renewal_date: cycleDate,
+      });
+    });
+    const after = await f.state();
+    expect(after.invoices).toEqual([expect.objectContaining({ status: 'paid', total_amount: '12.34' })]);
+    expect(after.payments).toEqual([expect.objectContaining({ status: 'succeeded', amount: '12.34', retry_count: 1 })]);
+    expect(after.bindings).toEqual([expect.objectContaining({ state: 'observed_terminal_success' })]);
+    expect(after.attempts).toHaveLength(1);
+    expect(after.observations).toHaveLength(1);
+    expect(after.invoiceEvents.map(event => event.eventType).sort()).toEqual(['InvoiceCreated', 'PaymentSucceeded']);
+    expect((await f.ledger.getRevenueSummary({})).total_revenue).toBe('12.34');
+    expect(after.refunds).toEqual([]);
+    expect(after.credits).toEqual([]);
+    expect(after.membership).toMatchObject({ status: 'cancelled', end_date: cycleDate, renewal_date: cycleDate,
+      cancellation_reason: 'Synthetic cancellation' });
+    expect(after.history.map(row => row.transition)).toEqual(['cancel']);
+    expect(after.membershipEvents.map(row => row.eventType)).toEqual(['MembershipCancelled']);
+    if (entry === 'worker') expect(result).toEqual({ scanned: 1, renewed: 0, membershipIds: [] });
+    else expect(result).toMatchObject({ membership: after.membership, payment: after.payments[0] });
+    expect(f.charge).toHaveBeenCalledTimes(1);
+    expect(flight.recording.invocations).toHaveLength(1);
+    await expect(f.renewal.renew(f.membership.id)).rejects.toThrow('Membership is not due');
+    expect(await f.state()).toEqual(after);
+  }, 15_000);
+
+  it('allows ordinary renewal to complete when it wins before cancellation', async () => {
+    const flight = heldResponse('success');
+    flight.release();
+    const f = await fixture(flight.recording);
+    const result = await f.renewal.renewDueMemberships({ limit: 1 });
+    expect(result).toEqual({ scanned: 1, renewed: 1, membershipIds: [f.membership.id] });
+    const paid = await f.state();
+    expect(paid.membership).toMatchObject({ status: 'active', end_date: '2020-03-02', renewal_date: '2020-03-02' });
+    expect(paid.payments).toEqual([expect.objectContaining({ status: 'succeeded' })]);
+    await f.cancellation.cancel(f.membership.id);
+    const cancelled = await f.state();
+    expect(cancelled.membership).toMatchObject({ status: 'cancelled', end_date: '2020-03-02', renewal_date: '2020-03-02' });
+    expect(cancelled.payments).toEqual(paid.payments);
+    expect(cancelled.invoices).toEqual(paid.invoices);
+    expect(cancelled.history.map(row => row.transition).sort()).toEqual(['cancel', 'renew']);
+    expect(cancelled.membershipEvents.map(row => row.eventType).sort()).toEqual(['MembershipCancelled', 'MembershipRenewed']);
+    expect(flight.recording.invocations).toHaveLength(1);
+  });
+
+  it('refuses renewal after cancellation before preparation without financial or provider writes', async () => {
+    const recording = recordingHttpClient([]);
+    const f = await fixture(recording);
+    await f.cancellation.cancel(f.membership.id);
+    const before = await f.state();
+    await expect(f.renewal.renew(f.membership.id)).rejects.toThrow('Membership is not due');
+    const after = await f.state();
+    expect(after).toEqual(before);
+    expect(after.invoices).toEqual([]);
+    expect(after.payments).toEqual([]);
+    expect(after.bindings).toEqual([]);
+    expect(recording.invocations).toEqual([]);
+  });
+
+  it('preserves cancellation and financial uncertainty when the in-flight renewal times out', async () => {
+    const flight = heldResponse('timeout');
+    const f = await fixture(flight.recording);
+    await observeHeld(flight, f.renewal.renew(f.membership.id), async () => {
+      await f.cancellation.cancel(f.membership.id);
+    });
+    const after = await f.state();
+    expect(after.membership).toMatchObject({ status: 'cancelled', end_date: cycleDate, renewal_date: cycleDate });
+    expect(after.invoices).toEqual([expect.objectContaining({ status: 'sent' })]);
+    expect(after.payments).toEqual([expect.objectContaining({ status: 'pending', retry_count: 1 })]);
+    expect(after.bindings).toEqual([expect.objectContaining({ state: 'observed_ambiguous' })]);
+    expect(after.invoiceEvents.map(row => row.eventType)).toEqual(['InvoiceCreated']);
+    expect(after.membershipEvents.map(row => row.eventType)).toEqual(['MembershipCancelled']);
+    expect((await f.ledger.getRevenueSummary({})).total_revenue).toBe('0.00');
+    expect(after.refunds).toEqual([]);
+    await expect(f.renewal.renew(f.membership.id)).rejects.toThrow('Membership is not due');
+    expect(await f.state()).toEqual(after);
+    expect(flight.recording.invocations).toHaveLength(1);
+  });
+});

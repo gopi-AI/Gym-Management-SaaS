@@ -1,0 +1,5 @@
+PASS  loyalty-09 live attendance records one durable loyalty award and acknowledges the delivery missing-account adjustment=404; check-in=201; loyalty GET=200; awards=1; outcome=awarded; acknowledged=true
+PASS  loyalty-10 original and republished attendance deliveries leave one committed award ledger=1; outgoing awards=1; durable deliveries=2; acknowledged=2
+PASS  loyalty-11 partial negative adjustment consumes a credit; expiry debits only its remainder partial remainder=13; expiry rows=1; expiry events=1; balance=0
+TOTAL      pass 124  fail 0  skip 0
+RESULT: PASS (0 failed)

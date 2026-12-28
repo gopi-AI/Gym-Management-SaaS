@@ -14,6 +14,14 @@ export class OutboxEntity {
   @Column({ type: 'varchar', length: 255 })
   correlationId!: string;
 
+  /**
+   * Authorized organization attribution for new envelope writes. Nullable and
+   * intentionally not a tenant-authorization boundary; legacy rows and
+   * `saveEvent` writes leave it NULL.
+   */
+  @Column({ name: 'organization_id', type: 'uuid', nullable: true })
+  organizationId!: string | null;
+
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt!: Date;
 

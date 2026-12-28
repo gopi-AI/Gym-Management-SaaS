@@ -1,0 +1,17 @@
+Removed synthetic fixture uploads/orgs/1f0495cd-178a-40e5-a19a-be7c1b27d9d8/members/a4595ff6-4e09-4147-b467-db3755a2da2a/documents/02d68914-f962-4a22-97a7-b13caedcee8c/consent.pdf
+Removed synthetic fixture uploads/orgs/1f0495cd-178a-40e5-a19a-be7c1b27d9d8/members/a4595ff6-4e09-4147-b467-db3755a2da2a/documents/08a1b4b7-84d1-402e-9fd5-58a099726783/consent.pdf
+Removed synthetic fixture uploads/orgs/1f0495cd-178a-40e5-a19a-be7c1b27d9d8/members/a4595ff6-4e09-4147-b467-db3755a2da2a/documents/c23de977-c5d7-4f6c-ba3f-abbfab42447c/consent.pdf
+Removed synthetic fixture uploads/orgs/1f0495cd-178a-40e5-a19a-be7c1b27d9d8/members/a4595ff6-4e09-4147-b467-db3755a2da2a/documents/eefd8c88-221c-435a-b338-e1430fef8669/consent.pdf
+Removed synthetic fixture uploads/orgs/22c37b96-3783-4286-8884-f566633dfa3c/members/e9ac6501-b1d0-48c4-9819-239d123d26f8/documents/0cf6db4b-3033-4756-a78b-0d745bf9c62b/consent.pdf
+Removed synthetic fixture uploads/orgs/22c37b96-3783-4286-8884-f566633dfa3c/members/e9ac6501-b1d0-48c4-9819-239d123d26f8/documents/59820138-a175-445f-8f89-9c96206e6b85/consent.pdf
+Removed synthetic fixture uploads/orgs/22c37b96-3783-4286-8884-f566633dfa3c/members/e9ac6501-b1d0-48c4-9819-239d123d26f8/documents/f9bb3e65-91c0-451a-820f-4815234d34f0/consent.pdf
+Removed synthetic fixture uploads/orgs/22c37b96-3783-4286-8884-f566633dfa3c/members/e9ac6501-b1d0-48c4-9819-239d123d26f8/documents/fbd00a12-c1cb-40b2-8185-a9693d9becfb/consent.pdf
+Removed synthetic fixture uploads/orgs/39395239-86a6-47a3-8314-73dbf772beb0/members/d0c484da-aa38-4968-8f13-f2c7b0c9acbc/documents/20f872b9-5109-4a0a-9297-4e1f3e8acab6/consent.pdf
+Removed synthetic fixture uploads/orgs/39395239-86a6-47a3-8314-73dbf772beb0/members/d0c484da-aa38-4968-8f13-f2c7b0c9acbc/documents/3e4e1b3c-9013-476b-8ef3-ed78f6de678d/consent.pdf
+Removed synthetic fixture uploads/orgs/39395239-86a6-47a3-8314-73dbf772beb0/members/d0c484da-aa38-4968-8f13-f2c7b0c9acbc/documents/4a5bbe69-5bae-4867-a64d-95ff079ee821/consent.pdf
+Removed synthetic fixture uploads/orgs/39395239-86a6-47a3-8314-73dbf772beb0/members/d0c484da-aa38-4968-8f13-f2c7b0c9acbc/documents/df7a7888-324a-4b2c-b5ac-a348a04298d5/consent.pdf
+Removed synthetic fixture uploads/orgs/c569244f-b7f3-423d-926b-b293055030be/members/8a29f657-7da1-47e9-b7c2-4b36fc62d15a/documents/0d4ede0a-ea3a-4bbe-8f39-b6cbb16325fa/consent.pdf
+Removed synthetic fixture uploads/orgs/c569244f-b7f3-423d-926b-b293055030be/members/8a29f657-7da1-47e9-b7c2-4b36fc62d15a/documents/28ecc051-4508-46b6-9bd6-698ff3bf1a07/consent.pdf
+Removed synthetic fixture uploads/orgs/c569244f-b7f3-423d-926b-b293055030be/members/8a29f657-7da1-47e9-b7c2-4b36fc62d15a/documents/8255b70b-4e2f-4833-b5ce-1c411670ad2a/consent.pdf
+Removed synthetic fixture uploads/orgs/c569244f-b7f3-423d-926b-b293055030be/members/8a29f657-7da1-47e9-b7c2-4b36fc62d15a/documents/bac74499-362f-461c-ac88-d385000b699f/consent.pdf
+16 owned fixture files removed and all four generated organization subtrees absent. EXIT=0

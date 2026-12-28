@@ -1,0 +1,28 @@
+Campaign branch integration/continuation-20261201
+Accepted WP-02C source 3f213e6266d7965e72a85ef5aa60647c4fba661f tree 7896eb90879c3d8eee8ccef737e70639c06167a2
+Accepted starting evidence e5a481113c3162f8d9da46de6c53a7de1a9c91ff tree 0a498c16b4abc5a4feb185dbeb03de67b1b254ef
+Policy checkpoint 048db1a93e00710a75d221d747cff362440f948a tree c3cad9770a165d772ac9927d49e39045871a930b
+source commit 4949b74ed1aca20872819384fe59214fbfa91dcf
+source tree 1eb35320616ccb8bab859ea00c1a1d55f7023939
+parent 048db1a93e00710a75d221d747cff362440f948a
+1696 tracked files match scratch candidate tree 1eb35320616ccb8bab859ea00c1a1d55f7023939
+The scratch archive build had no Git directory. Source content was independently hashed against the candidate tree.
+Preserved protected-worktree comparison reference
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02b-transactional-publication-20261205/raw/preservation-after.json
+Pre-existing service identity baseline
+21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 gym-postgres
+ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 gym-redis
+All 60 published migrations passed byte comparison. Sole forward migration
+77fe7f447cbcc2bc3840e324e92c669aa6ef829b6a6eab7c1278c3a45082d573  src/migrations/1796515200000-EnforceActiveMembershipSlot.ts
+Source change inventory
+M	scripts/api-gate.js
+M	src/memberships/entities/membership.entity.ts
+M	src/memberships/services/membership-discount-ambiguity.integration.spec.ts
+A	src/memberships/services/memberships-active-slot.integration.spec.ts
+M	src/memberships/services/memberships-discount-renewal.integration.spec.ts
+M	src/memberships/services/memberships-extend-transfer.integration.spec.ts
+M	src/memberships/services/memberships.service.spec.ts
+M	src/memberships/services/memberships.service.ts
+A	src/migrations/1796515200000-EnforceActiveMembershipSlot.ts
+M	src/migrations/__specs__/migration-loader.contract.spec.ts
+M	src/migrations/__specs__/published-migrations.sha256

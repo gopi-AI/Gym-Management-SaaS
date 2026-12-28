@@ -1,0 +1,103 @@
+[95m[Nest] 127612  - [39m12/09/2026, 12:37:23 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:23 AM [32m    LOG[39m [38;5;3m[LoyaltyModule] [39m[32mRegistered handler for AttendanceEventRecorded.v1 (LoyaltyAccrualService.handleCheckIn)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:23 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (2d407166-8073-41b9-88d9-a232a85a3ab2)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:27 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (e56e2da8-6538-4b5f-9917-4b323f927ccf)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:27 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (fba27156-95dc-46e6-8acc-35c7b05c5dd1)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:27 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (9765e61d-639b-4476-a3f1-67030bea3e42)[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:37:33 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event 4cfe7091-6970-4031-879c-aedc2ab2508c (AttendanceEventRecorded)[39m
+Error: Ambiguous active loyalty check-in rules
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:198:37
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at EntityManager.transaction (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/entity-manager/EntityManager.ts:157:28)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:9)
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:318:12)
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:33 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (4cfe7091-6970-4031-879c-aedc2ab2508c)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:33 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (4cfe7091-6970-4031-879c-aedc2ab2508c)[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:37:42 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event aaa8a3b9-354c-476b-8d57-a9bc4799a5eb (AttendanceEventRecorded)[39m
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at DataSource.query (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/data-source/DataSource.ts:541:20)
+    at LoyaltyAccrualService.completeAttendance (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:238:5)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:223:7
+    at EntityManager.transaction (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/entity-manager/EntityManager.ts:157:28)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:9)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:42 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (aaa8a3b9-354c-476b-8d57-a9bc4799a5eb)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:42 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (aaa8a3b9-354c-476b-8d57-a9bc4799a5eb)[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:37:43 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event c11248af-4d50-4237-baff-a37fad62e232 (AttendanceEventRecorded)[39m
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/query-builder/InsertQueryBuilder.ts:164:33)
+    at SubjectExecutor.executeInsertOperations (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/persistence/SubjectExecutor.ts:435:42)
+    at SubjectExecutor.execute (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/persistence/SubjectExecutor.ts:137:9)
+    at EntityPersistExecutor.execute (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/persistence/EntityPersistExecutor.ts:182:21)
+    at LoyaltyAccrualService.persistAward (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:377:19)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:218:27
+    at EntityManager.transaction (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/entity-manager/EntityManager.ts:157:28)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:9)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:43 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (c11248af-4d50-4237-baff-a37fad62e232)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:43 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (c11248af-4d50-4237-baff-a37fad62e232)[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:37:45 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event 9c379dd3-dbad-4ace-850b-ac691adf31d0 (AttendanceEventRecorded)[39m
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at InsertQueryBuilder.execute (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/query-builder/InsertQueryBuilder.ts:164:33)
+    at SubjectExecutor.executeInsertOperations (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/persistence/SubjectExecutor.ts:435:42)
+    at SubjectExecutor.execute (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/persistence/SubjectExecutor.ts:137:9)
+    at EntityPersistExecutor.execute (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/persistence/EntityPersistExecutor.ts:182:21)
+    at LoyaltyAccrualService.persistAward (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:381:5)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:218:27
+    at EntityManager.transaction (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/entity-manager/EntityManager.ts:157:28)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:9)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:45 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (9c379dd3-dbad-4ace-850b-ac691adf31d0)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:46 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (9c379dd3-dbad-4ace-850b-ac691adf31d0)[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:37:47 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event 2ed4fb37-0803-4f98-b9d1-ac236b8b898b (AttendanceEventRecorded)[39m
+QueryFailedError: WP02A injected database failure
+    at PostgresQueryRunner.query (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at UpdateQueryBuilder.execute (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/query-builder/UpdateQueryBuilder.ts:145:33)
+    at LoyaltyAccrualService.persistAward (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:379:5)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:218:27
+    at EntityManager.transaction (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/entity-manager/EntityManager.ts:157:28)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:9)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:426:14
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:47 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (2ed4fb37-0803-4f98-b9d1-ac236b8b898b)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:47 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (2ed4fb37-0803-4f98-b9d1-ac236b8b898b)[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:37:48 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event 9be11edd-7a84-4d02-8192-60d498f267d5 (AttendanceEventRecorded)[39m
+Error: Ambiguous active loyalty check-in rules
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.service.ts:198:37
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at EntityManager.transaction (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/entity-manager/EntityManager.ts:157:28)
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/loyalty.module.ts:92:9
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:115:7)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:9)
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:442:12)
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:48 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (9be11edd-7a84-4d02-8192-60d498f267d5)[39m
+[95m[Nest] 127612  - [39m12/09/2026, 12:37:49 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:49 AM [32m    LOG[39m [38;5;3m[LoyaltyModule] [39m[32mRegistered handler for AttendanceEventRecorded.v1 (LoyaltyAccrualService.handleCheckIn)[39m
+[32m[Nest] 127612  - [39m12/09/2026, 12:37:49 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (777377e8-8781-4731-92a5-0e24b4279219)[39m
+[95m[Nest] 127612  - [39m12/09/2026, 12:37:49 AM [95m  DEBUG[39m [38;5;3m[OutboxPoller] [39m[95mNo handler for LoyaltyPointsAwarded.v1 (5fb386ee-5623-4bb2-b792-002eaa7b6b3f) — marking processed[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:38:05 AM [31m  ERROR[39m [38;5;3m[LoyaltyExpiryService] [39m[31mFailed to expire transaction a32dcc6d-2fa3-4eb9-a6a5-780430cda880: Loyalty account requires historical balance reconciliation[39m
+[31m[Nest] 127612  - [39m12/09/2026, 12:38:08 AM [31m  ERROR[39m [38;5;3m[LoyaltyExpiryService] [39m[31mFailed to expire transaction 8f64208d-8522-442c-87d3-eaf71d9feba3: WP02A injected expiry event failure[39m
+PASS src/loyalty/services/loyalty-accrual.integration.spec.ts (59.539 s)
+PASS src/loyalty/services/loyalty-adjust.integration.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        64.692 s
+Ran all test suites matching /(loyalty-accrual|loyalty-adjust)\.integration\.spec\.ts$/i.

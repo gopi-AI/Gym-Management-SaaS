@@ -1,0 +1,21 @@
+audit-full.json
+  baseline_meta={"info":0,"low":0,"moderate":36,"high":14,"critical":2,"total":52} current_meta={"info":0,"low":0,"moderate":38,"high":13,"critical":2,"total":53}
+  added=["bcrypt"]
+  removed=[]
+  next_present=false sharp_present=false
+  targeted_sec02_ids_absent=true
+  critical_or_high_entries=["@typescript-eslint/eslint-plugin:high","@typescript-eslint/parser:high","@typescript-eslint/type-utils:high","@typescript-eslint/typescript-estree:high","@typescript-eslint/utils:high","brace-expansion:high","cross-spawn:critical","handlebars:critical","js-yaml:high","minimatch:high","multer:high","source-map-js:high","tar:high","ws:high","zod:high"]
+audit-production.json
+  baseline_meta={"info":0,"low":0,"moderate":14,"high":6,"critical":1,"total":21} current_meta={"info":0,"low":0,"moderate":14,"high":6,"critical":1,"total":21}
+  added=[]
+  removed=[]
+  next_present=false sharp_present=false
+  targeted_sec02_ids_absent=true
+  critical_or_high_entries=["@mapbox/node-pre-gyp:high","brace-expansion:high","cross-spawn:critical","js-yaml:high","multer:high","source-map-js:high","tar:high"]
+audit-web-production.json
+  baseline_meta={"info":0,"low":0,"moderate":2,"high":2,"critical":1,"total":5} current_meta={"info":0,"low":0,"moderate":2,"high":2,"critical":1,"total":5}
+  added=[]
+  removed=[]
+  next_present=false sharp_present=false
+  targeted_sec02_ids_absent=true
+  critical_or_high_entries=["brace-expansion:high","cross-spawn:critical","source-map-js:high"]

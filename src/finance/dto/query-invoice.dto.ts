@@ -5,7 +5,7 @@ import { Type, Transform } from 'class-transformer';
  * Invoice search query (page + limit, matching `QueryMembershipDto`).
  *
  * `outstanding_only=true` is what the payments screen uses to show a member's
- * unpaid invoices (draft/sent/partially_paid, i.e. anything not paid or void).
+ * invoices in the receivables workflow (draft, sent or partially paid).
  */
 export class QueryInvoiceDto {
   @IsOptional()

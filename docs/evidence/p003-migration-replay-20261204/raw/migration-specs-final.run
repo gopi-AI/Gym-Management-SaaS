@@ -1,0 +1,3 @@
+TARGET=none HOST=127.0.0.1:32772
+COMMAND=env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand src/migrations/__specs__
+EXIT=0 ELAPSED_SECONDS=21

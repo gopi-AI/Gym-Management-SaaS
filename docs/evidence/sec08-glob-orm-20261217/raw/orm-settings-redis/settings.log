@@ -1,0 +1,19 @@
+PASS src/tenancy/services/branch-settings.service.integration.spec.ts (19.247 s)
+  BranchSettingsService upsert semantics (real DB)
+    ✓ two sequential PATCH calls to the same branch produce exactly one row (update, not insert) (54 ms)
+    ✓ PATCH to different branches in same org produce separate rows (37 ms)
+    ✓ PATCH to branch in different org produces separate row (33 ms)
+    ✓ explicit null clears override back to inherited value (37 ms)
+    ✓ refuses a branch owned by another organization in both directions (46 ms)
+    ✓ refuses an inactive or unknown branch instead of answering from the org defaults (14 ms)
+  ValidationPipe integration for UpdateBranchSettingsDto (Fix 1)
+    ✓ preserves decorated DTO properties through ValidationPipe with whitelist: true (24 ms)
+    ✓ allows explicit null to clear an override (2 ms)
+    ✓ strips unknown properties (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        20.212 s
+Ran all test suites matching /src\/tenancy\/services\/branch-settings.service.integration.spec.ts/i.
+Test results written to: docs/evidence/sec08-glob-orm-20261217/raw/orm-settings-redis/settings.json

@@ -1,0 +1,3 @@
+241:        string idempotency_key UK
+959:| Payment processing | Unique constraint + idempotency_key | Unique constraint on (idempotency_key) and check for existing payment |
+964:| Notification duplication | Idempotency key on notification attempts | Unique constraint on idempotency_key in notification_attempts |

@@ -10,6 +10,7 @@ import { CommissionPayoutItem } from '../entities/commission-payout-item.entity'
 import { CreateCommissionPayoutDto } from '../dto/create-commission-payout.dto';
 import { PT_EVENT_TYPES, PT_EVENT_VERSION } from '../pt.constants';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
+import { MONEY_SCALE, parseMoney, zero } from '../../finance/money';
 
 @Injectable()
 export class CommissionPayoutsService {
@@ -71,14 +72,18 @@ export class CommissionPayoutsService {
           throw new ConflictException('Commission eligibility changed while creating payout run; retry the run');
         }
       }
-      const totalCents = eligible.reduce((sum, commission) => sum + Math.round(Number(commission.amount) * 100), 0);
+      // Booked amounts already have the database scale, including historical amounts.
+      const total = eligible.reduce(
+        (sum, commission) => sum.plus(parseMoney(commission.amount, 'booked commission')),
+        zero(),
+      );
       const runRepo = manager.getRepository(CommissionPayoutRun);
       const run = await runRepo.save(runRepo.create({
         organization_id: org,
         period_start: dto.period_start,
         period_end: dto.period_end,
         status: 'pending',
-        total_amount: (totalCents / 100).toFixed(2),
+        total_amount: total.toFixed(MONEY_SCALE),
         currency,
         created_by: creator ?? null,
       }));
@@ -126,7 +131,7 @@ export class CommissionPayoutsService {
       const items = await itemRepo.find({ where: { payout_run_id: id, organization_id: org } });
       const commissionRepo = manager.getRepository(TrainerCommission);
       const paidAt = new Date();
-      let paidTotalCents = 0;
+      let paidTotal = zero();
       for (const item of items) {
         const commission = await commissionRepo.findOne({
           where: { id: item.trainer_commission_id, organization_id: org },
@@ -142,7 +147,7 @@ export class CommissionPayoutsService {
         await itemRepo.update({ id: item.id, organization_id: org }, {
           status: 'paid', paid_at: paidAt, paid_amount: commission.amount,
         });
-        paidTotalCents += Math.round(Number(commission.amount) * 100);
+        paidTotal = paidTotal.plus(parseMoney(commission.amount, 'booked commission'));
         await this.outbox.saveEventEnvelope(PT_EVENT_TYPES.TRAINER_COMMISSION_PAID, PT_EVENT_VERSION, org, {
           commissionId: commission.id,
           payoutRunId: run.id,
@@ -154,7 +159,7 @@ export class CommissionPayoutsService {
         }, run.id, undefined, manager);
       }
       run.status = 'processed';
-      run.total_amount = (paidTotalCents / 100).toFixed(2);
+      run.total_amount = paidTotal.toFixed(MONEY_SCALE);
       run.processed_at = paidAt;
       return runs.save(run);
     });

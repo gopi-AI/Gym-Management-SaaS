@@ -1,0 +1,17 @@
+PASS src/members/services/members.service.spec.ts (15.072 s)
+PASS src/members/services/member-360.service.spec.ts
+PASS src/members/services/consents.service.spec.ts
+PASS scripts/api-gate.spec.ts (5.686 s)
+PASS src/app.boot.spec.ts (8.333 s)
+PASS src/members/services/documents.service.spec.ts
+PASS src/members/services/measurement-logs.service.spec.ts
+PASS src/members/controllers/measurements.controller.spec.ts
+PASS src/members/controllers/members.controller.spec.ts
+
+Test Suites: 3 skipped, 9 passed, 9 of 12 total
+Tests:       45 skipped, 115 passed, 160 total
+Snapshots:   0 total
+Time:        44.286 s, estimated 56 s
+Ran all test suites within paths "src/members/controllers/measurements.controller.spec.ts", "src/members/controllers/members.controller.spec.ts", "src/members/services/consents.service.spec.ts", "src/members/services/documents.service.spec.ts", "src/members/services/measurement-logs.integration.spec.ts", "src/members/services/measurement-logs.service.spec.ts", "src/members/services/member-360.service.spec.ts", "src/members/services/member-resource-ownership.integration.spec.ts", "src/members/services/members.service.integration.spec.ts", "src/members/services/members.service.spec.ts", "scripts/api-gate.spec.ts", "src/app.boot.spec.ts".
+Test results written to: docs/evidence/sec04-upload-limits-20261217/raw/affected-hermetic.json
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

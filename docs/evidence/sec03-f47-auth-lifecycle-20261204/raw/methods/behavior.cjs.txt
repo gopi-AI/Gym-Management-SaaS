@@ -1,0 +1,251 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const net = require('node:net');
+const { once } = require('node:events');
+const { spawn } = require('node:child_process');
+const { setTimeout: wait } = require('node:timers/promises');
+const crypto = require('node:crypto');
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const { environment, create, migrate, rows, connect } = require('./pg-method.cjs');
+
+const db = 'sec03_behavior_verified';
+const org = '10000000-0000-4000-8000-000000000001';
+const branch = '10000000-0000-4000-8000-000000000002';
+const password = crypto.randomBytes(20).toString('hex');
+const accessSecret = crypto.randomBytes(48).toString('hex');
+const refreshSecret = crypto.randomBytes(48).toString('hex');
+const barrier = process.cwd() + '/auth-refresh-pause';
+const outcome = [];
+const tokens = new Set();
+const note = (check, observed) => {
+  outcome.push({ check, observed });
+  fs.writeFileSync('raw/behavior-outcomes.json', JSON.stringify(outcome, null, 2) + '\n');
+  console.log(check + ' ' + JSON.stringify(observed));
+};
+async function until(check, label, duration=8000) {
+  const end=Date.now()+duration;
+  while (Date.now()<end) {
+    const result=await check();
+    if (result) return result;
+    await wait(25);
+  }
+  throw new Error(label);
+}
+
+async function fixture() {
+  await create(db);
+  await migrate(db,'behavior-migrate','compiled');
+  await rows(db,`INSERT INTO "TENANCY_ORGANIZATIONS" (id,name,timezone,locale,currency)
+    VALUES ($1,'Synthetic Auth Lifecycle','UTC','en-US','USD')`,[org]);
+  await rows(db,`INSERT INTO "TENANCY_BRANCHES" (id,organization_id,name,address,phone)
+    VALUES ($1,$2,'Lifecycle Branch','1 Fixture Street','5550102')`,[branch,org]);
+  const [{id: owner}] = await rows(db,'SELECT id FROM "IDENTITY_ROLES" WHERE name=\'owner\'');
+  const hash = await bcrypt.hash(password,10);
+  const users = {};
+  for (const alias of ['ordinary','removed','resurrection','delayed','inflight','store']) {
+    const email = `sec03-${alias}@example.invalid`;
+    const [{id}] = await rows(db,`INSERT INTO "IDENTITY_USERS" (email,password_hash,first_name,last_name)
+      VALUES ($1,$2,'Lifecycle',$3) RETURNING id`,[email,hash,alias]);
+    users[alias]={id,email};
+    if (alias!=='removed') {
+      await rows(db,`INSERT INTO "IDENTITY_USER_ORGANIZATIONS" (user_id,organization_id,role_id,is_active)
+        VALUES ($1,$2,$3,true)`,[id,org,owner]);
+    }
+  }
+  return users;
+}
+
+async function appStart() {
+  const s = net.createServer().listen(0,'127.0.0.1');
+  await once(s,'listening');
+  const {port} = s.address();
+  await new Promise(resolve=>s.close(resolve));
+  const child = spawn(process.execPath,['--require','./loopback.cjs','--require','./refresh-barrier.cjs','dist/main.js'], {
+    env:{...environment(db),NODE_ENV:'test', PORT:String(port),DB_MIGRATIONS_RUN:'false',
+      REDIS_HOST:'127.0.0.1',REDIS_PORT:'32773',REDIS_DATABASE:'14',
+      JWT_SECRET:accessSecret,JWT_REFRESH_SECRET:refreshSecret,
+      MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('base64'),CACHE_CALL_TIMEOUT_MS:'5000',
+      SENTRY_DSN:'',AI_ENABLED:'false',WORKERS_ENABLED:'false',SEC03_REFRESH_BARRIER:barrier},
+    stdio:['ignore','pipe','pipe'],
+  });
+  const output=fs.createWriteStream('raw/behavior-app.fixture.log');
+  for(const stream of [child.stdout,child.stderr])stream.on('data',chunk=>output.write(chunk));
+  const state={child, closed:once(child,'exit'), output,url:`http://127.0.0.1:${port}`};
+  try {
+    await until(async()=>{
+      assert.equal(child.exitCode,null,'application exited');
+      try {return (await fetch(state.url+'/v1/health',{signal:AbortSignal.timeout(800)})).ok;} catch {return false;}
+    },'app health',40000);
+    return state;
+  } catch(error) {
+    await stop(state);
+    throw error;
+  }
+}
+async function stop(state) {
+  if(state.child.exitCode===null)state.child.kill('SIGTERM');
+  const hard=setTimeout(()=>{if(state.child.exitCode===null)state.child.kill('SIGKILL');},5000);
+  await state.closed;
+  clearTimeout(hard);
+  state.output.end();
+  await once(state.output,'finish');
+}
+async function send(app,path,{token, body, tenant, method='GET'}={}) {
+  const response=await fetch(app.url+path,{
+    method,headers:{
+      ...(token?{Authorization:`Bearer ${token}`}:{}),
+      ...(body?{'Content-Type':'application/json'}:{}),
+      ...(tenant?{'X-Organization-Id':org}:{}),
+    },
+    body:body?JSON.stringify(body):undefined,
+    signal:AbortSignal.timeout(10000),
+  });
+  return {status:response.status,body:await response.json().catch(()=>null),retry:response.headers.get('Retry-After')};
+}
+const post=(app,path,body,extra={})=>send(app,path,{method:'POST',body,...extra});
+const read=(app,token)=>send(app,'/v1/invoices',{token,tenant:true});
+const exchange=(app,refreshToken)=>post(app,'/v1/auth/refresh',{refreshToken});
+async function login(app,{email}) {
+  const result=await post(app,'/v1/auth/login',{email,password});
+  assert.equal(result.status,200,'fixture login');
+  assert.ok(result.body.accessToken && result.body.refreshToken);
+  tokens.add(result.body.accessToken);
+  tokens.add(result.body.refreshToken);
+  return result.body;
+}
+async function setActive(user,active) {
+  await rows(db,'UPDATE "IDENTITY_USERS" SET is_active=$1 WHERE id=$2',[active,user.id]);
+}
+
+async function ordinary(app, users) {
+  const issued=await login(app,users.ordinary);
+  assert.equal((await read(app,issued.accessToken)).status,200);
+  // A later iat keeps the existing deterministic JWT test independent of same-second issuance.
+  const nextTick=(jwt.decode(issued.refreshToken).iat+1)*1000;
+  if(Date.now()<nextTick) await wait(nextTick-Date.now()+10);
+  const rotated=await exchange(app,issued.refreshToken);
+  assert.equal(rotated.status,200);
+  assert.ok(rotated.body.accessToken && rotated.body.refreshToken);
+  tokens.add(rotated.body.accessToken);
+  tokens.add(rotated.body.refreshToken);
+  assert.equal((await exchange(app,issued.refreshToken)).status,401);
+  assert.equal((await read(app,rotated.body.accessToken)).status,200);
+  const logout=await post(app,'/v1/auth/logout',{refreshToken:rotated.body.refreshToken},{token:rotated.body.accessToken});
+  assert.equal(logout.status,200);
+  assert.equal((await read(app,rotated.body.accessToken)).status,401);
+  assert.equal((await exchange(app,rotated.body.refreshToken)).status,401);
+  const invalid='fixture-invalid-token';
+  const expired=jwt.sign({sub:users.ordinary.id,email:users.ordinary.email,tokenType:'access'},accessSecret,{expiresIn:-1});
+  tokens.add(expired);
+  assert.equal((await read(app,expired)).status,401);
+  assert.equal((await read(app,invalid)).status,401);
+  note('active, rotation, logout, expired and invalid', [200,200,401,200,200,401,401,401,401]);
+
+  const missing=await login(app,users.removed);
+  await rows(db,'DELETE FROM "IDENTITY_USERS" WHERE id=$1',[users.removed.id]);
+  const check=await post(app,'/v1/auth/mfa-check',{},{token:missing.accessToken});
+  const refresh=await exchange(app,missing.refreshToken);
+  assert.equal(check.status,401);
+  assert.equal(refresh.status,401);
+  note('deleted account access and refresh',[check.status,refresh.status]);
+}
+
+async function resurrection(app,user) {
+  const issued=await login(app,user);
+  await setActive(user,false);
+  const inactive=[(await read(app,issued.accessToken)).status,(await exchange(app,issued.refreshToken)).status];
+  assert.deepEqual(inactive,[401,401]);
+  await setActive(user,true);
+  const after=[(await read(app,issued.accessToken)).status,(await exchange(app,issued.refreshToken)).status];
+  assert.deepEqual(after,[200,200]);
+  note('unresolved reactivation with original unrevoked tokens',{inactive, after});
+}
+async function delayed(app,user) {
+  const issued=await login(app,user);
+  fs.writeFileSync(barrier+'.armed','arm\n');
+  const pending=exchange(app,issued.refreshToken);
+  pending.catch(()=>undefined);
+  await until(()=>fs.existsSync(barrier+'.entered'),'refresh did not reach the controlled Redis barrier');
+  await setActive(user,false);
+  fs.writeFileSync(barrier+'.release','release\n');
+  const result=await pending;
+  assert.equal(result.status,401);
+  assert.ok(!result.body.accessToken && !result.body.refreshToken);
+  await setActive(user,true);
+  const consumed=await exchange(app,issued.refreshToken);
+  assert.equal(consumed.status,401);
+  note('committed deactivation during refresh rotation',{delayed:result.status, oldRefreshAfterReactivation:consumed.status});
+}
+async function inFlight(app,user) {
+  const issued=await login(app,user);
+  const holder=await connect(db);
+  const counts=()=>rows(db,`SELECT (SELECT count(*) FROM "MEMBERS_MEMBERS") AS members,
+    (SELECT count(*) FROM shared.outbox) AS events`);
+  let pending;
+  try {
+    const [before]=await counts();
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE "MEMBERS_MEMBERS" IN ACCESS EXCLUSIVE MODE');
+    const write=()=>post(app,'/v1/members',{branch_id:branch,first_name:'Lifecycle',last_name:'InFlight'},
+      {token:issued.accessToken,tenant:true});
+    pending=write();
+    pending.catch(()=>undefined);
+    await until(async()=> (await rows(db,`SELECT 1 FROM pg_stat_activity
+      WHERE datname=current_database() AND wait_event_type='Lock' AND query LIKE '%MEMBERS_MEMBERS%'
+        AND pid <> pg_backend_pid()`)).length>0,'prior authorized write did not reach the held business table');
+    await setActive(user,false);
+    await holder.query('COMMIT');
+    const existing=await pending;
+    assert.equal(existing.status,201);
+    const [after]=await counts();
+    assert.equal(Number(after.members)-Number(before.members),1);
+    assert.equal(Number(after.events)-Number(before.events),1);
+    const denied=await write();
+    assert.equal(denied.status,401);
+    assert.deepEqual((await counts())[0],after);
+    note('already-authenticated write versus post-commit request',{inFlight:existing.status, subsequent:denied.status, businessDelta:1,outboxDelta:1, deniedDelta:0});
+  } finally {
+    await holder.end();
+    if (pending) await Promise.allSettled([pending]);
+  }
+}
+async function outage(app,user) {
+  const issued=await login(app,user);
+  const admin=await connect('sec03_anchor');
+  try {
+    const target=await connect(db);
+    await target.end();
+    await admin.query('ALTER DATABASE "sec03_behavior_verified" ALLOW_CONNECTIONS false');
+    await admin.query('SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=$1',[db]);
+    for(const p of [await read(app,issued.accessToken),await exchange(app,issued.refreshToken)]) {
+      assert.equal(p.status,503);
+      assert.equal(p.retry,'5');
+      assert.equal(p.body.message,'Authentication backend unavailable');
+      assert.ok(!p.body.accessToken && !p.body.refreshToken);
+    }
+    note('identity database unavailable',{access:503,refresh:503,retryAfter:5});
+  } finally {
+    await admin.query('ALTER DATABASE "sec03_behavior_verified" ALLOW_CONNECTIONS true');
+    await admin.end();
+  }
+}
+async function main() {
+  const users=await fixture();
+  const app=await appStart();
+  try {
+    await ordinary(app,users);
+    await resurrection(app,users.resurrection);
+    await delayed(app,users.delayed);
+    await inFlight(app,users.inflight);
+    await outage(app,users.store);
+  } finally {
+    await stop(app);
+  }
+  const log=fs.readFileSync('raw/behavior-app.fixture.log','utf8');
+  assert.match(log,/local bind.*127\.0\.0\.1/);
+  assert.ok(![...tokens].some(token=>log.includes(token)), 'an authentication token was present in the application log');
+  assert.match(log,/\[Redacted\]/);
+  note('credential log redaction',{tokensChecked:tokens.size,credentialMatches:0});
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

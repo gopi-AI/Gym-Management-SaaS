@@ -1,0 +1,63 @@
+CLI full {
+  vulnerabilities: { info: 0, low: 0, moderate: 10, high: 19, critical: 4, total: 33 },
+  dependencies: {
+    prod: 408,
+    dev: 634,
+    optional: 76,
+    peer: 0,
+    peerOptional: 0,
+    total: 1080
+  }
+}
+CLI prod {
+  vulnerabilities: { info: 0, low: 0, moderate: 10, high: 8, critical: 3, total: 21 },
+  dependencies: {
+    prod: 408,
+    dev: 634,
+    optional: 76,
+    peer: 0,
+    peerOptional: 0,
+    total: 1080
+  }
+}
+bulk dedup {
+  advisories: 55,
+  packages: 17,
+  severity: { critical: 5, high: 34, moderate: 16 },
+  physicalAffectedLocations: 22
+} affected {
+  advisories: 55,
+  packages: 17,
+  severity: { critical: 5, high: 34, moderate: 16 },
+  physicalAffectedLocations: 22
+}
+prod overlap {
+  advisories: 47,
+  packages: 14,
+  severity: { critical: 3, high: 29, moderate: 15 },
+  physicalAffectedLocations: 15
+}
+prod bulk {
+  advisories: 47,
+  packages: 14,
+  severity: { critical: 3, high: 29, moderate: 15 },
+  physicalAffectedLocations: 15
+}
+lock and installed 1081 1015 lock only 66 installed only 0 version mismatch []
+@nestjs/core 10.4.22 10.4.22 API:dev,API:prod node_modules/@nestjs/cache-manager,node_modules/@nestjs/core,node_modules/@nestjs/platform-express,node_modules/@nestjs/schedule,node_modules/@nestjs/swagger,node_modules/@nestjs/testing,node_modules/@nestjs/throttler,node_modules/@nestjs/typeorm,node_modules/@sentry/nestjs direct=API locations=node_modules/@nestjs/core
+body-parser 1.20.8 1.20.8 API:dev,API:prod node_modules/@nestjs/cache-manager,node_modules/@nestjs/core,node_modules/@nestjs/platform-express,node_modules/@nestjs/schedule,node_modules/@nestjs/swagger,node_modules/@nestjs/testing,node_modules/@nestjs/throttler,node_modules/@nestjs/typeorm,node_modules/@sentry/nestjs direct= locations=node_modules/body-parser
+brace-expansion 1.1.18,2.1.4,5.0.9 1.1.18,2.1.4,5.0.9 API:dev,API:prod,Contracts:dev,Web:dev apps/web/node_modules/eslint,apps/web/node_modules/eslint-config-next,node_modules/@nestjs/typeorm,node_modules/@typescript-eslint/eslint-plugin,node_modules/@typescript-eslint/parser,node_modules/bcrypt,node_modules/eslint,node_modules/jest,node_modules/ts-jest,node_modules/typeorm direct= locations=apps/web/node_modules/brace-expansion,node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion,node_modules/brace-expansion,node_modules/typeorm/node_modules/brace-expansion
+cross-spawn 7.0.6 7.0.6 API:dev,API:prod,Contracts:dev,Web:dev apps/web/node_modules/eslint,apps/web/node_modules/eslint-config-next,node_modules/@nestjs/typeorm,node_modules/@typescript-eslint/eslint-plugin,node_modules/@typescript-eslint/parser,node_modules/eslint,node_modules/jest,node_modules/ts-jest,node_modules/typeorm direct= locations=node_modules/cross-spawn
+glob 10.5.0 10.5.0 API:prod node_modules/@nestjs/typeorm,node_modules/typeorm direct= locations=node_modules/typeorm/node_modules/glob
+handlebars 4.7.9 4.7.9 API:dev node_modules/ts-jest direct= locations=node_modules/handlebars
+js-yaml 4.1.0 4.1.0 API:prod node_modules/@nestjs/swagger direct= locations=node_modules/@nestjs/swagger/node_modules/js-yaml
+minimatch 10.2.6,9.0.3,9.0.9 10.2.6,9.0.3,9.0.9 API:dev,API:prod,Contracts:dev,Web:dev apps/web/node_modules/eslint-config-next,node_modules/@nestjs/typeorm,node_modules/@typescript-eslint/eslint-plugin,node_modules/@typescript-eslint/parser,node_modules/typeorm direct= locations=apps/web/node_modules/minimatch,node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch,node_modules/typeorm/node_modules/minimatch
+multer 2.3.0 2.3.0 API:dev,API:prod node_modules/@nestjs/cache-manager,node_modules/@nestjs/core,node_modules/@nestjs/platform-express,node_modules/@nestjs/schedule,node_modules/@nestjs/swagger,node_modules/@nestjs/testing,node_modules/@nestjs/throttler,node_modules/@nestjs/typeorm,node_modules/@sentry/nestjs direct= locations=node_modules/multer
+next 15.5.25 15.5.25 Web:prod node_modules/next direct=Web locations=node_modules/next
+proxy-addr 2.0.7 2.0.7 API:dev,API:prod node_modules/@nestjs/cache-manager,node_modules/@nestjs/core,node_modules/@nestjs/platform-express,node_modules/@nestjs/schedule,node_modules/@nestjs/swagger,node_modules/@nestjs/testing,node_modules/@nestjs/throttler,node_modules/@nestjs/typeorm,node_modules/@sentry/nestjs direct= locations=node_modules/proxy-addr
+qs 6.16.0 6.16.0 API:dev,API:prod node_modules/@nestjs/cache-manager,node_modules/@nestjs/core,node_modules/@nestjs/platform-express,node_modules/@nestjs/schedule,node_modules/@nestjs/swagger,node_modules/@nestjs/testing,node_modules/@nestjs/throttler,node_modules/@nestjs/typeorm,node_modules/@sentry/nestjs,node_modules/stripe direct= locations=node_modules/qs
+sharp 0.35.4 0.35.4 Web:prod node_modules/next direct= locations=node_modules/sharp
+source-map-js 1.2.1 1.2.1 Web:prod node_modules/next direct= locations=node_modules/source-map-js
+tar 7.5.22 7.5.22 API:prod node_modules/bcrypt direct= locations=node_modules/tar
+ws 8.22.0 8.22.0 Web:dev node_modules/jest-environment-jsdom direct= locations=node_modules/ws
+zod 4.6.5 4.6.5 Web:dev apps/web/node_modules/eslint-config-next direct= locations=node_modules/zod

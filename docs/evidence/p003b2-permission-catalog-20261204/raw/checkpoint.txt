@@ -1,0 +1,26 @@
+VERIFIED SOURCE
+61761ec1192634d12b7091432d0fcd86eaafeed8 fe9b96a171b44084cc43764c91596408f12309d2 fix(migrations): provision the approved core permission catalog
+
+COMPILED CANDIDATE
+{
+  "version": "unknown",
+  "git_revision": "61761ec1192634d12b7091432d0fcd86eaafeed8",
+  "source_fingerprint": "sha256:a2b50ce00a542d1605c1ed7ebbda361237e51b5671ea4fe1cee7be462b895150",
+  "source_files": 408,
+  "built_at": "2026-12-04T12:34:13.892Z"
+}
+
+CLEANUP
+/gym-p003b2-j1v2cl6a-pg f3a7eaaf93f413a9b8d570323b3c377b0d6ac26bc2d2d9d5343729d594bedafc 75f628a59532628fd7f831266f02ae3a6ad23fcbf80ed53ec584601899e95014
+/gym-p003b2-j1v2cl6a-redis cfcec818e27e558a4ba7c5cf406706628711c8a086dfae68d3f71539ebc187b7 7a5a4fb33a25e48bc68da18221a6e284724b97f4ddfbb792a09d80ba44f82210
+gym-p003b2-j1v2cl6a-pg
+gym-p003b2-j1v2cl6a-redis
+Absent scratch container gym-p003b2-j1v2cl6a-pg
+Absent scratch container gym-p003b2-j1v2cl6a-redis
+Absent scratch volume 75f628a59532628fd7f831266f02ae3a6ad23fcbf80ed53ec584601899e95014
+Absent scratch volume 7a5a4fb33a25e48bc68da18221a6e284724b97f4ddfbb792a09d80ba44f82210
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 true
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 true
+Absent scratch directory /tmp/gym-p003b2.J1v2CL6A
+Absent scratch directory /tmp/gym-p003b2.J1v2CL6A-histories
+All five protected worktree preservation snapshots matched.

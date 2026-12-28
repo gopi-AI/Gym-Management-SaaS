@@ -1,0 +1,8 @@
+outbox_lease migrations_count=68 db=gym_test_outbox_sec07n
+outbox_lease exit=0
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        9.453 s
+redis_db15_dbsize_after=0
+outbox_script_exit=0

@@ -1,0 +1,103 @@
+PASS src/identity/services/identity-authorization.integration.spec.ts (16.439 s)
+  IdentityService authorization (real Postgres)
+    hasPermission() against persisted global roles
+      ✓ allows when an active role grants an active permission (318 ms)
+      ✓ denies when the only granting role is inactive (288 ms)
+      ✓ denies when the only granting permission is inactive (309 ms)
+      ✓ denies when the role is active but grants no matching permission (280 ms)
+      ✓ denies when the user has no roles at all (56 ms)
+      ✓ denies when the granting role is inactive even though another active role exists (426 ms)
+      ✓ matches resource and action exactly (unrelated coordinates do not authorize) (288 ms)
+    hasOrganizationPermission() organization activity
+      ✓ allows when an active organization has an active membership, role and permission (388 ms)
+      ✓ denies when the organization is deactivated (389 ms)
+      ✓ does not let an active membership, role and permission override a deactivated organization (431 ms)
+      ✓ cannot persist a membership without an organization (relation is guaranteed by the FK) (252 ms)
+    hasOrganizationPermission() membership
+      ✓ denies when the user has no membership in the organization (232 ms)
+      ✓ denies when the membership is inactive (344 ms)
+      ✓ denies when the membership has a null role (88 ms)
+    hasOrganizationPermission() role and permission
+      ✓ denies when the organization role is inactive (305 ms)
+      ✓ denies when the organization role permission is inactive (322 ms)
+      ✓ denies when the organization role does not carry the required permission (321 ms)
+    hasOrganizationPermission() organization isolation
+      ✓ denies organization A when the user only belongs to organization B (377 ms)
+      ✓ never lets organization A's role authorize organization B (571 ms)
+    hasOrganizationPermission() has no global fallback
+      ✓ denies when a global role grants the permission but the organization role does not (485 ms)
+      ✓ allows when the organization role grants the permission and no global role does (345 ms)
+    isUserInOrganization() (the predicate the guard runs before RBAC)
+      ✓ is true for an active membership and false for an inactive or absent one (261 ms)
+
+PASS src/shared/auth/permissions.guard.integration.spec.ts (5.176 s)
+  PermissionsGuard over persisted authorization (real Postgres)
+    tenant-scoped route resolution
+      ✓ authorizes a member holding the required organization permission (352 ms)
+      ✓ authorizes against the route :orgId, not another organization the user belongs to (365 ms)
+      ✓ rejects a mismatched X-Organization-Id header (475 ms)
+      ✓ refuses a non-member with the tenant-access message (106 ms)
+      ✓ refuses an inactive membership with the tenant-access message (339 ms)
+      ✓ returns the permission-denial message for a member lacking the permission (311 ms)
+      ✓ refuses a member of a deactivated organization with the permission-denial message (315 ms)
+    no global fallback on tenant routes
+      ✓ refuses when only a global role grants the permission (411 ms)
+    AND semantics
+      ✓ requires every declared permission and names the first one missing (451 ms)
+    tenant routes without a route organization segment
+      ✓ requires organization context when neither the path nor the header supplies it (247 ms)
+      ✓ authorizes against the X-Organization-Id header (380 ms)
+    system-wide routes
+      ✓ authorizes through the global path with no tenant organization context (289 ms)
+      ✓ denies without the global permission even when a stale organization header is present (103 ms)
+
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+  member document and consent ownership (real PostgreSQL)
+    ✓ uploads and reads an owned document, then soft-deletes metadata without touching the object (410 ms)
+    ✓ denies foreign and mismatched document operations without changing database or storage (493 ms)
+    ✓ hides legacy documents whose row matches the caller but whose parent belongs to another organization (315 ms)
+    ✓ persists an owned grant and revocation with tenant-consistent outbox events (358 ms)
+    ✓ denies foreign consent operations and mismatched document references without changing rows, events or objects (1278 ms)
+    ✓ redacts an unowned legacy document link without modifying the historical consent (330 ms)
+    ✓ rolls back a valid consent grant if its outbox envelope cannot be saved (129 ms)
+
+[31m[Nest] 342254  - [39m12/07/2026, 9:03:28 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+PASS src/identity/services/session-security.spec.ts
+  AuthService — Session Security (H2)
+    ✓ refuses to rebind an MFA challenge to the generation of a reactivated account (25 ms)
+    ✓ refuses a proved password flow after the account deactivates and reactivates (7 ms)
+    MFA challenge replay protection
+      ✓ rejects a non-challenge token in verifyMfaAndLogin (19 ms)
+      ✓ rejects an invalid/expired MFA challenge (4 ms)
+      ✓ rejects a challenge when the OTP is invalid (5 ms)
+    refresh-token replay
+      ✓ rotates a refresh token while the identity remains active (6 ms)
+      ✓ rejects inactive identities before consuming the refresh token (5 ms)
+      ✓ denies a delayed refresh when deactivation or deletion occurs during rotation (4 ms)
+      ✓ refuses issuance when the final identity read fails (5 ms)
+      ✓ refuses a refresh that crosses deactivation and reactivation during rotation (4 ms)
+      ✓ rejects a legacy refresh token before reading or writing revocation state (7 ms)
+      ✓ rejects a refresh token that has already been blacklisted (reuse detection) (4 ms)
+      ✓ rejects a refresh endpoint when the refresh token is actually an access token (4 ms)
+      ✓ after a successful logout, the access + refresh tokens are revoked (9 ms)
+    logout blacklist fail-closed
+      ✓ answers 503, not 401, when the blacklist check fails (Redis down) (6 ms)
+
+PASS src/shared/tenant/tenant-context.service.spec.ts
+  TenantContextService — Tenant Isolation (H4)
+    cross-organization access
+      ✓ rejects organization access when user is not a member (403) (13 ms)
+      ✓ allows organization access when user is an active member (1 ms)
+      ✓ rejects malformed context before looking up membership (1 ms)
+      ✓ throws 401 when no authenticated user is in context (1 ms)
+    branch isolation
+      ✓ allows branch access when branch belongs to the same org (1 ms)
+      ✓ rejects branch that belongs to a different organization (403) (1 ms)
+      ✓ rejects inactive branches (1 ms)
+
+Test Suites: 5 passed, 5 total
+Tests:       64 passed, 64 total
+Snapshots:   0 total
+Time:        27.048 s, estimated 28 s
+Ran all test suites within paths "src/shared/auth/permissions.guard.integration.spec.ts", "src/identity/services/identity-authorization.integration.spec.ts", "src/members/services/member-resource-ownership.integration.spec.ts", "src/identity/services/session-security.spec.ts", "src/shared/tenant/tenant-context.service.spec.ts".
+EXIT=0

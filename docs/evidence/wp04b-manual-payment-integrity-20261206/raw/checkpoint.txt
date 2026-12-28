@@ -1,0 +1,25 @@
+Branch integration/continuation-20261201
+Accepted WP-02E source afb1384f02a2f1a44d502729e02b5a4647b2fe1b tree 9ea8fae055a53f53a17a0b0eb7b8c0882707e6f6
+Accepted evidence 42204355d85dd5b29aa2f996c3b9b0a2cb1f08c9 tree 0b74e0aaf5978afd22187811bebefadf766dfc4d
+Policy 4c396cebf331513f47eee40f648027e4724ff4c2 tree c4f85be09e937b4c43e67e94c71d654fba49d6f0
+Preflight clean. Branch, direct parent and source ancestry checked. Protected fingerprint comparison passed at preflight and source checkpoint.
+Source commit 18b182674e0e7be3723d911eb7e818d5f7cedbe1
+Source tree 126dce9a03e6201c3705474c0840f905c223b5ac
+1731 tracked files match the tested scratch candidate tree 126dce9a03e6201c3705474c0840f905c223b5ac
+Archive build stamps the build-input fingerprint. Git blob hashes independently identify all verified tracked candidate files.
+Protected worktree reference hash
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02b-transactional-publication-20261205/raw/preservation-after.json
+Pre-existing PostgreSQL and Redis identities
+21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 gym-postgres
+ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 gym-redis
+Published migration bytes verified. Manifest count: 61
+Campaign and scratch lockfile hashes
+83911f9a64d5a07946da8608111d0473f5b791c432554218ad00ae0f3f36507a
+83911f9a64d5a07946da8608111d0473f5b791c432554218ad00ae0f3f36507a
+Toolchain Node.js and npm
+v24.20.0
+11.19.0
+Exact source and test files
+M	scripts/api-gate.js
+A	src/finance/services/manual-settlement.integration.spec.ts
+M	src/finance/services/payments.service.ts

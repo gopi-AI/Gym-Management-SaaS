@@ -1,0 +1,15 @@
+{
+  "entitiesMigrationsRlsEqual": true,
+  "drift": {
+    "up": {
+      "statements": 480,
+      "orderEqual": false,
+      "multisetEqual": true
+    },
+    "down": {
+      "statements": 480,
+      "orderEqual": false,
+      "multisetEqual": true
+    }
+  }
+}

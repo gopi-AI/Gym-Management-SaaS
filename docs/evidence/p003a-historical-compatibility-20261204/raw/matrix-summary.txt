@@ -1,0 +1,23 @@
+1–2: 57 source migrations, no-op repeat, independent schemas match 57a265d384b03b612776418758adf22dc4870e96f10eda53c10016dee44d10a7
+pre: 51 to 57, exact previous rows and ledger prefix preserved; appended ProvisionBranchSettingsPermissions1792402551252, CreateBranchSettingsTable1792402551252, CreateBranchSettingsHistoryTable1792402551252, AddMemberSearchIndexes1792402551256, RepairHistoricalBranchSettingsIndex1792402551257, DropRedundantBranchSettingsUniqueConstraint1792939267116
+original: 54 to 57, exact previous rows and ledger prefix preserved; appended AddMemberSearchIndexes1792402551256, RepairHistoricalBranchSettingsIndex1792402551257, DropRedundantBranchSettingsUniqueConstraint1792939267116
+9: committed unique index rejects an ordinary duplicate insert with 23505; rows and ledger unchanged
+corrected: 54 to 57, exact previous rows and ledger prefix preserved; appended AddMemberSearchIndexes1792402551256, RepairHistoricalBranchSettingsIndex1792402551257, DropRedundantBranchSettingsUniqueConstraint1792939267116
+previous: 56 to 57, exact previous rows and ledger prefix preserved; appended RepairHistoricalBranchSettingsIndex1792402551257
+forward-only-revert: expected rejection and exact preservation
+duplicate-upgrade: expected rejection and exact preservation
+wrong_columns-upgrade: expected rejection and exact preservation
+missing-upgrade: expected rejection and exact preservation
+owned-upgrade: expected rejection and exact preservation
+partial-upgrade: expected rejection and exact preservation
+invalid-upgrade: expected rejection and exact preservation
+Pending reconciliation: redundant constraint was removed after validated canonical replacement
+Already recorded reconciliation: redundant constraint is preserved as residual drift
+rollback-upgrade: expected rejection and exact preservation
+10a: active writer prevents lock acquisition; five-second lock timeout rolls back candidate DDL and ledger changes
+10b: duplicate writer queued behind actual migration ACCESS EXCLUSIVE lock, then failed with 23505 after commit
+compiled_empty: canonical schema, ledger, seeded invariants and fixtures match source path
+compiled_original: canonical schema, ledger, seeded invariants and fixtures match source path
+compiled_previous: canonical schema, ledger, seeded invariants and fixtures match source path
+removed-upgrade: expected rejection and exact preservation
+misordered-upgrade: expected rejection and exact preservation

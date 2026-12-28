@@ -32,6 +32,14 @@ export class WebhookEvent {
   @Column({ type: 'int', default: 0 })
   attempts!: number;
 
+  /**
+   * DEF-18: monotonic fencing token incremented atomically on every successful
+   * claim and never reset or reused. PostgreSQL returns `bigint` as a decimal
+   * string; keeping it a string preserves values beyond Number.MAX_SAFE_INTEGER.
+   */
+  @Column({ type: 'bigint', default: 0 })
+  claim_version!: string;
+
   /** Lease marker: set on claim, cleared on success or failure (DEF-05). */
   @Column({ type: 'timestamptz', nullable: true })
   locked_at?: Date | null;

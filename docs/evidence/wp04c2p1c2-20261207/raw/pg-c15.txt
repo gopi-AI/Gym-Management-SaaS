@@ -1,0 +1,13 @@
+[32m[Nest] 343106  - [39m12/07/2026, 9:04:18 PM [32m    LOG[39m [38;5;3m[MembershipExpiryWorker] [39m[32mMEMBERSHIP_EXPIRY worker enabled: every 3600000ms[39m
+PASS src/memberships/c2p1v2-c15-worker.spec.ts (17.641 s)
+  C-15 worker-path discounted renewal on PostgreSQL
+    ✓ renews through the real worker entry point, persisting exact discount state (634 ms)
+    ✓ is idempotent per renewal cycle through both entry points (625 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        18.103 s
+Ran all test suites within paths "src/memberships/c2p1v2-c15-worker.spec.ts".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+EXIT=0

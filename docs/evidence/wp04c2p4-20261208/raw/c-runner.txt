@@ -1,0 +1,25 @@
+=== C3 start 2026-12-08T12:26:56+05:30 target=src/finance/provider-money.ts ===
+### C3-1-candidate EXIT=0 :: Tests:       61 passed, 61 total
+### C3-typecheck EXIT=0
+### C3-2-mutant EXIT=1 :: Tests:       4 failed, 57 passed, 61 total
+### C3-3-restored EXIT=0 :: Tests:       61 passed, 61 total
+=== C3 end 2026-12-08T12:27:57+05:30 ===
+=== C5 start 2026-12-08T12:27:57+05:30 target=src/finance/provider-money.ts ===
+### C5-1-candidate EXIT=0 :: Tests:       61 passed, 61 total
+### C5-typecheck EXIT=0
+### C5-2-mutant EXIT=1 :: Tests:       14 failed, 47 passed, 61 total
+### C5-3-restored EXIT=0 :: Tests:       61 passed, 61 total
+=== C5 end 2026-12-08T12:28:53+05:30 ===
+=== C6 start 2026-12-08T12:28:53+05:30 target=src/finance/provider-money.ts ===
+### C6-1-candidate EXIT=0 :: Tests:       61 passed, 61 total
+### C6-typecheck EXIT=0
+### C6-2-mutant EXIT=1 :: Tests:       4 failed, 57 passed, 61 total
+### C6-3-restored EXIT=0 :: Tests:       61 passed, 61 total
+=== C6 end 2026-12-08T12:29:46+05:30 ===
+=== C7 start 2026-12-08T12:29:46+05:30 target=src/finance/provider-money.ts ===
+### C7-1-candidate EXIT=0 :: Tests:       61 passed, 61 total
+### C7-typecheck EXIT=0
+### C7-2-mutant EXIT=1 :: Tests:       2 failed, 59 passed, 61 total
+### C7-3-restored EXIT=0 :: Tests:       61 passed, 61 total
+=== C7 end 2026-12-08T12:30:41+05:30 ===
+### P4-C CONTROLS FINISHED 2026-12-08T12:30:41+05:30

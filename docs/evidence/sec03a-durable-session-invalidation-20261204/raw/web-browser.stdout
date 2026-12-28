@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 tests/e2e/wp03a-context.e2e.ts:219:1 › organization switch reuses a resource identifier without reusing its data and survives reload (7.2s)
+  ✓   2 tests/e2e/wp03a-context.e2e.ts:241:1 › delayed tenant A query cannot appear after a cross-tab switch to B (2.9s)
+  ✓   3 tests/e2e/wp03a-context.e2e.ts:261:1 › cross-tab A→B→A abandons the first visit’s delayed 401 without refresh or retry (3.3s)
+  ✓   4 tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in and selects the same organization (4.1s)
+  ✓   5 tests/e2e/wp03a-context.e2e.ts:283:3 › logout then another principal logs in with no organization selected (2.6s)
+  ✓   6 tests/e2e/wp03a-context.e2e.ts:302:1 › cross-tab logout clears the peer and guards its protected route (4.0s)
+  ✓   7 tests/e2e/wp03a-context.e2e.ts:316:1 › invalidated access and refresh credentials clear the tenant session in both tabs (6.1s)
+  ✓   8 tests/e2e/wp03a-context.e2e.ts:344:3 › Sidebar delayed logout 200 cannot disturb a login in a peer tab (3.6s)
+  ✓   9 tests/e2e/wp03a-context.e2e.ts:344:3 › Navbar delayed logout 401 cannot disturb a login in a peer tab (4.4s)
+  ✓  10 tests/e2e/wp03a-context.e2e.ts:344:3 › Sidebar delayed logout transport cannot disturb a login in a peer tab (3.7s)
+  ✓  11 tests/e2e/wp03a-context.e2e.ts:383:1 › peer refresh rotates the same user’s tokens without discarding the current cache (3.1s)
+  ✓  12 tests/e2e/wp03a-context.e2e.ts:408:1 › same-principal logout/login in a peer tab invalidates an old request even with identical tokens (3.4s)
+
+  12 passed (58.2s)

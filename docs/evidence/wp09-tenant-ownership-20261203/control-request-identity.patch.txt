@@ -1,0 +1,6 @@
+--- candidate/src/shared/tenant/tenant-context.interceptor.ts
++++ control/src/shared/tenant/tenant-context.interceptor.ts
+@@ -18 +18,2 @@
+-    if (!userId) return next.handle();
++    const auth = request.headers?.authorization;
++    if (!userId || typeof auth !== 'string' || !auth.startsWith('Bearer ')) return next.handle();

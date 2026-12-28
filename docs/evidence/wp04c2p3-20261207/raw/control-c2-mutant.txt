@@ -1,0 +1,43 @@
+FAIL src/shared/currency/organization-currency.spec.ts (13.649 s)
+  organization-currency coordination helper (WP-04C2-P3)
+    lockOrganizationBillingCurrencyForWrite
+      ✓ issues FOR SHARE and returns the organization currency (7 ms)
+      ✓ returns null when the row is absent or the currency is null (1 ms)
+      ✓ is a no-op (null) when the manager has no query (unit-mock context)
+    lockOrganizationBillingCurrencyForChange
+      ✓ issues FOR UPDATE and returns the current currency (1 ms)
+    organizationHasApplicableFinancialHistory
+      ✓ reads the union predicate across invoice / PT / inventory tables (2 ms)
+      ✓ is false when the manager has no query
+    assertOrganizationCurrencyChangeAllowed
+      ✓ allows a no-op same-currency submission without touching history (1 ms)
+      ✓ allows a change when there is no applicable history (1 ms)
+      ✓ refuses a change once applicable history exists (ConflictException) (15 ms)
+      ✓ treats a missing requested currency as a no-op
+    currency compatibility
+      ✓ is incompatible only when both codes are known and differ (1 ms)
+      ✕ refuses known-incompatible financial activity and permits unknown (2 ms)
+
+  ● organization-currency coordination helper (WP-04C2-P3) › currency compatibility › refuses known-incompatible financial activity and permits unknown
+
+    expect(received).toThrow(expected)
+
+    Expected constructor: BadRequestException
+
+    Received function did not throw
+
+      106 |
+      107 |     it('refuses known-incompatible financial activity and permits unknown', () => {
+    > 108 |       expect(() => assertKnownCurrencyCompatible('USD', 'EUR')).toThrow(BadRequestException);
+          |                                                                 ^
+      109 |       expect(() => assertKnownCurrencyCompatible('USD', 'USD')).not.toThrow();
+      110 |       expect(() => assertKnownCurrencyCompatible(null, 'USD')).not.toThrow();
+      111 |       expect(() => assertKnownCurrencyCompatible('USD', null)).not.toThrow();
+
+      at Object.<anonymous> (src/shared/currency/organization-currency.spec.ts:108:65)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 11 passed, 12 total
+Snapshots:   0 total
+Time:        14.169 s, estimated 15 s
+Ran all test suites matching /organization-currency.spec/i.

@@ -1,0 +1,53 @@
+Scratch-only behavioral controls use the same real PostgreSQL regression assertions. Case-selection skips are intentional and apply only to control runs.
+
+Baseline: source before patch; selected cancellation-first, PATCH-first and wrong-operation tests.
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=16
+COMMAND env DB_DATABASE=gym_test_wp02c_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts -t cancellation\ first\ rejects\ waiting\ pause\|keeps\ cancelled\ terminal\|unfreeze\ computes\ the\ extension\|rejects\ cross-operation
+    ✓ keeps cancelled terminal for every operation (288 ms)
+  ● WP-02C lifecycle using real PostgreSQL › rejects cross-operation resume and unfreeze and keeps both rows intact
+  ● WP-02C lifecycle using real PostgreSQL › cancellation first rejects waiting pause and preserves terminal state
+  ● WP-02C lifecycle using real PostgreSQL › unfreeze computes the extension from the end date committed by a waiting PATCH
+Tests:       3 failed, 33 skipped, 1 passed, 37 total
+EXIT=1 DURATION_SECONDS=21
+Received promise resolved instead of rejected
+Resolved to value: {"branch_id": "<synthetic-id>", "cancellation_reason": null, "cancelled_at": null, "created_at": 2026-12-05T19:45:03.597Z, "currency_at_signup": "USD", "end_date": "2027-01-04", "frozen_at": null, "id": "<synthetic-id>", "member_id": "<synthetic-id>", "organization_id": "<synthetic-id>", "pause_end_at": null, "paused_at": null, "plan_id": "<synthetic-id>", "price_at_signup": "100.00", "renewal_date": null, "start_date": "2026-11-05", "status": "active", "updated_at": 2026-12-05T19:45:03.721Z}
+
+No lock: removed only the locking read. The expected-status predicate stayed in place.
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=16
+COMMAND env DB_DATABASE=gym_test_wp02c_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts -t allows\ pause\ then\ cancellation\|cancellation\ first\ rejects\ waiting\ pause\|keeps\ cancelled\ terminal
+    ✓ keeps cancelled terminal for every operation (198 ms)
+  ● WP-02C lifecycle using real PostgreSQL › allows pause then cancellation when both serialized transitions are legal
+  ● WP-02C lifecycle using real PostgreSQL › cancellation first rejects waiting pause and preserves terminal state
+Tests:       2 failed, 34 skipped, 1 passed, 37 total
+EXIT=1 DURATION_SECONDS=17
+
+Incorrect history: forced the previous state to active in the lifecycle history record.
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=18
+COMMAND env DB_DATABASE=gym_test_wp02c_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts -t allows\ pause\ then\ cancellation\|keeps\ cancelled\ terminal
+    ✓ keeps cancelled terminal for every operation (188 ms)
+  ● WP-02C lifecycle using real PostgreSQL › allows pause then cancellation when both serialized transitions are legal
+Tests:       1 failed, 35 skipped, 1 passed, 37 total
+EXIT=1 DURATION_SECONDS=17
+
+Ambient outbox: omitted the scoped EntityManager when persisting the lifecycle envelope.
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=16
+COMMAND env DB_DATABASE=gym_test_wp02c_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts -t rolls\ back\ after\ the\ real\ outbox\ insert\|pause\ from\ active\ commits\ coherent
+    ✓ pause from active commits coherent lifecycle evidence (400 ms)
+  ● WP-02C lifecycle using real PostgreSQL › rolls back after the real outbox insert and leaves no dispatchable event
+Tests:       1 failed, 35 skipped, 1 passed, 37 total
+EXIT=1 DURATION_SECONDS=17
+
+Lookup without tenant: omitted organization from the read only. The scoped UPDATE condition remained.
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=17
+COMMAND env DB_DATABASE=gym_test_wp02c_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts -t rejects\ foreign-organization\ membership\|pause\ from\ active\ commits\ coherent
+    ✓ pause from active commits coherent lifecycle evidence (345 ms)
+  ● WP-02C lifecycle using real PostgreSQL › rejects foreign-organization membership access without side effects
+Tests:       1 failed, 35 skipped, 1 passed, 37 total
+EXIT=1 DURATION_SECONDS=17
+Expected constructor: NotFoundException
+Received constructor: ConflictException

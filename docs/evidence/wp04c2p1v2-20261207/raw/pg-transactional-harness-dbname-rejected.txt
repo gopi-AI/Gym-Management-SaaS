@@ -1,0 +1,554 @@
+FAIL src/crm/services/transactional-publication.integration.spec.ts (15.256 s)
+  WP-02B transactional publication on PostgreSQL
+    ✕ conversion rolls back after local-ID counter update fails (1 ms)
+    ✕ conversion rolls back after member insertion fails
+    ✕ conversion rolls back after conversion record insertion fails
+    ✕ conversion rolls back after dependent member event insertion fails
+    ✕ conversion rolls back its first local-ID counter insertion
+    ✕ preserves the qualification transition rule on ordinary updates and repeated qualification
+    lead creation
+      ✕ commits the expected business row and exact event identity once (2 ms)
+      ✕ rolls back after business persistence failure (1 ms)
+      ✕ rolls back after outbox persistence failure
+      ✕ rolls back after the event was inserted but before commit
+      ✕ keeps business and worker visibility together across commit
+      ✕ denies foreign resources and unauthorized tenant requests with zero effects
+    lead qualification
+      ✕ commits the expected business row and exact event identity once
+      ✕ rolls back after business persistence failure
+      ✕ rolls back after outbox persistence failure (1 ms)
+      ✕ rolls back after the event was inserted but before commit
+      ✕ keeps business and worker visibility together across commit
+      ✕ denies foreign resources and unauthorized tenant requests with zero effects
+    activity creation
+      ✕ commits the expected business row and exact event identity once
+      ✕ rolls back after business persistence failure (1 ms)
+      ✕ rolls back after outbox persistence failure
+      ✕ rolls back after the event was inserted but before commit
+      ✕ keeps business and worker visibility together across commit
+      ✕ denies foreign resources and unauthorized tenant requests with zero effects
+    lead conversion
+      ✕ commits the expected business row and exact event identity once
+      ✕ rolls back after business persistence failure
+      ✕ rolls back after outbox persistence failure
+      ✕ rolls back after the event was inserted but before commit
+      ✕ keeps business and worker visibility together across commit
+      ✕ denies foreign resources and unauthorized tenant requests with zero effects
+    inventory item creation
+      ✕ commits the expected business row and exact event identity once
+      ✕ rolls back after business persistence failure
+      ✕ rolls back after outbox persistence failure
+      ✕ rolls back after the event was inserted but before commit
+      ✕ keeps business and worker visibility together across commit
+      ✕ denies foreign resources and unauthorized tenant requests with zero effects
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after local-ID counter update fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after member insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after conversion record insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after dependent member event insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back its first local-ID counter insertion
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › preserves the qualification transition rule on ordinary updates and repeated qualification
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+Test Suites: 1 failed, 1 total
+Tests:       36 failed, 36 total
+Snapshots:   0 total
+Time:        15.715 s
+Ran all test suites within paths "src/crm/services/transactional-publication.integration.spec.ts".
+EXIT=1

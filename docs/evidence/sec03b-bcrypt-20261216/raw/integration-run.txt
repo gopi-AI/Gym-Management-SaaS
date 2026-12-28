@@ -1,0 +1,40 @@
+integration_pg_port=32778 redis_port=32779
+redis_db15_dbsize_before=0
+identity_authorization migrations_count=68
+identity_authorization exit=0
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        10.742 s
+mfa_enable_reauth migrations_count=68
+mfa_enable_reauth exit=0
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        9.695 s
+permissions_guard migrations_count=68
+permissions_guard exit=0
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        10.123 s
+def15_cache_hang migrations_count=68
+def15_cache_hang exit=0
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        14.641 s
+branches_service migrations_count=68
+branches_service exit=0
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        11.004 s
+branch_settings migrations_count=68
+branch_settings exit=0
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        10.149 s
+exits=0,0,0,0,0,0
+redis_db15_dbsize_after=0

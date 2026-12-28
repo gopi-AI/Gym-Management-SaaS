@@ -1,0 +1,11 @@
+--- candidate/apps/web/src/lib/api.ts
++++ control/apps/web/src/lib/api.ts
+@@ -374,7 +374,7 @@
+ export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+   const session = options.skipAuth ? null : currentSession();
+   const assertCurrent = () => {
+-    if (session) assertTenantContext(session.tenantKey);
++    void session;
+   };
+   const send = async () => {
+     assertCurrent();

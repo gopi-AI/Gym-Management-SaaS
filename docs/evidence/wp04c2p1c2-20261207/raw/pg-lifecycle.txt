@@ -1,0 +1,46 @@
+PASS src/memberships/services/memberships-lifecycle.integration.spec.ts (28.567 s)
+  WP-02C lifecycle using real PostgreSQL
+    ✓ pause from active commits coherent lifecycle evidence (424 ms)
+    ✓ freeze from active commits coherent lifecycle evidence (244 ms)
+    ✓ resume from paused commits coherent lifecycle evidence (253 ms)
+    ✓ unfreeze from frozen commits coherent lifecycle evidence (268 ms)
+    ✓ cancel from active commits coherent lifecycle evidence (330 ms)
+    ✓ cancel from paused commits coherent lifecycle evidence (257 ms)
+    ✓ cancel from frozen commits coherent lifecycle evidence (442 ms)
+    ✓ expire from active commits coherent lifecycle evidence (724 ms)
+    ✓ expire from paused commits coherent lifecycle evidence (654 ms)
+    ✓ expire from frozen commits coherent lifecycle evidence (276 ms)
+    ✓ keeps cancelled terminal for every operation (100 ms)
+    ✓ keeps expired terminal for every operation (144 ms)
+    ✓ rejects cross-operation resume and unfreeze and keeps both rows intact (223 ms)
+    ✓ rejects foreign-organization membership access without side effects (122 ms)
+    ✓ allows pause then cancellation when both serialized transitions are legal (364 ms)
+    ✓ allows freeze then cancellation when both serialized transitions are legal (310 ms)
+    ✓ allows resume then cancellation when both serialized transitions are legal (354 ms)
+    ✓ allows unfreeze then cancellation when both serialized transitions are legal (355 ms)
+    ✓ cancellation first rejects waiting pause and preserves terminal state (235 ms)
+    ✓ cancellation first rejects waiting freeze and preserves terminal state (244 ms)
+    ✓ cancellation first rejects waiting resume and preserves terminal state (276 ms)
+    ✓ cancellation first rejects waiting unfreeze and preserves terminal state (325 ms)
+    ✓ only commits the leading pause when the waiting freeze is invalid (265 ms)
+    ✓ only commits the leading freeze when the waiting pause is invalid (269 ms)
+    ✓ only commits the leading pause when the waiting pause is invalid (310 ms)
+    ✓ scheduled expiry first rejects waiting pause (253 ms)
+    ✓ scheduled expiry revalidates the paused state after waiting for a pause (331 ms)
+    ✓ scheduled expiry does not expire a membership ending on the batch UTC day (125 ms)
+    ✓ extension first makes the scanned expiry candidate ineligible (297 ms)
+    ✓ expiry first rejects an extension still waiting on the same row (344 ms)
+    ✓ unfreeze computes the extension from the end date committed by a waiting PATCH (475 ms)
+    ✓ PATCH waiting behind unfreeze applies its explicit date without reverting the transition (423 ms)
+    ✓ resume clears pause dates and preserves the scheduled end date (278 ms)
+    ✓ rolls back on PostgreSQL rejection at membership update and supports retry (778 ms)
+    ✓ rolls back on PostgreSQL rejection at history persistence and supports retry (473 ms)
+    ✓ rolls back on PostgreSQL rejection at outbox persistence and supports retry (382 ms)
+    ✓ rolls back after the real outbox insert and leaves no dispatchable event (707 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       37 passed, 37 total
+Snapshots:   0 total
+Time:        29.01 s, estimated 45 s
+Ran all test suites within paths "src/memberships/services/memberships-lifecycle.integration.spec.ts".
+EXIT=0

@@ -15,7 +15,7 @@ import { FailOpenLogLimiter, RedisThrottlerStorage } from './redis-throttler.sto
 import { THROTTLE_STORAGE_TIMEOUT_MS_DEFAULT } from './throttle.config';
 
 /** A cache whose store exposes the fake client — the shape `cache-manager-redis-yet` builds. */
-const cacheWith = (client: unknown) => ({ store: { client } }) as unknown as Cache;
+const cacheWith = (client: unknown) => ({ stores: [{ store: { _cache: { client } } }] }) as unknown as Cache;
 
 const timeoutConfig = (ms: number) =>
   new ConfigService({ THROTTLE_STORAGE_TIMEOUT_MS: String(ms) });

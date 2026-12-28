@@ -1,0 +1,55 @@
+=== npm ls targets ===
+gym-saas-sec05-patches-2e9c9164@ /home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164
+├─┬ @gym-management/web@0.1.0 -> ./apps/web
+│ ├─┬ eslint-config-next@16.5.2
+│ │ └─┬ eslint-plugin-react-hooks@7.1.1
+│ │   ├─┬ zod-validation-error@4.0.2
+│ │   │ └── zod@4.6.6 deduped
+│ │   └── zod@4.6.6 overridden
+│ ├─┬ eslint@9.39.5
+│ │ └── cross-spawn@7.1.0 deduped
+│ ├─┬ jest-environment-jsdom@29.7.0
+│ │ └─┬ jsdom@20.0.3
+│ │   └── ws@8.23.0 overridden
+│ └─┬ next@16.5.2
+│   └─┬ postcss@8.5.26 overridden
+│     └── source-map-js@1.2.2 overridden
+├─┬ eslint@8.57.1
+│ └── cross-spawn@7.1.0 overridden
+├─┬ jest@29.7.0
+│ └─┬ @jest/core@29.7.0
+│   └─┬ jest-changed-files@29.7.0
+│     └─┬ execa@5.1.1
+│       └── cross-spawn@7.1.0 deduped
+├─┬ ts-jest@29.4.12
+│ └── handlebars@4.7.10 overridden
+└─┬ typeorm@0.3.31
+  └─┬ glob@10.5.0
+    └─┬ foreground-child@3.3.1
+      └── cross-spawn@7.1.0 deduped
+
+npm_ls_exit=0
+=== installed package versions ===
+handlebars@4.7.10 package_json=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/handlebars/package.json
+cross-spawn@7.1.0 package_json=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/cross-spawn/package.json
+source-map-js@1.2.2 package_json=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/source-map-js/package.json
+ws@8.23.0 package_json=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/ws/package.json
+zod@4.6.6 package_json=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/zod/package.json
+=== package root directories ===
+handlebars: node_modules/handlebars/package.json
+cross-spawn: node_modules/cross-spawn/package.json
+source-map-js: node_modules/source-map-js/package.json
+ws: node_modules/ws/package.json
+zod: node_modules/zod/package.json
+=== nested package copies under node_modules ===
+none
+=== resolved from consumers ===
+ts-jest -> handlebars resolved=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/handlebars/lib/index.js version=4.7.10
+typeorm/glob/foreground-child -> cross-spawn resolved=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/cross-spawn/index.js version=7.1.0
+next/postcss -> source-map-js resolved=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/source-map-js/source-map.js version=1.2.2
+jsdom -> ws resolved=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/ws/index.js version=8.23.0
+eslint-config-next->eslint-plugin-react-hooks -> zod resolved=/home/cyberbeast/Projects/gym-saas-sec05-patches-2e9c9164/node_modules/zod/index.cjs version=4.6.6
+=== next compiled internal bundles (unchanged vendored bundles, not package resolution) ===
+next/dist/compiled/cross-spawn present
+next/dist/compiled/ws present
+next/dist/compiled/zod present

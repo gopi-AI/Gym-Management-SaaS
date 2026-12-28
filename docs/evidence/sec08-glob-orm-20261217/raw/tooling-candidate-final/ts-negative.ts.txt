@@ -1,0 +1,2 @@
+const money: { currency: string; minor: bigint } = { currency: 'USD', minor: 100n };
+export const amount: number = money.minor;

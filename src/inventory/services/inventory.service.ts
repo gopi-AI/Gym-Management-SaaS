@@ -12,6 +12,7 @@ import { InventoryPurchaseOrderItem } from '../entities/inventory-purchase-order
 import { INVENTORY_EVENT_TYPES, INVENTORY_EVENT_VERSION, INVENTORY_TRANSACTION_TYPES } from '../inventory.constants';
 import { ConsumeStockDto, CreateInventoryItemDto, CreatePurchaseOrderDto, CreateSupplierDto, QueryInventoryLotDto, ReceivePurchaseOrderDto, UpdateInventoryItemDto } from '../dto/inventory.dto';
 import { isUniqueViolation } from '../../shared/utils/unique-violation';
+import { lockOrganizationBillingCurrencyForWrite } from '../../shared/currency/organization-currency';
 
 const n = (value: string | number | null | undefined) => Number(value ?? 0);
 const money = (value: number) => value.toFixed(2);
@@ -52,23 +53,35 @@ export class InventoryService {
   async createSupplier(dto: CreateSupplierDto): Promise<InventorySupplier> { return this.suppliers.save(this.suppliers.create({ ...dto, organization_id: await this.org() })); }
   async listItems(branchId: string): Promise<InventoryItem[]> { const org = await this.org(); await this.branch(org, branchId); return this.items.find({ where: { organization_id: org, branch_id: branchId }, order: { name: 'ASC' } }); }
   async createItem(dto: CreateInventoryItemDto): Promise<InventoryItem> {
-    const org = await this.org(); await this.branch(org, dto.branch_id);
-    let item: InventoryItem;
-    try {
-      item = await this.items.save(this.items.create({ organization_id: org, branch_id: dto.branch_id, name: dto.name, sku: dto.sku, barcode: dto.barcode, unit: dto.unit, selling_price: dto.selling_price === undefined ? null : money(dto.selling_price) }));
-    } catch (error) {
-      // A 23505 on this INSERT can only be UQ_inventory_items_org_branch_sku: the
-      // PK is database-generated and FK failures are 23503. Map it to the module's
-      // own 409 — the wording updateItem() already returns — instead of an
-      // unhandled QueryFailedError (500). The outbox write stays OUTSIDE this try:
-      // its own unique key is not this collision and must not be reported as one.
-      if (isUniqueViolation(error)) {
-        throw new ConflictException('An inventory item with this SKU already exists in this branch');
+    const org = await this.org();
+    await this.branch(org, dto.branch_id);
+    return this.dataSource.transaction(async manager => {
+      const items = manager.getRepository(InventoryItem);
+      let item: InventoryItem;
+      try {
+        item = await items.save(items.create({
+          organization_id: org,
+          branch_id: dto.branch_id,
+          name: dto.name,
+          sku: dto.sku,
+          barcode: dto.barcode,
+          unit: dto.unit,
+          selling_price: dto.selling_price === undefined ? null : money(dto.selling_price),
+        }));
+      } catch (error) {
+        // Only item persistence can map a unique violation to a duplicate SKU.
+        if (isUniqueViolation(error)) {
+          throw new ConflictException('An inventory item with this SKU already exists in this branch');
+        }
+        throw error;
       }
-      throw error;
-    }
-    await this.outbox.saveEventEnvelope(INVENTORY_EVENT_TYPES.ITEM_CREATED, INVENTORY_EVENT_VERSION, org, { inventoryItemId: item.id, organizationId: org, branchId: item.branch_id, name: item.name, sku: item.sku });
-    return item;
+      await this.outbox.saveEventEnvelope(
+        INVENTORY_EVENT_TYPES.ITEM_CREATED, INVENTORY_EVENT_VERSION, org,
+        { inventoryItemId: item.id, organizationId: org, branchId: item.branch_id, name: item.name, sku: item.sku },
+        undefined, undefined, manager,
+      );
+      return item;
+    });
   }
 
   async createPurchaseOrder(dto: CreatePurchaseOrderDto): Promise<InventoryPurchaseOrder> {
@@ -84,6 +97,9 @@ export class InventoryService {
     for (const line of dto.items) { const item = await this.items.findOne({ where: { id: line.inventory_item_id, organization_id: org, branch_id: dto.branch_id } }); if (!item) throw new ForbiddenException('Item is not in the authorized branch'); }
     const total = dto.items.reduce((sum, line) => sum + line.quantity_ordered * line.unit_cost, 0);
     return this.dataSource.transaction(async manager => {
+      // WP-04C2-P3 (D-2): a purchase order is applicable monetary history, so it
+      // participates in the organization-currency coordination boundary.
+      await lockOrganizationBillingCurrencyForWrite(manager, org);
       const order = await manager.getRepository(InventoryPurchaseOrder).save(manager.getRepository(InventoryPurchaseOrder).create({ organization_id: org, branch_id: dto.branch_id, supplier_id: dto.supplier_id, expected_delivery: dto.expected_delivery ? new Date(dto.expected_delivery) : null, order_date: new Date(), total_amount: money(total), status: 'open' }));
       await manager.getRepository(InventoryPurchaseOrderItem).save(dto.items.map(line => manager.getRepository(InventoryPurchaseOrderItem).create({ po_id: order.id, ...line, quantity_ordered: String(line.quantity_ordered), unit_cost: money(line.unit_cost), quantity_received: '0' })));
       return order;
@@ -100,6 +116,10 @@ export class InventoryService {
   async receivePurchaseOrder(id: string, dto: ReceivePurchaseOrderDto): Promise<InventoryPurchaseOrder> {
     const org = await this.org();
     return this.dataSource.transaction(async manager => {
+      // WP-04C2-P3 (D-2): receiving stock writes lots (valuation) and receipt
+      // transactions (cost of goods) — applicable monetary history, so it
+      // participates in the organization-currency coordination boundary.
+      await lockOrganizationBillingCurrencyForWrite(manager, org);
       const orderRepo = manager.getRepository(InventoryPurchaseOrder); const itemRepo = manager.getRepository(InventoryPurchaseOrderItem); const lotRepo = manager.getRepository(InventoryLot); const txRepo = manager.getRepository(InventoryTransaction);
       const order = await orderRepo.findOne({ where: { id, organization_id: org }, lock: { mode: 'pessimistic_write' } }); if (!order) throw new NotFoundException('Purchase order not found'); await this.branch(org, order.branch_id);
       const lines = await itemRepo.find({ where: { po_id: id } });
@@ -206,6 +226,10 @@ export class InventoryService {
   async consumeStock(dto: ConsumeStockDto): Promise<{ transaction: InventoryTransaction; costOfGoodsSold: string }> {
     const org = await this.org(); await this.branch(org, dto.branch_id);
     return this.dataSource.transaction(async manager => {
+      // WP-04C2-P3 (D-2): a sale transaction with FIFO unit_cost is cost-of-goods
+      // history (applicable monetary history), so it participates in the
+      // organization-currency coordination boundary.
+      await lockOrganizationBillingCurrencyForWrite(manager, org);
       const item = await manager.getRepository(InventoryItem).findOne({ where: { id: dto.inventory_item_id, organization_id: org, branch_id: dto.branch_id } }); if (!item) throw new ForbiddenException('Item is not in the authorized branch');
       const lotRows = await manager.getRepository(InventoryLot).createQueryBuilder('lot').setLock('pessimistic_write').where('lot.organization_id = :org AND lot.inventory_item_id = :item AND lot.quantity > 0', { org, item: item.id }).orderBy('lot.received_at', 'ASC').addOrderBy('lot.id', 'ASC').getMany();
       const fifo = InventoryService.consumeFifo(lotRows.map(lot => ({ id: lot.id, quantity: n(lot.quantity), unit_cost: n(lot.unit_cost) })), dto.quantity);

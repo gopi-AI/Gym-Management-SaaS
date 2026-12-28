@@ -1,0 +1,8 @@
+b8d4b4ab1f5a2bc093d73108e35d81eb9f1ec01c13e7ad745639e7b12b3cbf68  package-lock.json
+34b96dd0d255b54eec856e78fba500e6fd69e19ddd790a253d1958c3ebd6fa2c  docs/evidence/wp10-f01-semver-20261221/README.md
+89135d0718a6469be2ba080e3151ef53b486fae562fe70bb876852fe8012afc3  docs/evidence/wp10-f01-semver-20261221/results.json
+1e722919fc543b87e7a38f57b2780f7141196fc8d60ccaab98fce1acd8bee37e  docs/evidence/wp10-f01-semver-20261221/audit-full.json
+803ed7f16aa3178102cf83d7c5fe1c26d118a24e706e0f5e53387cfcbb31d0f1  docs/evidence/wp10-f01-semver-20261221/audit-production.json
+803ed7f16aa3178102cf83d7c5fe1c26d118a24e706e0f5e53387cfcbb31d0f1  docs/evidence/wp10-f01-semver-20261221/audit-web-production.json
+539c2e5de737576e6285888537499ce41c1f409fc750c17146356cca3a621a02  docs/evidence/wp10-f01-semver-20261221/check-tooling.bash
+ee00771f2d25de4c917faabadbfc05f3af4af3bf7af23b32b3edcbca035b84a8  docs/evidence/wp10-f01-semver-20261221/compare-results.py

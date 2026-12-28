@@ -1,0 +1,5 @@
+[4m0 migrations are already loaded in the database.[24m
+[4m62 migrations were found in the source code.[24m
+[4m62 migrations are new migrations must be executed.[24m
+EXIT=0
+62

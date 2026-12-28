@@ -1,0 +1,11 @@
+--- candidate/apps/web/src/lib/token-store.ts
++++ control/apps/web/src/lib/token-store.ts
+@@ -43,7 +43,7 @@
+   const token = getAccessToken();
+   const principal = token ? decodeJwt(token)?.sub ?? null : null;
+   const generation = getSessionGeneration();
+-  return JSON.stringify([generation, Boolean(token), principal]);
++  return JSON.stringify([Boolean(token), principal]);
+ }
+
+ /** Subscribe to same-tab updates and shared storage notifications. */

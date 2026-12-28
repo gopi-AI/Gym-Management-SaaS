@@ -1,0 +1,726 @@
+FAIL src/identity/services/identity-authorization.integration.spec.ts (17.192 s)
+  IdentityService authorization (real Postgres)
+    hasPermission() against persisted global roles
+      ✕ allows when an active role grants an active permission (2 ms)
+      ✕ denies when the only granting role is inactive
+      ✕ denies when the only granting permission is inactive
+      ✕ denies when the role is active but grants no matching permission
+      ✕ denies when the user has no roles at all
+      ✕ denies when the granting role is inactive even though another active role exists
+      ✕ matches resource and action exactly (unrelated coordinates do not authorize)
+    hasOrganizationPermission() organization activity
+      ✕ allows when an active organization has an active membership, role and permission
+      ✕ denies when the organization is deactivated
+      ✕ does not let an active membership, role and permission override a deactivated organization
+      ✕ cannot persist a membership without an organization (relation is guaranteed by the FK)
+    hasOrganizationPermission() membership
+      ✕ denies when the user has no membership in the organization
+      ✕ denies when the membership is inactive
+      ✕ denies when the membership has a null role
+    hasOrganizationPermission() role and permission
+      ✕ denies when the organization role is inactive
+      ✕ denies when the organization role permission is inactive
+      ✕ denies when the organization role does not carry the required permission
+    hasOrganizationPermission() organization isolation
+      ✕ denies organization A when the user only belongs to organization B
+      ✕ never lets organization A's role authorize organization B
+    hasOrganizationPermission() has no global fallback
+      ✕ denies when a global role grants the permission but the organization role does not
+      ✕ allows when the organization role grants the permission and no global role does
+    isUserInOrganization() (the predicate the guard runs before RBAC)
+      ✕ is true for an active membership and false for an inactive or absent one (1 ms)
+
+  ● IdentityService authorization (real Postgres) › hasPermission() against persisted global roles › allows when an active role grants an active permission
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasPermission() against persisted global roles › denies when the only granting role is inactive
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasPermission() against persisted global roles › denies when the only granting permission is inactive
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasPermission() against persisted global roles › denies when the role is active but grants no matching permission
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasPermission() against persisted global roles › denies when the user has no roles at all
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasPermission() against persisted global roles › denies when the granting role is inactive even though another active role exists
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasPermission() against persisted global roles › matches resource and action exactly (unrelated coordinates do not authorize)
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() organization activity › allows when an active organization has an active membership, role and permission
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() organization activity › denies when the organization is deactivated
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() organization activity › does not let an active membership, role and permission override a deactivated organization
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() organization activity › cannot persist a membership without an organization (relation is guaranteed by the FK)
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() membership › denies when the user has no membership in the organization
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() membership › denies when the membership is inactive
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() membership › denies when the membership has a null role
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() role and permission › denies when the organization role is inactive
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() role and permission › denies when the organization role permission is inactive
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() role and permission › denies when the organization role does not carry the required permission
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() organization isolation › denies organization A when the user only belongs to organization B
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() organization isolation › never lets organization A's role authorize organization B
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() has no global fallback › denies when a global role grants the permission but the organization role does not
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › hasOrganizationPermission() has no global fallback › allows when the organization role grants the permission and no global role does
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+  ● IdentityService authorization (real Postgres) › isUserInOrganization() (the predicate the guard runs before RBAC) › is true for an active membership and false for an inactive or absent one
+
+    [identity-authorization.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      87 |   }
+      88 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 89 |     throw new Error(
+         |           ^
+      90 |       `[identity-authorization.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      91 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      92 |     );
+
+      at assertTestDatabase (src/identity/services/identity-authorization.integration.spec.ts:89:11)
+      at Object.<anonymous> (src/identity/services/identity-authorization.integration.spec.ts:112:5)
+
+FAIL src/shared/auth/permissions.guard.integration.spec.ts
+  PermissionsGuard over persisted authorization (real Postgres)
+    tenant-scoped route resolution
+      ✕ authorizes a member holding the required organization permission (1 ms)
+      ✕ authorizes against the route :orgId, not another organization the user belongs to
+      ✕ rejects a mismatched X-Organization-Id header
+      ✕ refuses a non-member with the tenant-access message
+      ✕ refuses an inactive membership with the tenant-access message
+      ✕ returns the permission-denial message for a member lacking the permission
+      ✕ refuses a member of a deactivated organization with the permission-denial message
+    no global fallback on tenant routes
+      ✕ refuses when only a global role grants the permission
+    AND semantics
+      ✕ requires every declared permission and names the first one missing
+    tenant routes without a route organization segment
+      ✕ requires organization context when neither the path nor the header supplies it
+      ✕ authorizes against the X-Organization-Id header
+    system-wide routes
+      ✕ authorizes through the global path with no tenant organization context
+      ✕ denies without the global permission even when a stale organization header is present (1 ms)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant-scoped route resolution › authorizes a member holding the required organization permission
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant-scoped route resolution › authorizes against the route :orgId, not another organization the user belongs to
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant-scoped route resolution › rejects a mismatched X-Organization-Id header
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant-scoped route resolution › refuses a non-member with the tenant-access message
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant-scoped route resolution › refuses an inactive membership with the tenant-access message
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant-scoped route resolution › returns the permission-denial message for a member lacking the permission
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant-scoped route resolution › refuses a member of a deactivated organization with the permission-denial message
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › no global fallback on tenant routes › refuses when only a global role grants the permission
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › AND semantics › requires every declared permission and names the first one missing
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant routes without a route organization segment › requires organization context when neither the path nor the header supplies it
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › tenant routes without a route organization segment › authorizes against the X-Organization-Id header
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › system-wide routes › authorizes through the global path with no tenant organization context
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+  ● PermissionsGuard over persisted authorization (real Postgres) › system-wide routes › denies without the global permission even when a stale organization header is present
+
+    [permissions.guard.integration.spec] Refusing to run integration tests against database 'c2p1_authz': it does not match the scratch/test allowlist /^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).
+
+      152 |   }
+      153 |   if (!ALLOWED_DATABASE_PATTERN.test(database)) {
+    > 154 |     throw new Error(
+          |           ^
+      155 |       `[permissions.guard.integration.spec] Refusing to run integration tests against database '${database}': ` +
+      156 |         `it does not match the scratch/test allowlist ${ALLOWED_DATABASE_PATTERN}. Point DB_DATABASE at a dedicated scratch database (e.g. gym_verify_p005t2).`,
+      157 |     );
+
+      at assertTestDatabase (src/shared/auth/permissions.guard.integration.spec.ts:154:11)
+      at Object.<anonymous> (src/shared/auth/permissions.guard.integration.spec.ts:178:5)
+
+FAIL src/members/services/member-resource-ownership.integration.spec.ts
+  member document and consent ownership (real PostgreSQL)
+    ✕ uploads and reads an owned document, then soft-deletes metadata without touching the object
+    ✕ denies foreign and mismatched document operations without changing database or storage (1 ms)
+    ✕ hides legacy documents whose row matches the caller but whose parent belongs to another organization
+    ✕ persists an owned grant and revocation with tenant-consistent outbox events
+    ✕ denies foreign consent operations and mismatched document references without changing rows, events or objects
+    ✕ redacts an unowned legacy document link without modifying the historical consent
+    ✕ rolls back a valid consent grant if its outbox envelope cannot be saved (1 ms)
+
+  ● member document and consent ownership (real PostgreSQL) › uploads and reads an owned document, then soft-deletes metadata without touching the object
+
+    WP-09 requires explicit DB connection variables and a designated scratch database
+
+      81 |     if (!DB_HOST || !DB_PORT || !DB_USERNAME || DB_PASSWORD === undefined ||
+      82 |         !DB_DATABASE || !/^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i.test(DB_DATABASE)) {
+    > 83 |       throw new Error('WP-09 requires explicit DB connection variables and a designated scratch database');
+         |             ^
+      84 |     }
+      85 |     dataSource = new DataSource({
+      86 |       type: 'postgres',
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:83:13)
+
+  ● member document and consent ownership (real PostgreSQL) › denies foreign and mismatched document operations without changing database or storage
+
+    WP-09 requires explicit DB connection variables and a designated scratch database
+
+      81 |     if (!DB_HOST || !DB_PORT || !DB_USERNAME || DB_PASSWORD === undefined ||
+      82 |         !DB_DATABASE || !/^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i.test(DB_DATABASE)) {
+    > 83 |       throw new Error('WP-09 requires explicit DB connection variables and a designated scratch database');
+         |             ^
+      84 |     }
+      85 |     dataSource = new DataSource({
+      86 |       type: 'postgres',
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:83:13)
+
+  ● member document and consent ownership (real PostgreSQL) › hides legacy documents whose row matches the caller but whose parent belongs to another organization
+
+    WP-09 requires explicit DB connection variables and a designated scratch database
+
+      81 |     if (!DB_HOST || !DB_PORT || !DB_USERNAME || DB_PASSWORD === undefined ||
+      82 |         !DB_DATABASE || !/^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i.test(DB_DATABASE)) {
+    > 83 |       throw new Error('WP-09 requires explicit DB connection variables and a designated scratch database');
+         |             ^
+      84 |     }
+      85 |     dataSource = new DataSource({
+      86 |       type: 'postgres',
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:83:13)
+
+  ● member document and consent ownership (real PostgreSQL) › persists an owned grant and revocation with tenant-consistent outbox events
+
+    WP-09 requires explicit DB connection variables and a designated scratch database
+
+      81 |     if (!DB_HOST || !DB_PORT || !DB_USERNAME || DB_PASSWORD === undefined ||
+      82 |         !DB_DATABASE || !/^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i.test(DB_DATABASE)) {
+    > 83 |       throw new Error('WP-09 requires explicit DB connection variables and a designated scratch database');
+         |             ^
+      84 |     }
+      85 |     dataSource = new DataSource({
+      86 |       type: 'postgres',
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:83:13)
+
+  ● member document and consent ownership (real PostgreSQL) › denies foreign consent operations and mismatched document references without changing rows, events or objects
+
+    WP-09 requires explicit DB connection variables and a designated scratch database
+
+      81 |     if (!DB_HOST || !DB_PORT || !DB_USERNAME || DB_PASSWORD === undefined ||
+      82 |         !DB_DATABASE || !/^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i.test(DB_DATABASE)) {
+    > 83 |       throw new Error('WP-09 requires explicit DB connection variables and a designated scratch database');
+         |             ^
+      84 |     }
+      85 |     dataSource = new DataSource({
+      86 |       type: 'postgres',
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:83:13)
+
+  ● member document and consent ownership (real PostgreSQL) › redacts an unowned legacy document link without modifying the historical consent
+
+    WP-09 requires explicit DB connection variables and a designated scratch database
+
+      81 |     if (!DB_HOST || !DB_PORT || !DB_USERNAME || DB_PASSWORD === undefined ||
+      82 |         !DB_DATABASE || !/^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i.test(DB_DATABASE)) {
+    > 83 |       throw new Error('WP-09 requires explicit DB connection variables and a designated scratch database');
+         |             ^
+      84 |     }
+      85 |     dataSource = new DataSource({
+      86 |       type: 'postgres',
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:83:13)
+
+  ● member document and consent ownership (real PostgreSQL) › rolls back a valid consent grant if its outbox envelope cannot be saved
+
+    WP-09 requires explicit DB connection variables and a designated scratch database
+
+      81 |     if (!DB_HOST || !DB_PORT || !DB_USERNAME || DB_PASSWORD === undefined ||
+      82 |         !DB_DATABASE || !/^gym_(?:[a-z0-9]+_)*(?:scratch|gate|test|verify|ci)(?:_[a-z0-9]+)*$/i.test(DB_DATABASE)) {
+    > 83 |       throw new Error('WP-09 requires explicit DB connection variables and a designated scratch database');
+         |             ^
+      84 |     }
+      85 |     dataSource = new DataSource({
+      86 |       type: 'postgres',
+
+      at Object.<anonymous> (src/members/services/member-resource-ownership.integration.spec.ts:83:13)
+
+[31m[Nest] 204981  - [39m12/07/2026, 6:09:39 PM [31m  ERROR[39m [38;5;3m[AuthService] [39m[31mBlacklist lookup failed (failing closed)[39m
+PASS src/identity/services/session-security.spec.ts
+  AuthService — Session Security (H2)
+    ✓ refuses to rebind an MFA challenge to the generation of a reactivated account (26 ms)
+    ✓ refuses a proved password flow after the account deactivates and reactivates (8 ms)
+    MFA challenge replay protection
+      ✓ rejects a non-challenge token in verifyMfaAndLogin (24 ms)
+      ✓ rejects an invalid/expired MFA challenge (5 ms)
+      ✓ rejects a challenge when the OTP is invalid (5 ms)
+    refresh-token replay
+      ✓ rotates a refresh token while the identity remains active (6 ms)
+      ✓ rejects inactive identities before consuming the refresh token (4 ms)
+      ✓ denies a delayed refresh when deactivation or deletion occurs during rotation (26 ms)
+      ✓ refuses issuance when the final identity read fails (5 ms)
+      ✓ refuses a refresh that crosses deactivation and reactivation during rotation (5 ms)
+      ✓ rejects a legacy refresh token before reading or writing revocation state (4 ms)
+      ✓ rejects a refresh token that has already been blacklisted (reuse detection) (3 ms)
+      ✓ rejects a refresh endpoint when the refresh token is actually an access token (4 ms)
+      ✓ after a successful logout, the access + refresh tokens are revoked (6 ms)
+    logout blacklist fail-closed
+      ✓ answers 503, not 401, when the blacklist check fails (Redis down) (95 ms)
+
+PASS src/shared/tenant/tenant-context.service.spec.ts
+  TenantContextService — Tenant Isolation (H4)
+    cross-organization access
+      ✓ rejects organization access when user is not a member (403) (14 ms)
+      ✓ allows organization access when user is an active member (2 ms)
+      ✓ rejects malformed context before looking up membership (1 ms)
+      ✓ throws 401 when no authenticated user is in context
+    branch isolation
+      ✓ allows branch access when branch belongs to the same org (1 ms)
+      ✓ rejects branch that belongs to a different organization (403) (1 ms)
+      ✓ rejects inactive branches (1 ms)
+
+Test Suites: 3 failed, 2 passed, 5 total
+Tests:       42 failed, 22 passed, 64 total
+Snapshots:   0 total
+Time:        26.479 s
+Ran all test suites within paths "src/shared/auth/permissions.guard.integration.spec.ts", "src/identity/services/identity-authorization.integration.spec.ts", "src/members/services/member-resource-ownership.integration.spec.ts", "src/identity/services/session-security.spec.ts", "src/shared/tenant/tenant-context.service.spec.ts".
+EXIT=1

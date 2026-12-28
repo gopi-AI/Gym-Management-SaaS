@@ -1,0 +1,41 @@
+COMMAND= npm test -- --runInBand measurements.controller.spec -t validates\ a\ list\ request\ without\ a\ query\ member\ ID
+
+> test
+> jest --passWithNoTests --runInBand measurements.controller.spec -t validates a list request without a query member ID
+
+FAIL src/members/controllers/measurements.controller.spec.ts (14.658 s)
+  MeasurementsController
+    ✕ validates a list request without a query member ID and uses the route member (24 ms)
+    ○ skipped POST /v1/members/:memberId/measurements passes the route memberId separately from the body
+    ○ skipped GET /v1/members/:memberId/measurements delegates to service.findAll with memberId bound
+    ○ skipped requires measurement:create on POST
+    ○ skipped requires measurement:read on GET
+    request body contract (global ValidationPipe shape)
+      ○ skipped accepts a body that omits member_id and uses the URL member id
+      ○ skipped preserves the existing optional measurement fields
+      ○ skipped strips a client-supplied body member_id so it cannot compete with the URL
+      ○ skipped still rejects invalid existing measurement fields
+
+  ● MeasurementsController › validates a list request without a query member ID and uses the route member
+
+    BadRequestException: Bad Request Exception
+
+      16 |   it('validates a list request without a query member ID and uses the route member', async () => {
+      17 |     const pipe = new ValidationPipe({ whitelist: true, transform: true });
+    > 18 |     const query = await pipe.transform({}, { type: 'query', metatype: ListMeasurementsDto });
+         |                   ^
+      19 |     await controller.findAll(memberId, query);
+      20 |     expect(service.findAll).toHaveBeenCalledWith(expect.objectContaining({ member_id: memberId }));
+      21 |   });
+
+      at ValidationPipe.exceptionFactory (../../gym-saas-campaign-20261201/node_modules/@nestjs/common/pipes/validation.pipe.js:101:20)
+      at ValidationPipe.transform (../../gym-saas-campaign-20261201/node_modules/@nestjs/common/pipes/validation.pipe.js:74:30)
+      at Object.<anonymous> (src/members/controllers/measurements.controller.spec.ts:18:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 skipped, 9 total
+Snapshots:   0 total
+Time:        15.223 s
+Ran all test suites matching /measurements.controller.spec/i with tests matching "validates a list request without a query member ID".
+
+EXIT=1 ELAPSED_SECONDS=17

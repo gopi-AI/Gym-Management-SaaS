@@ -1,0 +1,2 @@
+a80d00fe6c0dcd65a702fa627a4b82077925775a 8d22c5108cbf2fbe6c73f8c64818beba6c20ca7d test(memberships): complete synthetic discount renewal responses
+d09e778b993f2d5193a73726f7f9388f43540c72 8b93edb4915840dab534cdd96768a0989328ad60 fix(ci): provision dedicated loyalty CRM and outbox fixtures

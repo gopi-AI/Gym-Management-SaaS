@@ -1,0 +1,33 @@
+COMMAND= npm test -- --runInBand src/app.boot.spec.ts src/shared/tenant/tenant-context.service.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts src/shared/auth/permissions.guard.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/members/services/documents.service.spec.ts src/members/services/consents.service.spec.ts src/members/services/measurement-logs.service.spec.ts src/members/controllers/measurements.controller.spec.ts src/members/services/members.service.spec.ts src/members/services/member-360.service.spec.ts src/shared/outbox/outbox.service.spec.ts scripts/api-gate.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand src/app.boot.spec.ts src/shared/tenant/tenant-context.service.spec.ts src/shared/tenant/tenant-context.interceptor.spec.ts src/shared/auth/permissions.guard.spec.ts src/shared/auth/jwt-auth.guard.spec.ts src/members/services/documents.service.spec.ts src/members/services/consents.service.spec.ts src/members/services/measurement-logs.service.spec.ts src/members/controllers/measurements.controller.spec.ts src/members/services/members.service.spec.ts src/members/services/member-360.service.spec.ts src/shared/outbox/outbox.service.spec.ts scripts/api-gate.spec.ts
+
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/apps/web/package.json
+    * <rootDir>/apps/web/.next/standalone/apps/web/package.json
+
+PASS src/members/services/members.service.spec.ts (17.401 s)
+PASS src/shared/auth/permissions.guard.spec.ts
+PASS src/members/services/member-360.service.spec.ts (7.409 s)
+PASS src/members/services/consents.service.spec.ts
+PASS src/app.boot.spec.ts (49.754 s)
+PASS src/members/services/documents.service.spec.ts
+PASS src/members/services/measurement-logs.service.spec.ts
+PASS scripts/api-gate.spec.ts (5.825 s)
+PASS src/shared/outbox/outbox.service.spec.ts
+[Nest] 171608  - 12/03/2026, 3:51:21 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed): blacklist check: Redis connection refused
+[Nest] 171608  - 12/03/2026, 3:51:21 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed): blacklist check: no reply within 500 ms
+PASS src/shared/auth/jwt-auth.guard.spec.ts
+PASS src/members/controllers/measurements.controller.spec.ts
+PASS src/shared/tenant/tenant-context.service.spec.ts
+PASS src/shared/tenant/tenant-context.interceptor.spec.ts
+
+Test Suites: 13 passed, 13 total
+Tests:       167 passed, 167 total
+Snapshots:   0 total
+Time:        99.596 s
+Ran all test suites matching /src\/app.boot.spec.ts|src\/shared\/tenant\/tenant-context.service.spec.ts|src\/shared\/tenant\/tenant-context.interceptor.spec.ts|src\/shared\/auth\/permissions.guard.spec.ts|src\/shared\/auth\/jwt-auth.guard.spec.ts|src\/members\/services\/documents.service.spec.ts|src\/members\/services\/consents.service.spec.ts|src\/members\/services\/measurement-logs.service.spec.ts|src\/members\/controllers\/measurements.controller.spec.ts|src\/members\/services\/members.service.spec.ts|src\/members\/services\/member-360.service.spec.ts|src\/shared\/outbox\/outbox.service.spec.ts|scripts\/api-gate.spec.ts/i.
+
+EXIT=0 ELAPSED_SECONDS=104

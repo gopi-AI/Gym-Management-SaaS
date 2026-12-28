@@ -1,0 +1,23 @@
+PASS src/migrations/__specs__/1788965263230-ProvisionAiRetentionPermission.spec.ts (10.012 s)
+PASS src/migrations/__specs__/1788965263231-ProvisionAiPlanPerformancePermission.spec.ts
+PASS src/migrations/__specs__/1788965263253-CreateFinanceLedgerViews.spec.ts
+PASS src/migrations/__specs__/1788965263271-ProvisionPtPayoutPermission.spec.ts
+PASS src/migrations/__specs__/1788965263232-ProvisionAiUsagePermission.spec.ts
+PASS src/migrations/__specs__/1788965263235-ProvisionAttendanceAndFinancePermissions.spec.ts
+PASS src/migrations/__specs__/1792195200000-ProvisionLoyaltyAdjustPermission.spec.ts
+PASS src/migrations/__specs__/1792264431869-ProvisionMembershipExtendTransferPermission.spec.ts
+PASS src/migrations/__specs__/1788965263273-ProvisionLoyaltyPermission.spec.ts
+PASS src/migrations/__specs__/1788965263237-CreateMeasurementLogTable.spec.ts
+PASS src/migrations/__specs__/1788965263270-CreatePtCommissionPayoutTables.spec.ts
+PASS src/migrations/__specs__/1788965263238-ProvisionMeasurementPermissions.spec.ts
+PASS src/migrations/__specs__/1792939267116-DropRedundantBranchSettingsUniqueConstraint.spec.ts
+PASS src/migrations/__specs__/1792264431870-AddMembershipExtendIdempotency.spec.ts
+PASS src/migrations/__specs__/1792402551256-AddMemberSearchIndexes.spec.ts
+PASS src/migrations/__specs__/1792195200001-AddLoyaltyAdjustIdempotencyAndActor.spec.ts
+PASS src/migrations/__specs__/migration-loader.contract.spec.ts (7.912 s)
+
+Test Suites: 17 passed, 17 total
+Tests:       81 passed, 81 total
+Snapshots:   0 total
+Time:        20.015 s, estimated 43 s
+Ran all test suites matching /src\/migrations\/__specs__/i.

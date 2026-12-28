@@ -1,0 +1,101 @@
+COMMAND env DB_DATABASE=gym_test_outbox_wp04d OUTBOX_TEST_DATABASE=gym_test_outbox_wp04d RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox.service.spec.ts src/shared/outbox/outbox.poller.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts src/shared/inbox/inbox.service.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath src/shared/outbox/outbox.service.spec.ts src/shared/outbox/outbox.poller.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts src/shared/inbox/inbox.service.spec.ts
+
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   ERROR [OutboxPoller] Failed to process outbox event outbox-3 (AttendanceEventRecorded)
+Error: boom
+    at Object.<anonymous> (<scratch>/source/src/shared/outbox/outbox.poller.spec.ts:116:26)
+    at Promise.then.completed (<scratch>/source/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (<scratch>/source/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (<scratch>/source/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (<scratch>/source/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:121:9)
+    at run (<scratch>/source/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (<scratch>/source/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (<scratch>/source/node_modules/jest-runner/build/runTest.js:444:34)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   ERROR [OutboxPoller] Failed to process outbox event outbox-5 (AttendanceEventRecorded)
+Error: boom
+    at Object.<anonymous> (<scratch>/source/src/shared/outbox/outbox.poller.spec.ts:161:56)
+    at Promise.then.completed (<scratch>/source/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (<scratch>/source/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (<scratch>/source/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (<scratch>/source/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:121:9)
+    at run (<scratch>/source/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (<scratch>/source/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (<scratch>/source/node_modules/jest-runner/build/runTest.js:444:34)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   ERROR [OutboxPoller] Failed to process outbox event outbox-ok (AttendanceEventRecorded)
+Error: boom
+    at Object.<anonymous> (<scratch>/source/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (<scratch>/source/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (<scratch>/source/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (<scratch>/source/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (<scratch>/source/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:121:9)
+    at run (<scratch>/source/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (<scratch>/source/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (<scratch>/source/node_modules/jest-runner/build/runTest.js:444:34)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   ERROR [OutboxPoller] Failed to process outbox event outbox-bad (AttendanceEventRecorded)
+Error: boom
+    at Object.<anonymous> (<scratch>/source/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (<scratch>/source/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (<scratch>/source/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (<scratch>/source/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (<scratch>/source/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (<scratch>/source/node_modules/jest-circus/build/run.js:121:9)
+    at run (<scratch>/source/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (<scratch>/source/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (<scratch>/source/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (<scratch>/source/node_modules/jest-runner/build/runTest.js:444:34)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   ERROR [OutboxPoller] Outbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   ERROR [OutboxPoller] Failed to process outbox event outbox-legacy (MEMBER_CREATED)
+Error: Outbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)
+    at OutboxPoller.parseEnvelope (<scratch>/source/src/shared/outbox/outbox.poller.ts:147:13)
+    at OutboxPoller.dispatchEvent (<scratch>/source/src/shared/outbox/outbox.poller.ts:93:27)
+    at OutboxPoller.processPendingEvents (<scratch>/source/src/shared/outbox/outbox.poller.ts:70:20)
+    at Object.<anonymous> (<scratch>/source/src/shared/outbox/outbox.poller.spec.ts:243:23)
+PASS src/shared/outbox/outbox.poller.spec.ts (12.953 s)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-1)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [OutboxPoller] No handler for WorkoutPlanAssigned.v1 (outbox-2) — marking processed
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (2 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-4)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (2 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-5)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-ok)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM     LOG [OutboxPoller] Dispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-bad)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [EventHandlerRegistry] Registered handler for AttendanceEventRecorded.v1 (1 total)
+[Nest] 303924  - 12/06/2026, 9:35:01 PM   DEBUG [OutboxPoller] No handler for AttendanceEventRecorded.v1 (outbox-late) — marking processed
+PASS src/shared/outbox/outbox.service.spec.ts
+PASS src/shared/outbox/outbox-lease.integration.spec.ts
+PASS src/shared/inbox/inbox.service.spec.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       32 passed, 32 total
+Snapshots:   0 total
+Time:        19.374 s
+Ran all test suites within paths "src/shared/outbox/outbox.service.spec.ts", "src/shared/outbox/outbox.poller.spec.ts", "src/shared/outbox/outbox-lease.integration.spec.ts", "src/shared/inbox/inbox.service.spec.ts".
+
+EXIT=0 DURATION_SECONDS=20

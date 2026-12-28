@@ -176,7 +176,7 @@ describeIntegration('RedisThrottlerStorage + DefThrottlerGuard (real Redis)', ()
     // timeout)" while Redis was fine). The default is exercised deliberately by
     // the deadline test at the end.
     storage = new RedisThrottlerStorage(
-      { store: { client } } as unknown as Cache,
+      { stores: [{ store: { _cache: { client } } }] } as unknown as Cache,
       new ConfigService({ THROTTLE_STORAGE_TIMEOUT_MS: '10000' }),
     );
   });
@@ -292,7 +292,7 @@ describeIntegration('RedisThrottlerStorage + DefThrottlerGuard (real Redis)', ()
     // client is open and the command would be QUEUED, not rejected.
     const disconnected = createClient({ url: redisUrl() });
     disconnected.on('error', () => {});
-    const unreachable = new RedisThrottlerStorage({ store: { client: disconnected } } as unknown as Cache);
+    const unreachable = new RedisThrottlerStorage({ stores: [{ store: { _cache: { client: disconnected } } }] } as unknown as Cache);
 
     const spy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     try {
@@ -311,7 +311,7 @@ describeIntegration('RedisThrottlerStorage + DefThrottlerGuard (real Redis)', ()
     const proxied = createClient({ url: proxiedUrl(proxy.port) });
     proxied.on('error', () => {});
     const outageStorage = new RedisThrottlerStorage({
-      store: { client: proxied },
+      stores: [{ store: { _cache: { client: proxied } } }],
     } as unknown as Cache);
 
     const spy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
@@ -355,7 +355,7 @@ describeIntegration('RedisThrottlerStorage + DefThrottlerGuard (real Redis)', ()
     const proxied = createClient({ url: proxiedUrl(proxy.port) });
     proxied.on('error', () => {});
     const blackholedStorage = new RedisThrottlerStorage({
-      store: { client: proxied },
+      stores: [{ store: { _cache: { client: proxied } } }],
     } as unknown as Cache);
 
     const spy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);

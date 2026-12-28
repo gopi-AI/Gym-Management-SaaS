@@ -1,0 +1,13 @@
+Primary disposable Docker container bindings
+gym-pt-http-8b-primary-redis redis:7-alpine 127.0.0.1:32769->6379/tcp
+gym-pt-http-8b-primary-pg postgres:16-alpine 127.0.0.1:32768->5432/tcp
+Primary Redis index 15 at preflight and after final gate cleanup
+0
+0
+Primary remaining non-template databases after gate cleanup
+postgres
+pt_http_seed
+Remove disposable PostgreSQL and Redis containers and their tmpfs data
+gym-pt-http-8b-primary-pg
+gym-pt-http-8b-primary-redis
+Docker auto-removal observed on follow-up. Both primary containers are absent.

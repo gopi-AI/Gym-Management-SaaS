@@ -1,0 +1,489 @@
+FAIL src/finance/services/manual-settlement.integration.spec.ts (21.811 s)
+  WP-04B manual payments on PostgreSQL
+    ✕ accepts second and third fresh partials, then settles exactly with existing timestamps (1 ms)
+    ✕ settles a sent invoice with a single payment and preserves matching replay
+    ✕ uses issued credits and preserves refund separation
+    ✕ rejects invalid amount 0 through the production DTO contract
+    ✕ rejects invalid amount -1 through the production DTO contract
+    ✕ rejects invalid amount 1.001 through the production DTO contract (1 ms)
+    ✕ denies draft without committed effects
+    ✕ denies paid without committed effects
+    ✕ denies void without committed effects
+    ✕ denies fully credited without committed effects
+    ✕ denies overpayment without committed effects
+    ✕ denies collected-money void without committed effects
+    ✕ denies foreign invoice and missing organization membership with distinct operation keys
+    ✕ serializes 20 then 30 against an opening payment of 0
+    ✕ serializes 40 then 60 against an opening payment of 0
+    ✕ serializes 60 then 50 against an opening payment of 0
+    ✕ serializes 50 then 60 against an opening payment of 0
+    ✕ serializes 100 then 20 against an opening payment of 0 (1 ms)
+    ✕ serializes 20 then 100 against an opening payment of 0
+    ✕ serializes 20 then 15 against an opening payment of 10
+    ✕ allows a waiting full settlement after a competing payment rolls back (1 ms)
+    ✕ rechecks credits after the invoice lock
+    ✕ keeps Model A credit issuance valid after final manual settlement
+    ✕ refuses void waiting behind a collected partial
+    ✕ refuses a waiting payment after void commits
+    ✕ rolls back payment insert and accepts a valid subsequent retry
+    ✕ rolls back invoice update and accepts a valid subsequent retry
+    ✕ rolls back outbox insert and accepts a valid subsequent retry
+    ✕ rolls back deferred commit and accepts a valid subsequent retry
+    ✕ preserves the gateway validator for an unchanged partial outcome using a stored fixture
+
+  ● WP-04B manual payments on PostgreSQL › accepts second and third fresh partials, then settles exactly with existing timestamps
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › settles a sent invoice with a single payment and preserves matching replay
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › uses issued credits and preserves refund separation
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rejects invalid amount 0 through the production DTO contract
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rejects invalid amount -1 through the production DTO contract
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rejects invalid amount 1.001 through the production DTO contract
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › denies draft without committed effects
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › denies paid without committed effects
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › denies void without committed effects
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › denies fully credited without committed effects
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › denies overpayment without committed effects
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › denies collected-money void without committed effects
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › denies foreign invoice and missing organization membership with distinct operation keys
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 20 then 30 against an opening payment of 0
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 40 then 60 against an opening payment of 0
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 60 then 50 against an opening payment of 0
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 50 then 60 against an opening payment of 0
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 100 then 20 against an opening payment of 0
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 20 then 100 against an opening payment of 0
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › serializes 20 then 15 against an opening payment of 10
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › allows a waiting full settlement after a competing payment rolls back
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rechecks credits after the invoice lock
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › keeps Model A credit issuance valid after final manual settlement
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › refuses void waiting behind a collected partial
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › refuses a waiting payment after void commits
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rolls back payment insert and accepts a valid subsequent retry
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rolls back invoice update and accepts a valid subsequent retry
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rolls back outbox insert and accepts a valid subsequent retry
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › rolls back deferred commit and accepts a valid subsequent retry
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+  ● WP-04B manual payments on PostgreSQL › preserves the gateway validator for an unchanged partial outcome using a stored fixture
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:102:18)
+
+Test Suites: 1 failed, 1 total
+Tests:       30 failed, 30 total
+Snapshots:   0 total
+Time:        22.769 s
+Ran all test suites matching /src\/finance\/services\/manual-settlement.integration.spec.ts/i.
+Test results written to: ../gym-saas-sec07-nest-4987e4fd/docs/evidence/sec07-nest-major-20261217/raw/runtime/stale-fixture-baseline/jest-manual_settlement.json

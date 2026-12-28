@@ -1,0 +1,37 @@
+FAIL src/finance/c2p1v2-controls.spec.ts (16.845 s)
+  WP-04C2-P1-V2 behavioral controls
+    ✕ CTL-4: the credit-note ratio is exact at a rounding boundary (12 ms)
+    ○ skipped CTL-1: a half-cent tie rounds half away from zero
+    ○ skipped CTL-2: the widest supported product is exact, not truncated
+    ○ skipped CTL-3: inclusive tax is the gross share r/(100+r)
+    ○ skipped CTL-5: the Model A balance keeps a legitimate parsed value exact
+
+  ● WP-04C2-P1-V2 behavioral controls › CTL-4: the credit-note ratio is exact at a rounding boundary
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "net": "0.00",
+    -   "tax": "0.02",
+    +   "net": "0.01",
+    +   "tax": "0.01",
+      }
+
+      39 |     // Binary floating point computes 0.014999999999999999 and yields 0.01.
+      40 |     const split = CreditNotesService.splitCredit('0.02', '0.03', '0.04');
+    > 41 |     expect({ tax: split.tax, net: split.net }).toEqual({ tax: '0.02', net: '0.00' });
+         |                                                ^
+      42 |   });
+      43 |
+      44 |   it('CTL-5: the Model A balance keeps a legitimate parsed value exact', () => {
+
+      at Object.<anonymous> (src/finance/c2p1v2-controls.spec.ts:41:48)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 skipped, 5 total
+Snapshots:   0 total
+Time:        17.298 s
+Ran all test suites within paths "src/finance/c2p1v2-controls.spec.ts".

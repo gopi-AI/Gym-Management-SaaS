@@ -1,7 +1,25 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TenantSettings } from '../entities/tenant-settings.entity';
+import { isUniqueViolation } from '../../shared/utils/unique-violation';
+
+const TENANT_SETTINGS_ORGANIZATION_UNIQUE =
+  'UQ_tenancy_tenant_settings_organization_id';
+export const TENANT_SETTINGS_ALREADY_EXISTS =
+  'Tenant settings already exist for this organization';
+
+function isOrganizationUniquenessViolation(error: unknown): boolean {
+  if (!isUniqueViolation(error)) return false;
+  const failure = error as {
+    constraint?: string;
+    driverError?: { constraint?: string };
+  };
+  return (
+    (failure?.driverError?.constraint ?? failure?.constraint) ===
+    TENANT_SETTINGS_ORGANIZATION_UNIQUE
+  );
+}
 
 @Injectable()
 export class TenantSettingsService {
@@ -26,7 +44,14 @@ export class TenantSettingsService {
       ...dto,
       is_active: true,
     });
-    return this.tenantSettingsRepository.save(settings);
+    try {
+      return await this.tenantSettingsRepository.save(settings);
+    } catch (error) {
+      if (isOrganizationUniquenessViolation(error)) {
+        throw new ConflictException(TENANT_SETTINGS_ALREADY_EXISTS);
+      }
+      throw error;
+    }
   }
 
   async update(organizationId: string, dto: {

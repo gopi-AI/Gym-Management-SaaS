@@ -1,0 +1,99 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const {createRequire}=require('node:module');
+const root=process.cwd();
+const load=createRequire(path.join(root,'package.json'));
+const {AdvancedConsoleLogger,DataSource}=load('typeorm');
+const {importClassesFromDirectories}=load('typeorm/util/DirectoryExportedClassesLoader');
+const {MigrationExecutor}=load('typeorm/migration/MigrationExecutor');
+const logger=new AdvancedConsoleLogger([]);
+const dir=path.join(root,'src/migrations');
+const mode=process.argv[2];
+const target=mode==='compiled' ? path.join(root,'dist/migrations') : dir;
+const sha=(file)=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const traceOptions=['fresh-select','reused-select'];
+const tabularObjects=/\b(?:TABLE|VIEW|REFERENCES|FROM|JOIN|INTO|UPDATE|ON)\s+(?:IF\s+(?:NOT\s+)?EXISTS\s+)?"([A-Z][A-Z0-9_]*)"/gi;
+const writeLocks = (sql)=>[
+  ...(sql.some(s=>/\b(?:ALTER|DROP|TRUNCATE)\s+(?:TABLE|VIEW|COLUMN)\b/i.test(s)) ? ['Potential ACCESS EXCLUSIVE relation lock'] : []),
+  ...(sql.some(s=>/\bCREATE\s+(?:UNIQUE\s+)?INDEX\b(?!\s+CONCURRENTLY)/i.test(s)) ? ['Nonconcurrent index build on the target relation may block writes'] : []),
+  ...(sql.some(s=>/\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b/i.test(s)) ? ['DML takes relation and row locks'] : []),
+];
+function resultFor(sql,reuse) {
+  if (/^\s*SELECT\b/i.test(sql)) {
+    if (sql.includes('i.indisunique') || (sql.includes('IDENTITY_ROLES') && sql.includes('ORDER BY')) || reuse) {
+      return [{id:'10000000-0000-4000-8000-000000000022',name:'owner',count:'0'}];
+    }
+    return [];
+  }
+  if (/RETURNING\b/i.test(sql)) return [{id:'10000000-0000-4000-8000-000000000023'}];
+  return [];
+}
+async function trace(migration, direction, variant) {
+  const queries=[];
+  try {
+    await migration[direction]({query:async (sql, parameters=[])=>{
+      queries.push({sql:sql.trim(),parameters});
+      return resultFor(sql,variant==='reused-select');
+    }});
+  } catch (error) {
+    return {queries, mockBranchExit:error.message};
+  }
+  return {queries};
+}
+async function main(){
+ const loader=await importClassesFromDirectories(logger,[path.join(target,'*{.ts,.js}')]);
+ const source=new DataSource({type:'postgres',synchronize:false});
+ source.migrations=loader.map(Migration=>new Migration());
+ const migrations=new MigrationExecutor(source).getMigrations();
+ if(mode==='compiled'){
+   const files=fs.readdirSync(target).filter(file=>file.endsWith('.js'));
+   assert.equal(files.length,migrations.length);
+   const manifest=migrations.map(({name,timestamp})=>{
+     const file=`${timestamp}-${name.slice(0,-13)}.js`;
+     return {file,name,timestamp,sha256:sha(path.join(target,file))};
+   });
+   console.log(JSON.stringify(manifest,null,2));
+   return;
+ }
+ const priorChanges=new Map();
+ const manifest=[];
+ for(const migration of migrations) {
+   const {name,timestamp,instance}=migration;
+   const file=`${timestamp}-${name.slice(0,-13)}.ts`;
+   const up={},down={};
+   for(const mode of traceOptions){
+      up[mode]=await trace(instance,'up',mode);
+      down[mode]=await trace(instance,'down',mode);
+   }
+   const upSql=Object.values(up).flatMap(item=>item.queries.map(q=>q.sql));
+   const downSql=Object.values(down).flatMap(item=>item.queries.map(q=>q.sql));
+   const upAll=upSql.join('\n');
+   const downAll=downSql.join('\n');
+   const relatedTables=[...new Set([...upAll.matchAll(tabularObjects)].map(m=>m[1]))].sort();
+   const earlierDependencies=[...new Set(relatedTables.flatMap(table=>priorChanges.has(table)?[priorChanges.get(table)]:[]))].sort();
+   for(const object of [...upAll.matchAll(/\b(?:CREATE(?:\s+OR\s+REPLACE)?|ALTER|DROP)\s+(?:TABLE|VIEW)\s+(?:IF\s+(?:NOT\s+)?EXISTS\s+)?"([A-Z][A-Z0-9_]*)"/gi)]) priorChanges.set(object[1],name);
+   let reversal='Reversible DDL or no data-destructive down SQL detected in captured branches; per-file runtime recovery unverified';
+   if (!downSql.length) reversal='Forward-only down behavior in source (no SQL)';
+   else if (/\b(?:DROP\s+(?:TABLE|COLUMN)|DELETE\s+FROM|TRUNCATE)\b/i.test(downAll)) reversal='Reversible with data-loss limitations; per-file runtime recovery unverified';
+   else if (/\bUPDATE\b/i.test(downAll)) reversal='Data-changing down; original data recovery unverified';
+   if(name==='ProvisionBranchSettingsPermissions1792402551252') reversal='Unsafe to revert when a permission or mapping predated this migration; confirmed by scratch replay';
+   manifest.push({
+      path:'src/migrations/'+file,filenameTimestamp:timestamp,exportedClass:instance.constructor.name,
+      explicitName:instance.name,effectiveIdentity:name,sha256:sha(path.join(dir,file)),
+      dependenciesInferredFromEarlierTableDdl:earlierDependencies,
+      semanticPrerequisite: name.startsWith('ProvisionPtPayoutPermission') ? 'An earlier permission migration must already provision the owner role' : undefined,
+      referencedRelations:relatedTables,
+      transaction:instance.transaction??'driver CLI default all, no override',
+      destructiveUp:/\b(?:DROP\s+(?:TABLE|COLUMN|CONSTRAINT|INDEX)|DELETE\s+FROM|TRUNCATE)\b/i.test(upAll),
+      destructiveDown:/\b(?:DROP\s+(?:TABLE|COLUMN|CONSTRAINT|INDEX)|DELETE\s+FROM|TRUNCATE)\b/i.test(downAll),
+      potentialBackfill:/\bUPDATE\s+"[A-Z][A-Z0-9_]+"/i.test(upAll),
+      permissionProvisioning:/INSERT\s+INTO\s+"IDENTITY_(?:ROLE_PERMISSIONS|PERMISSIONS)"/i.test(upAll),
+      createsIndex:/CREATE\s+(?:UNIQUE\s+)?INDEX\b/i.test(upAll),
+      potentialUpLocks:writeLocks(upSql),potentialDownLocks:writeLocks(downSql),reversal,up,down,
+   });
+ }
+ console.log(JSON.stringify(manifest,null,2));
+}
+main().catch(e=>{console.error(e.message);process.exitCode=1});

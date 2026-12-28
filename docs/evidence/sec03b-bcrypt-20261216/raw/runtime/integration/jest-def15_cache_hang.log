@@ -1,0 +1,19 @@
+[31m[Nest] 118228  - [39m12/16/2026, 4:27:40 PM [31m  ERROR[39m [38;5;3m[JwtAuthGuard] [39m[31mBlacklist check failed (failing closed)[39m
+PASS src/shared/auth/def-15-cache-hang.integration.spec.ts (14.216 s)
+  DEF-15: request-path cache calls are bounded (real Redis)
+    ✓ the auth guard answers 503 for the blackholed read instead of hanging (512 ms)
+    ✓ the unbounded raw call does NOT settle, while its bounded counterpart does (805 ms)
+    ✓ helper against a blackholed socket, blacklist-read shape (GET), settles (504 ms)
+    ✓ helper against a blackholed socket, blacklist-write shape (SET), settles (503 ms)
+    ✓ helper against a blackholed socket, MFA-claim shape (SET NX), settles (503 ms)
+    ✓ helper against a blackholed socket, rate-limit shape (INCR), settles (501 ms)
+    ✓ helper against a blackholed socket, budget-read shape (GET), settles (503 ms)
+    ✓ helper against a blackholed socket, budget-hydration shape (SET NX EX), settles (503 ms)
+    ✓ helper against a blackholed socket, usage-counter shape (INCRBY), settles (503 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        14.641 s
+Ran all test suites matching /src\/shared\/auth\/def-15-cache-hang.integration.spec.ts/i.
+Test results written to: docs/evidence/sec03b-bcrypt-20261216/raw/runtime/integration/jest-def15_cache_hang.json

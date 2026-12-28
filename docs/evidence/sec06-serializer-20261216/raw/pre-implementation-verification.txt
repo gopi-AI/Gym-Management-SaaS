@@ -1,0 +1,17 @@
+SEC-06 pre-implementation verification and Swagger parent evaluation (2026-12-16)
+baseline=60f8f5082dac7536d6560b67e50b2550b5cc62aa campaign integration baseline (descends from ef3bcd10 by SEC-05A)
+registry_check=registry.npmjs.org direct metadata files saved
+
+Authorized target qs@6.16.1:
+qs@6.16.1 tarball=https://registry.npmjs.org/qs/-/qs-6.16.1.tgz integrity=sha512-5Px6J7rfHBAGUhNQ3es4YzcOdBBw0SDcVtThJml4RdnKw4tKs2epA0kPZ+K8X+WiHktT93RHVcQ/3ym5aTCgtg== shasum=0643e17993e551759c85078e1f0bc4b9fe908020 engines.node=">=0.6" publish_time=2026-10-14T22:06:17.002Z registry_latest=6.17.2 install_hooks=none dist.signatures=1 attestations=none
+qs dependencies={"side-channel":"^1.1.1","es-define-property":"^1.0.1"}
+qs advisory GHSA-6pq8-jhm2-2vcw (moderate, aliases=CVE-2026-110816): affected >=6.7.0 <6.16.1; 6.16.0 affected=true; 6.16.1 affected=false (fixed 6.16.1)
+qs consumers: root override applies to node_modules/qs@6.16.1; resolved consumers: @nestjs/platform-express/body-parser@1.20.9, express@4.22.1, stripe@18.5.0
+qs parent ranges in baseline lock: [{"parent":"node_modules/body-parser","range":"~6.16.0","satisfiesOverrideIndependent":"n/a (root override pins exact version)"},{"parent":"node_modules/express","range":"~6.14.0","satisfiesOverrideIndependent":"n/a (root override pins exact version)"},{"parent":"node_modules/stripe","range":"^6.11.0","satisfiesOverrideIndependent":"n/a (root override pins exact version)"}]
+
+Target js-yaml@4.3.2 evaluation (Swagger scope):
+js-yaml@4.3.2 tarball=https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz integrity=sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA== shasum=8e44fb14a2643c59726bb15787b5f1512cb3d3fb engines={} dependencies={"argparse":"^2.0.1"} dist.signatures=2
+js-yaml advisories fixed at 4.3.2: GHSA-2883-xcg3-v3hh (4.0.0<4.3.2 high), GHSA-52cp-r559-cp3m (4.0.0<4.3.0 high), GHSA-5p4m-2wfm-xmqj (4.0.0<4.3.1 high), GHSA-h67p-54hq-rp68 (4.0.0<4.2.0 moderate), GHSA-mh29-5h37-fv8m (4.0.0<4.1.1 moderate); all fixed by 4.3.2.
+Swagger parent evaluation: see swagger-parent-evaluation.txt — 47 published stable @nestjs/swagger versions compatible with Nest 10.4.22 (7.0.0..8.1.1) all pin dependencies.js-yaml="4.1.0"; first Nest 11-requiring version is 11.0.0 (peer ^11.0.1); 45 versions require Nest 11/12; no supported Nest 10-compatible parent resolves js-yaml to 4.3.2.
+Swagger parent verdict: STOP_FOR_OWNER_APPROVAL_NO_FORCED_OVERRIDE_OR_FRAMEWORK_UPGRADE
+No forced override, broader framework upgrade or unrelated package change selected. qs upgrade proceeds separately as explicitly authorized.

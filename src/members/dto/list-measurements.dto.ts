@@ -3,8 +3,10 @@ import { Type } from 'class-transformer';
 import { MeasurementType } from '../entities/measurement-log.entity';
 
 export class ListMeasurementsDto {
+  // Legacy query parameter. The controller always supplies the route member.
   @IsUUID()
-  member_id!: string;
+  @IsOptional()
+  member_id?: string;
 
   @IsEnum(MeasurementType)
   @IsOptional()

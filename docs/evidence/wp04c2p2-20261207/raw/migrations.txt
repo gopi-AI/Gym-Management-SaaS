@@ -1,0 +1,84 @@
+=== A. FRESH REPLAY (empty database -> every migration) ===
+[4mMigration AddFinanceInvoiceCurrency1797000000000 has been executed successfully.[24m
+MIGRATION_migration:run_EXIT=0
+fresh_ledger=62
+fresh_currency_column=1
+=== B. UPGRADE PATH ===
+--- B1 build a 61-migration baseline in this disposable database, then revert only the new migration ---
+MIGRATION_migration:run_EXIT=0
+[4mMigration AddFinanceInvoiceCurrency1797000000000 has been reverted successfully.[24m
+MIGRATION_migration:revert_EXIT=0
+baseline_ledger=61
+baseline_currency_column=0
+--- B2 representative historical financial fixture on the 61-migration schema ---
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+fixture_EXIT=0
+--- B3 before-state on the 61-migration schema ---
+--- invoice (61-migration schema) ---
+       invoice_state        
+----------------------------
+ 1234.56|18.00|1252.56|sent
+(1 row)
+
+--- payment ---
+                payment_state                
+---------------------------------------------
+ 252.56|44444444-4444-4444-8444-444444444444
+(1 row)
+
+--- refund ---
+                refund_state                
+--------------------------------------------
+ 52.56|55555555-5555-4555-8555-555555555555
+(1 row)
+
+--- currency column present? ---
+ currency_columns 
+------------------
+                0
+(1 row)
+
+--- B4 apply ONLY the new migration ---
+[4mMigration AddFinanceInvoiceCurrency1797000000000 has been executed successfully.[24m
+MIGRATION_migration:run_EXIT=0
+upgraded_ledger=62
+--- B5 after-state: amounts unchanged, currency unknown, nothing invented ---
+--- invoice (62-migration schema) ---
+               invoice_state                
+--------------------------------------------
+ 1234.56|18.00|1252.56|sent|currency=<NULL>
+(1 row)
+
+--- payment ---
+                payment_state                
+---------------------------------------------
+ 252.56|44444444-4444-4444-8444-444444444444
+(1 row)
+
+--- refund ---
+                refund_state                
+--------------------------------------------
+ 52.56|55555555-5555-4555-8555-555555555555
+(1 row)
+
+--- rows with an invented currency ---
+ invented 
+----------
+        0
+(1 row)
+
+--- ledger ---
+ ledger_rows 
+-------------
+          62
+(1 row)
+
+currency_is_nullable=YES
+currency_default=<none>
+MIGRATION VERIFICATION DONE
+/home/cyberbeast/gym-saas-c2p1v2/p2-migrations.sh: line 73: EOF: command not found

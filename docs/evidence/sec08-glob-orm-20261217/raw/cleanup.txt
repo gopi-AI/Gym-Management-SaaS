@@ -1,0 +1,6 @@
+owned_verification_containers_remaining=0
+verification_listeners_3000_3001_3002=0
+temporary_playwright_config_present=false
+temporary_fixture_control_present=false
+owned_sec08_cache_and_browser_artifacts_present=false
+verification_redis_db15_before_and_after=0

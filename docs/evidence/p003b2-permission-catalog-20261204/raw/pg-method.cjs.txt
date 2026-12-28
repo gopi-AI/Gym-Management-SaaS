@@ -1,0 +1,97 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { spawn } = require('node:child_process');
+const { Client } = require('pg');
+
+const pg = { host: '127.0.0.1', port: 32770, user: 'p003b2', password: process.env.SCRATCH_PASSWORD };
+const system = '7715422073567633441';
+const name = 'ProvisionCorePermissionCatalog1796386698128';
+const prefix = '../gym-p003b2.J1v2CL6A-histories';
+const valid = /^(p003b2_[a-z0-9_]+|gym_test_(outbox_)?p003b2_j1v2cl6a|postgres)$/;
+const catalog = 'public."IDENTITY_PERMISSIONS"';
+
+function environment(db) {
+  return { ...process.env, DB_HOST: pg.host, DB_PORT: String(pg.port), DB_USERNAME: pg.user,
+    DB_PASSWORD: pg.password, DB_DATABASE: db, PGHOST: pg.host, PGPORT: String(pg.port), PGUSER: pg.user,
+    PGPASSWORD: pg.password, PGDATABASE: db, TZ: 'UTC', PGOPTIONS: '-c timezone=UTC -c statement_timeout=45000',
+    EXPECTED_PG_SYSTEM_IDENTIFIER: system };
+}
+
+async function connect(db) {
+  assert.match(db, valid);
+  assert.ok(pg.password);
+  const client = new Client({ ...pg, database: db, connectionTimeoutMillis: 3000, options: environment(db).PGOPTIONS });
+  await client.connect();
+  try {
+    const { rows: [identity] } = await client.query(`SELECT current_database() AS db, current_user AS username,
+       system_identifier::text AS system, current_setting('server_version_num') AS version FROM pg_control_system()`);
+    assert.deepEqual(identity, { db, username: pg.user, system, version: '160015' });
+    return client;
+  } catch (error) {
+    await client.end();
+    throw error;
+  }
+}
+
+async function rows(db, sql, args = []) {
+  const c = await connect(db);
+  try { return (await c.query(sql, args)).rows; }
+  finally { await c.end(); }
+}
+
+async function create(db, template) {
+  assert.match(db, /^(p003b2_[a-z0-9_]+|gym_test_(outbox_)?p003b2_j1v2cl6a)$/);
+  if (template) {
+    assert.match(template, /^p003b2_[a-z0-9_]+$/);
+    const check = await connect(template);
+    await check.end();
+  }
+  await rows('p003b2_anchor', `CREATE DATABASE "${db}"${template ? ` TEMPLATE "${template}"` : ''}`);
+}
+
+async function command(db, label, executable, args, expectedError) {
+  const checked = await connect(db);
+  await checked.end();
+  const start = Date.now();
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn(executable, args, { env: environment(db), timeout: 120000 });
+    const chunks = [[], []];
+    child.stdout.on('data', data => chunks[0].push(data));
+    child.stderr.on('data', data => chunks[1].push(data));
+    child.on('error', reject);
+    child.on('close', (code, signal) => resolve({
+      code, signal, out: Buffer.concat(chunks[0]).toString(), err: Buffer.concat(chunks[1]).toString(),
+    }));
+  });
+  if (label) {
+    fs.writeFileSync(`raw/${label}.run`, `TARGET=${db} HOST=127.0.0.1:${pg.port} POSTGRES=16.15\nCOMMAND=${[executable,...args].join(' ')}\nEXIT=${result.code} ELAPSED_MS=${Date.now()-start}\n`);
+    fs.writeFileSync(`raw/${label}.stdout`, result.out);
+    fs.writeFileSync(`raw/${label}.stderr`, result.err);
+  }
+  assert.equal(result.signal, null, label);
+  assert.equal(result.code, expectedError ? 1 : 0, `${label} ${result.err.slice(-2200)}`);
+  if (expectedError) assert.match(result.err + result.out, expectedError, label);
+  return result.out;
+}
+
+async function migrate(db, label, source = 'source', error, operation = 'run') {
+  const entry = source === 'source' ? 'src/data-source.ts' :
+    source === 'compiled' ? 'dist/data-source.js' : `${prefix}/${source}/src/data-source.ts`;
+  const args = source === 'compiled' ? ['node_modules/typeorm/cli.js'] :
+    ['-r','ts-node/register/transpile-only','node_modules/typeorm/cli.js'];
+  return command(db, label, 'node', [...args,`migration:${operation}`,'-d',entry,'-t','all'], error);
+}
+
+async function catalogCheck(db, label, args, error) {
+  const out = await command(db, label, 'node', ['scripts/verify-production-permission-catalog.cjs',...args], error);
+  return error ? undefined : JSON.parse(out);
+}
+
+async function schema(db, label) {
+  const out = (await command(db, null, 'pg_dump', ['--schema-only','--no-owner','--no-privileges']))
+    .split('\n').filter(line => !/^\\(un)?restrict |^-- Dumped (from|by)/.test(line)).join('\n');
+  if (label) fs.writeFileSync(`raw/${label}.sql`, out);
+  return out;
+}
+
+module.exports = { pg, system, name, catalog, environment, connect, rows, create, command, migrate, catalogCheck, schema };

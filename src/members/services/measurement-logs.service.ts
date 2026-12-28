@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { Repository, DataSource, FindOptionsWhere, Between, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 import { MeasurementLog, MeasurementType } from '../entities/measurement-log.entity';
@@ -32,6 +32,17 @@ export class MeasurementLogsService {
       throw new NotFoundException('Organization context not found');
     }
     return this.tenantContextService.requireOrganizationAccess(requestedOrgId);
+  }
+
+  private async requireOwnedMember(memberId: string | undefined, organizationId: string): Promise<Member> {
+    if (!memberId) throw new NotFoundException('Member not found');
+    const member = await this.memberRepository.findOne({
+      where: { id: memberId, organization_id: organizationId },
+    });
+    if (!member) {
+      throw new NotFoundException('Member not found');
+    }
+    return member;
   }
 
   private static validateValue(type: MeasurementType, value: number, unit: string): void {
@@ -87,11 +98,13 @@ export class MeasurementLogsService {
     // member identity input; the ownership proof is this org-scoped lookup.
     // A foreign or missing member is indistinguishable (404) and must fail
     // before any measurement/profile write.
-    const member = await this.memberRepository.findOne({
-      where: { id: memberId, organization_id: organizationId },
-    });
-    if (!member) {
-      throw new NotFoundException('Member not found');
+    const member = await this.requireOwnedMember(memberId, organizationId);
+    if (!member.is_active) {
+      throw new ForbiddenException('New measurements are not allowed for inactive members');
+    }
+    const actorId = await this.tenantContextService.assertAuthenticated();
+    if (dto.measured_by != null && dto.measured_by.toLowerCase() !== actorId.toLowerCase()) {
+      throw new ForbiddenException('Measurement actor must match the authenticated user');
     }
 
     const type = dto.measurement_type;
@@ -113,7 +126,7 @@ export class MeasurementLogsService {
         value: dto.value,
         unit: dto.unit,
         measured_at: new Date(dto.measured_at),
-        measured_by: dto.measured_by ?? null,
+        measured_by: actorId,
         notes: dto.notes ?? null,
       });
       const saved = await mlRepo.save(measurement);
@@ -137,13 +150,14 @@ export class MeasurementLogsService {
     limit: number;
   }> {
     const organizationId = await this.getOrganizationId();
+    const member = await this.requireOwnedMember(query.member_id, organizationId);
     const page = query.page || 1;
     const limit = query.limit || 20;
     const skip = (page - 1) * limit;
 
     const where: FindOptionsWhere<MeasurementLog> = {
       organization_id: organizationId,
-      member_id: query.member_id,
+      member_id: member.id,
     };
 
     if (query.measurement_type) {

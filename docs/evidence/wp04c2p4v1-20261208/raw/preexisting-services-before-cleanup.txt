@@ -1,0 +1,5 @@
+# owned resource identity
+/wp04c2p4v1-pg StartedAt=2026-12-08T07:37:37.791950481Z Image=postgres:16-alpine
+# pre-existing services (same format as wp04c2p4/raw/preexisting-services-before-cleanup.txt)
+/gym-postgres StartedAt=2026-12-08T05:45:05.612778725Z Image=postgres:16-alpine
+/gym-redis StartedAt=2026-12-08T05:45:05.190658473Z Image=redis:7-alpine

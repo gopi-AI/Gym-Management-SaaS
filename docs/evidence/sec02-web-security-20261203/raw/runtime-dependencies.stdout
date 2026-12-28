@@ -1,0 +1,12 @@
+next 15.5.29 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/next/package.json
+sharp 0.35.6 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/sharp/package.json
+react 18.3.1 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/react/package.json
+react-dom 18.3.1 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/react-dom/package.json
+semver 7.8.6 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/semver/package.json
+bcrypt 5.1.1 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/bcrypt/package.json
+body-parser 1.20.9 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/body-parser/package.json
+body-parser 1.20.9 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/body-parser/package.json
+proxy-addr 2.0.8 /tmp/gym-sec02.blLwB6y8/candidate/node_modules/proxy-addr/package.json
+69b09b032c70f614e76d2569b9a30d5f907589afb607a27ea651066a08b85149  /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/bcrypt/lib/binding/napi-v3/bcrypt_lib.node
+69b09b032c70f614e76d2569b9a30d5f907589afb607a27ea651066a08b85149  node_modules/bcrypt/lib/binding/napi-v3/bcrypt_lib.node
+Synthetic bcrypt verification passed

@@ -1,0 +1,13 @@
+{
+  "prior_check_bodies_equal": 121,
+  "added": [
+    "loyalty-09",
+    "loyalty-10",
+    "loyalty-11"
+  ],
+  "counts": {
+    "pass": 124,
+    "fail": 0,
+    "skip": 0
+  }
+}

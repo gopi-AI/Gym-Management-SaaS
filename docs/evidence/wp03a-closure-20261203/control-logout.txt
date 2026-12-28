@@ -1,0 +1,154 @@
+COMMAND= npm run test -w @gym-management/web -- --runInBand tenant-cache -t keeps\ real\ login\ B
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand tenant-cache -t keeps real login B
+
+FAIL src/lib/tenant-cache.test.tsx
+  ○ skipped does not serve organization A data after switching to B
+  ○ skipped does not display an organization A response that resolves after switching to B
+  ○ skipped rejects stale A and B responses after a rapid A → B → A switch
+  ○ skipped clears the previous user cache when another user logs in with the same organization
+  ○ skipped clears the previous user cache when another user logs in with a null organization
+  ○ skipped does not display an in-flight query result after logout
+  ○ skipped aborts refresh/retry when the authenticated user changes mid-request
+  ○ skipped aborts refresh/retry when the organization changes mid-request
+  ○ skipped the Navbar sign-out discards the previous cache
+  ○ skipped the Sidebar sign-out discards the previous cache
+  ○ skipped keeps cached data across a same-user token refresh and same-org selection
+  ○ skipped does not expose organization A data when organization B fails
+  ○ skipped partitions query keys by organization and authenticated user
+  ○ skipped guards mutation effects on tenant switch with success
+  ○ skipped guards mutation effects on tenant switch with failure
+  ○ skipped guards mutation effects on logout with success
+  ○ skipped guards mutation effects on logout/login with success
+  ○ skipped guards mutation effects on logout/login with failure
+  ○ skipped guards mutation effects on no transition with success
+  ○ skipped guards mutation effects on no transition with failure
+  ○ skipped prevents an old mutation from sending a request after its onMutate wait
+  ○ skipped abandons the real registration-to-login follow-up after a session transition
+  ○ skipped binds an actual member write to A and discards its completion after switching to B
+  Navbar delayed logout
+    ✕ keeps real login B after old logout success (364 ms)
+    ✕ keeps real login B after old logout 401 (159 ms)
+    ✕ keeps real login B after old logout transport error (125 ms)
+  Sidebar delayed logout
+    ✕ keeps real login B after old logout success (261 ms)
+    ✕ keeps real login B after old logout 401 (351 ms)
+    ✕ keeps real login B after old logout transport error (303 ms)
+
+  ● Navbar delayed logout › keeps real login B after old logout success
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "header.eyJzdWIiOiJ1c2VyLWIiLCJlbWFpbCI6InVzZXItYkBleGFtcGxlLmNvbSIsImV4cCI6MTc5NjI5NDI3MX0.signature"
+    Received: null
+
+      630 |     });
+      631 |
+    > 632 |     expect(getAccessToken()).toBe(sessionB.accessToken);
+          |                              ^
+      633 |     expect(getRefreshToken()).toBe(sessionB.refreshToken);
+      634 |     expect(getOrganizationId()).toBe('org-b');
+      635 |     expect(screen.getByText('probe-data:B-secret')).toBeInTheDocument();
+
+      at src/lib/tenant-cache.test.tsx:632:30
+
+  ● Navbar delayed logout › keeps real login B after old logout 401
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "header.eyJzdWIiOiJ1c2VyLWIiLCJlbWFpbCI6InVzZXItYkBleGFtcGxlLmNvbSIsImV4cCI6MTc5NjI5NDI3MX0.signature"
+    Received: null
+
+      630 |     });
+      631 |
+    > 632 |     expect(getAccessToken()).toBe(sessionB.accessToken);
+          |                              ^
+      633 |     expect(getRefreshToken()).toBe(sessionB.refreshToken);
+      634 |     expect(getOrganizationId()).toBe('org-b');
+      635 |     expect(screen.getByText('probe-data:B-secret')).toBeInTheDocument();
+
+      at src/lib/tenant-cache.test.tsx:632:30
+
+  ● Navbar delayed logout › keeps real login B after old logout transport error
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "header.eyJzdWIiOiJ1c2VyLWIiLCJlbWFpbCI6InVzZXItYkBleGFtcGxlLmNvbSIsImV4cCI6MTc5NjI5NDI3MX0.signature"
+    Received: null
+
+      630 |     });
+      631 |
+    > 632 |     expect(getAccessToken()).toBe(sessionB.accessToken);
+          |                              ^
+      633 |     expect(getRefreshToken()).toBe(sessionB.refreshToken);
+      634 |     expect(getOrganizationId()).toBe('org-b');
+      635 |     expect(screen.getByText('probe-data:B-secret')).toBeInTheDocument();
+
+      at src/lib/tenant-cache.test.tsx:632:30
+
+  ● Sidebar delayed logout › keeps real login B after old logout success
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "header.eyJzdWIiOiJ1c2VyLWIiLCJlbWFpbCI6InVzZXItYkBleGFtcGxlLmNvbSIsImV4cCI6MTc5NjI5NDI3MX0.signature"
+    Received: null
+
+      630 |     });
+      631 |
+    > 632 |     expect(getAccessToken()).toBe(sessionB.accessToken);
+          |                              ^
+      633 |     expect(getRefreshToken()).toBe(sessionB.refreshToken);
+      634 |     expect(getOrganizationId()).toBe('org-b');
+      635 |     expect(screen.getByText('probe-data:B-secret')).toBeInTheDocument();
+
+      at src/lib/tenant-cache.test.tsx:632:30
+
+  ● Sidebar delayed logout › keeps real login B after old logout 401
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "header.eyJzdWIiOiJ1c2VyLWIiLCJlbWFpbCI6InVzZXItYkBleGFtcGxlLmNvbSIsImV4cCI6MTc5NjI5NDI3Mn0.signature"
+    Received: null
+
+      630 |     });
+      631 |
+    > 632 |     expect(getAccessToken()).toBe(sessionB.accessToken);
+          |                              ^
+      633 |     expect(getRefreshToken()).toBe(sessionB.refreshToken);
+      634 |     expect(getOrganizationId()).toBe('org-b');
+      635 |     expect(screen.getByText('probe-data:B-secret')).toBeInTheDocument();
+
+      at src/lib/tenant-cache.test.tsx:632:30
+
+  ● Sidebar delayed logout › keeps real login B after old logout transport error
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "header.eyJzdWIiOiJ1c2VyLWIiLCJlbWFpbCI6InVzZXItYkBleGFtcGxlLmNvbSIsImV4cCI6MTc5NjI5NDI3Mn0.signature"
+    Received: null
+
+      630 |     });
+      631 |
+    > 632 |     expect(getAccessToken()).toBe(sessionB.accessToken);
+          |                              ^
+      633 |     expect(getRefreshToken()).toBe(sessionB.refreshToken);
+      634 |     expect(getOrganizationId()).toBe('org-b');
+      635 |     expect(screen.getByText('probe-data:B-secret')).toBeInTheDocument();
+
+      at src/lib/tenant-cache.test.tsx:632:30
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 23 skipped, 29 total
+Snapshots:   0 total
+Time:        3.811 s
+Ran all test suites matching /tenant-cache/i with tests matching "keeps real login B".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error command failed
+npm error command sh -c jest --config jest.config.js --runInBand tenant-cache -t 'keeps real login B'
+
+EXIT=1 ELAPSED_SECONDS=6

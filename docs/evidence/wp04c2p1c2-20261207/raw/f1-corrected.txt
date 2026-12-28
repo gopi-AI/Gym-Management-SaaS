@@ -1,0 +1,26 @@
+PASS scripts/api-gate.spec.ts (28.46 s)
+  api-gate CLI
+    ✓ prints usage and exits 0 for --help (1361 ms)
+    ✓ lists the check inventory without touching a database (580 ms)
+    ✓ accepts the full established identifier grammar and nothing looser (5 ms)
+    ✓ refuses an unknown flag with the usage exit code (3232 ms)
+    ✓ refuses an unknown check group with the usage exit code (602 ms)
+    ✓ refuses a scratch name outside the gym_gate_ namespace (1200 ms)
+  api-gate guard integration
+    ✓ propagates the guard's refusal of DB_PORT=5432 (the host cluster) (427 ms)
+    ✓ propagates the guard's refusal of a non-loopback DB_HOST (357 ms)
+    ✓ propagates the guard's missing-env-file exit code (381 ms)
+    ✓ refuses the development Redis index before touching any database (692 ms)
+    ✓ refuses to run guarded without the DB_* exports (420 ms)
+    ✓ answers --list-checks without ever invoking the guard (402 ms)
+  api-gate coverage contract
+    ✓ references every Phase 3 module over HTTP (2 ms)
+    ✓ never opens the development database by name
+    ✓ runs the webhook worker in a second app with only WEBHOOK enabled (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        29.091 s
+Ran all test suites within paths "scripts/api-gate.spec.ts".
+EXIT=0

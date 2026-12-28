@@ -1,0 +1,10 @@
+
+> lint
+> eslint . --ext .ts
+
+
+/tmp/gym-p003.89TyNVCW/candidate/src/migrations/__specs__/migration-loader.contract.spec.ts
+  66:19  error  Spaces are hard to count. Use {2}  no-regex-spaces
+
+✖ 1 problem (1 error, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.

@@ -1,0 +1,39 @@
+pt-http-fixture	pt-acceptance	migrated database, isolated tenants, single-action grants and real logins		ptHttp
+pt-http-create	pt-acceptance	payout-only actor creates populated, correctly scoped run	ptHttp	ptAcceptedRun
+pt-http-cancel-absent	pt-acceptance	cancel denies absent without data changes	ptHttp,ptAcceptedRun
+pt-http-cancel-invalid	pt-acceptance	cancel denies invalid without data changes	ptHttp,ptAcceptedRun
+pt-http-cancel-nonmember	pt-acceptance	cancel denies nonmember without data changes	ptHttp,ptAcceptedRun
+pt-http-cancel-empty	pt-acceptance	cancel denies empty without data changes	ptHttp,ptAcceptedRun
+pt-http-cancel-global	pt-acceptance	cancel denies global without data changes	ptHttp,ptAcceptedRun
+pt-http-cancel-payout	pt-acceptance	cancel denies payout without data changes	ptHttp,ptAcceptedRun
+pt-http-cancel-read	pt-acceptance	cancel denies read without data changes	ptHttp,ptAcceptedRun
+pt-http-create-absent	pt-acceptance	create denies absent without data changes	ptHttp,ptAcceptedRun
+pt-http-create-invalid	pt-acceptance	create denies invalid without data changes	ptHttp,ptAcceptedRun
+pt-http-create-nonmember	pt-acceptance	create denies nonmember without data changes	ptHttp,ptAcceptedRun
+pt-http-create-empty	pt-acceptance	create denies empty without data changes	ptHttp,ptAcceptedRun
+pt-http-create-global	pt-acceptance	create denies global without data changes	ptHttp,ptAcceptedRun
+pt-http-create-delete	pt-acceptance	create denies delete without data changes	ptHttp,ptAcceptedRun
+pt-http-create-read	pt-acceptance	create denies read without data changes	ptHttp,ptAcceptedRun
+pt-http-process-absent	pt-acceptance	process denies absent without data changes	ptHttp,ptAcceptedRun
+pt-http-process-invalid	pt-acceptance	process denies invalid without data changes	ptHttp,ptAcceptedRun
+pt-http-process-nonmember	pt-acceptance	process denies nonmember without data changes	ptHttp,ptAcceptedRun
+pt-http-process-empty	pt-acceptance	process denies empty without data changes	ptHttp,ptAcceptedRun
+pt-http-process-global	pt-acceptance	process denies global without data changes	ptHttp,ptAcceptedRun
+pt-http-process-delete	pt-acceptance	process denies delete without data changes	ptHttp,ptAcceptedRun
+pt-http-process-read	pt-acceptance	process denies read without data changes	ptHttp,ptAcceptedRun
+pt-http-detail-absent	pt-acceptance	detail denies absent without data changes	ptHttp,ptAcceptedRun
+pt-http-detail-invalid	pt-acceptance	detail denies invalid without data changes	ptHttp,ptAcceptedRun
+pt-http-detail-nonmember	pt-acceptance	detail denies nonmember without data changes	ptHttp,ptAcceptedRun
+pt-http-detail-empty	pt-acceptance	detail denies empty without data changes	ptHttp,ptAcceptedRun
+pt-http-detail-global	pt-acceptance	detail denies global without data changes	ptHttp,ptAcceptedRun
+pt-http-detail-delete	pt-acceptance	detail denies delete without data changes	ptHttp,ptAcceptedRun
+pt-http-detail-payout	pt-acceptance	detail denies payout without data changes	ptHttp,ptAcceptedRun
+pt-http-cancel-foreign	pt-acceptance	cancel foreign and missing IDs give identical scoped 404	ptHttp,ptAcceptedRun
+pt-http-process-foreign	pt-acceptance	process foreign and missing IDs give identical scoped 404	ptHttp,ptAcceptedRun
+pt-http-detail-foreign	pt-acceptance	detail foreign and missing IDs give identical scoped 404	ptHttp,ptAcceptedRun
+pt-http-cancel	pt-acceptance	delete-only actor cancels and commits one exact clawback	ptHttp,ptAcceptedRun
+pt-http-cancel-completed	pt-acceptance	completed enrollment refuses cancellation with zero changes	ptHttp,ptAcceptedRun
+pt-http-cancel-repeat	pt-acceptance	duplicate cancellation commits no additional writes or events	ptHttp,ptAcceptedRun
+pt-http-process	pt-acceptance	payout-only actor processes booked amounts and emits one paid event per item	ptHttp,ptAcceptedRun
+pt-http-process-repeat	pt-acceptance	duplicate processing commits no additional writes or events	ptHttp,ptAcceptedRun
+pt-http-detail	pt-acceptance	read-only actor sees processed run and paid items without writes	ptHttp,ptAcceptedRun

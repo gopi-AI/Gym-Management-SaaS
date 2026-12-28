@@ -1,0 +1,8 @@
+historical_finance_created=gym_test_wp04b_manual_91851e0b4f5f780936fa0a20 suite=manual-settlement
+historical_finance_jest_pid=291132 suite=manual-settlement
+historical_finance_dropped=gym_test_wp04b_manual_91851e0b4f5f780936fa0a20
+Error: manual-settlement exceeded the process deadline
+    at lifecycle.stop (/home/cyberbeast/Projects/gym-saas-ci-finance-0829d613/scripts/ci-historical-finance.cjs:58:17)
+    at Timeout.<anonymous> (/home/cyberbeast/Projects/gym-saas-ci-finance-0829d613/scripts/ci-historical-finance.cjs:63:49)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)

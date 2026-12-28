@@ -1,0 +1,22 @@
+PURPOSE prospective protected-worktree fingerprint: historical C1 artifact readback + fresh before-state
+RECORDER algorithm: accepted recorder semantics (head, tree, status sha256, working-diff sha256, index-diff sha256, untracked path+mode+content sha256, count) for the five protected worktrees
+
+--- historical C1 artifacts found under /tmp/c1/preserve (captured 17:29 and 17:39 on 2026-12-07) ---
+total 12
+drwxr-xr-x. 1 cyberbeast cyberbeast   64 Dec  7 17:39 .
+drwxr-xr-x. 1 cyberbeast cyberbeast  436 Dec  7 17:56 ..
+-rw-r--r--. 1 cyberbeast cyberbeast 2842 Dec  7 17:39 after.json
+-rw-r--r--. 1 cyberbeast cyberbeast 2842 Dec  7 17:29 before.json
+-rw-r--r--. 1 cyberbeast cyberbeast 1653 Dec  7 17:29 recorder.py
+
+--- DIGEST READBACK of the C1 before-state and after-state ---
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /home/cyberbeast/gym-saas-c2p1v2/evidence/c1-preserve/before.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /home/cyberbeast/gym-saas-c2p1v2/evidence/c1-preserve/after.json
+
+--- fresh prospective before-state captured by this package ---
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /home/cyberbeast/gym-saas-c2p1v2/evidence/preservation-before.json
+
+--- byte comparison: fresh before-state vs C1 after-state ---
+IDENTICAL
+
+ESTABLISHED BASELINE 460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095

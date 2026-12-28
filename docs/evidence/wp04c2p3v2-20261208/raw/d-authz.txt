@@ -1,0 +1,68 @@
+PASS src/identity/services/identity-authorization.integration.spec.ts (17.155 s)
+  IdentityService authorization (real Postgres)
+    hasPermission() against persisted global roles
+      ✓ allows when an active role grants an active permission (311 ms)
+      ✓ denies when the only granting role is inactive (294 ms)
+      ✓ denies when the only granting permission is inactive (298 ms)
+      ✓ denies when the role is active but grants no matching permission (290 ms)
+      ✓ denies when the user has no roles at all (56 ms)
+      ✓ denies when the granting role is inactive even though another active role exists (372 ms)
+      ✓ matches resource and action exactly (unrelated coordinates do not authorize) (323 ms)
+    hasOrganizationPermission() organization activity
+      ✓ allows when an active organization has an active membership, role and permission (352 ms)
+      ✓ denies when the organization is deactivated (351 ms)
+      ✓ does not let an active membership, role and permission override a deactivated organization (496 ms)
+      ✓ cannot persist a membership without an organization (relation is guaranteed by the FK) (369 ms)
+    hasOrganizationPermission() membership
+      ✓ denies when the user has no membership in the organization (257 ms)
+      ✓ denies when the membership is inactive (478 ms)
+      ✓ denies when the membership has a null role (287 ms)
+    hasOrganizationPermission() role and permission
+      ✓ denies when the organization role is inactive (359 ms)
+      ✓ denies when the organization role permission is inactive (316 ms)
+      ✓ denies when the organization role does not carry the required permission (340 ms)
+    hasOrganizationPermission() organization isolation
+      ✓ denies organization A when the user only belongs to organization B (430 ms)
+      ✓ never lets organization A's role authorize organization B (552 ms)
+    hasOrganizationPermission() has no global fallback
+      ✓ denies when a global role grants the permission but the organization role does not (462 ms)
+      ✓ allows when the organization role grants the permission and no global role does (280 ms)
+    isUserInOrganization() (the predicate the guard runs before RBAC)
+      ✓ is true for an active membership and false for an inactive or absent one (368 ms)
+
+PASS src/shared/auth/permissions.guard.integration.spec.ts (5.9 s)
+  PermissionsGuard over persisted authorization (real Postgres)
+    tenant-scoped route resolution
+      ✓ authorizes a member holding the required organization permission (408 ms)
+      ✓ authorizes against the route :orgId, not another organization the user belongs to (581 ms)
+      ✓ rejects a mismatched X-Organization-Id header (510 ms)
+      ✓ refuses a non-member with the tenant-access message (113 ms)
+      ✓ refuses an inactive membership with the tenant-access message (357 ms)
+      ✓ returns the permission-denial message for a member lacking the permission (265 ms)
+      ✓ refuses a member of a deactivated organization with the permission-denial message (319 ms)
+    no global fallback on tenant routes
+      ✓ refuses when only a global role grants the permission (428 ms)
+    AND semantics
+      ✓ requires every declared permission and names the first one missing (428 ms)
+    tenant routes without a route organization segment
+      ✓ requires organization context when neither the path nor the header supplies it (317 ms)
+      ✓ authorizes against the X-Organization-Id header (534 ms)
+    system-wide routes
+      ✓ authorizes through the global path with no tenant organization context (376 ms)
+      ✓ denies without the global permission even when a stale organization header is present (108 ms)
+
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+  member document and consent ownership (real PostgreSQL)
+    ✓ uploads and reads an owned document, then soft-deletes metadata without touching the object (376 ms)
+    ✓ denies foreign and mismatched document operations without changing database or storage (377 ms)
+    ✓ hides legacy documents whose row matches the caller but whose parent belongs to another organization (350 ms)
+    ✓ persists an owned grant and revocation with tenant-consistent outbox events (358 ms)
+    ✓ denies foreign consent operations and mismatched document references without changing rows, events or objects (669 ms)
+    ✓ redacts an unowned legacy document link without modifying the historical consent (658 ms)
+    ✓ rolls back a valid consent grant if its outbox envelope cannot be saved (181 ms)
+
+Test Suites: 3 passed, 3 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        27.092 s
+Ran all test suites within paths "src/shared/auth/permissions.guard.integration.spec.ts", "src/identity/services/identity-authorization.integration.spec.ts", "src/members/services/member-resource-ownership.integration.spec.ts".

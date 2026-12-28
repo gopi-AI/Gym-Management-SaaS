@@ -1,0 +1,59 @@
+from pathlib import Path
+import hashlib
+import os
+import shutil
+import subprocess
+
+root = Path.cwd()
+raw = root / "raw"
+controls = [
+    ("missing-access-comparison", "src/shared/auth/jwt-auth.guard.ts",
+     "if (!identity || identity.auth_generation !== payload.authGeneration) {",
+     "if (!identity) {",
+     "src/shared/auth/jwt-auth.guard.spec.ts", "prior generation of an active account"),
+    ("refresh-rebinding", "src/identity/services/auth.service.ts",
+     "const user = await this.requireActiveTokenIdentity(payload.sub, payload.authGeneration);",
+     "const user = await this.identityService.findActiveAuthenticationIdentity(payload.sub);\n"
+     "    if (!user) throw new UnauthorizedException('User not found or inactive');",
+     "src/identity/services/session-security.spec.ts", "crosses deactivation and reactivation during rotation"),
+    ("stale-mfa-issuance", "src/identity/services/auth.service.ts",
+     "const user = await this.requireActiveTokenIdentity(challengePayload.sub, challengePayload.authGeneration);",
+     "const user = await this.identityService.findActiveAuthenticationIdentity(challengePayload.sub);\n"
+     "    if (!user) throw new UnauthorizedException('User not found or inactive');",
+     "src/identity/services/session-security.spec.ts", "rebind an MFA challenge"),
+]
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def run(path, label, argv, expected):
+    import time
+    started = time.monotonic()
+    proc = subprocess.run(argv, cwd=path, capture_output=True, text=True, timeout=100)
+    (raw / (label + ".stdout")).write_text(proc.stdout)
+    (raw / (label + ".stderr")).write_text(proc.stderr)
+    (raw / (label + ".run")).write_text(f"COMMAND {' '.join(argv)}\nEXIT={proc.returncode} ELAPSED_SECONDS={time.monotonic() - started:.2f}\n")
+    assert proc.returncode == expected, (label, proc.returncode)
+    return proc.stderr
+
+for name, source, before, after, spec, assertion in controls:
+    path = root / "controls" / name
+    path.mkdir(parents=True, exist_ok=False)
+    for entry in ["src", "scripts", "packages", "apps"]:
+        shutil.copytree(root / entry, path / entry, ignore=shutil.ignore_patterns("node_modules", ".next", "dist", "*.tsbuildinfo"))
+    for entry in ["package.json", "tsconfig.json", "tsconfig.spec.json", "jest.config.js"]:
+        shutil.copy(root / entry, path / entry)
+    os.symlink(root / "node_modules", path / "node_modules", target_is_directory=True)
+    original_hash = digest(root / source)
+    target = path / source
+    control = target.read_text()
+    assert control.count(before) == 1
+    target.write_text(control.replace(before, after, 1))
+    run(path, name + "-typecheck", ["npm", "run", "typecheck"], 0)
+    output = run(path, name + "-behavior", ["npm", "test", "--", "--runInBand",
+                 "--runTestsByPath", spec, "-t", assertion], 1)
+    assert "Received promise resolved instead of rejected" in output, name
+    assert "1 failed" in output, name
+    mutated_hash = digest(target)
+    shutil.copyfile(root / source, target)
+    assert digest(root / source) == digest(target) == original_hash
+    print(f"{name} typechecked, failed its intended behavioral assertion, then restored {original_hash} (mutant {mutated_hash})", flush=True)

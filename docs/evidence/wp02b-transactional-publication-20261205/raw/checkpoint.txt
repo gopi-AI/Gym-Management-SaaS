@@ -1,0 +1,7 @@
+Branch integration/continuation-20261201
+WP-02A verified source 836f88caa802f3685deb25201894984d0406bc89 tree d789aa575df34bc2b906baa5bb69dd337f1e67c7
+Accepted starting evidence d08781b9e76e67c6a1621152a0019603294d9014 tree 5656ee8b7ef8762a5e0dec8091789b7cd3a17739
+WP-02B source 9b8c7e9a8453589a91279b774904a7c9872a8a71 tree ce4f6749a26d4778919b01e5399c2ac4e5ea3a41
+Verified scratch, index, and committed source tree match. Separate evidence commit follows.
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02b-transactional-publication-20261205/raw/preservation-before.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02b-transactional-publication-20261205/raw/preservation-after.json

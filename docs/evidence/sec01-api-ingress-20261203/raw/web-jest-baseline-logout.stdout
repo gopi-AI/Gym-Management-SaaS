@@ -1,0 +1,8 @@
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand --cacheDirectory=/tmp/gym-sec01.k90sdfcP/jest-baseline-cache --testNamePattern=Sidebar delayed logout
+
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/.next/standalone/apps/web/package.json

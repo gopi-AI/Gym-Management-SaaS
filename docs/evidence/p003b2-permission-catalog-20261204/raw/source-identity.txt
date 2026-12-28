@@ -1,0 +1,1 @@
+61761ec1192634d12b7091432d0fcd86eaafeed8 fe9b96a171b44084cc43764c91596408f12309d2 fix(migrations): provision the approved core permission catalog

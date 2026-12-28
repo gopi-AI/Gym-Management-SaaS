@@ -1,0 +1,22 @@
+COMMAND= env -u JWT_SECRET RUN_DB_INTEGRATION=1 OUTBOX_TEST_DATABASE=gym_test_outbox_wp09 DEV_DB_PUBLISHED_PORT=55439 S3_LOCAL_ROOT=/home/cyberbeast/Projects/gym-wp09.4fQ86i/storage-real bash scripts/dev-db-env.sh --env-file /home/cyberbeast/Projects/gym-wp09.4fQ86i/gate.env npm test -- --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+[dev-db] host target     : 127.0.0.1:55439/gym_test_wp09 (user postgres)
+[dev-db] container target: gym-postgres:5432 (published on host port 55439)
+[dev-db] exec: npm test -- --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/members/services/measurement-logs.integration.spec.ts src/members/services/members.service.integration.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts
+
+PASS src/members/services/member-resource-ownership.integration.spec.ts (17.391 s)
+PASS src/identity/services/identity-authorization.integration.spec.ts (8.181 s)
+PASS src/members/services/members.service.integration.spec.ts (6.37 s)
+PASS src/shared/auth/permissions.guard.integration.spec.ts (5.393 s)
+PASS src/members/services/measurement-logs.integration.spec.ts
+PASS src/shared/outbox/outbox-lease.integration.spec.ts
+
+Test Suites: 6 passed, 6 total
+Tests:       84 passed, 84 total
+Snapshots:   0 total
+Time:        42.258 s
+Ran all test suites matching /src\/shared\/auth\/permissions.guard.integration.spec.ts|src\/identity\/services\/identity-authorization.integration.spec.ts|src\/members\/services\/member-resource-ownership.integration.spec.ts|src\/members\/services\/measurement-logs.integration.spec.ts|src\/members\/services\/members.service.integration.spec.ts|src\/shared\/outbox\/outbox-lease.integration.spec.ts/i.
+
+EXIT=0 ELAPSED_SECONDS=43

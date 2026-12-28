@@ -1,0 +1,29 @@
+{
+  "permission_rows": 77,
+  "required_keys": 63,
+  "approved_additions": 20,
+  "migration_entries": 60,
+  "authorization": {
+    "grants": {
+      "count": 57,
+      "sha256": "ea2d3422da5bd7385faa05c814137c22c1c781a141085854395faabe6cccbc2b"
+    },
+    "roles": {
+      "count": 1,
+      "sha256": "cf2bf2398b0d13f5ab5ae01dfe2301bfc1d08611507880fda3752b6c7547c103"
+    },
+    "userRoles": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "memberships": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "users": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "exit": 0
+}

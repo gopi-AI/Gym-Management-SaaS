@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Branch } from '../entities/branch.entity';
 import { TenantSettings } from '../entities/tenant-settings.entity';
 import { BranchSettings } from '../entities/branch-settings.entity';
@@ -32,10 +32,10 @@ export class BranchSettingsService {
     private readonly branchRepository: Repository<Branch>,
     @InjectRepository(BranchSettings)
     private readonly branchSettingsRepository: Repository<BranchSettings>,
-    @InjectRepository(BranchSettingsHistory)
-    private readonly branchSettingsHistoryRepository: Repository<BranchSettingsHistory>,
     @InjectRepository(TenantSettings)
     private readonly tenantSettingsRepository: Repository<TenantSettings>,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   /**
@@ -111,62 +111,87 @@ export class BranchSettingsService {
     //   1. resolveAuthorizedOrg() (tenant-context, already established by the
     //      controller's requireOrganizationAccess guard)
     //   2. look up the branch scoped to that org; 404 if not found/owned.
+    //
+    // The settings row and its audit row commit in ONE transaction. Locking the
+    // scoped branch row FOR UPDATE serializes every PATCH for this branch — it
+    // exists even before the first settings row, so concurrent first-time
+    // creation is serialized too rather than racing two INSERTs. Without this
+    // lock a transaction alone still lets two PATCHes read the same previous
+    // row and write stale full-row values and stale history deltas.
     const orgId = authorizedOrgId;
-    const branch = await this.branchRepository.findOne({
-      where: { id: branchId, organization_id: orgId, is_active: true },
-    });
-    if (!branch) {
-      throw new NotFoundException('Branch not found or not owned by organization');
-    }
+    await this.dataSource.transaction(async (manager) => {
+      const branch = await manager.getRepository(Branch).findOne({
+        where: { id: branchId, organization_id: orgId, is_active: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!branch) {
+        throw new NotFoundException(
+          'Branch not found or not owned by organization',
+        );
+      }
 
-    const previous = await this.branchSettingsRepository.findOne({
-      where: { branch_id: branchId, organization_id: orgId },
-    });
+      const settingsRepository = manager.getRepository(BranchSettings);
+      const previous = await settingsRepository.findOne({
+        where: { branch_id: branchId, organization_id: orgId },
+      });
 
-    // Build the partial replacement: only the fields present in the DTO.
-    // Omitted fields are NOT touched (PATCH semantics, not PUT).
-    const partial: Partial<BranchSettings> = {};
-    if (dto.time_zone !== undefined) partial.time_zone = dto.time_zone;
-    if (dto.locale !== undefined) partial.locale = dto.locale;
-    if (dto.currency !== undefined) partial.currency = dto.currency;
+      // Omitted fields keep the previous stored value (PATCH semantics, not
+      // PUT). Explicit null is a value: it clears the override.
+      const nextValues = {
+        time_zone:
+          dto.time_zone !== undefined
+            ? dto.time_zone
+            : (previous?.time_zone ?? null),
+        locale:
+          dto.locale !== undefined ? dto.locale : (previous?.locale ?? null),
+        currency:
+          dto.currency !== undefined
+            ? dto.currency
+            : (previous?.currency ?? null),
+      };
 
-    const updated = await this.branchSettingsRepository.save({
-      // Carry the previous row's id so TypeORM updates instead of inserting.
-      ...(previous ? { id: previous.id } : {}),
-      branch_id: branchId,
-      organization_id: orgId,
-      ...partial,
-    });
-
-    // Diff against previous values FOR EXACTLY THE FIELDS THAT CHANGED.
-    const delta = this.computeDelta(previous, updated);
-    if (Object.keys(delta).length > 0) {
-      await this.branchSettingsHistoryRepository.save({
+      await settingsRepository.save({
+        // Carry the previous row's id so TypeORM updates instead of inserting.
+        ...(previous ? { id: previous.id } : {}),
         branch_id: branchId,
         organization_id: orgId,
-        changed_by: changedBy ?? null,
-        changes: delta,
+        ...nextValues,
       });
-    }
+
+      // Diff only the fields PRESENT in this PATCH whose value changed. The
+      // delta is derived from the loaded previous row and the request, never
+      // from save()'s return object (which omits untouched columns and would
+      // fabricate `to: null` entries).
+      const delta = this.computeDelta(previous, dto);
+      if (Object.keys(delta).length > 0) {
+        await manager.getRepository(BranchSettingsHistory).save({
+          branch_id: branchId,
+          organization_id: orgId,
+          changed_by: changedBy ?? null,
+          changes: delta,
+        });
+      }
+    });
 
     return this.getEffective(orgId, branchId);
   }
 
   private computeDelta(
     previous: BranchSettings | null,
-    current: BranchSettings,
+    dto: UpdateBranchSettingsDto,
   ): Record<string, { from: unknown; to: unknown }> {
     const delta: Record<string, { from: unknown; to: unknown }> = {};
-    const fields: Array<keyof BranchSettings> = [
+    const fields: Array<'time_zone' | 'locale' | 'currency'> = [
       'time_zone',
       'locale',
       'currency',
     ];
     for (const field of fields) {
+      if (dto[field] === undefined) continue;
       const prev = previous?.[field] ?? null;
-      const next = current[field] ?? null;
+      const next = dto[field] ?? null;
       if (!Object.is(prev, next)) {
-        delta[field as string] = { from: prev, to: next };
+        delta[field] = { from: prev, to: next };
       }
     }
     return delta;

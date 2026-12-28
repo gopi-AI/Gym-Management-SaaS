@@ -1,0 +1,2 @@
+All 133 prior check IDs and order preserved. Only membership-04 fixture setup differs.
+Four appended checks: membership-enroll-01, membership-enroll-02, membership-enroll-03, membership-enroll-04

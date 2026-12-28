@@ -1,0 +1,21 @@
+# Measured on a fresh replay of all 64 migrations (owned cluster 127.0.0.1:55440, database p5v1_template)
+
+## B1 / B2 CHECK constraints (convalidated = false means NOT VALID: historical rows were NOT validated)
+CHK_finance_invoices_currency_format|convalidated=false|CHECK (((currency IS NULL) OR ((currency)::text ~ '^[A-Z]{3}$'::text))) NOT VALID
+CHK_tenancy_organizations_currency_format|convalidated=false|CHECK (((currency)::text ~ '^[A-Z]{3}$'::text)) NOT VALID
+
+## Non-internal triggers on the schema
+FINANCE_INVOICES :: TRG_finance_invoices_currency_immutable
+FINANCE_INVOICES :: TRG_finance_invoices_org_share
+IDENTITY_USERS :: identity_auth_generation_on_update
+INVENTORY_LOTS :: TRG_inventory_lots_org_share
+INVENTORY_PURCHASE_ORDERS :: TRG_inventory_purchase_orders_org_share
+INVENTORY_TRANSACTIONS :: TRG_inventory_transactions_org_share
+PT_PACKAGES :: TRG_pt_packages_org_share
+TENANCY_ORGANIZATIONS :: TRG_tenancy_organizations_currency_frozen
+
+## P5b functions
+finance_invoice_currency_immutable
+finance_organization_history_share_lock
+inventory_transaction_org_share_lock
+tenancy_organization_currency_frozen

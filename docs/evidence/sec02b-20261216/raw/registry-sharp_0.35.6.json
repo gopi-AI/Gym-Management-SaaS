@@ -1,0 +1,29 @@
+{
+  "version": "0.35.6",
+  "dist": {
+    "shasum": "0080571eb0629b57928b41bc7c15b16c26694d0e",
+    "tarball": "https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz",
+    "fileCount": 47,
+    "integrity": "sha512-6MTx2/BiKtKIqmYG49Rovjaw9pSk/CM8w4Dy6gMCPFKw+ZpK/icwIJQnEGlkIzCR+HS4arUBzxNM6sE9CgNyeA==",
+    "signatures": [
+      {
+        "sig": "MEYCIQClu4xH1Jf9xN23c2nvJl75GjB7yjT8R+MlrRj+cMcQjQIhAKdrVhUJczbz0rLnSYppP+yvN8tWrWEpcnPyDkwAGqlq",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+        "sig": "MEUCIQCwGlPoYijJMfA1tTgmOBZcWmg/rkosdCTGOS6Rf6x1XwIgZnYjMxznB43wp2kchRQF1YOpVIbkMkP0iDAXfIGml+I="
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/sharp@0.35.6",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 970058
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

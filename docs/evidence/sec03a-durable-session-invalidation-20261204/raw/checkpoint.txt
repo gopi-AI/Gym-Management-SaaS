@@ -1,0 +1,51 @@
+Initial release-campaign documentation HEAD and tree:
+2eba16117026089d7fa2aa05c7635309aa684523
+514e18c39485fc6499fe71a4668968a1b572cad9
+Clean execution checkpoint (commit, tree, parent and subject):
+3ef363868ddafc120cc1b1a69a501e12a6b4bb23 86fe78a71a0186cc63adec8b3120722f61689404 2eba16117026089d7fa2aa05c7635309aa684523 docs(campaign): checkpoint approved owner architecture policies
+integration/continuation-20261201
+0	37
+The checkpoint had an empty git status --porcelain before source implementation.
+Verified candidate source/test Git tree (temporary index):
+ee0eb9a92d55795b2f0b8b6a430e0e79b0d80116
+Backend build fingerprint and attribution (the base commit is recorded by the build stamp):
+{
+  "version": "unknown",
+  "git_revision": "3ef363868ddafc120cc1b1a69a501e12a6b4bb23",
+  "source_fingerprint": "sha256:3ed42446aedcc3931cef86be828a110a913523fd1b6a9feba1e46c616b1d45fe",
+  "source_files": 410,
+  "built_at": "2026-12-04T18:42:58.811Z"
+}
+All scoped source/test files compared byte-for-byte with the verified scratch candidate.
+Scratch DB cluster verified and neither HTTP-gate database remains.
+Scratch Redis index 13 is empty.
+Scratch Redis index 14 is empty.
+Scratch Redis index 15 is empty.
+Approved loopback infrastructure before removal:
+127.0.0.1:32768
+127.0.0.1:32769
+Pre-existing services before removal:
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 true
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 true
+SEC-03A container and volume verification before removal:
+/gym-sec03a-hx6u88ks-pg 488ad6d5247b7e82f99d5e857309dd6c2233d41539c74c8bb84d55966b834f3c volume=32b1083afd5763839efa2e657e6734e432f643bb0ab6ee6c093ffe75c31e4d48
+/gym-sec03a-hx6u88ks-redis 2db2687e1042402febdf1e1de00a8306189394b791f7a132ced781ae8edf190e volume=128c04a3b02d63ac5d884a1740474bcd8df6c6cbf88b22dc298db07c3d2f67df
+488ad6d5247b7e82f99d5e857309dd6c2233d41539c74c8bb84d55966b834f3c
+2db2687e1042402febdf1e1de00a8306189394b791f7a132ced781ae8edf190e
+Removed task-created volume 32b1083afd5763839efa2e657e6734e432f643bb0ab6ee6c093ffe75c31e4d48
+Removed task-created volume 128c04a3b02d63ac5d884a1740474bcd8df6c6cbf88b22dc298db07c3d2f67df
+Pre-existing services after removal:
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 true
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 true
+No scratch application, PostgreSQL or Redis listeners remain. Checked app/test ports 34143|35995|38431|38697|43373|43389|44903|49307.
+Removed the task-created scratch directory and its verification fixtures.
+All five protected snapshots matched after teardown.
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/sec03a-durable-session-invalidation-20261204/raw/preservation-before.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  /home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/sec03a-durable-session-invalidation-20261204/raw/preservation-after.json
+
+Owner-authorized local source checkpoint (commit, tree, parent and subject):
+38241187e29f43ced5ef5ee191ced70833ef1a99 ee0eb9a92d55795b2f0b8b6a430e0e79b0d80116 3ef363868ddafc120cc1b1a69a501e12a6b4bb23 fix(auth): persist account-wide credential invalidation
+The committed tree exactly matches the verified source/test candidate tree. The prior results remain attributable to these bytes.
+Rechecked all 58 prior migration hashes, candidate migration count 59, prior gate inventory 118 and candidate inventory 121.
+Verified gate runtime evidence: TOTAL      pass 121  fail 0  skip 0
+Application dependencies and grant files match the policy checkpoint. The forward migration changes only the account generation column, check and trigger.

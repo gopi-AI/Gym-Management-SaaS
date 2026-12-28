@@ -1,0 +1,10 @@
+backend_contracts_build_exit=0
+backend_app_build_exit=0
+root_typecheck_exit=0
+root_lint_exit=0
+web_typecheck_exit=0
+web_lint_exit=0 (20 warnings, no errors)
+web_unit_exit=0 (9 suites, 83 tests)
+web_production_build_exit=0 (19 static pages)
+standalone_smoke_exit=0 (login, local static asset and local image optimizer HTTP 200)
+standalone_evidence_ephemeral_next_build_key_redacted=true

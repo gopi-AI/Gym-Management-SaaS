@@ -1,0 +1,30 @@
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/apps/web/package.json
+    * <rootDir>/apps/web/.next/standalone/apps/web/package.json
+
+PASS scripts/api-gate.spec.ts (26.32 s)
+  api-gate CLI
+    ✓ prints usage and exits 0 for --help (337 ms)
+    ✓ lists the check inventory without touching a database (432 ms)
+    ✓ accepts the full established identifier grammar and nothing looser (4 ms)
+    ✓ refuses an unknown flag with the usage exit code (322 ms)
+    ✓ refuses an unknown check group with the usage exit code (322 ms)
+    ✓ refuses a scratch name outside the gym_gate_ namespace (385 ms)
+  api-gate guard integration
+    ✓ propagates the guard's refusal of DB_PORT=5432 (the host cluster) (365 ms)
+    ✓ propagates the guard's refusal of a non-loopback DB_HOST (373 ms)
+    ✓ propagates the guard's missing-env-file exit code (377 ms)
+    ✓ refuses the development Redis index before touching any database (662 ms)
+    ✓ refuses to run guarded without the DB_* exports (361 ms)
+    ✓ answers --list-checks without ever invoking the guard (338 ms)
+  api-gate coverage contract
+    ✓ references every Phase 3 module over HTTP (3 ms)
+    ✓ never opens the development database by name
+    ✓ runs the webhook worker in a second app with only WEBHOOK enabled (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        27.14 s
+Ran all test suites matching /scripts\/api-gate.spec.ts/i.

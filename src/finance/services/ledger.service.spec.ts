@@ -104,6 +104,18 @@ describe('LedgerService', () => {
         oldest_due_date: '2026-06-20',
         days_overdue: 45,
         ageing_bucket: '31-60',
+        currency_totals: [
+          {
+            currency: 'USD',
+            is_unknown: false,
+            total_invoiced: '230.00',
+            total_paid: '40.00',
+            outstanding_balance: '190.00',
+            invoice_count: 3,
+          },
+        ],
+        unknown_currency_excluded: false,
+        unknown_currency_note: null,
       });
     });
 
@@ -151,6 +163,9 @@ describe('LedgerService', () => {
         oldest_due_date: null,
         days_overdue: 0,
         ageing_bucket: 'current',
+        currency_totals: [],
+        unknown_currency_excluded: false,
+        unknown_currency_note: null,
       });
     });
 
@@ -192,10 +207,15 @@ describe('LedgerService', () => {
         period: 'month',
         branch_id: null,
         total_revenue: '100.00',
+        total_revenue_currency: 'USD',
         buckets: [
           { period_start: '2026-06-01', branch_id: 'branch-1', currency: 'USD', payment_count: 2, revenue_amount: '65.00' },
           { period_start: '2026-07-01', branch_id: 'branch-1', currency: 'USD', payment_count: 1, revenue_amount: '35.00' },
         ],
+        currency_totals: [
+          { currency: 'USD', is_unknown: false, revenue_amount: '100.00', payment_count: 3 },
+        ],
+        unknown_currency_excluded: false,
       });
     });
 
@@ -299,9 +319,9 @@ describe('LedgerService', () => {
     it('totals the outstanding balance across every bucket', async () => {
       respondWith({
         [FINANCE_LEDGER_VIEWS.OUTSTANDING_BY_STATUS]: [
-          { status: 'draft', ageing_bucket: 'current', invoice_count: '1', total_invoiced: '50.00', total_paid: '0.00', outstanding_balance: '50.00' },
-          { status: 'sent', ageing_bucket: '1-30', invoice_count: '1', total_invoiced: '80.00', total_paid: '0.00', outstanding_balance: '80.00' },
-          { status: 'sent', ageing_bucket: '31-60', invoice_count: '1', total_invoiced: '100.00', total_paid: '40.00', outstanding_balance: '60.00' },
+          { status: 'draft', ageing_bucket: 'current', invoice_count: '1', total_invoiced: '50.00', total_paid: '0.00', outstanding_balance: '50.00', currency: 'USD' },
+          { status: 'sent', ageing_bucket: '1-30', invoice_count: '1', total_invoiced: '80.00', total_paid: '0.00', outstanding_balance: '80.00', currency: 'USD' },
+          { status: 'sent', ageing_bucket: '31-60', invoice_count: '1', total_invoiced: '100.00', total_paid: '40.00', outstanding_balance: '60.00', currency: 'USD' },
         ],
       });
 
@@ -309,6 +329,7 @@ describe('LedgerService', () => {
 
       expect(result.organization_id).toBe(orgId);
       expect(result.total_outstanding).toBe('190.00');
+      expect(result.total_outstanding_currency).toBe('USD');
       // Each bucket's own arithmetic is reported, not just the total.
       expect(result.buckets[2]).toEqual({
         status: 'sent',
@@ -317,6 +338,7 @@ describe('LedgerService', () => {
         total_invoiced: '100.00',
         total_paid: '40.00',
         outstanding_balance: '60.00',
+        currency: 'USD',
       });
     });
 
@@ -335,6 +357,9 @@ describe('LedgerService', () => {
 
       expect(result.total_outstanding).toBe('0.00');
       expect(result.buckets).toEqual([]);
+      expect(result.currency_totals).toEqual([]);
+      expect(result.unknown_currency_excluded).toBe(false);
+      expect(result.unknown_currency_note).toBeNull();
     });
   });
 
@@ -412,6 +437,199 @@ describe('LedgerService', () => {
           expect(sql.toUpperCase()).not.toContain(verb);
         }
       }
+    });
+  });
+
+  /**
+   * WP-04C2-P5 (P5-D1) — the currency dimension, unit-verified.
+   *
+   * These cases are the fast, deterministic half of the reporting corpus: they pin
+   * the AGGREGATION RULES (which population may produce a scalar, what a mixed
+   * population returns, how unknown rows are disclosed) without a database. The
+   * same rules are re-run end-to-end against real PostgreSQL and the real HTTP
+   * contract in `ledger-reporting-currency.integration.spec.ts`, so a rule that
+   * passes here but not there is a wiring defect rather than a rule defect.
+   */
+  describe('currency-dimensioned reporting (WP-04C2-P5)', () => {
+    const memberRow = (overrides: Record<string, unknown>) => ({
+      organization_id: orgId,
+      member_id: memberId,
+      currency: 'USD',
+      total_invoiced: '100.00',
+      total_paid: '40.00',
+      outstanding_balance: '60.00',
+      invoice_count: '1',
+      oldest_due_date: new Date(2026, 5, 20),
+      days_overdue: 5,
+      ...overrides,
+    });
+
+    it('returns one currency row per currency, known codes first, unknown last', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.MEMBER_OUTSTANDING]: [
+          memberRow({ currency: null, total_invoiced: '30.00', total_paid: '0.00', outstanding_balance: '30.00' }),
+          memberRow({ currency: 'USD' }),
+          memberRow({ currency: 'EUR', total_invoiced: '50.00', total_paid: '10.00', outstanding_balance: '40.00' }),
+        ],
+      });
+
+      const result = await service.getMemberOutstandingBalance(memberId);
+
+      expect(result.currency_totals.map((total) => [total.currency, total.is_unknown])).toEqual([
+        ['EUR', false],
+        ['USD', false],
+        [null, true],
+      ]);
+      // Money is never added across currencies.
+      expect(result.currency_totals[0].outstanding_balance).toBe('40.00');
+      expect(result.currency_totals[1].outstanding_balance).toBe('60.00');
+      expect(result.currency_totals[2].outstanding_balance).toBe('30.00');
+    });
+
+    it('refuses to denominate a mixed-currency population', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.MEMBER_OUTSTANDING]: [
+          memberRow({ currency: 'USD' }),
+          memberRow({ currency: 'EUR', total_invoiced: '50.00', total_paid: '10.00', outstanding_balance: '40.00' }),
+        ],
+      });
+
+      const result = await service.getMemberOutstandingBalance(memberId);
+
+      expect(result.currency).toBeNull();
+      expect(result.outstanding_balance).toBeNull();
+      expect(result.total_invoiced).toBeNull();
+      expect(result.total_paid).toBeNull();
+      // Mixed known currencies is NOT an unknown-currency exclusion.
+      expect(result.unknown_currency_excluded).toBe(false);
+      expect(result.unknown_currency_note).toBeNull();
+      // Non-monetary fields survive.
+      expect(result.invoice_count).toBe(2);
+    });
+
+    it('excludes unknown-currency money from the scalars and says so', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.MEMBER_OUTSTANDING]: [
+          memberRow({ currency: 'USD' }),
+          memberRow({ currency: null, total_invoiced: '30.00', total_paid: '0.00', outstanding_balance: '30.00' }),
+        ],
+      });
+
+      const result = await service.getMemberOutstandingBalance(memberId);
+
+      expect(result.currency).toBeNull();
+      expect(result.outstanding_balance).toBeNull();
+      expect(result.unknown_currency_excluded).toBe(true);
+      expect(result.unknown_currency_note).toBe(
+        '1 invoice has no recorded currency; their 30.00 is excluded from outstanding_balance',
+      );
+    });
+    it('never presents an all-unknown population as a known code', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.MEMBER_OUTSTANDING]: [
+          memberRow({ currency: null, total_invoiced: '30.00', total_paid: '0.00', outstanding_balance: '30.00' }),
+        ],
+      });
+
+      const result = await service.getMemberOutstandingBalance(memberId);
+
+      expect(result.currency).toBeNull();
+      expect(result.outstanding_balance).toBeNull();
+      expect(result.currency_totals).toHaveLength(1);
+      expect(result.currency_totals[0]).toMatchObject({ currency: null, is_unknown: true });
+      expect(result.unknown_currency_excluded).toBe(true);
+    });
+
+    it('keeps a known zero-value record in its own currency and out of "unknown"', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.MEMBER_OUTSTANDING]: [
+          // A fully discounted invoice: real money of 0.00, known currency.
+          memberRow({ currency: 'USD', total_invoiced: '0.00', total_paid: '0.00', outstanding_balance: '0.00' }),
+        ],
+      });
+
+      const result = await service.getMemberOutstandingBalance(memberId);
+
+      expect(result.currency).toBe('USD');
+      expect(result.outstanding_balance).toBe('0.00');
+      expect(result.currency_totals[0]).toMatchObject({ currency: 'USD', is_unknown: false });
+      expect(result.unknown_currency_excluded).toBe(false);
+    });
+
+    it('keeps large aggregates exact', async () => {
+      const max = '9999999999999.99';
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.MEMBER_OUTSTANDING]: [
+          memberRow({ currency: 'USD', total_invoiced: max, total_paid: '0.00', outstanding_balance: max }),
+          memberRow({ currency: 'USD', total_invoiced: max, total_paid: '0.00', outstanding_balance: max }),
+        ],
+      });
+
+      const result = await service.getMemberOutstandingBalance(memberId);
+
+      // Two maxima exceed numeric(15,2): the ledger is a report, not a stored
+      // column, so it must represent the exact sum rather than refuse it.
+      expect(result.outstanding_balance).toBe('19999999999999.98');
+    });
+
+    it('discloses the unknown-currency revenue alongside a known currency', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.REVENUE_BY_PERIOD]: [
+          { branch_id: null, currency: 'USD', period_start: new Date(2026, 5, 1), payment_count: '1', revenue_amount: '40.00' },
+          { branch_id: null, currency: null, period_start: new Date(2026, 5, 2), payment_count: '1', revenue_amount: '7.00' },
+        ],
+      });
+
+      const result = await service.getRevenueSummary({ period: 'month' });
+
+      expect(result.total_revenue).toBeNull();
+      expect(result.total_revenue_currency).toBeNull();
+      expect(result.unknown_currency_excluded).toBe(true);
+      expect(result.currency_totals).toEqual([
+        { currency: 'USD', is_unknown: false, revenue_amount: '40.00', payment_count: 1 },
+        { currency: null, is_unknown: true, revenue_amount: '7.00', payment_count: 1 },
+      ]);
+    });
+
+    it('keeps the legacy scalar when exactly one known currency is present', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.REVENUE_BY_PERIOD]: [
+          { branch_id: 'b1', currency: 'USD', period_start: new Date(2026, 5, 1), payment_count: '1', revenue_amount: '40.00' },
+          { branch_id: 'b2', currency: 'USD', period_start: new Date(2026, 5, 1), payment_count: '1', revenue_amount: '10.00' },
+        ],
+      });
+
+      const result = await service.getRevenueSummary({ period: 'month' });
+
+      expect(result.total_revenue).toBe('50.00');
+      expect(result.total_revenue_currency).toBe('USD');
+      expect(result.unknown_currency_excluded).toBe(false);
+    });
+
+    it('gives every by-status bucket a currency and never sums across them', async () => {
+      respondWith({
+        [FINANCE_LEDGER_VIEWS.OUTSTANDING_BY_STATUS]: [
+          { status: 'sent', ageing_bucket: 'current', invoice_count: '1', total_invoiced: '100.00', total_paid: '40.00', outstanding_balance: '60.00', currency: 'USD' },
+          { status: 'sent', ageing_bucket: 'current', invoice_count: '1', total_invoiced: '50.00', total_paid: '10.00', outstanding_balance: '40.00', currency: 'EUR' },
+          { status: 'sent', ageing_bucket: 'current', invoice_count: '1', total_invoiced: '30.00', total_paid: '0.00', outstanding_balance: '30.00', currency: null },
+        ],
+      });
+
+      const result = await service.getOutstandingByStatus();
+
+      expect(result.buckets.map((bucket) => bucket.currency)).toEqual(['EUR', 'USD', null]);
+      expect(result.total_outstanding).toBeNull();
+      expect(result.total_outstanding_currency).toBeNull();
+      expect(result.unknown_currency_excluded).toBe(true);
+      expect(result.unknown_currency_note).toBe(
+        '1 invoice has no recorded currency; their 30.00 is excluded from total_outstanding',
+      );
+      // The per-currency totals are the only place money is combined.
+      expect(result.currency_totals.map((total) => [total.currency, total.outstanding_balance])).toEqual([
+        ['EUR', '40.00'],
+        ['USD', '60.00'],
+        [null, '30.00'],
+      ]);
     });
   });
 });

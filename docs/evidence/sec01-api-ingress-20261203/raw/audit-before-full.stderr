@@ -1,0 +1,4 @@
+[SEC-01 registry guard] bulk UTC 2026-12-03T16:58:05.842Z public names=917 name/version pairs=1004
+npm warn audit request to https://registry.npmjs.org/-/npm/v1/security/advisories/bulk failed, reason: read ECONNRESET
+npm error audit endpoint returned an error
+npm error A complete log of this run can be found in: /tmp/gym-sec01.k90sdfcP/audit-cache/_logs/2026-12-03T16_58_02_907Z-debug-0.log

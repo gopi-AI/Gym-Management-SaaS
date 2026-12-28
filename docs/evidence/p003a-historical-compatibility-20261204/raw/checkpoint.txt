@@ -1,0 +1,26 @@
+VERIFIED SOURCE
+42b31743c07425189169731421837cf909aad9cc d60e6a470c6bc4196b17aad3ecdadcced88b4353 fix(migrations): repair historical branch-settings uniqueness
+
+COMPILED CANDIDATE
+{
+  "version": "unknown",
+  "git_revision": "42b31743c07425189169731421837cf909aad9cc",
+  "source_fingerprint": "sha256:b65fce2a8ffb70f39a0dc91e7f879e7008353f8e5bc4167efb6635e6ae937a6b",
+  "source_files": 407,
+  "built_at": "2026-12-04T10:49:39.939Z"
+}
+
+CLEANUP
+/gym-p003a-tivjhldi-pg 480dac4a28c686c7ff51fb01eb9fc0ecd58bae103623067dce07e300ae47671b 9a6883b06f5367eee4ac156e897e42e7443d7216127fd87e206230e3ded30c2d
+/gym-p003a-tivjhldi-redis 9a71e4b1f479c721761160811532bd4b85792bcd07b1ecb0c9c8fa95dd8ca189 19972e33df55c139f80f16b080714dfbb9dcb3debf1f2d96c27f689d7a1e0ff8
+gym-p003a-tivjhldi-pg
+gym-p003a-tivjhldi-redis
+Absent container gym-p003a-tivjhldi-pg
+Absent container gym-p003a-tivjhldi-redis
+Absent scratch volume 9a6883b06f5367eee4ac156e897e42e7443d7216127fd87e206230e3ded30c2d
+Absent scratch volume 19972e33df55c139f80f16b080714dfbb9dcb3debf1f2d96c27f689d7a1e0ff8
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 true
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 true
+Absent scratch directory /tmp/gym-p003a.tIVjHLDi
+Absent scratch directory /tmp/gym-p003a.tIVjHLDi-histories
+All five protected worktree preservation snapshots match.

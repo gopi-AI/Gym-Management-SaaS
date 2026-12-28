@@ -1,10 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Response } from '@playwright/test';
 import {
   clearSession,
   getTestCredentials,
   isIsolatedApiRun,
   signInAndSelectOrg,
 } from './helpers/auth';
+import { expectDetailHttpError } from './helpers/detail-http-error';
 
 const ISOLATION_SKIP =
   'Requires an isolated API; set E2E_API_ISOLATED=1 only after confirming the backend uses a throwaway database.';
@@ -46,12 +47,14 @@ test.describe('Member detail authenticated behavior', () => {
     // written to pass when a member is present and to surface a clear failure
     // when the environment is empty.
     //
-    // Strategy: visit the members list first, grab the first member's localId
-    // from the row's "View" link href, then navigate to that detail page.
+    // Follow the directory's View link for the seeded member.
     await page.goto('/members');
     await expect(page.getByRole('heading', { name: 'Members', exact: true })).toBeVisible();
 
-    const viewLink = page.getByRole('link', { name: 'View', exact: true }).first();
+    const memberRow = page.getByRole('row').filter({
+      has: page.getByRole('link', { name: 'View', exact: true }),
+    }).first();
+    const viewLink = memberRow.getByRole('link', { name: 'View', exact: true });
     await expect(viewLink).toBeVisible({ timeout: 15_000 });
 
     const href = await viewLink.getAttribute('href');
@@ -59,11 +62,12 @@ test.describe('Member detail authenticated behavior', () => {
     // Missing seeded data is a configuration failure, not a reason to skip.
     expect(href, 'No members seeded in the isolated environment; cannot test detail view.').toBeTruthy();
 
+    const memberName = (await memberRow.getByRole('cell').first().innerText()).trim();
     await viewLink.click();
     await expect(page).toHaveURL(/\/members\/[^/]+$/);
 
     // The header card should render with the member's name as the page title.
-    await expect(page.getByRole('heading', { level: 3 })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: memberName, level: 3, exact: true })).toBeVisible({ timeout: 15_000 });
 
     // The tabs should be present (Memberships, PT, Workouts, Diet, Loyalty).
     await expect(page.getByRole('tablist')).toBeVisible();
@@ -73,29 +77,57 @@ test.describe('Member detail authenticated behavior', () => {
   });
 
   test('shows 404 (not-found page) for a non-existent member id', async ({ page }) => {
-    const nonExistentId = '00000000-0000-0000-0000-000000000000';
+    const nonExistentId = 'f5dbe32a-9e7c-4431-8b56-2b7695546fa0';
+    const response = page.waitForResponse((result) =>
+      result.request().method() === 'GET' &&
+      new URL(result.url()).pathname === `/v1/members/${nonExistentId}/360/header`,
+    );
     await page.goto(`/members/${nonExistentId}`);
+    expect((await response).status()).toBe(404);
 
     // The page calls notFound() when the header endpoint returns 404.
     // Next.js renders the global not-found.tsx.
-    await expect(page.getByRole('heading', { name: '404 — Page not found', exact: true })).toBeVisible({
+    const notFound = page.getByRole('main');
+    await expect(notFound.getByText('404 — Page not found', { exact: true })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByText("The page you were looking for doesn't exist or has been moved.")).toBeVisible();
+    await expect(notFound.getByText("The page you were looking for doesn't exist or has been moved.", {
+      exact: true,
+    })).toBeVisible();
+    await expect(notFound.getByRole('link', { name: 'Back to dashboard', exact: true })).toHaveAttribute('href', '/dashboard');
   });
 
   test('shows an error alert when the API returns a non-404 error', async ({ page }) => {
-    // We cannot reliably induce a 500/503 without backend cooperation.
-    // This test documents the expected behavior and is skipped with a note.
-    test.skip(
-      true,
-      'Inducing a non-404 API error requires backend fault injection; not available in the current harness.',
-    );
+    const tabResponses: Response[] = [];
+    page.on('response', (response) => {
+      const url = new URL(response.url());
+      if (url.origin === 'http://localhost:3000' &&
+          url.pathname.startsWith('/v1/memberships/member/') &&
+          response.request().method() === 'GET') {
+        tabResponses.push(response);
+      }
+    });
 
-    // If a fault-injection endpoint existed, we would:
-    // 1. Enable a fault for /v1/members/{id}/360/header
-    // 2. Navigate to a member detail page
-    // 3. Assert the Alert with type="danger" is visible
-    // 4. Assert the error message is rendered
+    await expectDetailHttpError(page, {
+      directory: '/members',
+      apiSuffix: '/360/header',
+      verify: async ({ id, name, organizationId }) => {
+        await expect(page.getByRole('heading', { name, level: 3, exact: true })).toHaveCount(0);
+        const tab = page.getByRole('tab', { name: 'Memberships', exact: true });
+        await expect(tab).toBeVisible();
+        const panel = page.getByRole('tabpanel', { name: 'Memberships', exact: true });
+        await expect(panel.getByRole('table')).toBeVisible();
+        const tabResponse = tabResponses.find((response) =>
+          new URL(response.url()).pathname === `/v1/memberships/member/${id}`,
+        );
+        expect(tabResponse?.status(), 'Expected a successful real Memberships tab response').toBe(200);
+        expect((await tabResponse?.request().allHeaders())?.['x-organization-id'] === organizationId,
+          'The Memberships tab must use the selected organization').toBe(true);
+        await test.info().attach('Memberships tab HTTP status', {
+          body: JSON.stringify({ status: tabResponse?.status() }),
+          contentType: 'application/json',
+        });
+      },
+    });
   });
 });

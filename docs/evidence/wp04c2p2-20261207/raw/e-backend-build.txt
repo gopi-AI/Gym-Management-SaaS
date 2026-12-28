@@ -1,0 +1,12 @@
+CWD /home/cyberbeast/Projects/gym-saas-campaign-20261201
+CMD npm run build
+
+> build
+> npm run build:info && tsc
+
+
+> build:info
+> node scripts/build-info.js
+
+[build-info] sha256:07fc0df46af1644dfe425f3e37689e87357df4164ba763e74c535e3464961f6c (415 source files, revision a080af765161)
+EXIT=0

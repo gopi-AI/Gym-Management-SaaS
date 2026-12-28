@@ -1,0 +1,1 @@
+Exact ordered match of all 115 gate records, ignoring trailing tab characters stripped from SEC-01 evidence. No additions.

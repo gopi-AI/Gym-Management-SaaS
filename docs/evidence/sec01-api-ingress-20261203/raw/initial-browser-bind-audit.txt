@@ -1,0 +1,2 @@
+Recorded remote addresses in the first browser API run: ::ffff:127.0.0.1, ::1
+The initial listener audit found the numeric-string port overload had bypassed forced loopback. The local verification preload now converts numeric-string ports and checks the bound address.

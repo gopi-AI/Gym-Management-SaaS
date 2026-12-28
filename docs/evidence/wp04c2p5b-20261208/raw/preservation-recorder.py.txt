@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""WP-04C2-P5b protected-worktree preservation recorder.
+
+Re-implements the established recorder's measurements for the five protected
+worktrees (the ones the accepted P5 checkpoint recorded), so the before/after
+fingerprints are comparable to `460725ca…`. Fingerprint-level inspection only:
+nothing here writes to any protected worktree.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+ROOT = "/home/cyberbeast/Projects"
+WORKTREES = [
+    "Gym-Management-SaaS",
+    "gym-saas-campaign-frontend-cache",
+    "gym-saas-campaign-p006-20261201",
+    "gym-saas-def-26-implementation",
+    "gym-saas-def-26-organization-deactivation",
+]
+
+
+def git(path, *args):
+    return subprocess.run(
+        ["git", *args], cwd=path, capture_output=True, check=True
+    ).stdout
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def measure(name: str) -> dict:
+    path = os.path.join(ROOT, name)
+    head = git(path, "rev-parse", "HEAD").decode().strip()
+    tree = git(path, "rev-parse", "HEAD^{tree}").decode().strip()
+    status = git(path, "status", "--porcelain")
+    working = git(path, "diff")
+    index = git(path, "diff", "--cached")
+    untracked_raw = git(path, "ls-files", "--others", "--exclude-standard", "-z")
+    untracked = [entry for entry in untracked_raw.split(b"\x00") if entry]
+    digest = hashlib.sha256()
+    for relative in sorted(untracked):
+        full = os.path.join(path, relative.decode())
+        digest.update(relative)
+        digest.update(b"\x00")
+        if os.path.islink(full):
+            digest.update(b"link\x00")
+            digest.update(os.readlink(full).encode())
+        elif os.path.isfile(full):
+            digest.update(b"file\x00")
+            with open(full, "rb") as handle:
+                digest.update(handle.read())
+        else:
+            digest.update(b"other\x00")
+        digest.update(b"\x00")
+    return {
+        "head": head,
+        "tree": tree,
+        "status_sha256": sha256(status),
+        "working_diff_sha256": sha256(working),
+        "index_diff_sha256": sha256(index),
+        "untracked_path_mode_content_sha256": digest.hexdigest(),
+        "untracked_files": len(untracked),
+    }
+
+
+def main() -> None:
+    snapshot = {name: measure(name) for name in WORKTREES}
+    canonical = json.dumps(snapshot, sort_keys=True, separators=(",", ":"))
+    pretty = json.dumps(snapshot, sort_keys=True, indent=1)
+    out = dict(snapshot)
+    print(json.dumps({
+        "fingerprint_canonical": sha256(canonical.encode()),
+        "fingerprint_pretty": sha256(pretty.encode()),
+        "snapshot": out,
+    }, indent=1))
+
+
+if __name__ == "__main__":
+    main()

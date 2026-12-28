@@ -1,0 +1,5 @@
+Git 3dc5a3875088a3ea175c7c57ffc8964148998050
+Node v24.20.0
+PostgreSQL image sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c
+127.0.0.1:5432 - accepting connections
+Container 7a2bdaa57f9dd9aeb1ebd8245103a6b35fb2475104761b1cf5ed2e4f79e2ed90 Published {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"32770"}]}

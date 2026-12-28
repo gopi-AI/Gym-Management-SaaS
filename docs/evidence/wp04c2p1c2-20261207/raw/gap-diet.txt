@@ -1,0 +1,42 @@
+PASS src/diet/services/diet-meal-templates.integration.spec.ts (17.425 s)
+  DietService meal templates (real Postgres)
+    ✓ lists only the caller organization’s templates (24 ms)
+    ✓ filters by dietPlanId inside the organization only (15 ms)
+    ✓ reads a template in the caller org and 404s one outside it (12 ms)
+    ✓ creates a template in the authorized org even when the caller states another one (117 ms)
+    ✓ rejects creating a template against a plan from another organization (17 ms)
+    ✓ updates only the supplied fields of the caller’s own template (136 ms)
+    ✓ moves a template to another plan of the SAME organization (D3) and back (125 ms)
+    ✓ refuses a move to a plan in another organization and leaves the row untouched (13 ms)
+    ✓ 404s a PATCH of another organization’s template and changes nothing (10 ms)
+    ✓ a PATCH body carrying organization_id / diet_plan_id / unknown keys cannot re-home the row (185 ms)
+    ✓ 409s deleting a referenced template and leaves both the template and the log snapshot intact (25 ms)
+    ✓ deletes an unreferenced template scoped to the organization, then 404s on a second delete (247 ms)
+    ✓ 404s deleting another organization’s template and leaves the row in place (13 ms)
+    ✓ answers 404 — not 409 — for a referenced template outside the caller’s organization (7 ms)
+    ✓ keeps an existing nutrition-log macro snapshot intact across a template edit (Q10) (193 ms)
+    explicit null on a NOT NULL column (F1)
+      ✓ rejects null for every NOT NULL column at the pipe AND at the service (24 ms)
+      ✓ MEASURED: the value the guard refuses is a real PostgreSQL 23502 (8 ms)
+      ✓ still clears the nullable description with null (227 ms)
+      ✓ answers an empty PATCH with the row instead of a 500 on an empty UPDATE (4 ms)
+    update scoping (F5)
+      ✓ the org-scoped UPDATE predicate itself matches nothing across tenants (6 ms)
+    delete vs a concurrent referencing insert (F2)
+      ✓ makes the delete WAIT for an in-flight insert, then 409s with the log intact (1091 ms)
+      ✓ refuses an INSERT naming a deleted template (23503) instead of nulling the reference (176 ms)
+
+PASS src/diet/services/diet-tab.integration.spec.ts
+  DietService getDailyTotals (real Postgres)
+    ✓ aggregates mixed complete and null macros correctly (7 ms)
+    ✓ returns null totals when all meals in the window are missing macros (7 ms)
+    ✓ returns an empty array for an empty date window (2 ms)
+    ✓ includes boundary rows for inclusive start and end dates (2 ms)
+    ✓ rejects cross-organization access (Org-A caller, Org-B member) (2 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       27 passed, 27 total
+Snapshots:   0 total
+Time:        19.1 s
+Ran all test suites within paths "src/diet/services/diet-meal-templates.integration.spec.ts", "src/diet/services/diet-tab.integration.spec.ts".
+EXIT=0

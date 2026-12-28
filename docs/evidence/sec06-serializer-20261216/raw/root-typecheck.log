@@ -1,0 +1,5 @@
+
+> typecheck
+> tsc --noEmit -p tsconfig.spec.json
+
+EXIT=0

@@ -1,0 +1,10 @@
+--- /tmp/wp04c2p4/raw/C6-pristine.ts	2026-12-08 12:07:54.000000000 +0530
++++ src/finance/provider-money.ts	2026-12-08 12:29:03.156732511 +0530
+@@ -125,6 +125,7 @@
+  * disagree about which currencies are provider-eligible.
+  */
+ function eligibleCurrency(currency: string | null | undefined): { code: string; exponent: number } {
++  if (currency === null || currency === undefined) return { code: 'USD', exponent: 2 };
+   const code = typeof currency === 'string' ? currency.trim().toUpperCase() : '';
+   if (!Object.prototype.hasOwnProperty.call(PROVIDER_MINOR_UNIT_EXPONENTS, code)) {
+     throw new ProviderRequestRefusal(

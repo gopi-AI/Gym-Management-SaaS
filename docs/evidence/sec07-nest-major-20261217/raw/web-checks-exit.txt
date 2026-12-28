@@ -1,0 +1,3 @@
+web_typecheck_exit=0
+web_lint_exit=0
+web_unit_exit=0

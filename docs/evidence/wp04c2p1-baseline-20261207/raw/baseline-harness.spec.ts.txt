@@ -1,0 +1,253 @@
+/**
+ * WP-04C2-P1 BASELINE CHARACTERIZATION — archive-only harness.
+ *
+ * Runs against the ACCEPTED application source (commit 3c7a07a2, tree ef5c7f56,
+ * archived verbatim). Never committed, never placed in the campaign worktree.
+ *
+ * Discipline: PREDETERMINES NOTHING about defect status. It records observed
+ * values for every listed case and asserts only universal invariants the source
+ * itself claims (2dp string shape, net+tax=gross, integer proof that both
+ * products are the same exact decimal). A surprising value is a characterization
+ * surprise, not a defect.
+ */
+import * as fs from 'fs';
+import { toMoney, sumMoney, computeLineTax, computeInvoiceTotals } from './finance.constants';
+import { InvoicesService } from './services/invoices.service';
+import { CreditNotesService } from './services/credit-notes.service';
+
+const OBS: Record<string, unknown> = {};
+const MONEY = /^-?\d+\.\d{2}$/;
+
+function rec(key: string, value: unknown): void {
+  OBS[key] = value;
+}
+
+describe('WP-04C2-P1 baseline characterization (accepted source)', () => {
+  it('records source identity', () => {
+    rec('source', {
+      commit: '3c7a07a2136ccb06d39f3c133a8041f4e449fecd',
+      tree: 'ef5c7f563ea066bbfd69ae6f726624f4c01feef7',
+    });
+  });
+
+  it('C1: 1.15 x 3.50 line total path', () => {
+    const q = 1.15;
+    const p = 3.5;
+    const raw = Number(q) * Number(p);
+    rec('C1', {
+      quantity: q,
+      unit_price: p,
+      raw_product: raw,
+      raw_product_string: String(raw),
+      raw_times_100: raw * 100,
+      toMoney_product: toMoney(raw),
+      persisted_line_total: toMoney(Number(q) * Number(p)),
+      exact_integer_proof: 115 * 350,
+      exact_decimal: '4.025',
+    });
+  });
+
+  it('C2: 2.50 x 1.61 line total path', () => {
+    const q = 2.5;
+    const p = 1.61;
+    const raw = Number(q) * Number(p);
+    rec('C2', {
+      quantity: q,
+      unit_price: p,
+      raw_product: raw,
+      raw_product_string: String(raw),
+      raw_times_100: raw * 100,
+      toMoney_product: toMoney(raw),
+      persisted_line_total: toMoney(Number(q) * Number(p)),
+      exact_integer_proof: 250 * 161,
+      exact_decimal: '4.025',
+    });
+    expect(115 * 350).toBe(250 * 161);
+  });
+
+  it('C3: cross-case determinism of the two identical exact values', () => {
+    const a = toMoney(Number(1.15) * Number(3.5));
+    const b = toMoney(Number(2.5) * Number(1.61));
+    rec('C3', { first: a, second: b, equal: a === b, exact_values_equal: true });
+  });
+
+  it('C4: 0.03 at 50% discount (createForMembershipSale arithmetic)', () => {
+    const price = Number('0.03');
+    const discountAmount = Math.min(price, (price * Number(50)) / 100);
+    const netAmount = toMoney(price - discountAmount);
+    rec('C4', {
+      price,
+      discount_amount_raw: discountAmount,
+      applied_discount: toMoney(discountAmount),
+      net_amount: netAmount,
+      line_unit_price_passed_to_persist: Number(netAmount),
+      re_persisted_line_total: toMoney(1 * Number(netAmount)),
+      applied_plus_net: toMoney(Number(toMoney(discountAmount)) + Number(netAmount)),
+    });
+  });
+
+  it('C5: three 0.05 lines at 10% exclusive tax', () => {
+    const lines = [0.05, 0.05, 0.05].map((lineTotal) =>
+      computeLineTax({ lineTotal, ratePercent: 10, isInclusive: false }),
+    );
+    const totals = computeInvoiceTotals(lines);
+    rec('C5', {
+      per_line: lines,
+      subtotal: totals.subtotal,
+      tax_amount: totals.taxAmount,
+      total_amount: totals.totalAmount,
+      aggregate_tax_alternative: toMoney((0.05 * 3 * 10) / 100),
+    });
+    lines.forEach((l) => expect(toMoney(Number(l.netAmount) + Number(l.taxAmount))).toBe(l.grossAmount));
+  });
+
+  it('C6: inclusive 0.05 at 18%', () => {
+    const line = computeLineTax({ lineTotal: 0.05, ratePercent: 18, isInclusive: true });
+    rec('C6', line);
+    expect(toMoney(Number(line.netAmount) + Number(line.taxAmount))).toBe(line.grossAmount);
+  });
+
+  it('C7: positive and negative half-cent ties (numeric symmetry, canonical zero)', () => {
+    const values = [0.005, 1.005, 0.145, 2.675, 4.025];
+    const rows = values.map((v) => {
+      const pos = toMoney(v);
+      const neg = toMoney(-v);
+      const symmetric = Number(pos) === 0 && Number(neg) === 0 ? true : Number(neg) === -Number(pos);
+      return { v, as_string: String(v), pos, neg, symmetric };
+    });
+    rec('C7', {
+      rows,
+      all_two_dp: rows.every((r) => MONEY.test(r.pos) && MONEY.test(r.neg)),
+      asymmetric_count: rows.filter((r) => !r.symmetric).length,
+    });
+  });
+
+  it('C8: ten maximum numeric(15,2) amounts', () => {
+    const max = '9999999999999.99';
+    const ten = Array(10).fill(max) as string[];
+    const asNumber = Number(max);
+    rec('C8', {
+      max,
+      as_number: asNumber,
+      as_number_string: String(asNumber),
+      sum_money: sumMoney(ten),
+      expected_exact_under_policy: '99999999999999.90',
+      manual_loop: ten.reduce((t, v) => t + Number(v), 0),
+      exact_integer_cents: 999999999999999 * 10,
+    });
+  });
+
+  it('C9: non-finite and malformed monetary input handling', () => {
+    rec('C9', {
+      NaN: toMoney(NaN),
+      Infinity: toMoney(Infinity),
+      negative_Infinity: toMoney(-Infinity),
+      not_a_number_string: toMoney('abc'),
+      empty_string: toMoney(''),
+      undefined_value: toMoney(undefined as unknown as number),
+      null_value: toMoney(null as unknown as number),
+    });
+  });
+
+  it('C10: individual amount overflow beyond numeric(15,2)', () => {
+    rec('C10', {
+      max_ok: toMoney('9999999999999.99'),
+      one_cent_over: toMoney('10000000000000.00'),
+      far_over: toMoney('999999999999999999999999.99'),
+      far_over_times_100: Number('999999999999999999999999.99') * 100,
+    });
+  });
+
+  it('C11: existing numeric input canonicalization', () => {
+    const parsed = JSON.parse('1.15') as number;
+    const parsedTie = JSON.parse('4.025') as number;
+    rec('C11', {
+      json_parsed_1_15: parsed,
+      json_parsed_string: String(parsed),
+      toMoney_of_parsed: toMoney(parsed),
+      json_parsed_4_025: parsedTie,
+      json_parsed_4_025_string: String(parsedTie),
+      string_round_trip_preserves_1_15: String(parsed) === '1.15',
+      binary_artifact_example: String(0.1 + 0.2),
+      binary_artifact_toMoney: toMoney(0.1 + 0.2),
+      json_parse_four_dp: JSON.parse('4.0250') as number,
+    });
+  });
+
+  it('C12: Model A derived balance arithmetic (InvoicesService.outstanding)', () => {
+    rec('C12', {
+      paid_and_credited_partial: InvoicesService.outstanding('118.00', '40.00', '18.00'),
+      fully_paid: InvoicesService.outstanding('100.00', '100.00', '0.00'),
+      fully_credited: InvoicesService.outstanding('100.00', '0.00', '100.00'),
+      over_credited_floor: InvoicesService.outstanding('10.00', '0.00', '20.00'),
+      over_paid_floor: InvoicesService.outstanding('10.00', '20.00', '0.00'),
+      refunds_are_not_an_input: 'outstanding(total, paid, credited) — refunds cannot reduce it',
+    });
+    expect(InvoicesService.outstanding('118.00', '40.00', '18.00')).toBe('60.00');
+    expect(InvoicesService.outstanding('100.00', '100.00', '0.00')).toBe('0.00');
+    expect(InvoicesService.outstanding('10.00', '0.00', '20.00')).toBe('0.00');
+  });
+
+  it('C13: existing credit-note allocation behaviour (splitCredit)', () => {
+    const cases: Array<[string, string, string]> = [
+      ['33.33', '18.00', '118.00'],
+      ['18.00', '18.00', '118.00'],
+      ['59.00', '18.00', '118.00'],
+      ['10.00', '18.00', '118.00'],
+      ['0.01', '0.50', '1.00'],
+      ['0.01', '18.00', '118.00'],
+      ['118.00', '18.00', '118.00'],
+      ['1.00', '0.00', '1.00'],
+    ];
+    rec('C13', cases.map(([amount, tax, total]) => {
+      const split = CreditNotesService.splitCredit(amount, tax, total);
+      return {
+        amount,
+        invoice_tax: tax,
+        invoice_total: total,
+        net: split.net,
+        tax: split.tax,
+        sums_to_gross: toMoney(Number(split.net) + Number(split.tax)) === toMoney(amount),
+      };
+    }));
+  });
+
+  it('C14: design characterization of the historical-credit counterexample (not runtime)', () => {
+    // CURRENT splitCredit establishes the four historical allocations; then the
+    // REJECTED cumulative-target formula from WP-04C2-D is applied to them.
+    const invoiceTotal = '1.00';
+    const invoiceTax = '0.50';
+    const historical: Array<{ credit: string; net: string; tax: string }> = [];
+    for (let i = 0; i < 4; i += 1) {
+      const s = CreditNotesService.splitCredit('0.01', invoiceTax, invoiceTotal);
+      historical.push({ credit: '0.01', net: s.net, tax: s.tax });
+    }
+    const cumGross = historical.reduce((t, h) => t + Number(h.credit), 0);
+    const cumTax = historical.reduce((t, h) => t + Number(h.tax), 0);
+    const newCredit = 0.01;
+    const nextCumGross = cumGross + newCredit;
+    const target = (Number(invoiceTax) * nextCumGross) / Number(invoiceTotal);
+    const targetRounded = Math.round(target * 100) / 100;
+    rec('C14', {
+      invoice_total: invoiceTotal,
+      invoice_tax: invoiceTax,
+      historical_allocations: historical,
+      cumulative_gross: cumGross.toFixed(2),
+      cumulative_tax: cumTax.toFixed(2),
+      new_credit: newCredit.toFixed(2),
+      cumulative_tax_target_raw: target,
+      cumulative_tax_target_rounded: targetRounded.toFixed(2),
+      proposed_tax_delta: (targetRounded - cumTax).toFixed(2),
+      negative_delta: targetRounded - cumTax < 0,
+      classification:
+        'DESIGN CHARACTERIZATION — current splitCredit output combined with a rejected formula; not a claim of current runtime behaviour',
+    });
+  });
+
+  it('writes the observation artifact', () => {
+    const out = process.env.P1_OBS_PATH || '/tmp/wp04c2p1/baseline-observations.json';
+    fs.writeFileSync(out, JSON.stringify(OBS, null, 2));
+    expect(Object.keys(OBS).length).toBeGreaterThanOrEqual(15);
+  });
+});
+

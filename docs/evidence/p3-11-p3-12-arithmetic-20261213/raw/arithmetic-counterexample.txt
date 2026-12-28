@@ -1,0 +1,2 @@
+{"price":"0.35","percent":"90.00","baselineScaledFloat":"31.499999999999993","previous":"0.31","corrected":"0.32"}
+{"price":"0.36","percent":"87.50","baselineScaledFloat":"31.500000000000000","previous":"0.32","corrected":"0.32"}

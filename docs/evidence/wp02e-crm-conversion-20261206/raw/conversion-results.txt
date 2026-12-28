@@ -1,0 +1,44 @@
+COMMAND env DB_DATABASE=gym_test_wp02e_convert RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+
+PASS src/crm/services/conversion-integrity.integration.spec.ts (34.82 s)
+  WP-02E conversion on real PostgreSQL
+    ✓ converts a legitimate new lead and preserves repeat semantics (705 ms)
+    ✓ converts a legitimate contacted lead and preserves repeat semantics (610 ms)
+    ✓ converts a legitimate qualified lead and preserves repeat semantics (570 ms)
+    ✓ converts a legitimate lost lead and preserves repeat semantics (513 ms)
+    ✓ serializes same-lead conversion and commit/rollback handoff (commit=true) (623 ms)
+    ✓ serializes same-lead conversion and commit/rollback handoff (commit=false) (756 ms)
+    ✓ uses the edit that commits first (qualify=false) (597 ms)
+    ✓ uses the edit that commits first (qualify=true) (930 ms)
+    ✓ validates a PATCH waiting behind conversion (status edit=false) (594 ms)
+    ✓ validates a PATCH waiting behind conversion (status edit=true) (632 ms)
+    ✓ refuses manufacturing and clearing converted status and allows an unchanged converted status (548 ms)
+    ✓ protects the historical status-only fixture without repair or member disclosure (867 ms)
+    ✓ protects the historical reference-only fixture without repair or member disclosure (426 ms)
+    ✓ protects the historical link-only fixture without repair or member disclosure (565 ms)
+    ✓ protects the historical missing-member fixture without repair or member disclosure (933 ms)
+    ✓ protects the historical inactive-member fixture without repair or member disclosure (584 ms)
+    ✓ uses independent organization counters and rejects foreign conversion and replay (714 ms)
+    ✓ converts independent leads concurrently (warm counter=false) (527 ms)
+    ✓ converts independent leads concurrently (warm counter=true) (840 ms)
+    ✓ serializes cold initialization against standalone member creation (520 ms)
+    ✓ refuses the inactive lead branch (411 ms)
+    ✓ refuses the foreign lead branch (592 ms)
+    ✓ preserves the active contact refusal without associating the existing member (581 ms)
+    ✓ permits activity, follow-up and SLA FK writes while conversion holds the lead lock (771 ms)
+    ✓ the published unique index refuses an independent duplicate link (986 ms)
+    ✓ maps constraint UQ_crm_conversions_org_lead only when approved (1068 ms)
+    ✓ maps constraint IDX_df4350fcf4ad78e1a23d9e386e only when approved (651 ms)
+    ✓ maps constraint unrelated_check only when approved (845 ms)
+    ✓ rolls back dependent writes if the conditional lead update affects no rows (717 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       29 passed, 29 total
+Snapshots:   0 total
+Time:        35.241 s, estimated 48 s
+Ran all test suites within paths "src/crm/services/conversion-integrity.integration.spec.ts".
+
+EXIT=0 DURATION_SECONDS=36

@@ -1,0 +1,17 @@
+node=v24.20.0 npm=11.19.0
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npx jest --passWithNoTests
+redis_db15_dbsize_before=0
+redis_db15_dbsize_after=0
+jest_exit=1
+      109 |
+
+      at src/migrations/__specs__/migration-loader.contract.spec.ts:106:3
+      at Object.<anonymous> (src/migrations/__specs__/migration-loader.contract.spec.ts:103:1)
+
+
+Test Suites: 2 failed, 40 skipped, 159 passed, 161 of 201 total
+Tests:       6 failed, 675 skipped, 2089 passed, 2770 total
+Snapshots:   0 total
+Time:        423.229 s
+Ran all test suites.
+EXIT=1

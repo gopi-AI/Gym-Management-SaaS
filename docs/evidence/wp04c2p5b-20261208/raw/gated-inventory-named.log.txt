@@ -1,0 +1,37 @@
+=== gym_test_wp02a_loyalty :: src/loyalty/services/loyalty-accrual.integration.spec.ts ===
+PASS src/loyalty/services/loyalty-accrual.integration.spec.ts (44.461 s)
+Tests:       37 passed, 37 total
+exit=0
+=== gym_test_wp02b_atomic :: src/crm/services/transactional-publication.integration.spec.ts ===
+PASS src/crm/services/transactional-publication.integration.spec.ts (20.802 s)
+Tests:       36 passed, 36 total
+exit=0
+=== gym_test_wp02c_baseline :: src/memberships/services/memberships-lifecycle.integration.spec.ts ===
+PASS src/memberships/services/memberships-lifecycle.integration.spec.ts (22.915 s)
+Tests:       37 passed, 37 total
+exit=0
+=== gym_test_wp02d_baseline :: src/memberships/services/memberships-active-slot.integration.spec.ts ===
+FAIL src/memberships/services/memberships-active-slot.integration.spec.ts (19.12 s)
+Tests:       2 failed, 2 total
+exit=0
+=== gym_test_wp02e_baseline :: src/crm/services/conversion-integrity.integration.spec.ts ===
+FAIL src/crm/services/conversion-integrity.integration.spec.ts (21.626 s)
+Tests:       4 failed, 4 total
+exit=0
+=== gym_test_wp04b_baseline :: src/finance/services/manual-settlement.integration.spec.ts ===
+FAIL src/finance/services/manual-settlement.integration.spec.ts (11.738 s)
+Tests:       1 failed, 1 total
+exit=0
+=== gym_test_wp04d_baseline :: src/finance/services/invoice-numbering.integration.spec.ts ===
+FAIL src/finance/services/invoice-numbering.integration.spec.ts (14.969 s)
+Tests:       2 failed, 2 total
+exit=0
+=== gym_test_p1_precision :: src/finance/services/monetary-precision.integration.spec.ts ===
+PASS src/finance/services/monetary-precision.integration.spec.ts (15.634 s)
+Tests:       9 passed, 9 total
+exit=0
+=== gym_test_outbox_p5b :: src/shared/outbox/outbox-lease.integration.spec.ts ===
+FAIL src/shared/outbox/outbox-lease.integration.spec.ts (11.926 s)
+Tests:       4 failed, 4 total
+exit=0
+ALLDONE

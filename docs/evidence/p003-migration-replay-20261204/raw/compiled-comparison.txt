@@ -1,0 +1,1 @@
+Compiled CLI replay matches source schema, ordered ledger and permissions.

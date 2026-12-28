@@ -1,0 +1,101 @@
+COMMAND= npm run test -w @gym-management/web -- --runInBand request-lifecycle -t rejects\ a\ stale
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand request-lifecycle -t rejects a stale
+
+FAIL src/lib/request-lifecycle.test.ts
+  ✕ rejects a stale success body (20 ms)
+  ✕ rejects a stale error body (15 ms)
+  ✕ rejects a stale network error (7 ms)
+  ○ skipped rejects an original A HTTP 200 after A→B→A
+  ○ skipped rejects an original A HTTP 204 after A→B→A
+  ○ skipped rejects an original A HTTP 401 after A→B→A
+  ○ skipped rejects an original A HTTP 403 after A→B→A
+  ○ skipped abandons the original request when refresh returns 200 after tenant ABA
+  ○ skipped abandons the original request when refresh returns 401 after tenant ABA
+  ○ skipped abandons the original request when refresh returns 503 after tenant ABA
+  ○ skipped discards a retry response if A→B→A occurs during the retry itself
+  ○ skipped keeps a same-principal replacement session when the old refresh returns 200
+  ○ skipped keeps a same-principal replacement session when the old refresh returns 401
+  ○ skipped keeps a same-principal replacement session when the old refresh returns 503
+  ○ skipped does not overwrite or clear a newer token rotation after an old refresh returns 200
+  ○ skipped does not overwrite or clear a newer token rotation after an old refresh returns 401
+
+  ● rejects a stale success body
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"message": "old body"}
+
+      86 |     body.resolve('{"message":"old body"}');
+      87 |   }
+    > 88 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+         |         ^
+      89 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+      90 | });
+      91 |
+
+      at expect (../../../source/node_modules/expect/build/index.js:113:15)
+      at src/lib/request-lifecycle.test.ts:88:9
+
+  ● rejects a stale error body
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "name": "SessionChangedError",
+    +   "name": "ApiError",
+      }
+
+      86 |     body.resolve('{"message":"old body"}');
+      87 |   }
+    > 88 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+         |                             ^
+      89 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+      90 | });
+      91 |
+
+      at Object.toMatchObject (../../../source/node_modules/expect/build/index.js:218:22)
+      at src/lib/request-lifecycle.test.ts:88:29
+
+  ● rejects a stale network error
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Object {
+    -   "name": "SessionChangedError",
+    - }
+    + [Error: old transport error]
+
+      86 |     body.resolve('{"message":"old body"}');
+      87 |   }
+    > 88 |   await expect(old).rejects.toMatchObject({ name: 'SessionChangedError' });
+         |                             ^
+      89 |   expect(fetchMock).toHaveBeenCalledTimes(1);
+      90 | });
+      91 |
+
+      at Object.toMatchObject (../../../source/node_modules/expect/build/index.js:218:22)
+      at src/lib/request-lifecycle.test.ts:88:29
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 13 skipped, 16 total
+Snapshots:   0 total
+Time:        2.783 s
+Ran all test suites matching /request-lifecycle/i with tests matching "rejects a stale".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error workspace @gym-management/web@0.1.0
+npm error location /home/cyberbeast/Projects/gym-wp03a-closure.661OS9/control/apps/web
+npm error command failed
+npm error command sh -c jest --config jest.config.js --runInBand request-lifecycle -t 'rejects a stale'
+
+EXIT=1 ELAPSED_SECONDS=5

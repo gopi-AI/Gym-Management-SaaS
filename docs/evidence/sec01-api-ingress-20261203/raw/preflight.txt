@@ -1,0 +1,149 @@
+2026-12-03T22:25:35+05:30
+## integration/continuation-20261201
+0744353069564e3c44e3fe30a4d4dc006cf5a477
+f06cd47bc2e0a629a1d9330068320911fbc21b64
+6370538a09d6591640acc485244253f628f815ed
+3c4a36c7d86632cce4053e75d3269db457ea24f1
+9c11f0d3cd4d8aca95f29964d90e413711512e31
+0	24
+v24.20.0
+11.19.0
+worktree /home/cyberbeast/Projects/Gym-Management-SaaS
+HEAD ccc5bccb6bfb3e2a1349f37a1c818e9047e99592
+branch refs/heads/fix/ah-01-ah-02-tenant-outbox
+
+worktree /home/cyberbeast/Projects/gym-saas-ah-followup
+HEAD cadab794bbded5936544fd43ee2e588332431277
+branch refs/heads/fix/ah-followup-template-tenant-softdelete
+
+worktree /home/cyberbeast/Projects/gym-saas-campaign-20261201
+HEAD 0744353069564e3c44e3fe30a4d4dc006cf5a477
+branch refs/heads/integration/continuation-20261201
+
+worktree /home/cyberbeast/Projects/gym-saas-campaign-frontend-cache
+HEAD 9420f23d38b3f60d884def5e91076be4c8d2cba2
+branch refs/heads/campaign/frontend-tenant-cache
+
+worktree /home/cyberbeast/Projects/gym-saas-campaign-p005-uuid
+HEAD b105f3d415db869f62b64435fa97e76a71cbc313
+branch refs/heads/campaign/p0-05-org-id-validation
+
+worktree /home/cyberbeast/Projects/gym-saas-campaign-p006-20261201
+HEAD 456dac04b1585a35e26d26f64d0d58a5ae8aaa55
+branch refs/heads/campaign/p006-20261201
+
+worktree /home/cyberbeast/Projects/gym-saas-data-20261202
+HEAD c3138a7215fc97683106747e0fd8fb87e3c6f2c8
+branch refs/heads/campaign/data-20261202
+
+worktree /home/cyberbeast/Projects/gym-saas-def-26-implementation
+HEAD afc6bf7b0eddef5c6543126ba9ba38d212d1fe85
+branch refs/heads/feat/def-26-org-deactivation
+
+worktree /home/cyberbeast/Projects/gym-saas-def-26-organization-deactivation
+HEAD 900cfacb432a66c9e987ade064307b641add4a61
+branch refs/heads/docs/def-26-organization-deactivation
+
+worktree /home/cyberbeast/Projects/gym-saas-e2e-detail-routes
+HEAD 2d1c73ad9bb964753c6c0f044b388fdc9a360023
+branch refs/heads/feat/e2e-detail-routes
+
+worktree /home/cyberbeast/Projects/gym-saas-fix-integration-branches-isolation
+HEAD afc6bf7b0eddef5c6543126ba9ba38d212d1fe85
+branch refs/heads/fix/integration-branches-test-isolation
+
+worktree /home/cyberbeast/Projects/gym-saas-ignore-env-scratch
+HEAD 6236cbe4f62eb9cebca368d114e762c0e5e74fb7
+branch refs/heads/chore/ignore-env-scratch-files
+
+worktree /home/cyberbeast/Projects/gym-saas-meal-template-routes
+HEAD 806667eece0db2fcdce15da2a661a48170eb622b
+detached
+
+worktree /home/cyberbeast/Projects/gym-saas-meal-template-routes-recovery
+HEAD 6351aee21786751fd1a0652f577b4c0557a45741
+branch refs/heads/recovery/diet-meal-template-routes
+
+worktree /home/cyberbeast/Projects/gym-saas-meal-template-routes-v2
+HEAD 500090441f2f9036921716ebd043bee029628521
+branch refs/heads/feat/diet-meal-template-routes
+
+worktree /home/cyberbeast/Projects/gym-saas-p0-05-authz-foundation
+HEAD aa6792f6d56783b6e2af2e8cfa2e7ccebda8eac8
+branch refs/heads/feat/p0-05-authz-foundation
+
+worktree /home/cyberbeast/Projects/gym-saas-p0-05-authz-verify
+HEAD afc6bf7b0eddef5c6543126ba9ba38d212d1fe85
+detached
+
+worktree /home/cyberbeast/Projects/gym-saas-p0-05-full-suite-isolation
+HEAD b4515a12f45108e3c82474d8045071bd8d2db6aa
+branch refs/heads/investigate/p0-05-full-suite-isolation
+
+worktree /home/cyberbeast/Projects/gym-saas-p0-05-investigation
+HEAD b4515a12f45108e3c82474d8045071bd8d2db6aa
+branch refs/heads/investigate/p0-05-global-fallback-timeout
+
+worktree /home/cyberbeast/Projects/gym-saas-p0-05-release-verify
+HEAD b4515a12f45108e3c82474d8045071bd8d2db6aa
+detached
+
+worktree /home/cyberbeast/Projects/gym-saas-p0-05-timeout-investigation
+HEAD b4515a12f45108e3c82474d8045071bd8d2db6aa
+branch refs/heads/fix/p0-05-guard-timeout-investigation
+
+worktree /home/cyberbeast/Projects/gym-saas-p005-integration-branches-fix
+HEAD 529937fc4ff5191a03c832a55a53ebdca3f84d0e
+branch refs/heads/fix/integration-branches-test-isolation-p005
+
+worktree /home/cyberbeast/Projects/gym-saas-p1-06-audit-fix-20261026
+HEAD 806667eece0db2fcdce15da2a661a48170eb622b
+branch refs/heads/fix/p1-06-branch-settings-audit-diff-20261026
+
+worktree /home/cyberbeast/Projects/gym-saas-p1-06-timezone-20261026
+HEAD 806667eece0db2fcdce15da2a661a48170eb622b
+branch refs/heads/ops/p1-06-timezone-20261026
+
+worktree /home/cyberbeast/Projects/gym-saas-p1-08-playwright-e2e
+HEAD 3add76a07bb8b7dc25e11e6a96aea40a5dc4c19d
+branch refs/heads/feat/p1-08-playwright-e2e
+
+worktree /home/cyberbeast/Projects/gym-saas-p1-09-fix
+HEAD 9d26d73fbee82b587c5c40195da07d6c60499c88
+branch refs/heads/fix/p1-09-member-deactivation
+
+worktree /home/cyberbeast/Projects/gym-saas-p2-05-workouts-final
+HEAD 0231aaba34ecf0208b080677dc7ca178a095c0f3
+branch refs/heads/feat/p2-05-workouts-lifecycle
+
+worktree /home/cyberbeast/Projects/gym-saas-p2-06-daily-totals-fix
+HEAD 5639f0f8f52eafaeb92c59b7d7fb1cbe6d69f56f
+branch refs/heads/fix/p2-06-diet-daily-totals-sql-fix
+
+worktree /home/cyberbeast/Projects/gym-saas-p2-06-diet-attribution
+HEAD afc6bf7b0eddef5c6543126ba9ba38d212d1fe85
+branch refs/heads/feat/p2-06-diet-plan-attribution
+
+worktree /home/cyberbeast/Projects/gym-saas-p2-07-measurement-contract
+HEAD 0f08aca7dd3b43fd1a48158d1ebc60abd4d41773
+branch refs/heads/fix/p2-07-measurement-body-contract
+
+worktree /home/cyberbeast/Projects/gym-saas-p2-07-measurement-tenant
+HEAD e93341bc691878e5763ea286fc5d0b92217a8a86
+branch refs/heads/fix/p2-07-measurement-tenant
+
+worktree /home/cyberbeast/Projects/gym-saas-phase6
+HEAD 3f626dca67fd673b9670de3fab1bf5cf7bc8b395
+branch refs/heads/phase-6
+
+worktree /home/cyberbeast/gym-saas-p0-05-org-scoped-permissions
+HEAD afc6bf7b0eddef5c6543126ba9ba38d212d1fe85
+branch refs/heads/feat/p0-05-org-scoped-permissions
+
+worktree /home/cyberbeast/gym-saas-p0-05-tenant-permission-scope
+HEAD afc6bf7b0eddef5c6543126ba9ba38d212d1fe85
+branch refs/heads/feat/p0-05-tenant-permission-scope
+
+worktree /home/cyberbeast/gym-saas-p1-06-branch-settings-auth
+HEAD 1ad2105a6ab801a85690d6efac8331e866780e5e
+branch refs/heads/fix/p1-06-branch-settings-auth

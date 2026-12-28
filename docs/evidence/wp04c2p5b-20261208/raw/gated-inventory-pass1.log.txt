@@ -1,0 +1,2228 @@
+FAIL src/loyalty/services/loyalty-accrual.integration.spec.ts (49.01 s)
+  ● WP-02A loyalty integrity on PostgreSQL › awards through the registered poller and commits receipt, ledger and causal outbox
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › binds sequential redelivery and republishing, detecting conflicts even for the alias
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes simultaneous duplicate deliveries before either can commit independent effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › processes checkout and two legitimate check-ins despite the same correlation
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › scopes a shared transport ID across tenants but rejects forged tenant or member identities
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects denied source with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects changed kind with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects changed occurrence with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects an attendance source with contradictory access decisions
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › treats ambiguous rules as failed attempts and processes the event after the configuration is fixed
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › keeps a no-rule outcome across rule changes and gives new events the active rule and configured expiry
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › caps competing first awards and creates only one account
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › resolves a delayed first account rule after waiting for the opening member lock
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › reads daily allowance under an existing account lock after the competing award commits
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › uses the half-open UTC source day for delayed out-of-order deliveries and preserves a committed cap
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACTIVITY_RECEIPTS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_TRANSACTIONS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects shared.outbox
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACCOUNTS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › dead-letters ambiguous rules at the existing retry ceiling with no loyalty effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › survives expiry of the original lease after business commit and before acknowledgement
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › recognizes an attributable historical earn and counts its occurrence day rather than ledger creation day
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › does not earn again for a verified historical award even with daily quota remaining
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds duplicate historical earn references without altering balances
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds unmapped historical earn references without altering balances
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds an historical acknowledgement whose award outcome cannot be established
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › allocates eligible expiring and non-expiring credits FIFO, with ties broken by ID
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › keeps an exact expiry equality eligible and distinguishes microseconds before and after
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › preserves positive credit, actor, lifetime totals, and returns current balance on replay
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › returns 404 for an account in a different tenant and commits no effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds historically inconsistent balances without clamping or awarding
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes independent adjustments and rejects a joint overdraw
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › expiry uses the current credit remainder when adjustment holds the account first
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › adjustment sees expiry first and cannot spend the swept credit
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes concurrent expiry for one credit and commits one deduction and one event
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back expiry credit, ledger and account when its outgoing event fails
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › enforces database backstops for negative balance, excessive remainder and duplicate expiry
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:50 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_79929206-caf9-440b-a977-55f2b4ecf5ef (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment b29a8bdd-fe80-4874-9150-af61c7fede12)[39m
+[31m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_67608320-5583-4a21-bcfb-cdfdd071285f failed: gateway outcome failed[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_67608320-5583-4a21-bcfb-cdfdd071285f (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a67638d3-e6e9-44da-9e7b-b25bda5b741d)[39m
+[31m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_67608320-5583-4a21-bcfb-cdfdd071285f failed: gateway outcome failed[39m
+[31m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_c10b6914-e5bc-4876-b8bf-11fdb54b6505 failed: gateway outcome failed[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_67608320-5583-4a21-bcfb-cdfdd071285f (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a67638d3-e6e9-44da-9e7b-b25bda5b741d)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_c10b6914-e5bc-4876-b8bf-11fdb54b6505 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment bfacaf94-5c4f-4563-9be2-b2916bbfc9e8)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_67608320-5583-4a21-bcfb-cdfdd071285f (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a67638d3-e6e9-44da-9e7b-b25bda5b741d)[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:51 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_04fce8c3-6b6e-4ab7-8fca-b9454ffcc3a3 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:52 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_04fce8c3-6b6e-4ab7-8fca-b9454ffcc3a3 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:52 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_04fce8c3-6b6e-4ab7-8fca-b9454ffcc3a3 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:53 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_04fce8c3-6b6e-4ab7-8fca-b9454ffcc3a3 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:53 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_04fce8c3-6b6e-4ab7-8fca-b9454ffcc3a3 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:55 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_263ca907-6b5f-435d-a2fc-2faf5eeafec1 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment dd9b8e36-c8e5-4c5a-b90a-fe5200242a55)[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:56 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_f720c0b8-1577-4026-ba26-fa086d90002a (charge.refunded) is not a handled event type — recorded with no state change[39m
+[31m[Nest] 83572  - [39m12/08/2026, 11:43:56 PM [31m  ERROR[39m [38;5;3m[WebhookEventProcessor] [39m[31mWebhook event evt_10169566-b5d5-4cb1-8662-d53c71cb0e9d (payment_intent.succeeded) PARKED: organization mismatch: event metadata 2b5c2b15-3fdb-4db8-86bc-70db41628d3e, payment row 1b3b899f-baa7-4b29-a3d8-db9c015ffbb0 (event 10169566-b5d5-4cb1-8662-d53c71cb0e9d, payment ec8eda09-4620-450f-8ee3-17f3b93b9873)[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:56 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_3b335a46-a988-4c8a-a120-940384178361 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:57 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_5ce04c48-e501-4826-af1a-5e919cc0ee02 (customer.created) is not a handled event type — recorded with no state change[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:57 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_39840252-908a-435a-8609-2b8add4ec44e (charge.succeeded) is not a handled event type — recorded with no state change[39m
+[32m[Nest] 83572  - [39m12/08/2026, 11:43:57 PM [32m    LOG[39m [38;5;3m[WebhookEventProcessor] [39m[32mWebhook event evt_14f13a39-f035-436e-b690-985b7afa178c (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:58 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_5fe639fc-b9d4-4fcb-8c93-1d2d4147c9bd (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 678496f1-85c0-4682-a234-aa00fad5ff38)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:58 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_8360dc71-f926-4fdc-8fdf-1745052b04ee (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment ecd3c6a5-2f5c-47ba-9bc0-754c4eb8ac73)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:58 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_db8106fb-2c3b-40cc-b4a2-9037ee213627 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment ca3ca94a-1dc2-4dba-9fa4-a4cf1a73ddee)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:58 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_d7f750f5-3e09-4141-a988-f1fb3e131699 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 03da5846-a1d5-4461-aa13-ae9f459260aa)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:58 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_990aa90d-4448-48f2-9e16-8dce8aa924c3 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment a806812d-64a6-42c9-8584-9b8f3f7ba06e)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:59 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_dfe0e2da-3d4a-4707-b3ca-911a6ca2a7d0 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment c151c97b-dd8a-465f-ac85-89d4088dbaa6)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:59 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_cecaf2da-957d-4070-9b5f-4f71520e3351 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 95520b75-64d8-4092-ae99-fc3965443c8d)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:43:59 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_f61a618f-2d22-4b59-b08d-abb38350f946 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment c4bb7afe-f65f-4c85-b123-7117dcaa95de)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:44:00 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_4c5744ea-4f0a-49aa-8b1a-8c9b1ca215d7 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 80cfa372-e65e-4cfb-94b9-46a646cda70d)[39m
+[33m[Nest] 83572  - [39m12/08/2026, 11:44:03 PM [33m   WARN[39m [38;5;3m[WebhookEventProcessor] [39m[33mWebhook event evt_9bcf8a93-d77e-46dc-baf9-3759b3c1c3b5 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment 579d55c1-d24e-42e5-b6cd-e98b9f62527a)[39m
+PASS src/finance/services/webhook-event-lease.integration.spec.ts (14.656 s)
+PASS src/members/services/members.service.integration.spec.ts (6.985 s)
+PASS src/diet/services/diet-meal-templates.integration.spec.ts
+PASS src/identity/services/identity-authorization.integration.spec.ts (9.379 s)
+PASS src/memberships/services/membership-discount-ambiguity.integration.spec.ts
+  ● Console
+
+    console.log
+      [evidence] un-ordered read (the pre-fix guard's query shape) -> EXPIRED (stale) (ae7494d2-29ec-4db9-8ce1-567682b2f270)
+
+      at Object.<anonymous> (src/memberships/services/membership-discount-ambiguity.integration.spec.ts:335:13)
+
+PASS src/inventory/services/inventory-tenancy.integration.spec.ts
+PASS src/memberships/services/memberships-discount-renewal.integration.spec.ts
+FAIL src/crm/services/transactional-publication.integration.spec.ts
+  ● WP-02B transactional publication on PostgreSQL › lead creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after local-ID counter update fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after member insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after conversion record insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after dependent member event insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back its first local-ID counter insertion
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › preserves the qualification transition rule on ordinary updates and repeated qualification
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+PASS src/shared/auth/permissions.guard.integration.spec.ts (5.504 s)
+PASS src/memberships/services/memberships-extend-transfer.integration.spec.ts
+[31m[Nest] 83572  - [39m12/08/2026, 11:44:45 PM [31m  ERROR[39m [38;5;3m[JwtAuthGuard] [39m[31mBlacklist check failed (failing closed)[39m
+PASS src/shared/auth/def-15-cache-hang.integration.spec.ts (7.18 s)
+PASS src/shared/throttling/redis-throttler-storage.integration.spec.ts
+PASS src/members/services/measurement-logs.integration.spec.ts
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+PASS src/tenancy/services/branch-settings.service.integration.spec.ts
+PASS src/identity/services/mfa-enable-reauth.integration.spec.ts
+PASS src/diet/services/diet-tab.integration.spec.ts
+PASS src/loyalty/services/loyalty-adjust.integration.spec.ts
+PASS src/tenancy/services/branches.service.integration.spec.ts
+FAIL src/shared/outbox/outbox-lease.integration.spec.ts
+  ● Outbox leases on PostgreSQL › skips a held row lock and splits pending rows across concurrent claimants
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rejects expired, foreign, and older same-worker grants before mutating state
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › increments once per lease and atomically dead-letters the last failure
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rolls back transactional envelope writes and permits one inbox acknowledgement
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+PASS src/finance/services/ledger-reporting-currency.integration.spec.ts (6.361 s)
+
+Summary of all failing tests
+FAIL src/loyalty/services/loyalty-accrual.integration.spec.ts (49.01 s)
+  ● WP-02A loyalty integrity on PostgreSQL › awards through the registered poller and commits receipt, ledger and causal outbox
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › binds sequential redelivery and republishing, detecting conflicts even for the alias
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes simultaneous duplicate deliveries before either can commit independent effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › processes checkout and two legitimate check-ins despite the same correlation
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › scopes a shared transport ID across tenants but rejects forged tenant or member identities
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects denied source with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects changed kind with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects changed occurrence with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects an attendance source with contradictory access decisions
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › treats ambiguous rules as failed attempts and processes the event after the configuration is fixed
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › keeps a no-rule outcome across rule changes and gives new events the active rule and configured expiry
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › caps competing first awards and creates only one account
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › resolves a delayed first account rule after waiting for the opening member lock
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › reads daily allowance under an existing account lock after the competing award commits
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › uses the half-open UTC source day for delayed out-of-order deliveries and preserves a committed cap
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACTIVITY_RECEIPTS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_TRANSACTIONS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects shared.outbox
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACCOUNTS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › dead-letters ambiguous rules at the existing retry ceiling with no loyalty effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › survives expiry of the original lease after business commit and before acknowledgement
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › recognizes an attributable historical earn and counts its occurrence day rather than ledger creation day
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › does not earn again for a verified historical award even with daily quota remaining
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds duplicate historical earn references without altering balances
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds unmapped historical earn references without altering balances
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds an historical acknowledgement whose award outcome cannot be established
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › allocates eligible expiring and non-expiring credits FIFO, with ties broken by ID
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › keeps an exact expiry equality eligible and distinguishes microseconds before and after
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › preserves positive credit, actor, lifetime totals, and returns current balance on replay
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › returns 404 for an account in a different tenant and commits no effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds historically inconsistent balances without clamping or awarding
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes independent adjustments and rejects a joint overdraw
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › expiry uses the current credit remainder when adjustment holds the account first
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › adjustment sees expiry first and cannot spend the swept credit
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes concurrent expiry for one credit and commits one deduction and one event
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back expiry credit, ledger and account when its outgoing event fails
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › enforces database backstops for negative balance, excessive remainder and duplicate expiry
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+FAIL src/crm/services/transactional-publication.integration.spec.ts
+  ● WP-02B transactional publication on PostgreSQL › lead creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead qualification › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › activity creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › lead conversion › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › commits the expected business row and exact event identity once
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after business persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after outbox persistence failure
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › rolls back after the event was inserted but before commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › keeps business and worker visibility together across commit
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › inventory item creation › denies foreign resources and unauthorized tenant requests with zero effects
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after local-ID counter update fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after member insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after conversion record insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back after dependent member event insertion fails
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › conversion rolls back its first local-ID counter insertion
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+  ● WP-02B transactional publication on PostgreSQL › preserves the qualification transition rule on ordinary updates and repeated qualification
+
+    WP-02B requires the dedicated loopback database gym_test_wp02b_atomic
+
+      78 |   beforeAll(async () => {
+      79 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02b_atomic') {
+    > 80 |       throw new Error('WP-02B requires the dedicated loopback database gym_test_wp02b_atomic');
+         |             ^
+      81 |     }
+      82 |     // A single writer connection exposes accidental ambient queries in an
+      83 |     // outer transaction. Worker and observer use a separate connection pool.
+
+      at Object.<anonymous> (src/crm/services/transactional-publication.integration.spec.ts:80:13)
+
+FAIL src/shared/outbox/outbox-lease.integration.spec.ts
+  ● Outbox leases on PostgreSQL › skips a held row lock and splits pending rows across concurrent claimants
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rejects expired, foreign, and older same-worker grants before mutating state
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › increments once per lease and atomically dead-letters the last failure
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rolls back transactional envelope writes and permits one inbox acknowledgement
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+
+Test Suites: 3 failed, 10 skipped, 19 passed, 22 of 32 total
+Tests:       77 failed, 235 skipped, 213 passed, 525 total
+Snapshots:   0 total
+Time:        139.077 s
+Ran all test suites matching /integration\.spec\.ts$/i.
+EXIT=1

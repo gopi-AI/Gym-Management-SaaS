@@ -1,0 +1,13 @@
+# Identity of the two temporary harnesses executed by this package (neither is a permanent spec)
+
+## P3-V2 service-level acceptance harness
+archived: docs/evidence/wp04c2p3v2-20261208/raw/p3v2-acceptance.integration.spec.ts.txt
+4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070  docs/evidence/wp04c2p3v2-20261208/raw/p3v2-acceptance.integration.spec.ts.txt
+executed copy: src/finance/services/p3v2-acceptance.integration.spec.ts (transient)
+sha256 of the executed copy = 4567a699b986ce6c964c7e582e0c17610c812396789419b9b08dde8bb1018070
+equal to the P4-V1 recorded identity (wp04c2p4v1/raw/harness-identity.txt) = yes
+removed after the run; git status -uall showed 0 changes outside docs/evidence/
+
+## Permission-catalog read-only harness
+db423fd0e35bb5997392de0eed54f76bfa3c894751987e82c22f12dc709c34f0  docs/evidence/wp04c2p5b-20261208/raw/permission-catalog-harness.cjs.txt
+executed from /tmp/p5v1/permcatalog.cjs against a fresh 64-migration database

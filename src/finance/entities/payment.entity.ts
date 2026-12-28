@@ -29,6 +29,8 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 
 @Index(['member_id', 'payment_date'])
 @Index(['organization_id', 'status'])
 @Index(['status', 'next_retry_at'])
+@Index('IDX_finance_payments_org_idempotency', ['organization_id', 'idempotency_key'])
+@Index('IDX_finance_payments_kind_invoice', ['operation_kind', 'invoice_id'])
 export class Payment {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -80,9 +82,43 @@ export class Payment {
   /**
    * Client-supplied or server-generated idempotency key. Unique across the
    * table, which is the database plan's documented duplicate-payment guard.
+   *
+   * WP-04C1A keeps this global unique index (PI-01/PI-15/PI-16) and adds a
+   * tenant-scoped lookup index beside it: the key identifies an operation, and the
+   * pair (organization, key) is what the writer resolves.
    */
   @Column({ type: 'varchar', length: 255 })
   idempotency_key!: string;
+
+  /**
+   * WP-04C1A (PI-02) — which trusted writer created this operation:
+   * `unknown` (every historical row and the column default), `manual` (front-desk
+   * recording) or `renewal` (renewal collection). Enforced by
+   * `CHK_finance_payments_operation_kind`.
+   *
+   * Historical rows are NOT backfilled: the writer never recorded what they were, and
+   * PI-13 forbids inferring it. A replay against an `unknown` row is refused rather
+   * than guessed (see `payment-identity.ts`).
+   */
+  @Column({ type: 'varchar', length: 16, default: 'unknown' })
+  operation_kind!: string;
+
+  /**
+   * WP-04C1A (PI-03) — the versioned request meaning this key was created for:
+   * organization, kind, invoice, member, canonical amount, method, reference presence
+   * and text, and date intent. NULL on every historical row.
+   *
+   * Stored as `jsonb` because it is evidence to be read whole, never queried by part;
+   * `request_binding_version` carries the version so an unknown version can be rejected
+   * without parsing. The two columns are paired by
+   * `CHK_finance_payments_binding_pairing`.
+   */
+  @Column({ type: 'jsonb', nullable: true })
+  request_binding?: unknown | null;
+
+  /** WP-04C1A (PI-03) — binding version, `1` only (`CHK_finance_payments_binding_version`). */
+  @Column({ type: 'smallint', nullable: true })
+  request_binding_version?: number | null;
 
   /** Number of retry attempts already performed (payment retry worker). */
   @Column({ type: 'int', default: 0 })

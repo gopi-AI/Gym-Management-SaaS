@@ -1,0 +1,644 @@
+FAIL src/loyalty/services/loyalty-accrual.integration.spec.ts (26.342 s)
+  WP-02A loyalty integrity on PostgreSQL
+    ✕ awards through the registered poller and commits receipt, ledger and causal outbox (2 ms)
+    ✕ binds sequential redelivery and republishing, detecting conflicts even for the alias
+    ✕ serializes simultaneous duplicate deliveries before either can commit independent effects (1 ms)
+    ✕ processes checkout and two legitimate check-ins despite the same correlation
+    ✕ scopes a shared transport ID across tenants but rejects forged tenant or member identities (1 ms)
+    ✕ rejects denied source with zero committed effects
+    ✕ rejects changed kind with zero committed effects (1 ms)
+    ✕ rejects changed occurrence with zero committed effects
+    ✕ rejects an attendance source with contradictory access decisions (1 ms)
+    ✕ treats ambiguous rules as failed attempts and processes the event after the configuration is fixed
+    ✕ keeps a no-rule outcome across rule changes and gives new events the active rule and configured expiry (1 ms)
+    ✕ caps competing first awards and creates only one account
+    ✕ resolves a delayed first account rule after waiting for the opening member lock
+    ✕ reads daily allowance under an existing account lock after the competing award commits
+    ✕ uses the half-open UTC source day for delayed out-of-order deliveries and preserves a committed cap
+    ✕ rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACTIVITY_RECEIPTS"
+    ✕ rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_TRANSACTIONS"
+    ✕ rolls back receipts and business effects when PostgreSQL rejects shared.outbox
+    ✕ rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACCOUNTS"
+    ✕ dead-letters ambiguous rules at the existing retry ceiling with no loyalty effects
+    ✕ survives expiry of the original lease after business commit and before acknowledgement
+    ✕ recognizes an attributable historical earn and counts its occurrence day rather than ledger creation day
+    ✕ does not earn again for a verified historical award even with daily quota remaining
+    ✕ holds duplicate historical earn references without altering balances
+    ✕ holds unmapped historical earn references without altering balances
+    ✕ holds an historical acknowledgement whose award outcome cannot be established
+    ✕ allocates eligible expiring and non-expiring credits FIFO, with ties broken by ID
+    ✕ keeps an exact expiry equality eligible and distinguishes microseconds before and after
+    ✕ preserves positive credit, actor, lifetime totals, and returns current balance on replay
+    ✕ returns 404 for an account in a different tenant and commits no effects
+    ✕ holds historically inconsistent balances without clamping or awarding
+    ✕ serializes independent adjustments and rejects a joint overdraw
+    ✕ expiry uses the current credit remainder when adjustment holds the account first
+    ✕ adjustment sees expiry first and cannot spend the swept credit
+    ✕ serializes concurrent expiry for one credit and commits one deduction and one event
+    ✕ rolls back expiry credit, ledger and account when its outgoing event fails
+    ✕ enforces database backstops for negative balance, excessive remainder and duplicate expiry
+
+  ● WP-02A loyalty integrity on PostgreSQL › awards through the registered poller and commits receipt, ledger and causal outbox
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › binds sequential redelivery and republishing, detecting conflicts even for the alias
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes simultaneous duplicate deliveries before either can commit independent effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › processes checkout and two legitimate check-ins despite the same correlation
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › scopes a shared transport ID across tenants but rejects forged tenant or member identities
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects denied source with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects changed kind with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects changed occurrence with zero committed effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rejects an attendance source with contradictory access decisions
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › treats ambiguous rules as failed attempts and processes the event after the configuration is fixed
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › keeps a no-rule outcome across rule changes and gives new events the active rule and configured expiry
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › caps competing first awards and creates only one account
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › resolves a delayed first account rule after waiting for the opening member lock
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › reads daily allowance under an existing account lock after the competing award commits
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › uses the half-open UTC source day for delayed out-of-order deliveries and preserves a committed cap
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACTIVITY_RECEIPTS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_TRANSACTIONS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects shared.outbox
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back receipts and business effects when PostgreSQL rejects "LOYALTY_ACCOUNTS"
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › dead-letters ambiguous rules at the existing retry ceiling with no loyalty effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › survives expiry of the original lease after business commit and before acknowledgement
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › recognizes an attributable historical earn and counts its occurrence day rather than ledger creation day
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › does not earn again for a verified historical award even with daily quota remaining
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds duplicate historical earn references without altering balances
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds unmapped historical earn references without altering balances
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds an historical acknowledgement whose award outcome cannot be established
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › allocates eligible expiring and non-expiring credits FIFO, with ties broken by ID
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › keeps an exact expiry equality eligible and distinguishes microseconds before and after
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › preserves positive credit, actor, lifetime totals, and returns current balance on replay
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › returns 404 for an account in a different tenant and commits no effects
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › holds historically inconsistent balances without clamping or awarding
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes independent adjustments and rejects a joint overdraw
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › expiry uses the current credit remainder when adjustment holds the account first
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › adjustment sees expiry first and cannot spend the swept credit
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › serializes concurrent expiry for one credit and commits one deduction and one event
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › rolls back expiry credit, ledger and account when its outgoing event fails
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+  ● WP-02A loyalty integrity on PostgreSQL › enforces database backstops for negative balance, excessive remainder and duplicate expiry
+
+    WP-02A requires its dedicated loopback fixture database
+
+      42 |   beforeAll(async () => {
+      43 |     if (process.env.DB_HOST !== '127.0.0.1' || process.env.DB_DATABASE !== 'gym_test_wp02a_loyalty') {
+    > 44 |       throw new Error('WP-02A requires its dedicated loopback fixture database');
+         |             ^
+      45 |     }
+      46 |     observer = new DataSource({ ...AppDataSource.options });
+      47 |     await AppDataSource.initialize();
+
+      at Object.<anonymous> (src/loyalty/services/loyalty-accrual.integration.spec.ts:44:13)
+
+PASS src/loyalty/services/loyalty-adjust.service.spec.ts
+  LoyaltyAdjustService
+    ✓ locks the org-scoped account row before doing anything else (23 ms)
+    ✓ applies a positive adjustment as an append-only adjust row and increments the balance (27 ms)
+    ✓ emits LoyaltyPointsAdjusted.v1 on the transaction manager, not the ambient repository (5 ms)
+    ✓ applies a negative adjustment as a decrement with remaining_points 0 (6 ms)
+    ✓ rejects a debit that would take the balance below zero, with no write (23 ms)
+    ✓ allows a debit that lands exactly on zero (5 ms)
+    ✓ replays an existing transaction for the same idempotency key without writing (5 ms)
+    ✓ looks the replay key up scoped to the account and the admin_adjust reference type (3 ms)
+    ✓ 404s when the member has no loyalty account in the caller org (3 ms)
+    ✓ scopes the account lookup to the caller org (cross-org member is a 404) (4 ms)
+    ✓ resolves the org through requireOrganizationAccess when no current org is set (4 ms)
+
+PASS src/loyalty/services/loyalty-adjust.integration.spec.ts
+  LoyaltyAdjustService (real Postgres, concurrent)
+    ✓ writes exactly one ledger row for two concurrent requests with the same idempotency key (762 ms)
+    ✓ cannot jointly overdraw the balance: one debit wins, the other is a 409 (340 ms)
+    ✓ reconciles the materialized balance against the ledger through a second read (490 ms)
+    ✓ persists the actor in created_by (535 ms)
+    ✓ the partial unique index rejects a second admin_adjust row for the same key (354 ms)
+
+PASS src/loyalty/loyalty.module.spec.ts
+  LoyaltyModule (real DI container)
+    ✓ compiles the real LoyaltyModule without DI errors (16 ms)
+    ✓ resolves LoyaltyAccrualService from the real container (9 ms)
+    ✓ resolves LoyaltyExpiryService from the real container (7 ms)
+    ✓ stubs LoyaltyExpiryWorker (needs ConfigService/SchedulerRegistry, not part of this DI validation) (8 ms)
+    ✓ registers the Organization repository token in LoyaltyModule.forFeature (7 ms)
+    ✓ registers the EventHandlerRegistry used by onModuleInit (6 ms)
+
+PASS src/loyalty/services/loyalty-read.service.spec.ts
+  LoyaltyReadService
+    findAccountByMemberId
+      ✓ returns the org-scoped account when found (8 ms)
+      ✓ throws NotFoundException when no account exists for that org+member (11 ms)
+    findAllTransactionsByMemberId
+      ✓ returns transactions ordered DESC by created_at, scoped to the account id (4 ms)
+      ✓ throws NotFoundException on its own internal account lookup when the member has no loyalty account (3 ms)
+    getOrganizationId fallback chain
+      ✓ uses getCurrentOrganizationId when present (2 ms)
+      ✓ falls back to requireOrganizationAccess(requestedOrgId) when getCurrentOrganizationId returns null (3 ms)
+      ✓ throws NotFoundException when neither resolves (3 ms)
+
+PASS src/loyalty/services/loyalty-accrual.service.spec.ts
+  LoyaltyAccrualService ingress
+    ✓ rejects invalid attendance input {"envelopeId":""} before opening a transaction (18 ms)
+    ✓ rejects invalid attendance input {"organizationId":"invalid"} before opening a transaction (2 ms)
+    ✓ rejects invalid attendance input {"memberId":"invalid"} before opening a transaction (1 ms)
+    ✓ rejects invalid attendance input {"eventId":"invalid"} before opening a transaction (2 ms)
+    ✓ rejects invalid attendance input {"eventType":"unknown"} before opening a transaction (2 ms)
+    ✓ rejects invalid attendance input {"eventTime":"invalid"} before opening a transaction
+    ✓ propagates transaction failure to its delivery owner (1 ms)
+    ✓ leaves the dormant workout path with no active rule and no side effect (2 ms)
+
+PASS src/loyalty/dto/adjust-loyalty-points.dto.spec.ts
+  AdjustLoyaltyPointsDto
+    ✓ accepts a valid signed adjustment (9 ms)
+    ✓ drops undecorated properties (whitelist: true) (3 ms)
+    ✓ rejects zero points (7 ms)
+    ✓ rejects fractional points (2 ms)
+    ✓ rejects above the positive cap (1 ms)
+    ✓ rejects below the negative cap (1 ms)
+    ✓ rejects missing reason (1 ms)
+    ✓ rejects empty reason (1 ms)
+    ✓ rejects reason over 500 chars (1 ms)
+    ✓ rejects missing idempotency key (1 ms)
+    ✓ rejects empty idempotency key (1 ms)
+    ✓ rejects idempotency key over 255 chars
+
+PASS src/loyalty/controllers/points.controller.spec.ts
+  PointsController
+    ✓ delegates to LoyaltyAdjustService.adjust with the member, DTO and actor (5 ms)
+    ✓ passes null when no authenticated user is attached
+    ✓ requires loyalty:adjust
+
+PASS src/loyalty/controllers/loyalty-tab.controller.spec.ts
+  LoyaltyTabController
+    ✓ delegates to findAccountByMemberId and findAllTransactionsByMemberId, returning { account, transactions } (3 ms)
+
+Test Suites: 1 failed, 8 passed, 9 total
+Tests:       37 failed, 53 passed, 90 total
+Snapshots:   0 total
+Time:        43.792 s
+Ran all test suites matching /src\/loyalty/i.
+EXIT=1

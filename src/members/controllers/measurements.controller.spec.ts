@@ -13,6 +13,13 @@ describe('MeasurementsController', () => {
 
   const memberId = '11111111-1111-4111-8111-111111111111';
 
+  it('validates a list request without a query member ID and uses the route member', async () => {
+    const pipe = new ValidationPipe({ whitelist: true, transform: true });
+    const query = await pipe.transform({}, { type: 'query', metatype: ListMeasurementsDto });
+    await controller.findAll(memberId, query);
+    expect(service.findAll).toHaveBeenCalledWith(expect.objectContaining({ member_id: memberId }));
+  });
+
   const validDto: CreateMeasurementDto = {
     measurement_type: MeasurementType.WEIGHT,
     value: 72.5,

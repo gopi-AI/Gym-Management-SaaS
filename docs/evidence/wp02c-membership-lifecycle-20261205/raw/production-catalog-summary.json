@@ -1,0 +1,18 @@
+{
+  "definitions": 77,
+  "approved_missing_definitions_confirmed": 20,
+  "required_definition_keys": 63,
+  "preserved_authorization_counts": {
+    "grants": 57,
+    "roles": 1,
+    "userRoles": 0,
+    "memberships": 0,
+    "users": 0
+  },
+  "ledger_entries": 60,
+  "last_three_migrations": [
+    "ProvisionCorePermissionCatalog1796386698128",
+    "AddIdentityAuthenticationGeneration1796428800000",
+    "AddLoyaltyIntegrity1796428800001"
+  ]
+}

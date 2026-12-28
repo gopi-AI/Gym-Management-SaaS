@@ -1,0 +1,10 @@
+Synthetic database inventory before container cleanup.
+pt_commission_synthetic
+pt_commission_synthetic_review
+pt_migration_seed
+gym-pt-arithmetic-7a5bdb88
+Disposable PostgreSQL container and data are gone.
+Removed task scratch path: node_modules
+Removed task scratch path: packages/contracts/dist
+Removed task scratch path: .verification-http-pt
+Removed task scratch path: .verification-pg16

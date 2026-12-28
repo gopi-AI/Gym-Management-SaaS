@@ -1,0 +1,19 @@
+[Nest] 86346  - 12/17/2026, 8:30:08 PM   ERROR [JwtAuthGuard] Blacklist check failed (failing closed)
+PASS src/shared/auth/def-15-cache-hang.integration.spec.ts (19.714 s)
+  DEF-15: request-path cache calls are bounded (real Redis)
+    ✓ the auth guard answers 503 for the blackholed read instead of hanging (513 ms)
+    ✓ the unbounded raw call does NOT settle, while its bounded counterpart does (802 ms)
+    ✓ helper against a blackholed socket, blacklist-read shape (GET), settles (502 ms)
+    ✓ helper against a blackholed socket, blacklist-write shape (SET), settles (502 ms)
+    ✓ helper against a blackholed socket, MFA-claim shape (SET NX), settles (502 ms)
+    ✓ helper against a blackholed socket, rate-limit shape (INCR), settles (501 ms)
+    ✓ helper against a blackholed socket, budget-read shape (GET), settles (503 ms)
+    ✓ helper against a blackholed socket, budget-hydration shape (SET NX EX), settles (503 ms)
+    ✓ helper against a blackholed socket, usage-counter shape (INCRBY), settles (503 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        20.112 s
+Ran all test suites matching /src\/shared\/auth\/def-15-cache-hang.integration.spec.ts/i.
+Test results written to: docs/evidence/sec08-glob-orm-20261217/raw/orm-final/cache.json

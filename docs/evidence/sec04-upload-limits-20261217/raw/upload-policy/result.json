@@ -1,0 +1,98 @@
+{
+  "app_root": "/home/cyberbeast/Projects/gym-saas-sec04-limits-f7402b7a",
+  "node": "v24.20.0",
+  "tests": [
+    {
+      "name": "seed_fixtures",
+      "ok": true,
+      "evidence": "orgA=b58593c0-e94b-4df8-bd38-cc29daa34d07 memberA=5c9f8a5d-62d8-4fcc-abad-47f56387d92f orgB=88994758-d83d-4b45-afc8-44514a5fede6 memberB=6f0eafbb-c319-4188-a19b-393e1187fad7"
+    },
+    {
+      "name": "valid_upload",
+      "ok": true,
+      "evidence": "status=201 file_exists=true rows=0->1"
+    },
+    {
+      "name": "malformed_missing_boundary",
+      "ok": true,
+      "evidence": "status=400 unchanged=true"
+    },
+    {
+      "name": "truncated_multipart",
+      "ok": true,
+      "evidence": "status=400 message=Multipart: Unexpected end of form unchanged=true"
+    },
+    {
+      "name": "aborted_upload",
+      "ok": true,
+      "evidence": "client_error=probe_abort health=200 unchanged=true"
+    },
+    {
+      "name": "oversized_field_value",
+      "ok": true,
+      "evidence": "status=400 message=Field value too long unchanged=true"
+    },
+    {
+      "name": "oversized_file_bounded_2mib",
+      "ok": true,
+      "evidence": "status=201 size=2097152 rows=1->2"
+    },
+    {
+      "name": "in_limit_client_metadata_and_tenant",
+      "ok": true,
+      "evidence": "status=201 fields=10 file_bytes=24"
+    },
+    {
+      "name": "one_below_all_caps",
+      "ok": true,
+      "evidence": "status=201 bytes=10485759 fields=9 parts=19"
+    },
+    {
+      "name": "exactly_at_all_caps",
+      "ok": true,
+      "evidence": "status=201 bytes=10485760 fields=10 parts=20"
+    },
+    {
+      "name": "file_one_byte_over_cap",
+      "ok": true,
+      "evidence": "status=413 message=File too large bytes=10485761 fields=10 parts=20 unchanged=true"
+    },
+    {
+      "name": "one_field_over_cap",
+      "ok": true,
+      "evidence": "status=400 message=Too many fields bytes=10485760 fields=11 parts=20 unchanged=true"
+    },
+    {
+      "name": "one_part_over_cap",
+      "ok": true,
+      "evidence": "status=400 message=Too many parts bytes=10485760 fields=10 parts=21 unchanged=true"
+    },
+    {
+      "name": "multiple_caps_exceeded",
+      "ok": true,
+      "evidence": "status=400 message=Too many fields bytes=10485761 fields=11 parts=21 unchanged=true"
+    },
+    {
+      "name": "historical_excessive_fields",
+      "ok": true,
+      "evidence": "status=400 message=Too many fields bytes=16 fields=305 parts=306 unchanged=true"
+    },
+    {
+      "name": "unexpected_and_duplicate_file_parts",
+      "ok": true,
+      "evidence": "unexpected_status=400 duplicate_status=400 unchanged=true"
+    },
+    {
+      "name": "unauthorized_and_cross_tenant",
+      "ok": true,
+      "evidence": "unauth=401 unauthOverFields=401 denied=403 deniedOverFields=403 foreignB=404 foreignA=404 mismatch=403 unchanged=true"
+    },
+    {
+      "name": "service_recovery_after_rejections",
+      "ok": true,
+      "evidence": "health=200 recovery=201 existing_document_present=true"
+    }
+  ],
+  "passed": 18,
+  "failed": 0
+}

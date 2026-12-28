@@ -1,0 +1,22 @@
+# Dependency, manifest, contract, permission and configuration preservation
+# (blobs at the accepted checkpoint 671dad99 versus the same paths at HEAD)
+package.json           33abede25bfc5c5d094e460f37e8839623eb38c3  UNCHANGED
+package-lock.json      589b4730119004e510c8aa677c90e8725dfcaaf4  UNCHANGED
+.eslintrc.js           f6c72db4e58839ef3af4db3561f5f72397fc25a6  UNCHANGED
+jest.config.js         82e43b619a2fd41e8f173ed93860e69cad7be2e3  UNCHANGED
+tsconfig.json          b2422236bcb14ed9128842a36f6a39ba45a61775  UNCHANGED
+tsconfig.spec.json     9bd804db97cdf907ede0a13a7c1a5a5a4085c490  UNCHANGED
+docker-compose.yml     85d4fff6f6f3706e360ee8ecb1e85d5e649019c2  UNCHANGED
+packages               c3a88f90a9f9cdc8c3ef25dce8c6040eb4cc60a0  UNCHANGED
+apps                   0be7dc1212aecf1bf0b5a3dac7e064ff2d1fddc9  UNCHANGED
+src                    1dd331a8fe592fcfaeffb38965caa0331e1b0799  UNCHANGED
+scripts                3a61aeb42295d601912774d31f68fa8052e8754f  UNCHANGED
+
+decimal.js declared: 10.6.0
+decimal.js installed: 10.6.0
+decimal.js lockfile entry: 10.6.0 https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz
+
+diff ece78369..671dad99 restricted to non-docs paths:
+0
+diff 671dad99..this package restricted to non-docs paths:
+0

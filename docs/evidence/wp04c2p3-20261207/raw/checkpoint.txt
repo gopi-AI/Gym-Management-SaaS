@@ -1,0 +1,56 @@
+WP-04C2-P3 — mandatory starting checkpoint (read-only verification)
+Recorded: 2026-12-07
+Campaign worktree: /home/cyberbeast/Projects/gym-saas-campaign-20261201
+
+Branch            : integration/continuation-20261201
+HEAD (complete)   : a2fbb9ed2df11a2fc68607f3cf43ba5c703a57d4
+HEAD tree(complete): 5f67fab4703583f2db1f4ec85d0b16b1489f3d93
+git status -uall  : (empty) — clean worktree
+
+Ancestry (git merge-base --is-ancestor <c> HEAD; all exited 0):
+  c7ae43da  docs(finance): record the WP-04C2-P1-C2 post-commit preservation fingerprint   -> ancestor YES
+  a080af76  docs(finance): record WP-04C2-P1 closure and the approved P2 design            -> ancestor YES
+  7ce99d8d  feat(finance): persist an immutable currency snapshot on the invoice root      -> ancestor YES
+  464cc4cc  docs(finance): record WP-04C2-P2 verification, preservation and closure        -> ancestor YES
+  a2fbb9ed  docs(finance): record the WP-04C2-P2 post-commit preservation fingerprint       -> ancestor YES (= HEAD)
+
+Changed-path boundaries (git show --stat):
+  c7ae43da : docs/evidence/wp04c2p1c2-20261207 only (README + preservation-post-commit.json)
+  a080af76 : docs/evidence/wp04c2p2-20261207/README.md only
+  7ce99d8d : src/finance/entities/invoice.entity.ts, src/finance/services/invoices.service.ts,
+             src/finance/services/invoices.service.spec.ts,
+             src/finance/services/currency-representation.integration.spec.ts,
+             src/migrations/1797000000000-AddFinanceInvoiceCurrency.ts   (NO docs, NO manifest/lockfile)
+  464cc4cc : docs/evidence/wp04c2p2-20261207/** only
+  a2fbb9ed : docs/evidence/wp04c2p2-20261207/README.md + preservation-post-commit.json only
+
+Migration inventory:
+  manifest src/migrations/__specs__/published-migrations.sha256 entries : 61
+  sha256sum -c result                                                   : 61 OK, 0 FAILED
+  total *.ts migration files (excluding __specs__)                      : 62
+  P2 additive migration 1797000000000-AddFinanceInvoiceCurrency.ts      : present
+    sha256 = d6f58380614d060d2cf2043901b4dda39a2729301c674b1446690351458401f5
+  -> inventory = 61 published (immutable during P3) + 1 P2 additive = 62.
+
+HTTP gate (scripts/api-gate.js --list-checks):
+  live definitions          : 147
+  live unique identifiers    : 147
+  diff vs recorded snapshot  : IDENTICAL (raw/http-definitions-now.txt == wp04c2p1v2 recorded body)
+
+Dependencies / manifests:
+  decimal.js production dep  : 10.6.0 (exact)
+  package.json/lockfile/contracts/permissions across c7ae43da..a2fbb9ed : no changes (git diff --stat empty)
+
+P1 monetary arithmetic preservation:
+  src/finance/finance.constants.ts sha256 = 28a113f6f3a06a6538063910cf3de62d0ee45561c8678271eed30b2b87c64572
+    == P1v2 control-pristine-hashes.txt (accepted P1 result) -> preserved
+
+Protected-worktree before-state fingerprint (five worktrees, committed recorder):
+  artifact raw/preservation-before.json sha256 = 460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+    == expected prospective fingerprint (byte-identical) -> MATCH
+
+P2 retained-evidence preflight:
+  lint / typecheck / backend build / contracts build : all EXIT=0 (wp04c2p2 raw e-*.txt, retained)
+  behavioral-control restored assertions re-confirmed on the FINAL committed source
+  (invoices.service.ts sha256 23f92d24...) : 4/4 targeted restored assertions PASS, EXIT=0
+  (see raw/p2-preflight-reconciliation.txt for the f2ff6789 -> 23f92d24 reconciliation)

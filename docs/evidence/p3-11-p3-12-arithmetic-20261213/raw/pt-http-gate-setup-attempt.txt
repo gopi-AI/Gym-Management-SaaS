@@ -1,0 +1,29 @@
+Expected check count: 3, PT group only. Redis db 15 before: 0.
+[dev-db] host target     : 127.0.0.1:42555/pt_migration_seed (user pt_verify)
+[dev-db] container target: gym-postgres:5432 (published on host port 42555)
+[dev-db] exec: /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/scripts/api-gate.js --only=pt --env-path=/home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/gate.env --scratch-name=gym_gate_pt_arithmetic --redis-db=15 --log=/home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/app.log
+[api-gate] run 37ffd9b3  2026-12-13T10:13:17.680Z
+[api-gate] guard      127.0.0.1:42555 -> scratch gym_gate_pt_arithmetic
+[api-gate] dev db     pt_migration_seed (never opened by this run)
+[api-gate] redis      127.0.0.1:33343 db15
+[api-gate] app log    /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/app.log
+[api-gate] created    gym_gate_pt_arithmetic
+[api-gate] app        /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/node_modules/.bin/ts-node --transpile-only src/main.ts (pid 118683)
+[api-gate] boot       healthy after 21.2s
+FAIL  seed-02   bootstrap:dev seeds permissions, owner role, org, membership   bootstrap:dev exit 1: [bootstrap:dev] reused link owner -> pt:session-check-in | [bootstrap:dev] reused link owner -> pt:commission-read | [bootstrap:dev] created organization Development Gym | [bootstrap:dev] FAILED: Error: [bootstrap:dev] user test2@example.com not found. Register it first via POST /v1/auth/register. |     at main (/home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/src/scripts/bootstrap-dev.ts:191:13) |     at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+--- SUMMARY ---
+group      seed         pass   0  fail   1  skip   0
+TOTAL      pass 0  fail 1  skip 0
+
+FAILURES
+  seed-02: bootstrap:dev exit 1: [bootstrap:dev] reused link owner -> pt:session-check-in | [bootstrap:dev] reused link owner -> pt:commission-read | [bootstrap:dev] created organization Development Gym | [bootstrap:dev] FAILED: Error: [bootstrap:dev] user test2@example.com not found. Register it first via POST /v1/auth/register. |     at main (/home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/src/scripts/bootstrap-dev.ts:191:13) |     at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+APP LOG (error lines)
+  {"level":40,"time":1797156818619,"pid":118683,"hostname":"fedora","context":"Sentry","msg":"SENTRY_DSN is not set — Sentry error tracking is DISABLED. Set SENTRY_DSN in your environment to enable error tracking."}
+log: /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/app.log
+RESULT: COULD NOT RUN (1 failed)
+[api-gate] cleanup: removed local storage /home/cyberbeast/Projects/gym-saas-pt-arithmetic-7a5bdb88/.verification-http-pt/gym-api-gate-storage-kipF0x
+[api-gate] cleanup: dropped gym_gate_pt_arithmetic
+Gate process exit: 3
+Redis db 15 after: 0

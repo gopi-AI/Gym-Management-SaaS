@@ -1,0 +1,90 @@
+COMMAND env DB_DATABASE=gym_test_wp04b_manual RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=18000 src/finance
+
+> test
+> jest --passWithNoTests --runInBand --testTimeout=18000 src/finance
+
+[Nest] 296874  - 12/06/2026, 9:29:29 PM    WARN [WebhookEventProcessor] Webhook event evt_54cc7e3d-56c5-4cff-bc21-e96a20e5ca93 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:30 PM   ERROR [WebhookEventProcessor] Webhook event evt_515f1b48-1540-4134-86b6-2557f1933b98 failed: gateway outcome failed
+[Nest] 296874  - 12/06/2026, 9:29:30 PM    WARN [WebhookEventProcessor] Webhook event evt_515f1b48-1540-4134-86b6-2557f1933b98 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:30 PM   ERROR [WebhookEventProcessor] Webhook event evt_515f1b48-1540-4134-86b6-2557f1933b98 failed: gateway outcome failed
+[Nest] 296874  - 12/06/2026, 9:29:30 PM   ERROR [WebhookEventProcessor] Webhook event evt_57227536-c64b-4af6-87d9-fbd884095b45 failed: gateway outcome failed
+[Nest] 296874  - 12/06/2026, 9:29:30 PM    WARN [WebhookEventProcessor] Webhook event evt_515f1b48-1540-4134-86b6-2557f1933b98 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:30 PM    WARN [WebhookEventProcessor] Webhook event evt_57227536-c64b-4af6-87d9-fbd884095b45 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:30 PM    WARN [WebhookEventProcessor] Webhook event evt_515f1b48-1540-4134-86b6-2557f1933b98 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:30 PM     LOG [WebhookEventProcessor] Webhook event evt_8144856c-739f-446a-8878-5c5b959e8ba9 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:30 PM     LOG [WebhookEventProcessor] Webhook event evt_8144856c-739f-446a-8878-5c5b959e8ba9 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:31 PM     LOG [WebhookEventProcessor] Webhook event evt_8144856c-739f-446a-8878-5c5b959e8ba9 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:31 PM     LOG [WebhookEventProcessor] Webhook event evt_8144856c-739f-446a-8878-5c5b959e8ba9 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:31 PM     LOG [WebhookEventProcessor] Webhook event evt_8144856c-739f-446a-8878-5c5b959e8ba9 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:32 PM    WARN [WebhookEventProcessor] Webhook event evt_1dd53832-79a5-471d-bd7f-b38d7606ddfe (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:33 PM     LOG [WebhookEventProcessor] Webhook event evt_c3317d76-b6bd-48ee-a98e-540fd99a72e8 (charge.refunded) is not a handled event type — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:33 PM   ERROR [WebhookEventProcessor] Webhook event evt_cd2c5e10-dd79-4ba3-af84-62bb25a99a69 (payment_intent.succeeded) PARKED: organization mismatch: event metadata <synthetic-id>, payment row <synthetic-id> (event <synthetic-id>, payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:33 PM     LOG [WebhookEventProcessor] Webhook event evt_ff8dcb5c-de61-451b-8f4f-45d4a4ccba01 (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:34 PM     LOG [WebhookEventProcessor] Webhook event evt_7528aff0-b1a9-4d1f-b261-3096878d6191 (customer.created) is not a handled event type — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:34 PM     LOG [WebhookEventProcessor] Webhook event evt_789ffa45-b7bc-4102-a938-a053fa8cc918 (charge.succeeded) is not a handled event type — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:34 PM     LOG [WebhookEventProcessor] Webhook event evt_36ab46dc-a94f-4aec-b406-f262adc1c06a (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_ef5fd5c8-e4ca-46e1-9f10-1c3bb55f42e8 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_c619f069-1710-473e-9a6d-7fd2c7555276 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_17930b6c-ecdc-46d4-bb92-951856adf477 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_f9b20208-4746-4ab5-a09c-c976e4b80221 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_00572028-0adf-46b2-b76c-848aedeab64d (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_464839b2-a94a-447a-a966-e7f9699b9096 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_182c178b-4f18-46d9-9976-5dd10377bfbd (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:35 PM    WARN [WebhookEventProcessor] Webhook event evt_bbf3222e-821f-49bc-93bd-bf254f37e02c (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:37 PM    WARN [WebhookEventProcessor] Webhook event evt_60728b4b-09b5-4c80-991b-b87e39eec390 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:29:39 PM    WARN [WebhookEventProcessor] Webhook event evt_f093d51d-6592-4f86-a2e1-42596613fcf7 (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+PASS src/finance/services/webhook-event-lease.integration.spec.ts (17.264 s)
+PASS src/finance/services/invoices.service.spec.ts
+PASS src/finance/services/manual-settlement.integration.spec.ts (16.939 s)
+PASS src/finance/services/payments.service.spec.ts
+PASS src/finance/services/ledger.service.spec.ts
+PASS src/finance/services/refunds.service.spec.ts
+PASS src/finance/services/credit-notes.service.spec.ts
+PASS src/finance/services/tax-rates.service.spec.ts
+PASS src/finance/services/dunning.service.spec.ts
+PASS src/finance/finance.constants.spec.ts
+PASS src/finance/services/webhook-event.processor.spec.ts
+[Nest] 296874  - 12/06/2026, 9:30:11 PM    WARN [WebhookEventProcessor] Webhook event evt_duplicate (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:30:11 PM    WARN [WebhookEventProcessor] Webhook event evt_duplicate (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:30:11 PM     LOG [WebhookEventProcessor] Webhook event evt_duplicate (charge.refunded) is not a handled event type — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:30:11 PM    WARN [WebhookEventProcessor] Webhook event evt_duplicate (payment_intent.succeeded) carries no metadata.organizationId — applied against the payment row alone (payment <synthetic-id>)
+[Nest] 296874  - 12/06/2026, 9:30:11 PM     LOG [WebhookEventProcessor] Webhook event evt_duplicate (customer.created) is not a handled event type — recorded with no state change
+[Nest] 296874  - 12/06/2026, 9:30:11 PM     LOG [WebhookEventProcessor] Webhook event evt_duplicate (payment_intent.succeeded) names no usable payment reference (absent or not a UUID) — recorded with no state change
+PASS src/finance/finance.module.spec.ts
+PASS src/finance/services/gateway-webhook.service.spec.ts
+PASS src/finance/ledger.constants.spec.ts
+[Nest] 296874  - 12/06/2026, 9:30:17 PM   ERROR [PaymentRetryService] Payment retry failed for payment payment-1: boom
+PASS src/finance/services/payment-retry.service.spec.ts
+PASS src/finance/controllers/ledger.controller.spec.ts
+PASS src/finance/controllers/tax-rates.controller.spec.ts
+PASS src/finance/services/payment-methods.service.spec.ts
+PASS src/finance/dto/query-tax-rate.dto.spec.ts
+PASS src/finance/services/stripe-payment-gateway.adapter.spec.ts
+PASS src/finance/controllers/invoices.controller.spec.ts
+PASS src/finance/controllers/payments.controller.spec.ts
+PASS src/finance/services/invoice-number.service.spec.ts
+  ● Console
+
+    console.log
+      [invoice-number] org-a -> INV-000001, INV-000002, INV-000003
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:83:13)
+
+    console.log
+      [invoice-number] org-b -> INV-000001, INV-000002
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:84:13)
+
+    console.log
+      [invoice-number] org-c -> INV-000001
+
+      at Object.<anonymous> (src/finance/services/invoice-number.service.spec.ts:85:13)
+
+
+Test Suites: 1 skipped, 23 passed, 23 of 24 total
+Tests:       34 skipped, 290 passed, 324 total
+Snapshots:   0 total
+Time:        73.475 s, estimated 82 s
+Ran all test suites matching /src\/finance/i.
+
+EXIT=0 DURATION_SECONDS=75

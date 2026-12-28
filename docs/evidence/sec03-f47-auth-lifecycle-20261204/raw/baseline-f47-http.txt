@@ -1,0 +1,45 @@
+
+> api:gate
+> node scripts/api-gate.js --env-path=/tmp/gym-sec03.79EjOJeH-baseline/fixture.env --scratch-name=gym_gate_sec03_79ejojeh_base --redis-db=13 --built --boot-timeout-ms=150000 --only=seed,auth-lifecycle --log=/tmp/gym-sec03.79EjOJeH-baseline/baseline-app.fixture.log
+
+[dev-db] host target     : 127.0.0.1:32772/sec03_never_open (user sec03)
+[dev-db] container target: gym-postgres:5432 (published on host port 32772)
+[dev-db] exec: /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node /tmp/gym-sec03.79EjOJeH-baseline/scripts/api-gate.js --env-path=/tmp/gym-sec03.79EjOJeH-baseline/fixture.env --scratch-name=gym_gate_sec03_79ejojeh_base --redis-db=13 --built --boot-timeout-ms=150000 --only=seed,auth-lifecycle --log=/tmp/gym-sec03.79EjOJeH-baseline/baseline-app.fixture.log
+[api-gate] run 58c5466d  2026-12-04T14:23:06.056Z
+[api-gate] guard      127.0.0.1:32772 -> scratch gym_gate_sec03_79ejojeh_base
+[api-gate] dev db     sec03_never_open (never opened by this run)
+[api-gate] redis      127.0.0.1:32773 db13
+[api-gate] app log    /tmp/gym-sec03.79EjOJeH-baseline/baseline-app.fixture.log
+[api-gate] created    gym_gate_sec03_79ejojeh_base
+[api-gate] app        /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node dist/main.js (pid 192855)
+[api-gate] boot       healthy after 50.6s
+PASS  seed-01   register user A                                                POST /v1/auth/register -> 201
+PASS  seed-02   bootstrap:dev seeds permissions, owner role, org, membership   bootstrap:dev exit 0
+PASS  seed-03   login user A                                                   POST /v1/auth/login -> 200
+PASS  seed-04   organization A is reachable                                    GET /v1/organizations -> 200, Development Gym found
+PASS  seed-05   create branch A                                                POST /v1/branches -> 201
+PASS  seed-06   register user B                                                POST /v1/auth/register (B) -> 201
+PASS  seed-07   create organization B (a real second tenant)                   POST /v1/organizations -> 201
+PASS  seed-08   create organization C (non-member org for the 403 path)        POST /v1/organizations -> 201
+PASS  seed-09   seed user B's owner role and org-B membership (no HTTP route exists) granted owner role + membership to gate-b-58c5466d@example.com
+PASS  seed-10   login user B                                                   POST /v1/auth/login (B) -> 200
+PASS  seed-11   create branch B as user B (proves the membership is genuine)   POST /v1/branches (B) -> 201
+PASS  auth-f47-01 an active synthetic identity can use tenant, system and auth-only operations before deactivation active paths -> 200,200,200; committed inactive users=1
+FAIL  auth-f47-02 committed account deactivation denies issued tokens and fresh login across authentication paths inactive invoice=200, platform=200, MFA check=200, refresh=401, login=401
+FAIL  auth-f47-03 deactivated identity writes are rejected without new members, branches or outbox events inactive member write=201, branch write=201; business and outbox counts preserved=false
+
+--- SUMMARY ---
+group      seed         pass  11  fail   0  skip   0
+group      auth-lifecycle pass   1  fail   2  skip   0
+TOTAL      pass 12  fail 2  skip 0
+
+FAILURES
+  auth-f47-02: inactive invoice=200, platform=200, MFA check=200, refresh=401, login=401
+  auth-f47-03: inactive member write=201, branch write=201; business and outbox counts preserved=false
+
+APP LOG (error lines)
+  {"level":40,"time":1796394236334,"pid":192855,"hostname":"fedora","context":"Sentry","msg":"SENTRY_DSN is not set — Sentry error tracking is DISABLED. Set SENTRY_DSN in your environment to enable error tracking."}
+log: /tmp/gym-sec03.79EjOJeH-baseline/baseline-app.fixture.log
+RESULT: FAIL (2 failed)
+[api-gate] cleanup: removed local storage /tmp/gym-sec03.79EjOJeH-baseline/local-tmp/gym-api-gate-storage-3AWsci
+[api-gate] cleanup: dropped gym_gate_sec03_79ejojeh_base

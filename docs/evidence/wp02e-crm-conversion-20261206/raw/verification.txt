@@ -1,0 +1,114 @@
+install
+COMMAND npm ci --offline --ignore-scripts --no-audit --no-fund
+EXIT=0 DURATION_SECONDS=64
+
+contracts
+COMMAND npm run build -w @gym-management/contracts
+EXIT=0 DURATION_SECONDS=4
+
+migration-init
+COMMAND env DB_DATABASE=wp02e_template node -r ts-node/register/transpile-only node_modules/typeorm/cli.js -d src/data-source.ts migration:run
+EXIT=0 DURATION_SECONDS=38
+
+baseline-fixture-compile
+COMMAND env DB_DATABASE=gym_test_wp02e_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+EXIT=1 DURATION_SECONDS=22
+
+baseline-reproduction
+COMMAND env DB_DATABASE=gym_test_wp02e_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+EXIT=0 DURATION_SECONDS=32
+
+typecheck-initial
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=26
+
+conversion-initial-sla-fixture
+COMMAND env DB_DATABASE=gym_test_wp02e_convert RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 28 passed, 29 total
+EXIT=1 DURATION_SECONDS=54
+
+conversion
+COMMAND env DB_DATABASE=gym_test_wp02e_convert RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       29 passed, 29 total
+EXIT=0 DURATION_SECONDS=36
+
+typecheck
+COMMAND npm run typecheck
+EXIT=0 DURATION_SECONDS=17
+
+lint
+COMMAND npm run lint
+EXIT=0 DURATION_SECONDS=17
+
+build
+COMMAND npm run build
+[build-info] sha256:22edd3b2935627fc599c8992d9d1a07c02b0def2e3eb76ecfef3653fb3356e71 (413 source files, revision unknown)
+EXIT=0 DURATION_SECONDS=14
+
+crm-members
+COMMAND npm test -- --runInBand src/crm src/members/services/members.service.spec.ts --testPathIgnorePatterns=integration.spec.ts
+Test Suites: 8 passed, 8 total
+Tests:       113 passed, 113 total
+EXIT=0 DURATION_SECONDS=28
+
+api-gate
+COMMAND npm run api:gate -- --env-path=../fixture.env --scratch-name=gym_gate_wp02e --redis-db=15 --built --boot-timeout-ms=120000 --log=../results/app.log --json
+EXIT=0 DURATION_SECONDS=97
+
+wp02b
+COMMAND env DB_DATABASE=gym_test_wp02b_atomic RUN_DB_INTEGRATION=1 WP02B_ONE_CONNECTION=1 npm test -- --runInBand --runTestsByPath src/crm/services/transactional-publication.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+EXIT=0 DURATION_SECONDS=31
+
+wp02c
+COMMAND env DB_DATABASE=gym_test_wp02c_regress RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/memberships/services/memberships-lifecycle.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       37 passed, 37 total
+EXIT=0 DURATION_SECONDS=31
+
+wp02d
+COMMAND env DB_DATABASE=gym_test_wp02d_slots RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       44 passed, 44 total
+EXIT=0 DURATION_SECONDS=31
+
+authorization
+COMMAND env DB_DATABASE=gym_test_wp02e_convert RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/auth/permissions.guard.integration.spec.ts src/identity/services/identity-authorization.integration.spec.ts src/members/services/member-resource-ownership.integration.spec.ts src/identity/services/session-security.spec.ts src/shared/tenant/tenant-context.service.spec.ts
+Test Suites: 5 passed, 5 total
+Tests:       64 passed, 64 total
+EXIT=0 DURATION_SECONDS=39
+
+outbox
+COMMAND env DB_DATABASE=gym_test_outbox_wp02e OUTBOX_TEST_DATABASE=gym_test_outbox_wp02e RUN_DB_INTEGRATION=1 npm test -- --runInBand --runTestsByPath src/shared/outbox/outbox.service.spec.ts src/shared/outbox/outbox.poller.spec.ts src/shared/outbox/outbox-lease.integration.spec.ts src/shared/inbox/inbox.service.spec.ts
+Test Suites: 4 passed, 4 total
+Tests:       32 passed, 32 total
+EXIT=0 DURATION_SECONDS=21
+
+wp02a
+COMMAND env DB_DATABASE=gym_test_wp02a_loyalty RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=20000 src/loyalty
+Test Suites: 9 passed, 9 total
+Tests:       90 passed, 90 total
+EXIT=0 DURATION_SECONDS=74
+
+migration-fitness
+COMMAND env VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+EXIT=0 DURATION_SECONDS=16
+
+catalog
+COMMAND env DB_DATABASE=p003b2_wp02e EXPECTED_PG_SYSTEM_IDENTIFIER=7716095208353005602 node scripts/catalog-wp02e-fixture.cjs verify ../catalog-reference.json --fresh
+EXIT=0 DURATION_SECONDS=0
+
+Fixture corrections
+Baseline fixture needed explicit types for raw event rows. The first candidate run required explicit hour values in the synthetic SLA policy. Neither correction changed application behavior. The candidate PostgreSQL suite used an 18-second case limit with a 12-second writer statement limit.
+
+WP-02A timing
+The WP-02D initial five-second run reported 88 passes and two timeouts. WP-02E used the prior successful explicit 20-second case limit from the start. No performance root cause was established.

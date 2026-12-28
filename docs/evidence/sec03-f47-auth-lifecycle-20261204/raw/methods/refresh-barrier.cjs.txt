@@ -1,0 +1,29 @@
+const fs = require('node:fs');
+const { setTimeout: wait } = require('node:timers/promises');
+const Module = require('node:module');
+const redis = require('cache-manager-redis-yet');
+const makeStore = redis.redisStore;
+const path = process.env.SEC03_REFRESH_BARRIER;
+const fixtureStore = async function (...args) {
+  const store = await makeStore.apply(this, args);
+  if (!path) return store;
+  const set = store.set.bind(store);
+  store.set = async (key, ...value) => {
+    if (key.startsWith('blacklisted:') && fs.existsSync(path + '.armed')) {
+      fs.unlinkSync(path + '.armed');
+      fs.writeFileSync(path + '.entered', 'entered\n');
+      for (let attempt = 0; !fs.existsSync(path + '.release'); attempt++) {
+        if (attempt >= 150) throw new Error('Fixture refresh barrier did not release');
+        await wait(25);
+      }
+    }
+    return set(key, ...value);
+  };
+  return store;
+};
+
+const load=Module._load;
+Module._load=function(request, ...args) {
+  if(request==='cache-manager-redis-yet') return { ...redis, redisStore: fixtureStore };
+  return load.call(this,request,...args);
+};

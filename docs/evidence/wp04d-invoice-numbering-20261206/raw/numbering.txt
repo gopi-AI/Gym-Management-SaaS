@@ -1,0 +1,124 @@
+COMMAND env DB_DATABASE=gym_test_wp04d_counter RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/invoice-numbering.integration.spec.ts
+
+FAIL src/finance/services/invoice-numbering.integration.spec.ts (79.772 s)
+  WP-04D invoice numbering on PostgreSQL
+    ✓ cold manual allocations arbitrate the absent counter (589 ms)
+    ✓ keeps a linked manual invoice compatible with renewal holding the membership (583 ms)
+    ✓ preserves draft and void numbers, independent starts and width beyond six digits (815 ms)
+    ✓ refuses missing counters with historical invoices and leaves records intact (527 ms)
+    ✓ retains the invoice index backstop for an initialized but lagging counter (589 ms)
+    ✓ runs cold paid sale versus manual (506 ms)
+    ✓ runs cold paid sale versus sale (509 ms)
+    ✓ runs cold paid sale versus renewal (557 ms)
+    ✓ reuses a same-cycle renewal while independent renewals allocate distinct numbers (777 ms)
+    ✓ preserves free sales without allocating an invoice (364 ms)
+    ✓ rejects a foreign member or mismatched membership before numbering (725 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS INSERT deferred=false (686 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_NUMBER_COUNTERS UPDATE deferred=false (1211 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=false (2129 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICE_ITEMS INSERT deferred=false (2437 ms)
+    ✓ rolls back manual allocation on FINANCE_TAX_LINES INSERT deferred=false (2235 ms)
+    ✓ rolls back manual allocation on outbox INSERT deferred=false (1842 ms)
+    ✓ rolls back manual allocation on FINANCE_INVOICES INSERT deferred=true (2253 ms)
+    ✓ rolls back renewal on FINANCE_INVOICE_DISCOUNTS (1561 ms)
+    ✓ rolls back renewal on FINANCE_PAYMENTS (2045 ms)
+    ✓ rolls back a paid sale after invoice and event writes (1798 ms)
+    ✓ allows a linked manual invoice to wait behind renewal in the opposite order (1890 ms)
+    ✕ serializes renewal preparation against cancel and preserves its outcome (7345 ms)
+    ✕ serializes renewal preparation against pause and preserves its outcome (6873 ms)
+    ✕ serializes renewal preparation against freeze and preserves its outcome (6976 ms)
+    ✕ serializes renewal preparation against expiry and preserves its outcome (6938 ms)
+    ✕ serializes renewal preparation against extend and preserves its outcome (6961 ms)
+    ✓ serializes renewal preparation against update and preserves its outcome (637 ms)
+    ✓ rechecks eligibility when cancel commits before renewal (375 ms)
+    ✓ rechecks eligibility when pause commits before renewal (387 ms)
+    ✓ rechecks eligibility when freeze commits before renewal (294 ms)
+    ✓ rechecks eligibility when expiry commits before renewal (418 ms)
+    ✓ lets a waiting allocation reuse a number only after rollback (387 ms)
+    ✓ retains a committed number when response assembly fails (419 ms)
+
+  ● WP-04D invoice numbering on PostgreSQL › serializes renewal preparation against cancel and preserves its outcome
+
+    Missing expected PostgreSQL wait: [{"app":"wp04d-manual","pid":393,"blockers":[398],"query":"SELECT \"Membership\".\"id\" AS \"Membership_id\", \"Membership\".\"organization_id\" AS \"Membership_organization_id\", \"Membership\".\"member_id\" AS \"Membership_member_id\", \"Membership\".\"plan_id\" AS \"Membership_plan_id\", \"Membership\".\"branch_id\" AS \"Membership_branch_id\", \"Membership\".\"status\" AS \"Membership_status\", \"Membership\".\"start_date\" AS \"Membership_start_date\", \"Membership\".\"end_date\" AS \"Membership_end_date\", \"Membership\".\"renewal_date\" AS \"Membership_renewal_date\", \"Membership\".\"cancelled_at\" AS \"Membership_cancelled_at\", \"Membership\".\"cancellation_reason\" AS \"Membership_cancellation_reason\", \"Membership\".\"paused_at\" AS \"Membership_paused_at\", \"Membership\".\"pause_end_at\" AS \"Membership_pause_end_at\", \"Membership\".\"frozen_at\" AS \"Membership_frozen_at\", \"Membership\".\"price_at_signup\" AS \"Membership_price_at_signup\", \"Membership\".\"currency_at_signup\" AS \"Membership_currency_at_signup\", \"Membership\".\"created_at\" AS \"Membership_created_at\", \"Membership\".\"updated_at\" AS \"Membership_updated_at\" FROM \"MEMBERSHIPS_MEM"}]
+
+      193 |       await delay(15);
+      194 |     } while (Date.now() < end);
+    > 195 |     throw new Error('Missing expected PostgreSQL wait: ' + JSON.stringify(waits));
+          |           ^
+      196 |   }
+      197 |
+      198 |   function settle<T>(promise: Promise<T>) {
+
+      at observe (src/finance/services/invoice-numbering.integration.spec.ts:195:11)
+      at src/finance/services/invoice-numbering.integration.spec.ts:492:9
+
+  ● WP-04D invoice numbering on PostgreSQL › serializes renewal preparation against pause and preserves its outcome
+
+    Missing expected PostgreSQL wait: [{"app":"wp04d-manual","pid":393,"blockers":[398],"query":"SELECT \"Membership\".\"id\" AS \"Membership_id\", \"Membership\".\"organization_id\" AS \"Membership_organization_id\", \"Membership\".\"member_id\" AS \"Membership_member_id\", \"Membership\".\"plan_id\" AS \"Membership_plan_id\", \"Membership\".\"branch_id\" AS \"Membership_branch_id\", \"Membership\".\"status\" AS \"Membership_status\", \"Membership\".\"start_date\" AS \"Membership_start_date\", \"Membership\".\"end_date\" AS \"Membership_end_date\", \"Membership\".\"renewal_date\" AS \"Membership_renewal_date\", \"Membership\".\"cancelled_at\" AS \"Membership_cancelled_at\", \"Membership\".\"cancellation_reason\" AS \"Membership_cancellation_reason\", \"Membership\".\"paused_at\" AS \"Membership_paused_at\", \"Membership\".\"pause_end_at\" AS \"Membership_pause_end_at\", \"Membership\".\"frozen_at\" AS \"Membership_frozen_at\", \"Membership\".\"price_at_signup\" AS \"Membership_price_at_signup\", \"Membership\".\"currency_at_signup\" AS \"Membership_currency_at_signup\", \"Membership\".\"created_at\" AS \"Membership_created_at\", \"Membership\".\"updated_at\" AS \"Membership_updated_at\" FROM \"MEMBERSHIPS_MEM"}]
+
+      193 |       await delay(15);
+      194 |     } while (Date.now() < end);
+    > 195 |     throw new Error('Missing expected PostgreSQL wait: ' + JSON.stringify(waits));
+          |           ^
+      196 |   }
+      197 |
+      198 |   function settle<T>(promise: Promise<T>) {
+
+      at observe (src/finance/services/invoice-numbering.integration.spec.ts:195:11)
+      at src/finance/services/invoice-numbering.integration.spec.ts:492:9
+
+  ● WP-04D invoice numbering on PostgreSQL › serializes renewal preparation against freeze and preserves its outcome
+
+    Missing expected PostgreSQL wait: [{"app":"wp04d-manual","pid":393,"blockers":[398],"query":"SELECT \"Membership\".\"id\" AS \"Membership_id\", \"Membership\".\"organization_id\" AS \"Membership_organization_id\", \"Membership\".\"member_id\" AS \"Membership_member_id\", \"Membership\".\"plan_id\" AS \"Membership_plan_id\", \"Membership\".\"branch_id\" AS \"Membership_branch_id\", \"Membership\".\"status\" AS \"Membership_status\", \"Membership\".\"start_date\" AS \"Membership_start_date\", \"Membership\".\"end_date\" AS \"Membership_end_date\", \"Membership\".\"renewal_date\" AS \"Membership_renewal_date\", \"Membership\".\"cancelled_at\" AS \"Membership_cancelled_at\", \"Membership\".\"cancellation_reason\" AS \"Membership_cancellation_reason\", \"Membership\".\"paused_at\" AS \"Membership_paused_at\", \"Membership\".\"pause_end_at\" AS \"Membership_pause_end_at\", \"Membership\".\"frozen_at\" AS \"Membership_frozen_at\", \"Membership\".\"price_at_signup\" AS \"Membership_price_at_signup\", \"Membership\".\"currency_at_signup\" AS \"Membership_currency_at_signup\", \"Membership\".\"created_at\" AS \"Membership_created_at\", \"Membership\".\"updated_at\" AS \"Membership_updated_at\" FROM \"MEMBERSHIPS_MEM"}]
+
+      193 |       await delay(15);
+      194 |     } while (Date.now() < end);
+    > 195 |     throw new Error('Missing expected PostgreSQL wait: ' + JSON.stringify(waits));
+          |           ^
+      196 |   }
+      197 |
+      198 |   function settle<T>(promise: Promise<T>) {
+
+      at observe (src/finance/services/invoice-numbering.integration.spec.ts:195:11)
+      at src/finance/services/invoice-numbering.integration.spec.ts:492:9
+
+  ● WP-04D invoice numbering on PostgreSQL › serializes renewal preparation against expiry and preserves its outcome
+
+    Missing expected PostgreSQL wait: [{"app":"wp04d-manual","pid":393,"blockers":[398],"query":"SELECT \"Membership\".\"id\" AS \"Membership_id\", \"Membership\".\"organization_id\" AS \"Membership_organization_id\", \"Membership\".\"member_id\" AS \"Membership_member_id\", \"Membership\".\"plan_id\" AS \"Membership_plan_id\", \"Membership\".\"branch_id\" AS \"Membership_branch_id\", \"Membership\".\"status\" AS \"Membership_status\", \"Membership\".\"start_date\" AS \"Membership_start_date\", \"Membership\".\"end_date\" AS \"Membership_end_date\", \"Membership\".\"renewal_date\" AS \"Membership_renewal_date\", \"Membership\".\"cancelled_at\" AS \"Membership_cancelled_at\", \"Membership\".\"cancellation_reason\" AS \"Membership_cancellation_reason\", \"Membership\".\"paused_at\" AS \"Membership_paused_at\", \"Membership\".\"pause_end_at\" AS \"Membership_pause_end_at\", \"Membership\".\"frozen_at\" AS \"Membership_frozen_at\", \"Membership\".\"price_at_signup\" AS \"Membership_price_at_signup\", \"Membership\".\"currency_at_signup\" AS \"Membership_currency_at_signup\", \"Membership\".\"created_at\" AS \"Membership_created_at\", \"Membership\".\"updated_at\" AS \"Membership_updated_at\" FROM \"MEMBERSHIPS_MEM"}]
+
+      193 |       await delay(15);
+      194 |     } while (Date.now() < end);
+    > 195 |     throw new Error('Missing expected PostgreSQL wait: ' + JSON.stringify(waits));
+          |           ^
+      196 |   }
+      197 |
+      198 |   function settle<T>(promise: Promise<T>) {
+
+      at observe (src/finance/services/invoice-numbering.integration.spec.ts:195:11)
+      at src/finance/services/invoice-numbering.integration.spec.ts:492:9
+
+  ● WP-04D invoice numbering on PostgreSQL › serializes renewal preparation against extend and preserves its outcome
+
+    Missing expected PostgreSQL wait: [{"app":"wp04d-manual","pid":393,"blockers":[398],"query":"SELECT \"Membership\".\"id\" AS \"Membership_id\", \"Membership\".\"organization_id\" AS \"Membership_organization_id\", \"Membership\".\"member_id\" AS \"Membership_member_id\", \"Membership\".\"plan_id\" AS \"Membership_plan_id\", \"Membership\".\"branch_id\" AS \"Membership_branch_id\", \"Membership\".\"status\" AS \"Membership_status\", \"Membership\".\"start_date\" AS \"Membership_start_date\", \"Membership\".\"end_date\" AS \"Membership_end_date\", \"Membership\".\"renewal_date\" AS \"Membership_renewal_date\", \"Membership\".\"cancelled_at\" AS \"Membership_cancelled_at\", \"Membership\".\"cancellation_reason\" AS \"Membership_cancellation_reason\", \"Membership\".\"paused_at\" AS \"Membership_paused_at\", \"Membership\".\"pause_end_at\" AS \"Membership_pause_end_at\", \"Membership\".\"frozen_at\" AS \"Membership_frozen_at\", \"Membership\".\"price_at_signup\" AS \"Membership_price_at_signup\", \"Membership\".\"currency_at_signup\" AS \"Membership_currency_at_signup\", \"Membership\".\"created_at\" AS \"Membership_created_at\", \"Membership\".\"updated_at\" AS \"Membership_updated_at\" FROM \"MEMBERSHIPS_MEM"}]
+
+      193 |       await delay(15);
+      194 |     } while (Date.now() < end);
+    > 195 |     throw new Error('Missing expected PostgreSQL wait: ' + JSON.stringify(waits));
+          |           ^
+      196 |   }
+      197 |
+      198 |   function settle<T>(promise: Promise<T>) {
+
+      at observe (src/finance/services/invoice-numbering.integration.spec.ts:195:11)
+      at src/finance/services/invoice-numbering.integration.spec.ts:492:9
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 29 passed, 34 total
+Snapshots:   0 total
+Time:        80.173 s
+Ran all test suites within paths "src/finance/services/invoice-numbering.integration.spec.ts".
+
+EXIT=1 DURATION_SECONDS=81

@@ -1,0 +1,91 @@
+// WP-04C2-P3-V2 — read-only production permission-catalog verification.
+//
+// Scratch harness (NOT repository source). Mirrors the catalog assertions of the
+// committed `scripts/verify-production-permission-catalog.cjs` (required keys
+// present and active, no duplicate definitions, approved additions exactly as
+// authorized and un-granted) while deliberately NOT reproducing that script's
+// ledger-length assertions, which are pinned to the P0-03B2 checkpoint
+// (57 -> 58 migrations) and cannot hold on the 62-migration candidate.
+//
+// The database is opened READ ONLY inside a REPEATABLE READ transaction.
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { Client } = require('pg');
+
+const tsv = '/home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/p003b1-permission-provisioning-20261204/permission-catalog.tsv';
+const required = readFileSync(tsv, 'utf8').trimEnd().split('\n').slice(1).map((line) => {
+  const [key, name, resource, action, description, , status] = line.split('\t');
+  return { key, name, resource, action, description, approvedForInsertion: status === 'Missing' };
+});
+const additions = required.filter((r) => r.approvedForInsertion);
+const keyOf = (r) => `${r.resource.trim().toLowerCase()}:${r.action.trim().toLowerCase()}`;
+
+async function main() {
+  const client = new Client({
+    host: process.env.DB_HOST, port: Number(process.env.DB_PORT),
+    user: process.env.DB_USERNAME, password: process.env.DB_PASSWORD,
+    database: process.env.DB_DATABASE, connectionTimeoutMillis: 3000,
+  });
+  await client.connect();
+  try {
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    const { rows: [target] } = await client.query(
+      'SELECT current_database() AS "database", current_user AS "user", version() AS "version"',
+    );
+    const permissions = (await client.query(
+      'SELECT id, name, resource, action, description, is_active FROM public."IDENTITY_PERMISSIONS" ORDER BY resource, action',
+    )).rows;
+    const grants = (await client.query(
+      'SELECT role_id, permission_id FROM public."IDENTITY_ROLE_PERMISSIONS"',
+    )).rows;
+    const ledger = (await client.query(
+      'SELECT id, timestamp, name FROM public.typeorm_migrations ORDER BY id',
+    )).rows;
+    await client.query('ROLLBACK');
+
+    assert.equal(required.filter((r) => !r.approvedForInsertion).length, 43);
+    assert.equal(additions.length, 20);
+
+    const byKey = new Map();
+    const names = new Set();
+    for (const row of permissions) {
+      const n = row.name.trim().toLowerCase();
+      const k = keyOf(row);
+      assert.ok(!names.has(n), `duplicate permission name ${n}`);
+      assert.ok(!byKey.has(k), `duplicate catalog key ${k}`);
+      names.add(n);
+      byKey.set(k, row);
+    }
+    for (const row of required) {
+      const actual = byKey.get(row.key);
+      assert.ok(actual, `missing required key ${row.key}`);
+      assert.equal(actual.is_active, true, `inactive required key ${row.key}`);
+    }
+    const granted = new Set(grants.map((g) => g.permission_id));
+    for (const row of additions) {
+      const actual = byKey.get(row.key);
+      assert.deepEqual(
+        [actual.name, actual.resource, actual.action, actual.description, actual.is_active],
+        [row.name, row.resource, row.action, row.description, true],
+        `conflicting approved definition for ${row.key}`,
+      );
+      assert.ok(!granted.has(actual.id), `unexpected grant for ${row.key}`);
+    }
+    assert.equal(ledger.length, 62, 'expected the 62 accepted migrations');
+
+    process.stdout.write(JSON.stringify({
+      target, inventoryKeys: required.length, approvedAdditions: additions.length,
+      persistedPermissions: permissions.length, activePermissions: permissions.filter((p) => p.is_active).length,
+      distinctCatalogKeys: byKey.size, rolePermissionGrants: grants.length,
+      migrationLedger: ledger.length, lastMigration: ledger[ledger.length - 1].name,
+      result: 'PASS',
+    }, null, 2) + '\n');
+  } finally {
+    await client.end();
+  }
+}
+
+main().catch((error) => {
+  process.stderr.write(`${error.message}\n`);
+  process.exitCode = 1;
+});

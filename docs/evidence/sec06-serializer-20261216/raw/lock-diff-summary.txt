@@ -1,0 +1,9 @@
+added=[]
+removed=[]
+version_changed=["node_modules/qs: 6.16.0 -> 6.16.1"]
+metadata_only=[]
+root_name_baseline="gym-saas-sec05a-patches-ef3bcd10"
+root_name_candidate="gym-saas-sec06-serializer-60f8f508"
+lockfileVersion=3
+target_versions=qs@6.16.1
+qs_lock_entries=["node_modules/qs@6.16.1"]

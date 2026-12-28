@@ -1,0 +1,38 @@
+Listing tests:
+  auth-protection.spec.ts:34:9 › Route protection without a session › /dashboard redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /members redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /branches redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /organizations redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /membership-plans redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /memberships redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /check-in redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /retention-analysis redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /plan-performance redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /ai-usage redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /payments redirects to /login
+  auth-protection.spec.ts:34:9 › Route protection without a session › /settings redirects to /login
+  auth-protection.spec.ts:43:7 › Route protection without a session › / redirects to /login
+  auth-protection.spec.ts:48:7 › Route protection without a session › /login is public
+  auth-protection.spec.ts:56:7 › Route protection without a session › /register is public
+  auth-protection.spec.ts:64:7 › Route protection without a session › /forgot-password is public
+  auth-protection.spec.ts:72:7 › Route protection without a session › /mfa-challenge is public
+  login-flow.spec.ts:13:7 › E2E login flow › empty credentials are rejected by the API and stay on /login
+  login-flow.spec.ts:40:7 › E2E login flow › invalid credentials show an error and stay on /login
+  login-flow.spec.ts:62:7 › E2E login flow › valid credentials sign in, select a tenant, then sign out cleanly
+  members-detail.e2e.ts:24:7 › Member detail route protection › redirects to /login when unauthenticated
+  members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member
+  members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id
+  members-detail.e2e.ts:87:7 › Member detail authenticated behavior › shows an error alert when the API returns a non-404 error
+  membership-plans-detail.e2e.ts:24:7 › Membership plan detail route protection › redirects to /login when unauthenticated
+  membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan
+  membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id
+  membership-plans-detail.e2e.ts:86:7 › Membership plan detail authenticated behavior › shows an error alert when the API returns a non-404 error
+  memberships-detail.e2e.ts:25:7 › Membership detail route protection › redirects to /login when unauthenticated
+  memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership
+  memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id
+  memberships-detail.e2e.ts:84:7 › Membership detail authenticated behavior › shows an error alert when the API returns a non-404 error
+  navigation.spec.ts:34:7 › Authenticated navigation › sidebar links navigate, the brand returns home, and the dashboard renders
+  responsive-layout.spec.ts:14:7 › Desktop layout (1280x720) › the sidebar and brand are visible
+  responsive-layout.spec.ts:35:7 › Mobile layout (375x667) › the sidebar starts collapsed and its toggler works
+  responsive-layout.spec.ts:54:7 › Mobile layout (375x667) › the login form is usable on mobile
+Total: 36 tests in 7 files

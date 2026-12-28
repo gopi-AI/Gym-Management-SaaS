@@ -1,0 +1,69 @@
+Tracked migration identities matched to P0-03A fresh ordered ledger = 57
+1	1788965263227	1788965263227-InitialSchema.ts
+2	1788965263228	1788965263228-CreateMembershipSchema.ts
+3	1788965263229	1788965263229-CreateAiSchema.ts
+4	1788965263230	1788965263230-ProvisionAiRetentionPermission.ts
+5	1788965263231	1788965263231-ProvisionAiPlanPerformancePermission.ts
+6	1788965263232	1788965263232-ProvisionAiUsagePermission.ts
+7	1788965263233	1788965263233-CreateAttendanceSchema.ts
+8	1788965263234	1788965263234-CreateFinanceSchema.ts
+9	1788965263235	1788965263235-ProvisionAttendancePermissions.ts
+10	1788965263236	1788965263236-ProvisionFinancePermissions.ts
+11	1788965263237	1788965263237-CreateMeasurementLogTable.ts
+12	1788965263238	1788965263238-ProvisionMeasurementPermissions.ts
+13	1788965263239	1788965263239-CreateMemberDocumentTable.ts
+14	1788965263240	1788965263240-CreateConsentLogTable.ts
+15	1788965263241	1788965263241-ProvisionDocumentConsentPermissions.ts
+16	1788965263242	1788965263242-CreateWorkoutTables.ts
+17	1788965263243	1788965263243-CreateWorkoutAssignmentPartialUniqueIndex.ts
+18	1788965263244	1788965263244-ProvisionWorkoutPermissions.ts
+19	1788965263245	1788965263245-CreatePtTables.ts
+20	1788965263246	1788965263246-ProvisionPtPermissions.ts
+21	1788965263247	1788965263247-CreateDietTables.ts
+22	1788965263248	1788965263248-CreateDietAssignmentPartialUniqueIndex.ts
+23	1788965263249	1788965263249-ProvisionDietPermissions.ts
+24	1788965263250	1788965263250-AddLoyaltySchema.ts
+25	1788965263251	1788965263251-AddOrgPointsExpiryDays.ts
+26	1788965263252	1788965263252-AddDeadLetteredToOutbox.ts
+27	1788965263253	1788965263253-CreateFinanceLedgerViews.ts
+28	1788965263254	1788965263254-ProvisionFinanceAdminPermission.ts
+29	1788965263255	1788965263255-CreateFinanceTaxTables.ts
+30	1788965263256	1788965263256-AddMemberTaxExemption.ts
+31	1788965263257	1788965263257-ProvisionRefundAndCreditNotePermissions.ts
+32	1788965263258	1788965263258-CreateRefundAndCreditNoteTables.ts
+33	1788965263259	1788965263259-AddRefundsAndCreditNotesToFinanceLedgerViews.ts
+34	1788965263260	1788965263260-AddPaymentGatewayAndWebhookEvents.ts
+35	1788965263261	1788965263261-CreateFinancePaymentMethods.ts
+36	1788965263262	1788965263262-CreateMembershipDiscounts.ts
+37	1788965263263	1788965263263-CreateInvoiceDiscountSnapshots.ts
+38	1788965263264	1788965263264-CreateInventorySchema.ts
+39	1788965263265	1788965263265-ProvisionInventoryPermissions.ts
+40	1788965263266	1788965263266-CreateCrmLeadManagement.ts
+41	1788965263267	1788965263267-ProvisionCrmPermissions.ts
+42	1788965263268	1788965263268-CreateCrmFollowUpsAndSla.ts
+43	1788965263269	1788965263269-CreateFinanceDunningAttempts.ts
+44	1788965263270	1788965263270-CreatePtCommissionPayoutTables.ts
+45	1788965263271	1788965263271-ProvisionPtPayoutPermission.ts
+46	1788965263272	1788965263272-AddWebhookEventLease.ts
+47	1788965263273	1788965263273-ProvisionLoyaltyPermission.ts
+48	1792195200000	1792195200000-ProvisionLoyaltyAdjustPermission.ts
+49	1792195200001	1792195200001-AddLoyaltyAdjustIdempotencyAndActor.ts
+50	1792264431869	1792264431869-ProvisionMembershipExtendTransferPermission.ts
+51	1792264431870	1792264431870-AddMembershipExtendIdempotency.ts
+52	1792402551252	1792402551252-ProvisionBranchSettingsPermissions.ts
+53	1792402551252	1792402551252-CreateBranchSettingsTable.ts
+54	1792402551252	1792402551252-CreateBranchSettingsHistoryTable.ts
+55	1792402551256	1792402551256-AddMemberSearchIndexes.ts
+56	1792402551257	1792402551257-RepairHistoricalBranchSettingsIndex.ts
+57	1792939267116	1792939267116-DropRedundantBranchSettingsUniqueConstraint.ts
+
+Catalog rows = 57 active, unique exact resource/action and name; 57 unique non-orphan links; 1 active role named owner.
+Historical P0-03 runtime evidence contains 0 clean tenant memberships. P0-03A fresh snapshot contains 0 organizations.
+Primary key duplicate or missing link findings = none in retained synthetic snapshots; live inventory unknown.
+Exact historical permission, role and grant row equality checked across original 54 to 57 upgrade.
+Bootstrap definitions = 36; missing required = 20; bootstrap/migration overlap = 16; existing catalog-only = 14.
+Rows with description drift between migration-only and bootstrap definitions:
+pt:create	Create PT packages, enrollments	Create PT packages, trainer profiles, and enrollments
+pt:delete	Cancel enrollments, remove trainers	Delete PT packages and trainer profiles
+pt:read	View PT enrollments, sessions, trainers	List and view PT packages, trainers, enrollments, and sessions
+pt:update	Update enrollments, reschedule sessions	Update PT packages, trainer profiles, and enrollments

@@ -1,0 +1,4 @@
+workflow_gate_exit=1
+published_migrations_dependencies_web_and_prior_evidence_unchanged=true
+webhook_spec_comment_only=true
+baseline_is_candidate_ancestor=true

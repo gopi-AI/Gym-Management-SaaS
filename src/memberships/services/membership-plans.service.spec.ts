@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
+import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
 import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 import { MembershipPlansService } from './membership-plans.service';
@@ -28,10 +28,22 @@ describe('MembershipPlansService', () => {
       requireOrganizationAccess: jest.fn(),
     };
 
+    // WP-04C2-P3: `create` now runs on a transaction and takes the organization
+    // currency lock. The manager resolves the same `mockRepo`; no `query` means the
+    // coordination lock is a no-op here (enforcement is covered on real PostgreSQL).
+    const mockDataSource = {
+      transaction: jest.fn(async (cb: Function) =>
+        cb({
+          getRepository: (entity: unknown) => (entity === MembershipPlan ? mockRepo : {}),
+        }),
+      ),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MembershipPlansService,
         { provide: getRepositoryToken(MembershipPlan), useValue: mockRepo },
+        { provide: getDataSourceToken(), useValue: mockDataSource },
         { provide: TenantContextService, useValue: mockTenantContext },
       ],
     }).compile();

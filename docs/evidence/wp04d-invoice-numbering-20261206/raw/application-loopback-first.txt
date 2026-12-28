@@ -1,0 +1,2 @@
+[WP-04D local bind] 127.0.0.1:42933
+[WP-04D local bind] 127.0.0.1:44155

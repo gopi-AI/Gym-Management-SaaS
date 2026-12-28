@@ -1,0 +1,13 @@
+{
+  "openapi": "3.0.0",
+  "paths": 107,
+  "operations": 138,
+  "schemas": 57,
+  "securitySchemes": [],
+  "securedOperations": 0,
+  "refs": 57,
+  "unresolved": [],
+  "jsonSha256": "4697b1b97cac69194b343c51ad4de9b1f4e8f053d97b8424f3e95fac2e1f7776",
+  "yamlSha256": "b66c5c3424c543d46e7149963b0380d72b34720d2cc1aa6bc520d394c1eddef0",
+  "yamlRoundTrip": true
+}

@@ -1,0 +1,10 @@
+git log -2 --format=%H%x20%T%x20%P
+50587394892af4623d78a8b4b9beebb80473d16e 00ffa5c733643e8524f41d5ad516f6d6201eea57 cb2d8f6dc088645cf26d0917d0fc40e89ac98aa5
+cb2d8f6dc088645cf26d0917d0fc40e89ac98aa5 ea20883037429ea17f053f9c0d13d5e0780940c4 1828846bf5683cc7fc82ae21042dc858fcb4fcdf
+git diff-tree --no-commit-id --name-only -r HEAD
+scripts/api-gate.js
+src/finance/services/invoice-number.service.spec.ts
+src/finance/services/invoice-number.service.ts
+src/finance/services/invoice-numbering.integration.spec.ts
+src/memberships/services/memberships.service.ts
+git status --porcelain=v1

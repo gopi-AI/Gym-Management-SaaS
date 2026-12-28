@@ -1,0 +1,15 @@
+migration_exit=0
+api_healthy=1
+register_status=201
+bootstrap_exit=0
+curl: (7) Failed to connect to 127.0.0.1 port 3001 after 0 ms: Could not connect to server
+frontend_login_status=200
+browser_exit=1
+    .next/e2e-results/memberships-detail.e2e.ts--5744b-tail-for-a-valid-membership/test-failed-1.png
+    Error: expect(locator).toBeVisible() failed
+    .next/e2e-results/memberships-detail.e2e.ts--a10a7--non-existent-membership-id/test-failed-1.png
+    Error: expect(locator).toHaveAttribute(expected) failed
+    .next/e2e-results/responsive-layout-Mobile-l-756ce-apsed-and-its-toggler-works/test-failed-1.png
+  8 failed
+  3 skipped
+  37 passed (4.3m)

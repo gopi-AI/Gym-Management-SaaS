@@ -1,0 +1,9 @@
+PASS src/finance/services/invoices.service.spec.ts (153.506 s)
+PASS src/finance/money.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       52 passed, 52 total
+Snapshots:   0 total
+Time:        158.578 s
+Ran all test suites within paths "src/finance/money.spec.ts", "src/finance/services/invoices.service.spec.ts".
+EXIT=0

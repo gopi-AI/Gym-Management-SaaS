@@ -1,0 +1,7 @@
+CWD /home/cyberbeast/Projects/gym-saas-campaign-20261201
+CMD npm run lint
+
+> lint
+> eslint . --ext .ts
+
+EXIT=0

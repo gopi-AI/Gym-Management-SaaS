@@ -1,0 +1,188 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const net = require('node:net');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const { setTimeout: sleep } = require('node:timers/promises');
+const crypto = require('node:crypto');
+const bcrypt = require('bcrypt');
+const { rows, create, environment, migrate, catalogCheck } = require('./pg-method.cjs');
+
+const db='p003b2_auth_verified';
+const orgA='a0000000-0000-4000-8000-000000000001';
+const orgB='b0000000-0000-4000-8000-000000000001';
+const orgC='c0000000-0000-4000-8000-000000000001';
+const pass=crypto.randomBytes(18).toString('hex');
+const users={ tenant:'b2-tenant@example.invalid', global:'b2-global@example.invalid',
+  bare:'b2-bare@example.invalid', inactive:'b2-inactive@example.invalid' };
+const outcomes = [];
+
+async function fixture() {
+  await create(db,'p003b2_baseline');
+  for (const [id,label] of [[orgA,'Fixture A'],[orgB,'Fixture B'],[orgC,'Fixture C']]) {
+    await rows(db,'INSERT INTO "TENANCY_ORGANIZATIONS" (id,name,timezone,locale,currency) VALUES ($1,$2,\'UTC\',\'en-US\',\'USD\')',[id,label]);
+  }
+  const [{id: owner}]=await rows(db,'SELECT id FROM "IDENTITY_ROLES" WHERE name=\'owner\'');
+  const hash=await bcrypt.hash(pass,10);
+  const ids={};
+  for (const [actor,email] of Object.entries(users)) {
+    const [{id}]=await rows(db,`INSERT INTO "IDENTITY_USERS" (email,password_hash,first_name,last_name,is_active)
+      VALUES ($1,$2,'Synthetic',$3,true) RETURNING id`,[email,hash,actor]);
+    ids[actor]=id;
+  }
+  const membership=(who,org,role,active)=>rows(db,`INSERT INTO "IDENTITY_USER_ORGANIZATIONS"
+    (user_id,organization_id,role_id,is_active) VALUES ($1,$2,$3,$4)`,[ids[who],org,role,active]);
+  await membership('tenant',orgA,owner,true);
+  await membership('tenant',orgB,null,true);
+  await membership('bare',orgA,null,true);
+  await membership('global',orgA,null,true);
+  await membership('inactive',orgA,owner,false);
+  await rows(db,'INSERT INTO "IDENTITY_USER_ROLES" (user_id,role_id) VALUES ($1,$2)',[ids.global,owner]);
+  return ids;
+}
+
+async function freePort() {
+  const listener=net.createServer();
+  listener.listen(0,'127.0.0.1');
+  await once(listener,'listening');
+  const {port}=listener.address();
+  await new Promise(resolve=>listener.close(resolve));
+  return port;
+}
+
+async function start(database=db, profile='test', log='authorization-app') {
+  const port=await freePort();
+  const secret=()=>crypto.randomBytes(48).toString('hex');
+  const app=spawn(process.execPath,['--require','./loopback.cjs','dist/main.js'],{env:{
+    ...environment(database), PORT:String(port), NODE_ENV:profile, DB_MIGRATIONS_RUN:'false',
+    REDIS_HOST:'127.0.0.1',REDIS_PORT:'32771',REDIS_DATABASE:'14',
+    JWT_SECRET:secret(),JWT_REFRESH_SECRET:secret(),MFA_ENCRYPTION_KEY:crypto.randomBytes(32).toString('base64'),
+    AI_ENABLED:'false',WORKERS_ENABLED:'false',SENTRY_DSN:'',
+    THROTTLE_LOGIN_IP_LIMIT:'100',THROTTLE_LOGIN_PAIR_LIMIT:'8',
+  },stdio:['ignore','pipe','pipe']});
+  const close=once(app,'exit');
+  const abort = () => { if (app.exitCode===null) app.kill('SIGTERM'); };
+  process.once('SIGTERM',abort);
+  const output=fs.createWriteStream(`raw/${log}.fixture.log`);
+  for (const stream of [app.stdout,app.stderr]) stream.on('data', data=>output.write(data));
+  const url=`http://127.0.0.1:${port}`;
+  try {
+    for (let attempt=0;attempt<90;attempt++) {
+      assert.equal(app.exitCode,null,'application exited before readiness');
+      try {
+        const res=await fetch(url+'/v1/health',{signal:AbortSignal.timeout(1500)});
+        if (res.ok && (await res.json()).status==='ok') return { url, close, app, output, abort };
+      } catch {}
+      await sleep(500);
+    }
+    throw new Error('Scratch app did not report healthy');
+  } catch(error) {
+    await stop({close,app,output,abort});
+    throw error;
+  }
+}
+
+async function stop({close,app,output,abort}) {
+  abort();
+  const hardStop=setTimeout(()=> { if(app.exitCode===null)app.kill('SIGKILL'); },5000);
+  await close;
+  clearTimeout(hardStop);
+  output.end();
+  await once(output,'finish');
+  process.removeListener('SIGTERM',abort);
+}
+
+async function request(url,path, token,org,method='GET',body) {
+  const headers={};
+  if (token) headers.Authorization=`Bearer ${token}`;
+  if (org) headers['X-Organization-Id']=org;
+  if (body) headers['Content-Type']='application/json';
+  const res=await fetch(url+path,{method,headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(6000)});
+  return {status:res.status,body:await res.json().catch(()=>null)};
+}
+
+async function login(url,actor) {
+  return request(url,'/v1/auth/login',null,null,'POST',{email:users[actor],password:pass});
+}
+
+async function runCases(phase,url,tokens) {
+  const result=[];
+  async function check(label,actor,path,org,expect,fragment) {
+    const response=await request(url,path,tokens[actor],org);
+    assert.equal(response.status,expect,`${label} ${JSON.stringify(response.body)}`);
+    const message=response.body?.message ?? '';
+    if (fragment) assert.ok(String(message).includes(fragment),label);
+    result.push({label,method:'GET',path,status:response.status,message: String(message)});
+  }
+  await check('approved existing finance read','tenant','/v1/invoices',orgA,200);
+  await check('tenant ownership supplies no platform authority','tenant','/v1/organizations',undefined,403,'Missing permission organization:read');
+  await check('global owner assignment cannot acquire new catalog read','global','/v1/organizations',undefined,403,'Missing permission organization:read');
+  await check('tenant owner has no newly provisioned branch authority','tenant','/v1/branches',orgA,403,'Missing permission branch:read');
+  await check('explicit no-role member remains denied','bare','/v1/invoices',orgA,403,'Missing permission finance:read');
+  await check('global owner does not fall back into tenant scope','global','/v1/invoices',orgA,403,'Missing permission finance:read');
+  await check('permission in A cannot authorize B','tenant','/v1/invoices',orgB,403,'Missing permission finance:read');
+  await check('non-member refusal precedes RBAC','tenant','/v1/invoices',orgC,403,'Access to this organization is not allowed');
+  await check('inactive membership denied','inactive','/v1/invoices',orgA,403,'Access to this organization is not allowed');
+  await rows(db,'UPDATE "IDENTITY_ROLES" SET is_active=false WHERE name=\'owner\'');
+  try { await check('inactive role denied','tenant','/v1/invoices',orgA,403,'Missing permission finance:read'); }
+  finally { await rows(db,'UPDATE "IDENTITY_ROLES" SET is_active=true WHERE name=\'owner\''); }
+  await rows(db,'UPDATE "IDENTITY_PERMISSIONS" SET is_active=false WHERE name=\'finance:read\'');
+  try { await check('inactive permission denied','tenant','/v1/invoices',orgA,403,'Missing permission finance:read'); }
+  finally { await rows(db,'UPDATE "IDENTITY_PERMISSIONS" SET is_active=true WHERE name=\'finance:read\''); }
+  await check('auth-only member list still uses membership','tenant','/v1/members',orgA,200);
+  outcomes.push({phase,result});
+  return result;
+}
+
+async function main() {
+  const ids=await fixture();
+  const app=await start();
+  try {
+    const {url}=app;
+    const tokens={};
+    for (const actor of Object.keys(users)) {
+      const logged=await login(url,actor);
+      assert.equal(logged.status,200,actor);
+      assert.ok(logged.body?.accessToken);
+      tokens[actor]=logged.body.accessToken;
+    }
+    const before=await runCases('genuine 57 ledger',url,tokens);
+    const baseline=await catalogCheck(db,'authorization-capture-before',['capture']);
+    assert.equal(baseline.authorization.grants.count,57);
+    assert.equal(baseline.authorization.users.count,4);
+    assert.equal(baseline.authorization.userRoles.count,1);
+    assert.equal(baseline.authorization.memberships.count,5);
+    await migrate(db,'authorization-catalog-upgrade');
+    const after=await runCases('candidate 58 ledger',url,tokens);
+    assert.deepEqual(after,before);
+    const checked=await catalogCheck(db,'authorization-verify-after',['verify','raw/authorization-capture-before.stdout']);
+    assert.deepEqual(checked.authorization,baseline.authorization);
+    fs.writeFileSync('raw/authorization-outcomes.json',JSON.stringify(outcomes,null,2)+'\n');
+
+    // A genuine issued token is replayed once as its own synthetic account after
+    // that account is deactivated. This observation changes no product behavior.
+    await rows(db,'UPDATE "IDENTITY_USERS" SET is_active=false WHERE id=$1',[ids.tenant]);
+    const relogin=await login(url,'tenant');
+    assert.equal(relogin.status,401);
+    const old=await request(url,'/v1/invoices',tokens.tenant,orgA);
+    assert.equal(old.status,200);
+    const logout=await request(url,'/v1/auth/logout',tokens.tenant,undefined,'POST',{});
+    assert.ok([200,201].includes(logout.status));
+    const revoked=await request(url,'/v1/invoices',tokens.tenant,orgA);
+    assert.equal(revoked.status,401);
+    const result={freshLoginAfterDeactivation:relogin.status,
+      alreadyIssuedTokenAfterDeactivation:old.status,
+      explicitLogout:logout.status, sameTokenAfterLogout:revoked.status,
+      endpoint:'GET /v1/invoices', scope:'synthetic enabled role and membership in isolated scratch only'};
+    fs.writeFileSync('raw/deactivated-token.json',JSON.stringify(result,null,2)+'\n');
+    await rows(db,'UPDATE "IDENTITY_USERS" SET is_active=true WHERE id=$1',[ids.tenant]);
+    await catalogCheck(db,'authorization-verify-after-probe',['verify','raw/authorization-capture-before.stdout']);
+    console.log('B and E-auth: 12 HTTP outcomes matched using identical issued tokens and assignments; all previous authorization rows retained.');
+    console.log('Deactivation: fresh login 401, existing read 200, explicit logout then same read 401.');
+  } finally {
+    await stop(app);
+  }
+}
+
+module.exports={ start, stop };
+if (require.main===module) main().catch(error=>{console.error(error);process.exitCode=1;});

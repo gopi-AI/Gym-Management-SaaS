@@ -1,0 +1,28 @@
+WP-04C2-P1 starting checkpoint verification
+Captured 2026-12-07, read-only, GIT_OPTIONAL_LOCKS=0 with --no-optional-locks.
+
+git rev-parse HEAD
+3c7a07a2136ccb06d39f3c133a8041f4e449fecd
+git rev-parse HEAD^{tree}
+ef5c7f563ea066bbfd69ae6f726624f4c01feef7
+git rev-parse HEAD^
+e69f55bb7a4ee664dbd1043c20f3ca7348d870c2
+git branch --show-current
+integration/continuation-20261201
+git --no-optional-locks status --porcelain=v1
+(empty — clean)
+git cat-file -t 50587394892af4623d78a8b4b9beebb80473d16e
+commit
+ls src/migrations/*.ts | grep -v index.ts | wc -l
+61
+grep -oE "^\s+id: '[a-z0-9-]+'" scripts/api-gate.js | wc -l
+145
+git --no-optional-locks status --porcelain=v1 package.json package-lock.json apps/web/package.json apps/web/package-lock.json packages/contracts/package.json
+(empty — unchanged)
+
+61 published migration hashes re-verified against
+docs/evidence/wp04b-manual-payment-integrity-20261206/raw/published-before.sha256
+diff empty → ALL_61_HASHES_MATCH
+
+Expected policy commit 3c7a07a2136ccb06d39f3c133a8041f4e449fecd and tree
+ef5c7f563ea066bbfd69ae6f726624f4c01feef7 matched exactly. No discrepancy.

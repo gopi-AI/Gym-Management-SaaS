@@ -1,0 +1,11 @@
+--- /tmp/wp04c2p4/raw/C4-pristine.ts	2026-12-08 12:07:54.000000000 +0530
++++ src/finance/provider-money.ts	2026-12-08 12:24:59.520366787 +0530
+@@ -184,7 +184,7 @@
+ 
+   // Exact decimal-point shift. A string factor keeps the operation inside the P1
+   // clone's own context: no float is involved at any point.
+-  const scaled = parsed.times(`1${'0'.repeat(exponent)}`);
++  const scaled = parsed.times('1000');
+ 
+   if (!scaled.isInteger()) {
+     throw new ProviderRequestRefusal(

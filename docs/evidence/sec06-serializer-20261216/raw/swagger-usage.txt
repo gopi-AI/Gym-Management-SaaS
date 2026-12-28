@@ -1,0 +1,3 @@
+src/members/dto/grant-consent.dto.ts:10:import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+src/members/dto/revoke-consent.dto.ts:3:import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+src/members/dto/upload-document.dto.ts:2:import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';

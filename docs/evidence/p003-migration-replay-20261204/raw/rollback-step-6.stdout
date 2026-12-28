@@ -1,0 +1,15 @@
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+51 migrations are already loaded in the database.
+AddMembershipExtendIdempotency1792264431870 is the last executed migration. It was executed on Sun Oct 18 2026 00:43:51 GMT+0530 (India Standard Time).
+Now reverting it...
+query: START TRANSACTION
+query: DROP INDEX IF EXISTS "UQ_membership_history_extend_key"
+query: ALTER TABLE "MEMBERSHIPS_MEMBERSHIP_HISTORY" DROP COLUMN IF EXISTS "reference_id"
+query: ALTER TABLE "MEMBERSHIPS_MEMBERSHIP_HISTORY" DROP COLUMN IF EXISTS "reference_type"
+query: DELETE FROM "typeorm_migrations" WHERE "timestamp" = $1 AND "name" = $2 -- PARAMETERS: [1792264431870,"AddMembershipExtendIdempotency1792264431870"]
+Migration AddMembershipExtendIdempotency1792264431870 has been reverted successfully.
+query: COMMIT

@@ -1,0 +1,79 @@
+Remove the parent lock. PostgreSQL waiter assertion fails. The intact unique index still rejects conflicting direct writes.
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=24
+COMMAND env DB_DATABASE=gym_test_wp02d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts -t serializes\ conflicting\ identical\|the\ named\ index\ rejects\ direct
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 42 skipped, 1 passed, 44 total
+EXIT=1 DURATION_SECONDS=26
+    ✓ the named index rejects direct conflicting inserts and status updates across plan and branch (394 ms)
+  ● WP-02D active slot on PostgreSQL › serializes conflicting identical sales on the member row
+Tests:       1 failed, 42 skipped, 1 passed, 44 total
+
+Move the active lookup before the transaction. Existing scope and eligibility error precedence fails.
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=12
+COMMAND env DB_DATABASE=gym_test_wp02d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts -t checks\ authorized\ scope\|the\ named\ index\ rejects\ direct
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 42 skipped, 1 passed, 44 total
+EXIT=1 DURATION_SECONDS=20
+    ✓ the named index rejects direct conflicting inserts and status updates across plan and branch (370 ms)
+  ● WP-02D active slot on PostgreSQL › checks authorized scope and eligibility before reporting an occupied slot
+Tests:       1 failed, 42 skipped, 1 passed, 44 total
+
+Remove explicit resume and unfreeze slot checks. Both behavioral integrity checks pass through the index and named conflict mapping.
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=11
+COMMAND env DB_DATABASE=gym_test_wp02d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts -t loses\ to\ enrollment
+Test Suites: 1 passed, 1 total
+Tests:       42 skipped, 2 passed, 44 total
+EXIT=0 DURATION_SECONDS=20
+Tests:       42 skipped, 2 passed, 44 total
+
+Remove both explicit reactivation checks and database enforcement in scratch. The reactivation conflict assertions fail.
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=9
+COMMAND env DB_DATABASE=gym_test_wp02d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts -t loses\ to\ enrollment\|first\ and\ sequential\ duplicate
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 40 skipped, 2 passed, 44 total
+EXIT=1 DURATION_SECONDS=13
+    ✓ first and sequential duplicate keep one set of effects with paid=false (397 ms)
+    ✓ first and sequential duplicate keep one set of effects with paid=true (240 ms)
+  ● WP-02D active slot on PostgreSQL › resume › loses to enrollment and preserves the earlier dates, history and outbox
+  ● WP-02D active slot on PostgreSQL › unfreeze › loses to enrollment and preserves the earlier dates, history and outbox
+Tests:       2 failed, 40 skipped, 2 passed, 44 total
+
+Replace the scratch index with branch and plan columns. The direct cross-branch and cross-plan duplicate assertion fails.
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=10
+COMMAND env DB_DATABASE=gym_test_wp02d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts -t the\ named\ index\ rejects\ direct\|first\ and\ sequential\ duplicate
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 41 skipped, 2 passed, 44 total
+EXIT=1 DURATION_SECONDS=21
+    ✓ first and sequential duplicate keep one set of effects with paid=false (435 ms)
+    ✓ first and sequential duplicate keep one set of effects with paid=true (214 ms)
+  ● WP-02D active slot on PostgreSQL › the named index rejects direct conflicting inserts and status updates across plan and branch
+Tests:       1 failed, 41 skipped, 2 passed, 44 total
+
+Translate every unique violation. Real invoice unique violation propagation fails.
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=10
+COMMAND env DB_DATABASE=gym_test_wp02d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts -t preserves\ an\ unrelated\ PostgreSQL\ unique\ error\|maps\ the\ named\ PostgreSQL\ conflict
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 42 skipped, 1 passed, 44 total
+EXIT=1 DURATION_SECONDS=20
+    ✓ maps the named PostgreSQL conflict after rollback if a non-cooperating insert claims the slot (452 ms)
+  ● WP-02D active slot on PostgreSQL › preserves an unrelated PostgreSQL unique error and rolls back the sale
+Tests:       1 failed, 42 skipped, 1 passed, 44 total
+
+Use ambient outbox persistence for the membership sale event. Rollback and independent visibility assertions fail.
+COMMAND npm run typecheck -- --incremental --tsBuildInfoFile ../controls.tsbuildinfo
+EXIT=0 DURATION_SECONDS=10
+COMMAND env DB_DATABASE=gym_test_wp02d_controls RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=12000 --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts -t eligible\ waiter\ can\ succeed\ after\|first\ and\ sequential\ duplicate
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 40 skipped, 2 passed, 44 total
+EXIT=1 DURATION_SECONDS=19
+    ✓ first and sequential duplicate keep one set of effects with paid=false (457 ms)
+    ✓ first and sequential duplicate keep one set of effects with paid=true (229 ms)
+  ● WP-02D active slot on PostgreSQL › an eligible waiter can succeed after paid=false sale rolls back after its final event
+  ● WP-02D active slot on PostgreSQL › an eligible waiter can succeed after paid=true sale rolls back after its final event
+Tests:       2 failed, 40 skipped, 2 passed, 44 total

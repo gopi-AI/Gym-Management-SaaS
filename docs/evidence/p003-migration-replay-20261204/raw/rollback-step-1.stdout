@@ -1,0 +1,12 @@
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+56 migrations are already loaded in the database.
+DropRedundantBranchSettingsUniqueConstraint1792939267116 is the last executed migration. It was executed on Sun Oct 25 2026 20:11:07 GMT+0530 (India Standard Time).
+Now reverting it...
+query: START TRANSACTION
+query: DELETE FROM "typeorm_migrations" WHERE "timestamp" = $1 AND "name" = $2 -- PARAMETERS: [1792939267116,"DropRedundantBranchSettingsUniqueConstraint1792939267116"]
+Migration DropRedundantBranchSettingsUniqueConstraint1792939267116 has been reverted successfully.
+query: COMMIT

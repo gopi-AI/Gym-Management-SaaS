@@ -1,0 +1,47 @@
+=== web production build artifacts ===
+  Generating static pages using 3 workers (0/19) ...
+  Generating static pages using 3 workers (4/19) 
+  Generating static pages using 3 workers (9/19) 
+  Generating static pages using 3 workers (14/19) 
+✓ Generating static pages using 3 workers (19/19) in 789ms
+EXIT=0
+=== standalone packages ===
+client-only@0.0.1
+detect-libc@2.1.2
+next@16.5.2
+react-dom@19.3.1
+react@19.3.1
+semver@7.8.6
+sharp@0.35.6
+styled-jsx@5.1.6
+=== standalone source-map-js/postcss package copies ===
+none (build-time only; not part of standalone runtime trace)
+=== build trace files referencing source-map-js or postcss ===
+nft_file_count=46
+references=none
+=== production CSS assets ===
+apps/web/.next/static/chunks/0h7velz76s7uk.css size=12159 sha256=60edff880b7e36ccfd2d8d8acb968738fbe8ccdc758dd1f5a6b54b88a7f93976
+apps/web/.next/static/chunks/42c46v40bz-y0.css size=689080 sha256=ddd064ee590efa90d061d45da170567ed22d9b55adb9048af32e410f6f0fcafa
+=== CSS content checks ===
+css_file=apps/web/.next/static/chunks/0h7velz76s7uk.css
+has_tabler_var=1
+has_media_query=1
+has_sourcemap_comment=0
+css_file=apps/web/.next/static/chunks/42c46v40bz-y0.css
+has_tabler_var=1
+has_media_query=1
+has_sourcemap_comment=0
+=== installed build-time versions ===
+postcss@8.5.26
+source-map-js@1.2.2
+next@16.5.2
+eslint@8.57.1
+eslint-config-next@16.5.2
+ts-jest@29.4.12
+handlebars@4.7.10
+cross-spawn@7.1.0
+ws@8.23.0
+zod@4.6.6
+react@19.3.1
+react-dom@19.3.1
+sharp@0.35.6

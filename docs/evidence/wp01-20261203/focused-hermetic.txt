@@ -1,0 +1,109 @@
+jest-haste-map: Haste module naming collision: @gym-management/web
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/apps/web/package.json
+    * <rootDir>/apps/web/.next/standalone/apps/web/package.json
+
+[31m[Nest] 121136  - [39m12/03/2026, 12:11:02 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-int-2 (AttendanceEventRecorded)[39m
+Error: Transient failure
+    at /home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:258:15
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:115:13)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:20)
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/loyalty/services/loyalty-accrual.integration.spec.ts:325:24)
+PASS src/loyalty/services/loyalty-accrual.integration.spec.ts (16.154 s)
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:02 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:02 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-int-1)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:02 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:02 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-int-2)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:02 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-int-2)[39m
+[31m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-3 (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:116:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-5 (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:161:56)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-ok (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-bad (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[31m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mOutbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)[39m
+[31m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-legacy (MEMBER_CREATED)[39m
+Error: Outbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)
+    at OutboxPoller.parseEnvelope (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:147:13)
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:93:27)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:20)
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:243:23)
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-1)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[OutboxPoller] [39m[95mNo handler for WorkoutPlanAssigned.v1 (outbox-2) — marking processed[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-4)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-5)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-ok)[39m
+[32m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-bad)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 121136  - [39m12/03/2026, 12:11:03 AM [95m  DEBUG[39m [38;5;3m[OutboxPoller] [39m[95mNo handler for AttendanceEventRecorded.v1 (outbox-late) — marking processed[39m
+PASS src/shared/outbox/outbox.poller.spec.ts
+PASS src/shared/outbox/outbox.service.spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        20.678 s
+Ran all test suites matching /src\/shared\/outbox\/outbox.service.spec.ts|src\/shared\/outbox\/outbox.poller.spec.ts|src\/loyalty\/services\/loyalty-accrual.integration.spec.ts/i.

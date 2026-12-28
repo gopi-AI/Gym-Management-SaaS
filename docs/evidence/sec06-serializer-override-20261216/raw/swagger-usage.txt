@@ -1,0 +1,13 @@
+# repository usage of @nestjs/swagger / SwaggerModule / js-yaml (source only)
+src/members/dto/upload-document.dto.ts:2:import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+src/members/dto/grant-consent.dto.ts:10:import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+src/members/dto/revoke-consent.dto.ts:3:import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+---
+# @nestjs/swagger require of js-yaml at module load
+13:const jsyaml = require("js-yaml");
+---
+# installed resolution
+swagger_resolves_js_yaml=<APP_ROOT>/node_modules/js-yaml/index.js
+swagger_resolves_version=4.3.2
+@nestjs/swagger_version=8.1.0
+declared_dependency=4.1.0

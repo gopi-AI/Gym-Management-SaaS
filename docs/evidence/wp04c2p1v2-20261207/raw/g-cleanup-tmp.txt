@@ -1,0 +1,24 @@
+PURPOSE removal of this package /tmp scratch and scratch install tree
+
+--- removing (explicit paths, ownership verified above) ---
+rm EXIT=0
+
+--- verification: removed paths are gone ---
+ls: cannot access '/tmp/c1': No such file or directory
+ls: cannot access '/tmp/a.txt': No such file or directory
+ls: cannot access '/tmp/b.txt': No such file or directory
+ls: cannot access '/tmp/pg-run.out': No such file or directory
+
+--- retained deliberately: prior package recorded baseline (predates this authorization; the 61 hashes are also in raw/migration-hashes.txt) ---
+-rw-r--r--. 1 cyberbeast cyberbeast 6782 Dec  7 14:55 /tmp/wp04c2_base.sha256
+-rw-r--r--. 1 cyberbeast cyberbeast 2756 Dec  7 14:55 /tmp/wp04c2_mig_list.txt
+-rw-r--r--. 1 cyberbeast cyberbeast 6782 Dec  7 14:55 /tmp/wp04c2_now.sha256
+
+--- scratch install tree removal ---
+1.2G	/home/cyberbeast/gym-saas-c2p1v2/install
+rm install EXIT=0
+ls: cannot access '/home/cyberbeast/gym-saas-c2p1v2/install': No such file or directory
+
+--- primary install survived ---
+campaign worktree node_modules present
+decimal.js still resolvable: 10.6.0

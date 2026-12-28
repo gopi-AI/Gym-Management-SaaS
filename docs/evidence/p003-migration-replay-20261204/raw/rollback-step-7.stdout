@@ -1,0 +1,28 @@
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+50 migrations are already loaded in the database.
+ProvisionMembershipExtendTransferPermission1792264431869 is the last executed migration. It was executed on Sun Oct 18 2026 00:43:51 GMT+0530 (India Standard Time).
+Now reverting it...
+query: START TRANSACTION
+query: DELETE FROM "IDENTITY_ROLE_PERMISSIONS" rp
+         USING "IDENTITY_ROLES" r, "IDENTITY_PERMISSIONS" p
+         WHERE rp."role_id" = r."id"
+           AND rp."permission_id" = p."id"
+           AND r."name" = $1
+           AND p."resource" = $2
+           AND p."action" = $3 -- PARAMETERS: ["owner","membership","extend"]
+query: DELETE FROM "IDENTITY_PERMISSIONS" WHERE "resource" = $1 AND "action" = $2 -- PARAMETERS: ["membership","extend"]
+query: DELETE FROM "IDENTITY_ROLE_PERMISSIONS" rp
+         USING "IDENTITY_ROLES" r, "IDENTITY_PERMISSIONS" p
+         WHERE rp."role_id" = r."id"
+           AND rp."permission_id" = p."id"
+           AND r."name" = $1
+           AND p."resource" = $2
+           AND p."action" = $3 -- PARAMETERS: ["owner","membership","transfer"]
+query: DELETE FROM "IDENTITY_PERMISSIONS" WHERE "resource" = $1 AND "action" = $2 -- PARAMETERS: ["membership","transfer"]
+query: DELETE FROM "typeorm_migrations" WHERE "timestamp" = $1 AND "name" = $2 -- PARAMETERS: [1792264431869,"ProvisionMembershipExtendTransferPermission1792264431869"]
+Migration ProvisionMembershipExtendTransferPermission1792264431869 has been reverted successfully.
+query: COMMIT

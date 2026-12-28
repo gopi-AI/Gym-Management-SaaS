@@ -5,7 +5,13 @@ import { MeasurementLog } from './measurement-log.entity';
 import { MemberConsent } from './consent-log.entity';
 import { MemberDocument } from './member-document.entity';
 
+/**
+ * Member row. The composite unique key on (id, organization_id) supports the
+ * composite tenant foreign key from MEMBERSHIPS_MEMBERSHIPS added in migration
+ * 1798000000012; (organization_id, local_id) remains the existing tenant key.
+ */
 @Entity('MEMBERS_MEMBERS')
+@Index(['id', 'organization_id'], { unique: true })
 @Index(['organization_id', 'local_id'], { unique: true })
 @Index('IDX_members_members_organization_id', ['organization_id'])
 @Index('IDX_members_members_organization_id_email', ['organization_id', 'email'])

@@ -1,0 +1,4977 @@
+{
+  "applied": [
+    {
+      "name": "InitialSchema1788965263227",
+      "timestamp": "1788965263227"
+    },
+    {
+      "name": "CreateMembershipSchema1788965263228",
+      "timestamp": "1788965263228"
+    },
+    {
+      "name": "CreateAiSchema1788965263229",
+      "timestamp": "1788965263229"
+    },
+    {
+      "name": "ProvisionAiRetentionPermission1788965263230",
+      "timestamp": "1788965263230"
+    },
+    {
+      "name": "ProvisionAiPlanPerformancePermission1788965263231",
+      "timestamp": "1788965263231"
+    },
+    {
+      "name": "ProvisionAiUsagePermission1788965263232",
+      "timestamp": "1788965263232"
+    },
+    {
+      "name": "CreateAttendanceSchema1788965263233",
+      "timestamp": "1788965263233"
+    },
+    {
+      "name": "CreateFinanceSchema1788965263234",
+      "timestamp": "1788965263234"
+    },
+    {
+      "name": "ProvisionAttendancePermissions1788965263235",
+      "timestamp": "1788965263235"
+    },
+    {
+      "name": "ProvisionFinancePermissions1788965263236",
+      "timestamp": "1788965263236"
+    },
+    {
+      "name": "CreateMeasurementLogTable1788965263237",
+      "timestamp": "1788965263237"
+    },
+    {
+      "name": "ProvisionMeasurementPermissions1788965263238",
+      "timestamp": "1788965263238"
+    },
+    {
+      "name": "CreateMemberDocumentTable1788965263239",
+      "timestamp": "1788965263239"
+    },
+    {
+      "name": "CreateConsentLogTable1788965263240",
+      "timestamp": "1788965263240"
+    },
+    {
+      "name": "ProvisionDocumentConsentPermissions1788965263241",
+      "timestamp": "1788965263241"
+    },
+    {
+      "name": "CreateWorkoutTables1788965263242",
+      "timestamp": "1788965263242"
+    },
+    {
+      "name": "CreateWorkoutAssignmentPartialUniqueIndex1788965263243",
+      "timestamp": "1788965263243"
+    },
+    {
+      "name": "ProvisionWorkoutPermissions1788965263244",
+      "timestamp": "1788965263244"
+    },
+    {
+      "name": "CreatePtTables1788965263245",
+      "timestamp": "1788965263245"
+    },
+    {
+      "name": "ProvisionPtPermissions1788965263246",
+      "timestamp": "1788965263246"
+    },
+    {
+      "name": "CreateDietTables1788965263247",
+      "timestamp": "1788965263247"
+    },
+    {
+      "name": "CreateDietAssignmentPartialUniqueIndex1788965263248",
+      "timestamp": "1788965263248"
+    },
+    {
+      "name": "ProvisionDietPermissions1788965263249",
+      "timestamp": "1788965263249"
+    },
+    {
+      "name": "AddLoyaltySchema1788965263250",
+      "timestamp": "1788965263250"
+    },
+    {
+      "name": "AddOrgPointsExpiryDays1788965263251",
+      "timestamp": "1788965263251"
+    },
+    {
+      "name": "AddDeadLetteredToOutbox1788965263252",
+      "timestamp": "1788965263252"
+    },
+    {
+      "name": "CreateFinanceLedgerViews1788965263253",
+      "timestamp": "1788965263253"
+    },
+    {
+      "name": "ProvisionFinanceAdminPermission1788965263254",
+      "timestamp": "1788965263254"
+    },
+    {
+      "name": "CreateFinanceTaxTables1788965263255",
+      "timestamp": "1788965263255"
+    },
+    {
+      "name": "AddMemberTaxExemption1788965263256",
+      "timestamp": "1788965263256"
+    },
+    {
+      "name": "ProvisionRefundAndCreditNotePermissions1788965263257",
+      "timestamp": "1788965263257"
+    },
+    {
+      "name": "CreateRefundAndCreditNoteTables1788965263258",
+      "timestamp": "1788965263258"
+    },
+    {
+      "name": "AddRefundsAndCreditNotesToFinanceLedgerViews1788965263259",
+      "timestamp": "1788965263259"
+    },
+    {
+      "name": "AddPaymentGatewayAndWebhookEvents1788965263260",
+      "timestamp": "1788965263260"
+    },
+    {
+      "name": "CreateFinancePaymentMethods1788965263261",
+      "timestamp": "1788965263261"
+    },
+    {
+      "name": "CreateMembershipDiscounts1788965263262",
+      "timestamp": "1788965263262"
+    },
+    {
+      "name": "CreateInvoiceDiscountSnapshots1788965263263",
+      "timestamp": "1788965263263"
+    },
+    {
+      "name": "CreateInventorySchema1788965263264",
+      "timestamp": "1788965263264"
+    },
+    {
+      "name": "ProvisionInventoryPermissions1788965263265",
+      "timestamp": "1788965263265"
+    },
+    {
+      "name": "CreateCrmLeadManagement1788965263266",
+      "timestamp": "1788965263266"
+    },
+    {
+      "name": "ProvisionCrmPermissions1788965263267",
+      "timestamp": "1788965263267"
+    },
+    {
+      "name": "CreateCrmFollowUpsAndSla1788965263268",
+      "timestamp": "1788965263268"
+    },
+    {
+      "name": "CreateFinanceDunningAttempts1788965263269",
+      "timestamp": "1788965263269"
+    },
+    {
+      "name": "CreatePtCommissionPayoutTables1788965263270",
+      "timestamp": "1788965263270"
+    },
+    {
+      "name": "ProvisionPtPayoutPermission1788965263271",
+      "timestamp": "1788965263271"
+    },
+    {
+      "name": "AddWebhookEventLease1788965263272",
+      "timestamp": "1788965263272"
+    },
+    {
+      "name": "ProvisionLoyaltyPermission1788965263273",
+      "timestamp": "1788965263273"
+    },
+    {
+      "name": "ProvisionLoyaltyAdjustPermission1792195200000",
+      "timestamp": "1792195200000"
+    },
+    {
+      "name": "AddLoyaltyAdjustIdempotencyAndActor1792195200001",
+      "timestamp": "1792195200001"
+    },
+    {
+      "name": "ProvisionMembershipExtendTransferPermission1792264431869",
+      "timestamp": "1792264431869"
+    },
+    {
+      "name": "AddMembershipExtendIdempotency1792264431870",
+      "timestamp": "1792264431870"
+    },
+    {
+      "name": "ProvisionBranchSettingsPermissions1792402551252",
+      "timestamp": "1792402551252"
+    },
+    {
+      "name": "CreateBranchSettingsTable1792402551252",
+      "timestamp": "1792402551252"
+    },
+    {
+      "name": "CreateBranchSettingsHistoryTable1792402551252",
+      "timestamp": "1792402551252"
+    },
+    {
+      "name": "AddMemberSearchIndexes1792402551256",
+      "timestamp": "1792402551256"
+    },
+    {
+      "name": "RepairHistoricalBranchSettingsIndex1792402551257",
+      "timestamp": "1792402551257"
+    },
+    {
+      "name": "DropRedundantBranchSettingsUniqueConstraint1792939267116",
+      "timestamp": "1792939267116"
+    },
+    {
+      "name": "ProvisionCorePermissionCatalog1796386698128",
+      "timestamp": "1796386698128"
+    },
+    {
+      "name": "AddIdentityAuthenticationGeneration1796428800000",
+      "timestamp": "1796428800000"
+    },
+    {
+      "name": "AddLoyaltyIntegrity1796428800001",
+      "timestamp": "1796428800001"
+    },
+    {
+      "name": "EnforceActiveMembershipSlot1796515200000",
+      "timestamp": "1796515200000"
+    },
+    {
+      "name": "AddFinanceInvoiceCurrency1797000000000",
+      "timestamp": "1797000000000"
+    },
+    {
+      "name": "AddCurrencyDimensionToFinanceLedgerViews1798000000000",
+      "timestamp": "1798000000000"
+    },
+    {
+      "name": "AddCurrencyIntegrityBackstops1798000000001",
+      "timestamp": "1798000000001"
+    },
+    {
+      "name": "AddPaymentOperationIdentity1798000000002",
+      "timestamp": "1798000000002"
+    },
+    {
+      "name": "AddProviderInteractionEvidence1798000000003",
+      "timestamp": "1798000000003"
+    },
+    {
+      "name": "AddRenewalReconciliationAndNoChargeClosure1798000000004",
+      "timestamp": "1798000000004"
+    },
+    {
+      "name": "AddSettlementDiscrepancies1798000000005",
+      "timestamp": "1798000000005"
+    }
+  ],
+  "entities": [
+    [
+      "AiAuditEvent",
+      "AI_AUDIT_EVENTS"
+    ],
+    [
+      "AiUsage",
+      "AI_USAGE"
+    ],
+    [
+      "AttendanceAccessDecision",
+      "ATTENDANCE_ACCESS_DECISIONS"
+    ],
+    [
+      "AttendanceEvent",
+      "ATTENDANCE_ATTENDANCE_EVENTS"
+    ],
+    [
+      "AttendanceRecord",
+      "ATTENDANCE_ATTENDANCE_RECORDS"
+    ],
+    [
+      "Branch",
+      "TENANCY_BRANCHES"
+    ],
+    [
+      "BranchSettings",
+      "TENANCY_BRANCH_SETTINGS"
+    ],
+    [
+      "BranchSettingsHistory",
+      "TENANCY_BRANCH_SETTINGS_HISTORY"
+    ],
+    [
+      "CommissionPayoutItem",
+      "PT_COMMISSION_PAYOUT_ITEMS"
+    ],
+    [
+      "CommissionPayoutRun",
+      "PT_COMMISSION_PAYOUT_RUNS"
+    ],
+    [
+      "Conversion",
+      "CRM_CONVERSIONS"
+    ],
+    [
+      "CreditNote",
+      "FINANCE_CREDIT_NOTES"
+    ],
+    [
+      "DietPlan",
+      "DIET_DIET_PLANS"
+    ],
+    [
+      "DietPlanAssignment",
+      "DIET_DIET_PLAN_ASSIGNMENTS"
+    ],
+    [
+      "DunningAttempt",
+      "FINANCE_DUNNING_ATTEMPTS"
+    ],
+    [
+      "Exercise",
+      "WORKOUTS_EXERCISES"
+    ],
+    [
+      "FollowUp",
+      "CRM_FOLLOW_UPS"
+    ],
+    [
+      "IdentityAuthToken",
+      "IDENTITY_AUTH_TOKENS"
+    ],
+    [
+      "IdentityMfaSecret",
+      "IDENTITY_MFA_SECRETS"
+    ],
+    [
+      "IdentityPermission",
+      "IDENTITY_PERMISSIONS"
+    ],
+    [
+      "IdentityRole",
+      "IDENTITY_ROLES"
+    ],
+    [
+      "IdentityRolePermission",
+      "IDENTITY_ROLE_PERMISSIONS"
+    ],
+    [
+      "IdentityUser",
+      "IDENTITY_USERS"
+    ],
+    [
+      "IdentityUserOrganization",
+      "IDENTITY_USER_ORGANIZATIONS"
+    ],
+    [
+      "IdentityUserRole",
+      "IDENTITY_USER_ROLES"
+    ],
+    [
+      "InboxEntity",
+      "shared.inbox"
+    ],
+    [
+      "InventoryItem",
+      "INVENTORY_ITEMS"
+    ],
+    [
+      "InventoryLot",
+      "INVENTORY_LOTS"
+    ],
+    [
+      "InventoryPurchaseOrder",
+      "INVENTORY_PURCHASE_ORDERS"
+    ],
+    [
+      "InventoryPurchaseOrderItem",
+      "INVENTORY_PURCHASE_ORDER_ITEMS"
+    ],
+    [
+      "InventorySupplier",
+      "INVENTORY_SUPPLIERS"
+    ],
+    [
+      "InventoryTransaction",
+      "INVENTORY_TRANSACTIONS"
+    ],
+    [
+      "Invoice",
+      "FINANCE_INVOICES"
+    ],
+    [
+      "InvoiceDiscount",
+      "FINANCE_INVOICE_DISCOUNTS"
+    ],
+    [
+      "InvoiceItem",
+      "FINANCE_INVOICE_ITEMS"
+    ],
+    [
+      "InvoiceNumberCounter",
+      "FINANCE_INVOICE_NUMBER_COUNTERS"
+    ],
+    [
+      "Lead",
+      "CRM_LEADS"
+    ],
+    [
+      "LeadActivity",
+      "CRM_LEAD_ACTIVITIES"
+    ],
+    [
+      "LeadSource",
+      "CRM_LEAD_SOURCES"
+    ],
+    [
+      "LeadStage",
+      "CRM_LEAD_STAGES"
+    ],
+    [
+      "LocalIdCounter",
+      "MEMBERS_LOCAL_ID_COUNTERS"
+    ],
+    [
+      "LoyaltyAccount",
+      "LOYALTY_ACCOUNTS"
+    ],
+    [
+      "LoyaltyReward",
+      "LOYALTY_REWARDS"
+    ],
+    [
+      "LoyaltyRule",
+      "LOYALTY_RULES"
+    ],
+    [
+      "LoyaltyTransaction",
+      "LOYALTY_TRANSACTIONS"
+    ],
+    [
+      "MealTemplate",
+      "DIET_MEAL_TEMPLATES"
+    ],
+    [
+      "MeasurementLog",
+      "MEMBERS_MEMBER_MEASUREMENTS"
+    ],
+    [
+      "Member",
+      "MEMBERS_MEMBERS"
+    ],
+    [
+      "MemberConsent",
+      "MEMBERS_MEMBER_CONSENTS"
+    ],
+    [
+      "MemberDocument",
+      "MEMBERS_MEMBER_DOCUMENTS"
+    ],
+    [
+      "MemberIdentifier",
+      "MEMBERS_MEMBER_IDENTIFIERS"
+    ],
+    [
+      "MemberProfile",
+      "MEMBERS_MEMBER_PROFILES"
+    ],
+    [
+      "Membership",
+      "MEMBERSHIPS_MEMBERSHIPS"
+    ],
+    [
+      "MembershipDiscount",
+      "MEMBERSHIP_MEMBERSHIP_DISCOUNTS"
+    ],
+    [
+      "MembershipHistory",
+      "MEMBERSHIPS_MEMBERSHIP_HISTORY"
+    ],
+    [
+      "MembershipPlan",
+      "MEMBERSHIPS_MEMBERSHIP_PLANS"
+    ],
+    [
+      "NutritionLog",
+      "DIET_NUTRITION_LOGS"
+    ],
+    [
+      "Organization",
+      "TENANCY_ORGANIZATIONS"
+    ],
+    [
+      "OutboxEntity",
+      "shared.outbox"
+    ],
+    [
+      "PTEnrollment",
+      "PT_PT_ENROLLMENTS"
+    ],
+    [
+      "PTPackage",
+      "PT_PACKAGES"
+    ],
+    [
+      "PTSession",
+      "PT_PT_SESSIONS"
+    ],
+    [
+      "Payment",
+      "FINANCE_PAYMENTS"
+    ],
+    [
+      "PaymentDispatchAttempt",
+      "FINANCE_PAYMENT_DISPATCH_ATTEMPTS"
+    ],
+    [
+      "PaymentMethod",
+      "FINANCE_PAYMENT_METHODS"
+    ],
+    [
+      "PaymentProviderObservation",
+      "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS"
+    ],
+    [
+      "PaymentProviderOperation",
+      "FINANCE_PAYMENT_PROVIDER_OPERATIONS"
+    ],
+    [
+      "PersonalTrainer",
+      "PT_TRAINERS"
+    ],
+    [
+      "Refund",
+      "FINANCE_REFUNDS"
+    ],
+    [
+      "RenewalReconciliationObservation",
+      "FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS"
+    ],
+    [
+      "SlaBreach",
+      "CRM_SLA_BREACHES"
+    ],
+    [
+      "SlaPolicy",
+      "CRM_SLA_POLICIES"
+    ],
+    [
+      "TaxLine",
+      "FINANCE_TAX_LINES"
+    ],
+    [
+      "TaxRate",
+      "FINANCE_TAX_RATES"
+    ],
+    [
+      "TenantSettings",
+      "TENANCY_TENANT_SETTINGS"
+    ],
+    [
+      "TrainerCommission",
+      "PT_TRAINER_COMMISSIONS"
+    ],
+    [
+      "WebhookEvent",
+      "FINANCE_WEBHOOK_EVENTS"
+    ],
+    [
+      "WorkoutPlanAssignment",
+      "WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS"
+    ],
+    [
+      "WorkoutSession",
+      "WORKOUTS_WORKOUT_SESSIONS"
+    ],
+    [
+      "WorkoutSessionExercise",
+      "WORKOUTS_WORKOUT_SESSION_EXERCISES"
+    ],
+    [
+      "WorkoutTemplate",
+      "WORKOUTS_WORKOUT_TEMPLATES"
+    ],
+    [
+      "WorkoutTemplateExercise",
+      "WORKOUTS_WORKOUT_TEMPLATE_EXERCISES"
+    ]
+  ],
+  "security": [
+    {
+      "schema": "public",
+      "relation": "AI_AUDIT_EVENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "AI_USAGE",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "ATTENDANCE_ACCESS_DECISIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "ATTENDANCE_ATTENDANCE_EVENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "ATTENDANCE_ATTENDANCE_RECORDS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_CONVERSIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_FOLLOW_UPS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_LEADS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_LEAD_ACTIVITIES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_LEAD_SOURCES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_LEAD_STAGES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_SLA_BREACHES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "CRM_SLA_POLICIES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "DIET_DIET_PLANS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "DIET_DIET_PLAN_ASSIGNMENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "DIET_MEAL_TEMPLATES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "DIET_NUTRITION_LOGS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_CREDIT_NOTES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_DUNNING_ATTEMPTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_INVOICES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_INVOICE_DISCOUNTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_INVOICE_ITEMS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_INVOICE_NUMBER_COUNTERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_PAYMENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_PAYMENT_DISPATCH_ATTEMPTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_PAYMENT_METHODS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_PAYMENT_PROVIDER_OBSERVATIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_PAYMENT_PROVIDER_OPERATIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_REFUNDS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_SETTLEMENT_DISCREPANCIES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_SETTLEMENT_DISCREPANCY_JOURNAL",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_TAX_LINES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_TAX_RATES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "FINANCE_WEBHOOK_EVENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_AUTH_TOKENS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_MFA_SECRETS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_PERMISSIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_ROLES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_ROLE_PERMISSIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_USERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_USER_ORGANIZATIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "IDENTITY_USER_ROLES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "INVENTORY_ITEMS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "INVENTORY_LOTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "INVENTORY_PURCHASE_ORDERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "INVENTORY_PURCHASE_ORDER_ITEMS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "INVENTORY_SUPPLIERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "INVENTORY_TRANSACTIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "LOYALTY_ACCOUNTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "LOYALTY_ACTIVITY_RECEIPTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "LOYALTY_DELIVERY_IDENTITIES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "LOYALTY_REWARDS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "LOYALTY_RULES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "LOYALTY_TRANSACTIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERSHIPS_MEMBERSHIPS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERSHIPS_MEMBERSHIP_HISTORY",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERSHIPS_MEMBERSHIP_PLANS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERSHIP_MEMBERSHIP_DISCOUNTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERS_LOCAL_ID_COUNTERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERS_MEMBERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERS_MEMBER_CONSENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERS_MEMBER_DOCUMENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERS_MEMBER_IDENTIFIERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERS_MEMBER_MEASUREMENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "MEMBERS_MEMBER_PROFILES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "PT_COMMISSION_PAYOUT_ITEMS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "PT_COMMISSION_PAYOUT_RUNS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "PT_PACKAGES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "PT_PT_ENROLLMENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "PT_PT_SESSIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "PT_TRAINERS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "PT_TRAINER_COMMISSIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "TENANCY_BRANCHES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "TENANCY_BRANCH_SETTINGS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "TENANCY_BRANCH_SETTINGS_HISTORY",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "TENANCY_ORGANIZATIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "TENANCY_TENANT_SETTINGS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "WORKOUTS_EXERCISES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "WORKOUTS_WORKOUT_SESSIONS",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "WORKOUTS_WORKOUT_SESSION_EXERCISES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "WORKOUTS_WORKOUT_TEMPLATES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "WORKOUTS_WORKOUT_TEMPLATE_EXERCISES",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "public",
+      "relation": "typeorm_migrations",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "shared",
+      "relation": "inbox",
+      "rls": false,
+      "force_rls": false
+    },
+    {
+      "schema": "shared",
+      "relation": "outbox",
+      "rls": false,
+      "force_rls": false
+    }
+  ],
+  "policies": [],
+  "schemaDrift": {
+    "up": [
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES\" DROP CONSTRAINT \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES_template_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES\" DROP CONSTRAINT \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES_exercise_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" DROP CONSTRAINT \"WORKOUTS_WORKOUT_SESSION_EXERCISES_session_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" DROP CONSTRAINT \"WORKOUTS_WORKOUT_SESSION_EXERCISES_exercise_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSIONS\" DROP CONSTRAINT \"WORKOUTS_WORKOUT_SESSIONS_template_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSIONS\" DROP CONSTRAINT \"WORKOUTS_WORKOUT_SESSIONS_assignment_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINER_COMMISSIONS\" DROP CONSTRAINT \"FK_pt_commissions_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINER_COMMISSIONS\" DROP CONSTRAINT \"FK_pt_commissions_enrollment\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINER_COMMISSIONS\" DROP CONSTRAINT \"FK_pt_commissions_trainer\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" DROP CONSTRAINT \"FK_pt_sessions_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" DROP CONSTRAINT \"FK_pt_sessions_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" DROP CONSTRAINT \"FK_pt_sessions_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" DROP CONSTRAINT \"FK_pt_sessions_trainer\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" DROP CONSTRAINT \"FK_pt_sessions_enrollment\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" DROP CONSTRAINT \"FK_pt_sessions_workout_session\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PACKAGES\" DROP CONSTRAINT \"FK_pt_packages_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" DROP CONSTRAINT \"FK_pt_enrollments_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" DROP CONSTRAINT \"FK_pt_enrollments_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" DROP CONSTRAINT \"FK_pt_enrollments_package\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" DROP CONSTRAINT \"FK_pt_enrollments_trainer\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINERS\" DROP CONSTRAINT \"FK_pt_trainers_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINERS\" DROP CONSTRAINT \"FK_pt_trainers_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINERS\" DROP CONSTRAINT \"FK_pt_trainers_user\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_RUNS\" DROP CONSTRAINT \"FK_pt_payout_runs_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_RUNS\" DROP CONSTRAINT \"FK_pt_payout_runs_created_by\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_ITEMS\" DROP CONSTRAINT \"FK_pt_payout_items_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_ITEMS\" DROP CONSTRAINT \"FK_pt_payout_items_run\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_ITEMS\" DROP CONSTRAINT \"FK_pt_payout_items_commission\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" DROP CONSTRAINT \"FK_memberships_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" DROP CONSTRAINT \"FK_memberships_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" DROP CONSTRAINT \"FK_memberships_plan\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" DROP CONSTRAINT \"FK_memberships_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_PLANS\" DROP CONSTRAINT \"FK_membership_plans_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" DROP CONSTRAINT \"FK_membership_history_membership\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" DROP CONSTRAINT \"FK_membership_history_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" DROP CONSTRAINT \"FK_membership_history_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" DROP CONSTRAINT \"FK_membership_history_changed_by\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" DROP CONSTRAINT \"FK_membership_discounts_membership\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" DROP CONSTRAINT \"FK_membership_discounts_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" DROP CONSTRAINT \"FK_measurements_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_DOCUMENTS\" DROP CONSTRAINT \"FK_documents_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" DROP CONSTRAINT \"FK_consents_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" DROP CONSTRAINT \"FK_consents_document_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" DROP CONSTRAINT \"LOYALTY_TRANSACTIONS_account_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" DROP CONSTRAINT \"FK_inventory_tx_org\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" DROP CONSTRAINT \"FK_inventory_tx_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" DROP CONSTRAINT \"FK_inventory_tx_item\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_SUPPLIERS\" DROP CONSTRAINT \"FK_inventory_suppliers_org\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" DROP CONSTRAINT \"FK_inventory_pos_org\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" DROP CONSTRAINT \"FK_inventory_pos_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" DROP CONSTRAINT \"FK_inventory_pos_supplier\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDER_ITEMS\" DROP CONSTRAINT \"FK_inventory_poi_po\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDER_ITEMS\" DROP CONSTRAINT \"FK_inventory_poi_item\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" DROP CONSTRAINT \"FK_inventory_lots_org\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" DROP CONSTRAINT \"FK_inventory_lots_item\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_ITEMS\" DROP CONSTRAINT \"FK_inventory_items_org\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_ITEMS\" DROP CONSTRAINT \"FK_inventory_items_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_RATES\" DROP CONSTRAINT \"FK_finance_tax_rates_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_LINES\" DROP CONSTRAINT \"FK_finance_tax_lines_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_LINES\" DROP CONSTRAINT \"FK_finance_tax_lines_invoice_item\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" DROP CONSTRAINT \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS_invoice_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" DROP CONSTRAINT \"FINANCE_RENEWAL_RECONCILIATION_OBS_cancellation_history_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" DROP CONSTRAINT \"FK_renewal_reconciliation_payment\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" DROP CONSTRAINT \"FK_finance_refunds_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" DROP CONSTRAINT \"FK_finance_refunds_payment\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"FK_finance_payments_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"FK_finance_payments_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"FK_finance_payments_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"FK_finance_payments_invoice\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" DROP CONSTRAINT \"FK_c1b_operation_payment\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" DROP CONSTRAINT \"FK_c1b_observation_operation\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" DROP CONSTRAINT \"FK_c1b_observation_attempt\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_METHODS\" DROP CONSTRAINT \"FK_finance_payment_methods_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_METHODS\" DROP CONSTRAINT \"FK_finance_payment_methods_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" DROP CONSTRAINT \"FK_c1b_attempt_operation\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" DROP CONSTRAINT \"FK_finance_invoices_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" DROP CONSTRAINT \"FK_finance_invoices_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" DROP CONSTRAINT \"FK_finance_invoices_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" DROP CONSTRAINT \"FK_finance_invoices_membership\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICE_NUMBER_COUNTERS\" DROP CONSTRAINT \"FK_finance_invoice_number_counters_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICE_ITEMS\" DROP CONSTRAINT \"FK_finance_invoice_items_invoice\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICE_DISCOUNTS\" DROP CONSTRAINT \"FK_finance_invoice_discounts_invoice\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_DUNNING_ATTEMPTS\" DROP CONSTRAINT \"FK_finance_dunning_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_DUNNING_ATTEMPTS\" DROP CONSTRAINT \"FK_finance_dunning_invoice\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" DROP CONSTRAINT \"FK_finance_credit_notes_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" DROP CONSTRAINT \"FK_finance_credit_notes_invoice\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_NUTRITION_LOGS\" DROP CONSTRAINT \"DIET_NUTRITION_LOGS_assignment_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_NUTRITION_LOGS\" DROP CONSTRAINT \"DIET_NUTRITION_LOGS_meal_template_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_MEAL_TEMPLATES\" DROP CONSTRAINT \"DIET_MEAL_TEMPLATES_diet_plan_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_DIET_PLAN_ASSIGNMENTS\" DROP CONSTRAINT \"DIET_DIET_PLAN_ASSIGNMENTS_diet_plan_id_fkey\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_POLICIES\" DROP CONSTRAINT \"FK_CRM_SLA_POLICIES_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" DROP CONSTRAINT \"FK_CRM_SLA_BREACHES_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" DROP CONSTRAINT \"FK_CRM_SLA_BREACHES_sla_policy_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" DROP CONSTRAINT \"FK_CRM_SLA_BREACHES_lead_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" DROP CONSTRAINT \"FK_CRM_SLA_BREACHES_follow_up_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" DROP CONSTRAINT \"FK_CRM_LEADS_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" DROP CONSTRAINT \"FK_CRM_LEADS_branch_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" DROP CONSTRAINT \"FK_crm_leads_source\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" DROP CONSTRAINT \"FK_crm_leads_stage\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_STAGES\" DROP CONSTRAINT \"FK_CRM_LEAD_STAGES_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_SOURCES\" DROP CONSTRAINT \"FK_CRM_LEAD_SOURCES_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_ACTIVITIES\" DROP CONSTRAINT \"FK_CRM_LEAD_ACTIVITIES_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_ACTIVITIES\" DROP CONSTRAINT \"FK_CRM_LEAD_ACTIVITIES_lead_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_FOLLOW_UPS\" DROP CONSTRAINT \"FK_CRM_FOLLOW_UPS_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_FOLLOW_UPS\" DROP CONSTRAINT \"FK_CRM_FOLLOW_UPS_lead_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_FOLLOW_UPS\" DROP CONSTRAINT \"FK_CRM_FOLLOW_UPS_sla_policy_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_CONVERSIONS\" DROP CONSTRAINT \"FK_CRM_CONVERSIONS_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_CONVERSIONS\" DROP CONSTRAINT \"FK_CRM_CONVERSIONS_lead_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_RECORDS\" DROP CONSTRAINT \"FK_attendance_records_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_RECORDS\" DROP CONSTRAINT \"FK_attendance_records_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_RECORDS\" DROP CONSTRAINT \"FK_attendance_records_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_EVENTS\" DROP CONSTRAINT \"FK_attendance_events_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_EVENTS\" DROP CONSTRAINT \"FK_attendance_events_branch\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_EVENTS\" DROP CONSTRAINT \"FK_attendance_events_member\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ACCESS_DECISIONS\" DROP CONSTRAINT \"FK_attendance_decisions_event\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_USAGE\" DROP CONSTRAINT \"FK_ai_usage_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_USAGE\" DROP CONSTRAINT \"FK_ai_usage_user\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_AUDIT_EVENTS\" DROP CONSTRAINT \"FK_ai_audit_organization\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_AUDIT_EVENTS\" DROP CONSTRAINT \"FK_ai_audit_user\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_WORKOUTS_TEMPLATES_ORG_NAME\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_WORKOUTS_SESSION_EXERCISES_SESSION\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_WORKOUTS_SESSIONS_ORG_MEMBER_DATE\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_WORKOUTS_SESSIONS_ASSIGNMENT\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_WORKOUTS_ASSIGNMENTS_ORG_MEMBER_STATUS\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_WORKOUTS_ASSIGNMENTS_ORG_TEMPLATE\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_workouts_active_assignment\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_WORKOUTS_EXERCISES_ORG_NAME\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_branch_settings_history_branch_org\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_branch_settings_branch_org\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_pt_commission_enrollment\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_commissions_org_trainer_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_sessions_org_enrollment\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_sessions_org_trainer_start\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_sessions_org_member_start\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_packages_org_name\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_enrollments_org_member_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_enrollments_org_trainer\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_trainers_org_last_name\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_trainers_org_user\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_payout_runs_org_created\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_pt_payout_items_org_commission\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_pt_payout_items_org_run\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_memberships_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_memberships_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_memberships_plan_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_memberships_org_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_membership_plans_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_membership_plans_org_active\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_membership_history_membership_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_membership_history_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_membership_history_occurred_at\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_membership_history_extend_key\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_membership_history_no_charge_cycle\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_membership_discounts_membership_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_membership_discounts_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_membership_discounts_one_active\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_measurements_org_member_type_date\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_measurements_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_documents_org_member\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_documents_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_consents_org_member_type_created\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_consents_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_TRANSACTIONS_ACCOUNT_CREATED\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_TRANSACTIONS_ACCOUNT_EXPIRES\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_TRANSACTIONS_EXPIRES_REMAINING\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_loyalty_admin_adjust_key\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"loyalty_expiry_once\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"loyalty_open_credits\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"loyalty_legacy_check_ins\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_RULES_ORG_TRIGGER\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_REWARDS_ORG_ACTIVE\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_ACCOUNTS_ORG_MEMBER\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_ACCOUNTS_ORG\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_LOYALTY_ACCOUNTS_MEMBER\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_inventory_tx_stock\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_inventory_lots_fifo\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_webhook_events_provider_event\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_webhook_events_status_created\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_tax_rates_org_code\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_tax_rates_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_tax_rates_org_active\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_tax_lines_invoice_item_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_tax_lines_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_refunds_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_refunds_payment_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_refunds_org_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_refunds_org_date\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_refunds_org_idempotency\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_payments_idempotency_key\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_payments_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_payments_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_payments_invoice_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_payments_member_time\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_payments_org_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_payments_status_retry\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_c1b_operation_payment_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_c1b_observation_operation\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_c1b_observation_transport\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_c1b_observation_response\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_c1b_observation_no_request\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_c1b_observation_unresolved\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_payment_methods_org_member_provider\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_payment_methods_org_member_default\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_invoices_org_number\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoices_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoices_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoices_membership_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoices_org_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoices_member_date\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoices_org_member_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_invoice_number_counters_org\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_invoice_items_invoice_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoice_items_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoice_discounts_invoice_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_invoice_discounts_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_finance_dunning_org_invoice_attempt\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_dunning_org_invoice_event\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_credit_notes_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_credit_notes_invoice_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_credit_notes_org_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_finance_credit_notes_org_date\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_DIET_NUTRITION_LOGS_ORG_MEMBER_DATE\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_DIET_NUTRITION_LOGS_TEMPLATE\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_DIET_MEAL_TEMPLATES_ORG_NAME\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_DIET_MEAL_TEMPLATES_PLAN\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_DIET_PLANS_ORG_NAME\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_DIET_ASSIGNMENTS_ORG_MEMBER_STATUS\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_DIET_ASSIGNMENTS_ORG_PLAN\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_diet_active_assignment\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_sla_policies_org\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_sla_policies_org_active\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_sla_breaches_org\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_sla_breaches_org_lead\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_sla_breaches_subject\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_leads_org_branch_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_stages_org_sort\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_sources_org\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_crm_sources_org_name\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_activities_org_lead\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_follow_ups_org\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_follow_ups_org_lead\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_crm_follow_ups_org_sla_status\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_crm_conversions_org_lead\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_records_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_records_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_member_time\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_records_org_time\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_records_branch_time\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"UQ_attendance_open_record\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_events_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_events_member_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_events_member_time\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_events_org_time\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_decisions_event\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_attendance_decisions_granted_at\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_usage_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_usage_user_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_usage_request_type_created_at\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_usage_org_created_at\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_audit_organization_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_audit_user_id\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_audit_request_type\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ai_audit_org_created_at\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"TENANCY_ORGANIZATIONS\" DROP CONSTRAINT \"CHK_tenancy_organizations_currency_format\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" DROP CONSTRAINT \"CHK_pt_enrollments_sessions_used_non_negative\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" DROP CONSTRAINT \"CHK_membership_discounts_type\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" DROP CONSTRAINT \"CHK_membership_discounts_amount\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" DROP CONSTRAINT \"CHK_membership_discounts_dates\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" DROP CONSTRAINT \"LOYALTY_TRANSACTIONS_transaction_type_check\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" DROP CONSTRAINT \"loyalty_bounded_remainder\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" DROP CONSTRAINT \"loyalty_signed_delta\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_RULES\" DROP CONSTRAINT \"LOYALTY_RULES_trigger_event_check\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_REWARDS\" DROP CONSTRAINT \"LOYALTY_REWARDS_reward_type_check\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_ACCOUNTS\" DROP CONSTRAINT \"loyalty_nonnegative_balance\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"IDENTITY_USERS\" DROP CONSTRAINT \"CHK_IDENTITY_USERS_auth_generation\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_RATES\" DROP CONSTRAINT \"CHK_finance_tax_rates_rate_range\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" DROP CONSTRAINT \"CHK_finance_refunds_amount_positive\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"CHK_finance_payments_operation_kind\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"CHK_finance_payments_binding_version\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"CHK_finance_payments_binding_pairing\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" DROP CONSTRAINT \"FINANCE_PAYMENT_PROVIDER_OPERATIONS_ownership_generation_check\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" DROP CONSTRAINT \"CHK_c1b_bound_namespace\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" DROP CONSTRAINT \"CHK_c1b_transport_identity\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" DROP CONSTRAINT \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS_ownership_generation_check\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" DROP CONSTRAINT \"CHK_finance_invoices_currency_format\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" DROP CONSTRAINT \"CHK_finance_invoices_closed_no_charge\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" DROP CONSTRAINT \"CHK_finance_credit_notes_amounts_balance\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDER_ITEMS\" DROP CONSTRAINT \"UQ_inventory_po_item\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_ITEMS\" DROP CONSTRAINT \"UQ_inventory_items_org_branch_sku\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP CONSTRAINT \"UQ_finance_payments_org_id\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" DROP CONSTRAINT \"UQ_c1b_operation_payment\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" DROP CONSTRAINT \"UQ_c1b_operation_org\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" DROP CONSTRAINT \"UQ_c1b_provider_operation\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" DROP CONSTRAINT \"UQ_c1b_attempt_generation\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" DROP CONSTRAINT \"UQ_c1b_attempt_org_operation\"",
+        "parameters": []
+      },
+      {
+        "query": "CREATE TABLE \"shared\".\"outbox\" (\"id\" uuid NOT NULL DEFAULT uuid_generate_v4(), \"eventType\" character varying(100) NOT NULL, \"payload\" text NOT NULL, \"correlationId\" character varying(255) NOT NULL, \"createdAt\" TIMESTAMP NOT NULL DEFAULT now(), \"processed\" boolean NOT NULL DEFAULT false, \"attempts\" integer NOT NULL DEFAULT '0', \"lockedAt\" TIMESTAMP, \"lockedBy\" character varying(100), \"deadLettered\" boolean NOT NULL DEFAULT false, CONSTRAINT \"PK_340ab539f309f03bdaa14aa7649\" PRIMARY KEY (\"id\"))",
+        "parameters": []
+      },
+      {
+        "query": "CREATE TABLE \"shared\".\"inbox\" (\"id\" uuid NOT NULL DEFAULT uuid_generate_v4(), \"correlationId\" character varying(255) NOT NULL, \"eventType\" character varying(100) NOT NULL, \"payload\" text NOT NULL, \"receivedAt\" TIMESTAMP NOT NULL DEFAULT now(), \"handled\" boolean NOT NULL DEFAULT false, CONSTRAINT \"UQ_16c738a86c71b31fab5aa367ae7\" UNIQUE (\"correlationId\"), CONSTRAINT \"PK_ab7abc299fab4bb4f965549c819\" PRIMARY KEY (\"id\"))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" DROP COLUMN \"interaction_evidence_version\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\" ALTER COLUMN \"assigned_at\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_RUNS\" ALTER COLUMN \"total_amount\" SET DEFAULT '0.00'",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" ALTER COLUMN \"start_date\" SET DEFAULT ('now'::text)::date",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" ALTER COLUMN \"starts_at\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" DROP COLUMN \"measurement_type\"",
+        "parameters": []
+      },
+      {
+        "query": "CREATE TYPE \"public\".\"MEMBERS_MEMBER_MEASUREMENTS_measurement_type_enum\" AS ENUM('weight', 'body_fat', 'chest', 'waist', 'hip', 'arm', 'thigh', 'calf')",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" ADD \"measurement_type\" \"public\".\"MEMBERS_MEMBER_MEASUREMENTS_measurement_type_enum\" NOT NULL",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" ALTER COLUMN \"transaction_date\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" ALTER COLUMN \"order_date\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" ALTER COLUMN \"unit_cost\" TYPE numeric(15,4)",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" ALTER COLUMN \"received_at\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_RATES\" ALTER COLUMN \"effective_from\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" ALTER COLUMN \"observed_at\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" ALTER COLUMN \"refund_date\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" ALTER COLUMN \"issued_date\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_NUTRITION_LOGS\" ALTER COLUMN \"logged_at\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_DIET_PLAN_ASSIGNMENTS\" ALTER COLUMN \"assigned_at\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_DIET_PLAN_ASSIGNMENTS\" ALTER COLUMN \"status\" DROP DEFAULT",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_2fc7a4fb33631d89fab5b2bdd0\" ON \"WORKOUTS_WORKOUT_TEMPLATES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_812173f5e770d5d767bb7ef893\" ON \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" (\"session_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_011dd67044413230c55971d7cf\" ON \"WORKOUTS_WORKOUT_SESSIONS\" (\"assignment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_b432cb4f9349e40d066c4c2dc9\" ON \"WORKOUTS_WORKOUT_SESSIONS\" (\"organization_id\", \"member_id\", \"session_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_5c34a5a6ce0fbcc28ac874da89\" ON \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\" (\"organization_id\", \"template_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_61d30c48e9df5f5fe3fa0506eb\" ON \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\" (\"organization_id\", \"member_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_e05d1d13582d6f434ceb3af473\" ON \"WORKOUTS_EXERCISES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_1fd594c632703b2c121a8e8cdd\" ON \"TENANCY_BRANCH_SETTINGS_HISTORY\" (\"branch_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_79ef454a1d14e9c55a0f476006\" ON \"TENANCY_BRANCH_SETTINGS_HISTORY\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_88ebe4aeee720d5a27417a5562\" ON \"TENANCY_BRANCH_SETTINGS_HISTORY\" (\"changed_by\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_8d2504a560cd268714f1523fa1\" ON \"TENANCY_BRANCH_SETTINGS_HISTORY\" (\"occurred_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_8cf0dde53522d81552b9780b08\" ON \"TENANCY_BRANCH_SETTINGS\" (\"branch_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_8d8a3a8b4122d5c932f9d2e91b\" ON \"TENANCY_BRANCH_SETTINGS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_91a144c8396556886875b05f34\" ON \"PT_TRAINER_COMMISSIONS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_97a668978314cf7ba340c693ec\" ON \"PT_TRAINER_COMMISSIONS\" (\"organization_id\", \"earned_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_c872970277685827ce37d820b9\" ON \"PT_TRAINER_COMMISSIONS\" (\"organization_id\", \"trainer_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_2f9f0aa2a9a9a65fac5109e15a\" ON \"PT_TRAINER_COMMISSIONS\" (\"pt_enrollment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_dafbf5d0cff1298d8780ce0f35\" ON \"PT_PT_SESSIONS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_942ed3c7262379451656d7543d\" ON \"PT_PT_SESSIONS\" (\"organization_id\", \"member_id\", \"scheduled_start\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_df074e7a2fc21b5732f5d501ed\" ON \"PT_PT_SESSIONS\" (\"organization_id\", \"trainer_id\", \"scheduled_start\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_5f6844ede36e5b3cd4be76115e\" ON \"PT_PT_SESSIONS\" (\"organization_id\", \"enrollment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_dd70f5719a90f821b9a4e353aa\" ON \"PT_PACKAGES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ff4b40092952013b02bdcb220c\" ON \"PT_PACKAGES\" (\"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_70853455e23836636147bc1e3c\" ON \"PT_PACKAGES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_bc6fa1b14179ab4e258fe2f566\" ON \"PT_PT_ENROLLMENTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_7e8696f499807bb528f67b6b6e\" ON \"PT_PT_ENROLLMENTS\" (\"organization_id\", \"trainer_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_7d02d24bdfb4426194b829c504\" ON \"PT_PT_ENROLLMENTS\" (\"organization_id\", \"member_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_3731e41e98d6519acbf6bfbbe2\" ON \"PT_TRAINERS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_7bbe2929e417877be35f69b467\" ON \"PT_TRAINERS\" (\"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_87f77b764e16e5e6e258366a12\" ON \"PT_TRAINERS\" (\"organization_id\", \"user_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_a73648c6a286b72a02fd0a43e0\" ON \"PT_TRAINERS\" (\"organization_id\", \"last_name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_b75d9ddb37c00992d0ba67074a\" ON \"PT_COMMISSION_PAYOUT_RUNS\" (\"organization_id\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_170a4f1ea6d624332b41e8c38f\" ON \"PT_COMMISSION_PAYOUT_ITEMS\" (\"organization_id\", \"payout_run_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_f131c810a107ced6e4f90cd6fd\" ON \"PT_COMMISSION_PAYOUT_ITEMS\" (\"organization_id\", \"trainer_commission_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_cce86b8d017ae3d140795ac431\" ON \"MEMBERSHIPS_MEMBERSHIPS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_42ecb03d7834a0a8e7ee5f698a\" ON \"MEMBERSHIPS_MEMBERSHIPS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_659b73a14723c948c64d5b47c0\" ON \"MEMBERSHIPS_MEMBERSHIPS\" (\"plan_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_e05fecd16e1adf311a8b428258\" ON \"MEMBERSHIPS_MEMBERSHIP_PLANS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_2859d72ba5c0a7bdb3044b93bf\" ON \"MEMBERSHIPS_MEMBERSHIP_PLANS\" (\"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_c946f281a27b4b87c819c21966\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"membership_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_61a5c68382fc956a3ca792f86f\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d2ffdeb8bd491cfbc57dabdaef\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"occurred_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_555d5e8acb7b35f54160782cf0\" ON \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d57137ccecf204eb50b1f6c246\" ON \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" (\"membership_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_3873bb3cfc180c3a477c085bea\" ON \"MEMBERS_MEMBER_MEASUREMENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_c6f773eeacd438cde7c585f3c0\" ON \"MEMBERS_MEMBER_MEASUREMENTS\" (\"organization_id\", \"member_id\", \"measurement_type\", \"measured_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_6bd2c409feba93af40bd588044\" ON \"MEMBERS_MEMBER_DOCUMENTS\" (\"organization_id\", \"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_837089508d4537bdea2e1f9b7b\" ON \"MEMBERS_MEMBER_CONSENTS\" (\"organization_id\", \"member_id\", \"consent_type\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_96b24dabefc4ffd698fdf51442\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_1b8c877a1f769b1785c5d3b4bf\" ON \"LOYALTY_TRANSACTIONS\" (\"expires_at\", \"remaining_points\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_866a1c3a6bbd444fb7ecb3e0be\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\", \"expires_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_1566185ff56fbeda71d30d2a0b\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_63dcbd74ddffbc16b4bbed59de\" ON \"LOYALTY_RULES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_7a31c073b0d084687d0c975a53\" ON \"LOYALTY_RULES\" (\"organization_id\", \"trigger_event\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_a873b57b07ea4fbd1356b308e6\" ON \"LOYALTY_REWARDS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_47bfecc01c7ec463f42712ffbe\" ON \"LOYALTY_REWARDS\" (\"organization_id\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_367ec69c1440ffd450cf9dbf6c\" ON \"LOYALTY_ACCOUNTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_3965e8475740c30fa461b9737e\" ON \"LOYALTY_ACCOUNTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_1b31fc528983341de317785fa3\" ON \"LOYALTY_ACCOUNTS\" (\"organization_id\", \"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_16678089b3327554ca93e409d1\" ON \"INVENTORY_TRANSACTIONS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_1de5e88c884b1373d7c5cd93e8\" ON \"INVENTORY_TRANSACTIONS\" (\"branch_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_34f55b9f4c92ad459a50f62df6\" ON \"INVENTORY_TRANSACTIONS\" (\"inventory_item_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_4b5139630803708ced254fdae4\" ON \"INVENTORY_TRANSACTIONS\" (\"organization_id\", \"branch_id\", \"inventory_item_id\", \"transaction_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_2e4f792a187caad60f169e7c15\" ON \"INVENTORY_SUPPLIERS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_b9d76e9379e0d8f7ea2eacd13e\" ON \"INVENTORY_SUPPLIERS\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_eea0b273a15a7ab89da1e6a051\" ON \"INVENTORY_PURCHASE_ORDERS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_81e1038d3aade8c08aad3499a9\" ON \"INVENTORY_PURCHASE_ORDERS\" (\"branch_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ed8c64fdf5e631068378d876c0\" ON \"INVENTORY_PURCHASE_ORDERS\" (\"organization_id\", \"branch_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_350a0dae3c430fdc8b8b729d26\" ON \"INVENTORY_PURCHASE_ORDER_ITEMS\" (\"po_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ae2ea57a363f378860f9249814\" ON \"INVENTORY_PURCHASE_ORDER_ITEMS\" (\"inventory_item_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_f79c1927497720823be021fad7\" ON \"INVENTORY_PURCHASE_ORDER_ITEMS\" (\"po_id\", \"inventory_item_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_929d3a96321f2fe8e91250226e\" ON \"INVENTORY_LOTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_3ed37aed1ac48b2e806d678cfb\" ON \"INVENTORY_LOTS\" (\"inventory_item_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d99dd1afced449afeba5818d3e\" ON \"INVENTORY_LOTS\" (\"organization_id\", \"inventory_item_id\", \"received_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_3a34fa8935cdf4df0414477acc\" ON \"INVENTORY_ITEMS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_a509115ae0571cf1cc0d0aac59\" ON \"INVENTORY_ITEMS\" (\"branch_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_af8239fe15a470ae89c4fe2b1c\" ON \"INVENTORY_ITEMS\" (\"organization_id\", \"branch_id\", \"sku\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_fcfbca4d8d316ec7a5335ae866\" ON \"FINANCE_WEBHOOK_EVENTS\" (\"status\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_9d355f336de05e79cb87641956\" ON \"FINANCE_WEBHOOK_EVENTS\" (\"provider_event_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d1d2b44a25debc43038d6f8b88\" ON \"FINANCE_TAX_RATES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_524a9ffe1e0f3179c45f424fff\" ON \"FINANCE_TAX_RATES\" (\"organization_id\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_d04ac5601e0841f6147fd7f98f\" ON \"FINANCE_TAX_RATES\" (\"organization_id\", \"code\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_1c878e9a934184e55ce4fa0867\" ON \"FINANCE_TAX_LINES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ce8aeca9e8c1df242ec2ded900\" ON \"FINANCE_TAX_LINES\" (\"invoice_item_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_9ac6711c2ef0cb125201d7ce1d\" ON \"FINANCE_REFUNDS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_d441c715c0f2041df124f5f085\" ON \"FINANCE_REFUNDS\" (\"organization_id\", \"idempotency_key\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_f1b19342691d91364dd216fd30\" ON \"FINANCE_REFUNDS\" (\"organization_id\", \"refund_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_20ce8765a7fe31b65fd5f5c524\" ON \"FINANCE_REFUNDS\" (\"payment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_45534ba7745a10ee41fb00cce7\" ON \"FINANCE_REFUNDS\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ed3f840c2bde75543650dcf434\" ON \"FINANCE_PAYMENTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_2c9db1b47895488dddc1fd0efd\" ON \"FINANCE_PAYMENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_fc8919b2d3e2e6ade03c35f9c3\" ON \"FINANCE_PAYMENTS\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_a56e2362a991d63fe439b14916\" ON \"FINANCE_PAYMENTS\" (\"status\", \"next_retry_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_961abd77c917a06ad2dbcea285\" ON \"FINANCE_PAYMENTS\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_558b2e92bc468fa07ef19f05fb\" ON \"FINANCE_PAYMENTS\" (\"member_id\", \"payment_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_88813c206f02cd2e21632b1deb\" ON \"FINANCE_PAYMENTS\" (\"idempotency_key\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_757ecea773015c13ca69d5c099\" ON \"FINANCE_PAYMENT_METHODS\" (\"organization_id\", \"member_id\", \"is_default\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_e34ff93a908dd747f82ea48dfe\" ON \"FINANCE_PAYMENT_METHODS\" (\"organization_id\", \"member_id\", \"stripe_payment_method_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_f55815cfc5b6fb464826a9a831\" ON \"FINANCE_INVOICES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_0871274f45d88aa1a7b7845680\" ON \"FINANCE_INVOICES\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_03d3386bde56a7662fab5678dc\" ON \"FINANCE_INVOICES\" (\"membership_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d3427533352e1596a68e867342\" ON \"FINANCE_INVOICES\" (\"member_id\", \"invoice_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d225fcb3a67cc4a008673ab6cc\" ON \"FINANCE_INVOICES\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_16d426467da13de92d63eb7914\" ON \"FINANCE_INVOICES\" (\"organization_id\", \"invoice_number\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_bb2a862a211452f2acdeed1929\" ON \"FINANCE_INVOICE_NUMBER_COUNTERS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_da572fc23bdcc19025fa93769e\" ON \"FINANCE_INVOICE_ITEMS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_2a9b0b0e878f83c284c0ad9345\" ON \"FINANCE_INVOICE_ITEMS\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_19d03f0a3de14035c505173255\" ON \"FINANCE_INVOICE_DISCOUNTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_7225396dc5826f7a1932647aa0\" ON \"FINANCE_INVOICE_DISCOUNTS\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_2d5fa0c0d543abde640d969dfb\" ON \"FINANCE_DUNNING_ATTEMPTS\" (\"organization_id\", \"invoice_id\", \"event_type\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_5803f758d7e37dbb99ad074775\" ON \"FINANCE_DUNNING_ATTEMPTS\" (\"organization_id\", \"invoice_id\", \"attempt_number\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_b3249c761bc64dc703e553b9c9\" ON \"FINANCE_CREDIT_NOTES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_0a5bd47f26b31c4a2e5e30f57b\" ON \"FINANCE_CREDIT_NOTES\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_568239487bf1760ac4ebec27ad\" ON \"FINANCE_CREDIT_NOTES\" (\"organization_id\", \"issued_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_0a5bd47f26b31c4a2e5e30f57b\" ON \"FINANCE_CREDIT_NOTES\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_55e4ef805e294f1dd001173748\" ON \"FINANCE_CREDIT_NOTES\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_03ce6c0cd0744ec24af3257ca9\" ON \"DIET_NUTRITION_LOGS\" (\"meal_template_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_9241fbc11a17e66f5aa4ff189c\" ON \"DIET_NUTRITION_LOGS\" (\"organization_id\", \"member_id\", \"log_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_3206f68a0dd4d95fe62c014608\" ON \"DIET_MEAL_TEMPLATES\" (\"diet_plan_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_422fbe0ac4b7799a7d71d835d6\" ON \"DIET_MEAL_TEMPLATES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_cc9a93b8b00061bae0432a54e4\" ON \"DIET_DIET_PLANS\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_f92dc0f89aee46867be947142f\" ON \"DIET_DIET_PLAN_ASSIGNMENTS\" (\"organization_id\", \"diet_plan_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_31cbc9294f8d7a77013b108671\" ON \"DIET_DIET_PLAN_ASSIGNMENTS\" (\"organization_id\", \"member_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_207da48b18860daef7d81564d3\" ON \"CRM_SLA_POLICIES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_209b7b0bb304c65d1989abea41\" ON \"CRM_SLA_POLICIES\" (\"organization_id\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_6ce22542c9e43610705fab2042\" ON \"CRM_SLA_BREACHES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_dc825873d4fd8a4c42d4348915\" ON \"CRM_SLA_BREACHES\" (\"sla_policy_id\", \"follow_up_id\", \"breach_type\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_9c3827dfbed95e78b05a8e641e\" ON \"CRM_SLA_BREACHES\" (\"organization_id\", \"lead_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_746969f8be8c6393b9f26b55e4\" ON \"CRM_LEADS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_0cca88272387d34c5991d15776\" ON \"CRM_LEADS\" (\"branch_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_c5c2fbe0bfef9e6ace7c3dc9ed\" ON \"CRM_LEADS\" (\"organization_id\", \"branch_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_b1f31ec792f0cf8ed15b67fb47\" ON \"CRM_LEAD_STAGES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_465c866897e3cd26045e797163\" ON \"CRM_LEAD_STAGES\" (\"organization_id\", \"sort_order\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_f947d42dddc79da3f1679e4975\" ON \"CRM_LEAD_SOURCES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_203d9b1cfb536ac0bc026b75c8\" ON \"CRM_LEAD_SOURCES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_868252dec2c499a11fc7283d79\" ON \"CRM_LEAD_ACTIVITIES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d77ed4f9f7f42dea19767f03a6\" ON \"CRM_LEAD_ACTIVITIES\" (\"organization_id\", \"lead_id\", \"occurred_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_db9b3d14bc33726e8cf102dbae\" ON \"CRM_FOLLOW_UPS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_e4223e66c65fa4b0017b9064aa\" ON \"CRM_FOLLOW_UPS\" (\"organization_id\", \"sla_status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_639d8896a16d8a98a013c9a016\" ON \"CRM_FOLLOW_UPS\" (\"organization_id\", \"lead_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_f7f38ad954c4cbd8f7b8a749f8\" ON \"CRM_CONVERSIONS\" (\"organization_id\", \"lead_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_baafab8b0fa717d0723f519fe5\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_3a3c7f793f9608a0f89b69f86d\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"branch_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_093cf0d56259a236cf4034b12e\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_40f8a9470243f68dac5ecdb8ae\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"member_id\") WHERE check_out_time IS NULL",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_d2d1f8c519be757562a63f8257\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"branch_id\", \"check_in_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_72bd57328e37dc9167745ae9f6\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"organization_id\", \"check_in_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_99931b61741225381feb948d41\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"member_id\", \"check_in_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_8146f09912b33397bc19d00cf3\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_905892b85282c59b74ae4d7ee8\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_790dc0cc2fbc10d6f8e0de9bf9\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"organization_id\", \"event_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_8c164a8b3f739da61692085669\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"member_id\", \"event_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_fb0ab8707e689cd89544fed5f8\" ON \"ATTENDANCE_ACCESS_DECISIONS\" (\"is_granted\", \"decided_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_759ab45e58500210b575b9785f\" ON \"ATTENDANCE_ACCESS_DECISIONS\" (\"attendance_event_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_815d1d8dfd1b3efe47c2dfb65c\" ON \"AI_USAGE\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_1058fd9e549d1d555de226bde3\" ON \"AI_USAGE\" (\"user_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_cf72241f6a4cc5d3ac3f987fe0\" ON \"AI_AUDIT_EVENTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_f7475b30de6cbb8ecb7a283db9\" ON \"AI_AUDIT_EVENTS\" (\"user_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES\" ADD CONSTRAINT \"FK_338803427af78fccfba6c333dec\" FOREIGN KEY (\"template_id\") REFERENCES \"WORKOUTS_WORKOUT_TEMPLATES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" ADD CONSTRAINT \"FK_812173f5e770d5d767bb7ef8931\" FOREIGN KEY (\"session_id\") REFERENCES \"WORKOUTS_WORKOUT_SESSIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" ADD CONSTRAINT \"FK_3873bb3cfc180c3a477c085beac\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_DOCUMENTS\" ADD CONSTRAINT \"FK_1b9e6acfa607d402fc8c0325406\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" ADD CONSTRAINT \"FK_36ba7f559c9e7b6fc67c008a00c\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" ADD CONSTRAINT \"FK_aae517cdc6bee988987e7262be5\" FOREIGN KEY (\"document_id\") REFERENCES \"MEMBERS_MEMBER_DOCUMENTS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      }
+    ],
+    "down": [
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES\" ADD CONSTRAINT \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES_template_id_fkey\" FOREIGN KEY (\"template_id\") REFERENCES \"WORKOUTS_WORKOUT_TEMPLATES\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES\" ADD CONSTRAINT \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES_exercise_id_fkey\" FOREIGN KEY (\"exercise_id\") REFERENCES \"WORKOUTS_EXERCISES\"(\"id\") ON DELETE RESTRICT ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" ADD CONSTRAINT \"WORKOUTS_WORKOUT_SESSION_EXERCISES_session_id_fkey\" FOREIGN KEY (\"session_id\") REFERENCES \"WORKOUTS_WORKOUT_SESSIONS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" ADD CONSTRAINT \"WORKOUTS_WORKOUT_SESSION_EXERCISES_exercise_id_fkey\" FOREIGN KEY (\"exercise_id\") REFERENCES \"WORKOUTS_EXERCISES\"(\"id\") ON DELETE RESTRICT ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSIONS\" ADD CONSTRAINT \"WORKOUTS_WORKOUT_SESSIONS_template_id_fkey\" FOREIGN KEY (\"template_id\") REFERENCES \"WORKOUTS_WORKOUT_TEMPLATES\"(\"id\") ON DELETE SET NULL ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSIONS\" ADD CONSTRAINT \"WORKOUTS_WORKOUT_SESSIONS_assignment_id_fkey\" FOREIGN KEY (\"assignment_id\") REFERENCES \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\"(\"id\") ON DELETE SET NULL ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINER_COMMISSIONS\" ADD CONSTRAINT \"FK_pt_commissions_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINER_COMMISSIONS\" ADD CONSTRAINT \"FK_pt_commissions_enrollment\" FOREIGN KEY (\"pt_enrollment_id\") REFERENCES \"PT_PT_ENROLLMENTS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINER_COMMISSIONS\" ADD CONSTRAINT \"FK_pt_commissions_trainer\" FOREIGN KEY (\"trainer_id\") REFERENCES \"PT_TRAINERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" ADD CONSTRAINT \"FK_pt_sessions_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" ADD CONSTRAINT \"FK_pt_sessions_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" ADD CONSTRAINT \"FK_pt_sessions_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" ADD CONSTRAINT \"FK_pt_sessions_trainer\" FOREIGN KEY (\"trainer_id\") REFERENCES \"PT_TRAINERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" ADD CONSTRAINT \"FK_pt_sessions_enrollment\" FOREIGN KEY (\"enrollment_id\") REFERENCES \"PT_PT_ENROLLMENTS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_SESSIONS\" ADD CONSTRAINT \"FK_pt_sessions_workout_session\" FOREIGN KEY (\"workout_session_id\") REFERENCES \"WORKOUTS_WORKOUT_SESSIONS\"(\"id\") ON DELETE SET NULL ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PACKAGES\" ADD CONSTRAINT \"FK_pt_packages_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" ADD CONSTRAINT \"FK_pt_enrollments_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" ADD CONSTRAINT \"FK_pt_enrollments_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" ADD CONSTRAINT \"FK_pt_enrollments_package\" FOREIGN KEY (\"package_id\") REFERENCES \"PT_PACKAGES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" ADD CONSTRAINT \"FK_pt_enrollments_trainer\" FOREIGN KEY (\"trainer_id\") REFERENCES \"PT_TRAINERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINERS\" ADD CONSTRAINT \"FK_pt_trainers_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINERS\" ADD CONSTRAINT \"FK_pt_trainers_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_TRAINERS\" ADD CONSTRAINT \"FK_pt_trainers_user\" FOREIGN KEY (\"user_id\") REFERENCES \"IDENTITY_USERS\"(\"id\") ON DELETE SET NULL ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_RUNS\" ADD CONSTRAINT \"FK_pt_payout_runs_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_RUNS\" ADD CONSTRAINT \"FK_pt_payout_runs_created_by\" FOREIGN KEY (\"created_by\") REFERENCES \"IDENTITY_USERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_ITEMS\" ADD CONSTRAINT \"FK_pt_payout_items_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_ITEMS\" ADD CONSTRAINT \"FK_pt_payout_items_run\" FOREIGN KEY (\"payout_run_id\") REFERENCES \"PT_COMMISSION_PAYOUT_RUNS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_ITEMS\" ADD CONSTRAINT \"FK_pt_payout_items_commission\" FOREIGN KEY (\"trainer_commission_id\") REFERENCES \"PT_TRAINER_COMMISSIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" ADD CONSTRAINT \"FK_memberships_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" ADD CONSTRAINT \"FK_memberships_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" ADD CONSTRAINT \"FK_memberships_plan\" FOREIGN KEY (\"plan_id\") REFERENCES \"MEMBERSHIPS_MEMBERSHIP_PLANS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" ADD CONSTRAINT \"FK_memberships_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_PLANS\" ADD CONSTRAINT \"FK_membership_plans_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" ADD CONSTRAINT \"FK_membership_history_membership\" FOREIGN KEY (\"membership_id\") REFERENCES \"MEMBERSHIPS_MEMBERSHIPS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" ADD CONSTRAINT \"FK_membership_history_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" ADD CONSTRAINT \"FK_membership_history_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" ADD CONSTRAINT \"FK_membership_history_changed_by\" FOREIGN KEY (\"changed_by\") REFERENCES \"IDENTITY_USERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" ADD CONSTRAINT \"FK_membership_discounts_membership\" FOREIGN KEY (\"membership_id\") REFERENCES \"MEMBERSHIPS_MEMBERSHIPS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" ADD CONSTRAINT \"FK_membership_discounts_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" ADD CONSTRAINT \"FK_measurements_member_id\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_DOCUMENTS\" ADD CONSTRAINT \"FK_documents_member_id\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" ADD CONSTRAINT \"FK_consents_member_id\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" ADD CONSTRAINT \"FK_consents_document_id\" FOREIGN KEY (\"document_id\") REFERENCES \"MEMBERS_MEMBER_DOCUMENTS\"(\"id\") ON DELETE SET NULL ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" ADD CONSTRAINT \"LOYALTY_TRANSACTIONS_account_id_fkey\" FOREIGN KEY (\"account_id\") REFERENCES \"LOYALTY_ACCOUNTS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" ADD CONSTRAINT \"FK_inventory_tx_org\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" ADD CONSTRAINT \"FK_inventory_tx_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" ADD CONSTRAINT \"FK_inventory_tx_item\" FOREIGN KEY (\"inventory_item_id\") REFERENCES \"INVENTORY_ITEMS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_SUPPLIERS\" ADD CONSTRAINT \"FK_inventory_suppliers_org\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" ADD CONSTRAINT \"FK_inventory_pos_org\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" ADD CONSTRAINT \"FK_inventory_pos_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" ADD CONSTRAINT \"FK_inventory_pos_supplier\" FOREIGN KEY (\"supplier_id\") REFERENCES \"INVENTORY_SUPPLIERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDER_ITEMS\" ADD CONSTRAINT \"FK_inventory_poi_po\" FOREIGN KEY (\"po_id\") REFERENCES \"INVENTORY_PURCHASE_ORDERS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDER_ITEMS\" ADD CONSTRAINT \"FK_inventory_poi_item\" FOREIGN KEY (\"inventory_item_id\") REFERENCES \"INVENTORY_ITEMS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" ADD CONSTRAINT \"FK_inventory_lots_org\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" ADD CONSTRAINT \"FK_inventory_lots_item\" FOREIGN KEY (\"inventory_item_id\") REFERENCES \"INVENTORY_ITEMS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_ITEMS\" ADD CONSTRAINT \"FK_inventory_items_org\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_ITEMS\" ADD CONSTRAINT \"FK_inventory_items_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_RATES\" ADD CONSTRAINT \"FK_finance_tax_rates_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_LINES\" ADD CONSTRAINT \"FK_finance_tax_lines_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_LINES\" ADD CONSTRAINT \"FK_finance_tax_lines_invoice_item\" FOREIGN KEY (\"invoice_item_id\") REFERENCES \"FINANCE_INVOICE_ITEMS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" ADD CONSTRAINT \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS_invoice_id_fkey\" FOREIGN KEY (\"invoice_id\") REFERENCES \"FINANCE_INVOICES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" ADD CONSTRAINT \"FINANCE_RENEWAL_RECONCILIATION_OBS_cancellation_history_id_fkey\" FOREIGN KEY (\"cancellation_history_id\") REFERENCES \"MEMBERSHIPS_MEMBERSHIP_HISTORY\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" ADD CONSTRAINT \"FK_renewal_reconciliation_payment\" FOREIGN KEY (\"organization_id\", \"payment_id\") REFERENCES \"FINANCE_PAYMENTS\"(\"organization_id\",\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" ADD CONSTRAINT \"FK_finance_refunds_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" ADD CONSTRAINT \"FK_finance_refunds_payment\" FOREIGN KEY (\"payment_id\") REFERENCES \"FINANCE_PAYMENTS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"FK_finance_payments_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"FK_finance_payments_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"FK_finance_payments_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"FK_finance_payments_invoice\" FOREIGN KEY (\"invoice_id\") REFERENCES \"FINANCE_INVOICES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" ADD CONSTRAINT \"FK_c1b_operation_payment\" FOREIGN KEY (\"organization_id\", \"payment_id\") REFERENCES \"FINANCE_PAYMENTS\"(\"organization_id\",\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" ADD CONSTRAINT \"FK_c1b_observation_operation\" FOREIGN KEY (\"organization_id\", \"provider_operation_id\") REFERENCES \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\"(\"organization_id\",\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" ADD CONSTRAINT \"FK_c1b_observation_attempt\" FOREIGN KEY (\"organization_id\", \"provider_operation_id\", \"attempt_id\") REFERENCES \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\"(\"organization_id\",\"provider_operation_id\",\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_METHODS\" ADD CONSTRAINT \"FK_finance_payment_methods_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_METHODS\" ADD CONSTRAINT \"FK_finance_payment_methods_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" ADD CONSTRAINT \"FK_c1b_attempt_operation\" FOREIGN KEY (\"organization_id\", \"provider_operation_id\") REFERENCES \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\"(\"organization_id\",\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" ADD CONSTRAINT \"FK_finance_invoices_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" ADD CONSTRAINT \"FK_finance_invoices_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" ADD CONSTRAINT \"FK_finance_invoices_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" ADD CONSTRAINT \"FK_finance_invoices_membership\" FOREIGN KEY (\"membership_id\") REFERENCES \"MEMBERSHIPS_MEMBERSHIPS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICE_NUMBER_COUNTERS\" ADD CONSTRAINT \"FK_finance_invoice_number_counters_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICE_ITEMS\" ADD CONSTRAINT \"FK_finance_invoice_items_invoice\" FOREIGN KEY (\"invoice_id\") REFERENCES \"FINANCE_INVOICES\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICE_DISCOUNTS\" ADD CONSTRAINT \"FK_finance_invoice_discounts_invoice\" FOREIGN KEY (\"invoice_id\") REFERENCES \"FINANCE_INVOICES\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_DUNNING_ATTEMPTS\" ADD CONSTRAINT \"FK_finance_dunning_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_DUNNING_ATTEMPTS\" ADD CONSTRAINT \"FK_finance_dunning_invoice\" FOREIGN KEY (\"invoice_id\") REFERENCES \"FINANCE_INVOICES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" ADD CONSTRAINT \"FK_finance_credit_notes_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" ADD CONSTRAINT \"FK_finance_credit_notes_invoice\" FOREIGN KEY (\"invoice_id\") REFERENCES \"FINANCE_INVOICES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_NUTRITION_LOGS\" ADD CONSTRAINT \"DIET_NUTRITION_LOGS_assignment_id_fkey\" FOREIGN KEY (\"assignment_id\") REFERENCES \"DIET_DIET_PLAN_ASSIGNMENTS\"(\"id\") ON DELETE SET NULL ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_NUTRITION_LOGS\" ADD CONSTRAINT \"DIET_NUTRITION_LOGS_meal_template_id_fkey\" FOREIGN KEY (\"meal_template_id\") REFERENCES \"DIET_MEAL_TEMPLATES\"(\"id\") ON DELETE SET NULL ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_MEAL_TEMPLATES\" ADD CONSTRAINT \"DIET_MEAL_TEMPLATES_diet_plan_id_fkey\" FOREIGN KEY (\"diet_plan_id\") REFERENCES \"DIET_DIET_PLANS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_DIET_PLAN_ASSIGNMENTS\" ADD CONSTRAINT \"DIET_DIET_PLAN_ASSIGNMENTS_diet_plan_id_fkey\" FOREIGN KEY (\"diet_plan_id\") REFERENCES \"DIET_DIET_PLANS\"(\"id\") ON DELETE CASCADE ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_POLICIES\" ADD CONSTRAINT \"FK_CRM_SLA_POLICIES_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" ADD CONSTRAINT \"FK_CRM_SLA_BREACHES_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" ADD CONSTRAINT \"FK_CRM_SLA_BREACHES_sla_policy_id\" FOREIGN KEY (\"sla_policy_id\") REFERENCES \"CRM_SLA_POLICIES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" ADD CONSTRAINT \"FK_CRM_SLA_BREACHES_lead_id\" FOREIGN KEY (\"lead_id\") REFERENCES \"CRM_LEADS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_SLA_BREACHES\" ADD CONSTRAINT \"FK_CRM_SLA_BREACHES_follow_up_id\" FOREIGN KEY (\"follow_up_id\") REFERENCES \"CRM_FOLLOW_UPS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" ADD CONSTRAINT \"FK_CRM_LEADS_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" ADD CONSTRAINT \"FK_CRM_LEADS_branch_id\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" ADD CONSTRAINT \"FK_crm_leads_source\" FOREIGN KEY (\"source_id\") REFERENCES \"CRM_LEAD_SOURCES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEADS\" ADD CONSTRAINT \"FK_crm_leads_stage\" FOREIGN KEY (\"stage_id\") REFERENCES \"CRM_LEAD_STAGES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_STAGES\" ADD CONSTRAINT \"FK_CRM_LEAD_STAGES_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_SOURCES\" ADD CONSTRAINT \"FK_CRM_LEAD_SOURCES_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_ACTIVITIES\" ADD CONSTRAINT \"FK_CRM_LEAD_ACTIVITIES_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_LEAD_ACTIVITIES\" ADD CONSTRAINT \"FK_CRM_LEAD_ACTIVITIES_lead_id\" FOREIGN KEY (\"lead_id\") REFERENCES \"CRM_LEADS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_FOLLOW_UPS\" ADD CONSTRAINT \"FK_CRM_FOLLOW_UPS_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_FOLLOW_UPS\" ADD CONSTRAINT \"FK_CRM_FOLLOW_UPS_lead_id\" FOREIGN KEY (\"lead_id\") REFERENCES \"CRM_LEADS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_FOLLOW_UPS\" ADD CONSTRAINT \"FK_CRM_FOLLOW_UPS_sla_policy_id\" FOREIGN KEY (\"sla_policy_id\") REFERENCES \"CRM_SLA_POLICIES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_CONVERSIONS\" ADD CONSTRAINT \"FK_CRM_CONVERSIONS_organization_id\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"CRM_CONVERSIONS\" ADD CONSTRAINT \"FK_CRM_CONVERSIONS_lead_id\" FOREIGN KEY (\"lead_id\") REFERENCES \"CRM_LEADS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_RECORDS\" ADD CONSTRAINT \"FK_attendance_records_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_RECORDS\" ADD CONSTRAINT \"FK_attendance_records_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_RECORDS\" ADD CONSTRAINT \"FK_attendance_records_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_EVENTS\" ADD CONSTRAINT \"FK_attendance_events_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_EVENTS\" ADD CONSTRAINT \"FK_attendance_events_branch\" FOREIGN KEY (\"branch_id\") REFERENCES \"TENANCY_BRANCHES\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ATTENDANCE_EVENTS\" ADD CONSTRAINT \"FK_attendance_events_member\" FOREIGN KEY (\"member_id\") REFERENCES \"MEMBERS_MEMBERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"ATTENDANCE_ACCESS_DECISIONS\" ADD CONSTRAINT \"FK_attendance_decisions_event\" FOREIGN KEY (\"attendance_event_id\") REFERENCES \"ATTENDANCE_ATTENDANCE_EVENTS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_USAGE\" ADD CONSTRAINT \"FK_ai_usage_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_USAGE\" ADD CONSTRAINT \"FK_ai_usage_user\" FOREIGN KEY (\"user_id\") REFERENCES \"IDENTITY_USERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_AUDIT_EVENTS\" ADD CONSTRAINT \"FK_ai_audit_organization\" FOREIGN KEY (\"organization_id\") REFERENCES \"TENANCY_ORGANIZATIONS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"AI_AUDIT_EVENTS\" ADD CONSTRAINT \"FK_ai_audit_user\" FOREIGN KEY (\"user_id\") REFERENCES \"IDENTITY_USERS\"(\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_WORKOUTS_TEMPLATES_ORG_NAME\" ON \"WORKOUTS_WORKOUT_TEMPLATES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_WORKOUTS_SESSION_EXERCISES_SESSION\" ON \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" (\"session_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_WORKOUTS_SESSIONS_ORG_MEMBER_DATE\" ON \"WORKOUTS_WORKOUT_SESSIONS\" (\"organization_id\", \"member_id\", \"session_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_WORKOUTS_SESSIONS_ASSIGNMENT\" ON \"WORKOUTS_WORKOUT_SESSIONS\" (\"assignment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_WORKOUTS_ASSIGNMENTS_ORG_MEMBER_STATUS\" ON \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\" (\"organization_id\", \"member_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_WORKOUTS_ASSIGNMENTS_ORG_TEMPLATE\" ON \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\" (\"organization_id\", \"template_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_workouts_active_assignment\" ON \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\" (\"member_id\", \"template_id\") WHERE ((status)::text = 'active'::text)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_WORKOUTS_EXERCISES_ORG_NAME\" ON \"WORKOUTS_EXERCISES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_branch_settings_history_branch_org\" ON \"TENANCY_BRANCH_SETTINGS_HISTORY\" (\"branch_id\", \"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_branch_settings_branch_org\" ON \"TENANCY_BRANCH_SETTINGS\" (\"branch_id\", \"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_pt_commission_enrollment\" ON \"PT_TRAINER_COMMISSIONS\" (\"pt_enrollment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_commissions_org_trainer_status\" ON \"PT_TRAINER_COMMISSIONS\" (\"organization_id\", \"trainer_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_sessions_org_enrollment\" ON \"PT_PT_SESSIONS\" (\"organization_id\", \"enrollment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_sessions_org_trainer_start\" ON \"PT_PT_SESSIONS\" (\"organization_id\", \"trainer_id\", \"scheduled_start\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_sessions_org_member_start\" ON \"PT_PT_SESSIONS\" (\"organization_id\", \"member_id\", \"scheduled_start\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_packages_org_name\" ON \"PT_PACKAGES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_enrollments_org_member_status\" ON \"PT_PT_ENROLLMENTS\" (\"organization_id\", \"member_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_enrollments_org_trainer\" ON \"PT_PT_ENROLLMENTS\" (\"organization_id\", \"trainer_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_trainers_org_last_name\" ON \"PT_TRAINERS\" (\"organization_id\", \"last_name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_trainers_org_user\" ON \"PT_TRAINERS\" (\"organization_id\", \"user_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_payout_runs_org_created\" ON \"PT_COMMISSION_PAYOUT_RUNS\" (\"organization_id\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_pt_payout_items_org_commission\" ON \"PT_COMMISSION_PAYOUT_ITEMS\" (\"organization_id\", \"trainer_commission_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_pt_payout_items_org_run\" ON \"PT_COMMISSION_PAYOUT_ITEMS\" (\"organization_id\", \"payout_run_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_memberships_organization_id\" ON \"MEMBERSHIPS_MEMBERSHIPS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_memberships_member_id\" ON \"MEMBERSHIPS_MEMBERSHIPS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_memberships_plan_id\" ON \"MEMBERSHIPS_MEMBERSHIPS\" (\"plan_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_memberships_org_status\" ON \"MEMBERSHIPS_MEMBERSHIPS\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_membership_plans_organization_id\" ON \"MEMBERSHIPS_MEMBERSHIP_PLANS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_membership_plans_org_active\" ON \"MEMBERSHIPS_MEMBERSHIP_PLANS\" (\"organization_id\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_membership_history_membership_id\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"membership_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_membership_history_organization_id\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_membership_history_occurred_at\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"occurred_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_membership_history_extend_key\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"membership_id\", \"reference_type\", \"reference_id\") WHERE ((reference_type)::text = 'extend'::text)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_membership_history_no_charge_cycle\" ON \"MEMBERSHIPS_MEMBERSHIP_HISTORY\" (\"membership_id\", \"organization_id\", \"reference_id\") WHERE ((reference_type)::text = 'renew_no_charge'::text)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_membership_discounts_membership_id\" ON \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" (\"membership_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_membership_discounts_organization_id\" ON \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_membership_discounts_one_active\" ON \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" (\"membership_id\") WHERE (ends_at IS NULL)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_measurements_org_member_type_date\" ON \"MEMBERS_MEMBER_MEASUREMENTS\" (\"organization_id\", \"member_id\", \"measurement_type\", \"measured_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_measurements_member_id\" ON \"MEMBERS_MEMBER_MEASUREMENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_documents_org_member\" ON \"MEMBERS_MEMBER_DOCUMENTS\" (\"organization_id\", \"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_documents_member_id\" ON \"MEMBERS_MEMBER_DOCUMENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_consents_org_member_type_created\" ON \"MEMBERS_MEMBER_CONSENTS\" (\"organization_id\", \"member_id\", \"consent_type\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_consents_member_id\" ON \"MEMBERS_MEMBER_CONSENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_LOYALTY_TRANSACTIONS_ACCOUNT_CREATED\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_LOYALTY_TRANSACTIONS_ACCOUNT_EXPIRES\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\", \"expires_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_LOYALTY_TRANSACTIONS_EXPIRES_REMAINING\" ON \"LOYALTY_TRANSACTIONS\" (\"remaining_points\", \"expires_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_loyalty_admin_adjust_key\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\", \"reference_type\", \"reference_id\") WHERE ((reference_type)::text = 'admin_adjust'::text)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"loyalty_expiry_once\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\", \"reference_id\") WHERE (((transaction_type)::text = 'expire'::text) AND ((reference_type)::text = 'expiry_sweep'::text))",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"loyalty_open_credits\" ON \"LOYALTY_TRANSACTIONS\" (\"id\", \"account_id\", \"created_at\") WHERE (remaining_points > 0)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"loyalty_legacy_check_ins\" ON \"LOYALTY_TRANSACTIONS\" (\"account_id\", \"reference_id\") WHERE (((transaction_type)::text = 'earn'::text) AND ((reference_type)::text = 'check_in'::text) AND (balance_delta IS NULL))",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_LOYALTY_RULES_ORG_TRIGGER\" ON \"LOYALTY_RULES\" (\"organization_id\", \"trigger_event\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_LOYALTY_REWARDS_ORG_ACTIVE\" ON \"LOYALTY_REWARDS\" (\"organization_id\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"IDX_LOYALTY_ACCOUNTS_ORG_MEMBER\" ON \"LOYALTY_ACCOUNTS\" (\"organization_id\", \"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_LOYALTY_ACCOUNTS_ORG\" ON \"LOYALTY_ACCOUNTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_LOYALTY_ACCOUNTS_MEMBER\" ON \"LOYALTY_ACCOUNTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_inventory_tx_stock\" ON \"INVENTORY_TRANSACTIONS\" (\"organization_id\", \"branch_id\", \"inventory_item_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_inventory_lots_fifo\" ON \"INVENTORY_LOTS\" (\"organization_id\", \"inventory_item_id\", \"received_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_webhook_events_provider_event\" ON \"FINANCE_WEBHOOK_EVENTS\" (\"provider_event_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_webhook_events_status_created\" ON \"FINANCE_WEBHOOK_EVENTS\" (\"status\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_tax_rates_org_code\" ON \"FINANCE_TAX_RATES\" (\"organization_id\", \"code\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_tax_rates_organization_id\" ON \"FINANCE_TAX_RATES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_tax_rates_org_active\" ON \"FINANCE_TAX_RATES\" (\"organization_id\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_tax_lines_invoice_item_id\" ON \"FINANCE_TAX_LINES\" (\"invoice_item_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_tax_lines_organization_id\" ON \"FINANCE_TAX_LINES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_refunds_organization_id\" ON \"FINANCE_REFUNDS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_refunds_payment_id\" ON \"FINANCE_REFUNDS\" (\"payment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_refunds_org_status\" ON \"FINANCE_REFUNDS\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_refunds_org_date\" ON \"FINANCE_REFUNDS\" (\"organization_id\", \"refund_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_refunds_org_idempotency\" ON \"FINANCE_REFUNDS\" (\"organization_id\", \"idempotency_key\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_payments_idempotency_key\" ON \"FINANCE_PAYMENTS\" (\"idempotency_key\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_payments_organization_id\" ON \"FINANCE_PAYMENTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_payments_member_id\" ON \"FINANCE_PAYMENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_payments_invoice_id\" ON \"FINANCE_PAYMENTS\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_payments_member_time\" ON \"FINANCE_PAYMENTS\" (\"member_id\", \"payment_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_payments_org_status\" ON \"FINANCE_PAYMENTS\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_payments_status_retry\" ON \"FINANCE_PAYMENTS\" (\"status\", \"next_retry_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_c1b_operation_payment_id\" ON \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" (\"payment_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_c1b_observation_operation\" ON \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" (\"organization_id\", \"provider_operation_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_c1b_observation_transport\" ON \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" (\"attempt_id\", \"transmission_no\") WHERE ((observation_kind)::text = 'transport'::text)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_c1b_observation_response\" ON \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" (\"attempt_id\", \"provider_request_id\", \"content_sha256\") WHERE (((observation_kind)::text = 'response'::text) AND (provider_request_id IS NOT NULL))",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_c1b_observation_no_request\" ON \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" (\"attempt_id\", \"observation_kind\", \"content_sha256\") WHERE ((attempt_id IS NOT NULL) AND (provider_request_id IS NULL) AND ((observation_kind)::text <> 'transport'::text))",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_c1b_observation_unresolved\" ON \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" (\"organization_id\", \"provider_operation_id\", \"observation_kind\", \"content_sha256\") WHERE (attempt_id IS NULL)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_payment_methods_org_member_provider\" ON \"FINANCE_PAYMENT_METHODS\" (\"organization_id\", \"member_id\", \"stripe_payment_method_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_payment_methods_org_member_default\" ON \"FINANCE_PAYMENT_METHODS\" (\"organization_id\", \"member_id\", \"is_default\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_invoices_org_number\" ON \"FINANCE_INVOICES\" (\"organization_id\", \"invoice_number\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoices_organization_id\" ON \"FINANCE_INVOICES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoices_member_id\" ON \"FINANCE_INVOICES\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoices_membership_id\" ON \"FINANCE_INVOICES\" (\"membership_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoices_org_status\" ON \"FINANCE_INVOICES\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoices_member_date\" ON \"FINANCE_INVOICES\" (\"member_id\", \"invoice_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoices_org_member_status\" ON \"FINANCE_INVOICES\" (\"organization_id\", \"member_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_invoice_number_counters_org\" ON \"FINANCE_INVOICE_NUMBER_COUNTERS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_invoice_items_invoice_id\" ON \"FINANCE_INVOICE_ITEMS\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoice_items_organization_id\" ON \"FINANCE_INVOICE_ITEMS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoice_discounts_invoice_id\" ON \"FINANCE_INVOICE_DISCOUNTS\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_invoice_discounts_organization_id\" ON \"FINANCE_INVOICE_DISCOUNTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_finance_dunning_org_invoice_attempt\" ON \"FINANCE_DUNNING_ATTEMPTS\" (\"organization_id\", \"invoice_id\", \"attempt_number\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_dunning_org_invoice_event\" ON \"FINANCE_DUNNING_ATTEMPTS\" (\"organization_id\", \"invoice_id\", \"event_type\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_credit_notes_organization_id\" ON \"FINANCE_CREDIT_NOTES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_credit_notes_invoice_id\" ON \"FINANCE_CREDIT_NOTES\" (\"invoice_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_credit_notes_org_status\" ON \"FINANCE_CREDIT_NOTES\" (\"organization_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_finance_credit_notes_org_date\" ON \"FINANCE_CREDIT_NOTES\" (\"organization_id\", \"issued_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_DIET_NUTRITION_LOGS_ORG_MEMBER_DATE\" ON \"DIET_NUTRITION_LOGS\" (\"organization_id\", \"member_id\", \"log_date\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_DIET_NUTRITION_LOGS_TEMPLATE\" ON \"DIET_NUTRITION_LOGS\" (\"meal_template_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_DIET_MEAL_TEMPLATES_ORG_NAME\" ON \"DIET_MEAL_TEMPLATES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_DIET_MEAL_TEMPLATES_PLAN\" ON \"DIET_MEAL_TEMPLATES\" (\"diet_plan_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_DIET_PLANS_ORG_NAME\" ON \"DIET_DIET_PLANS\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_DIET_ASSIGNMENTS_ORG_MEMBER_STATUS\" ON \"DIET_DIET_PLAN_ASSIGNMENTS\" (\"organization_id\", \"member_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_DIET_ASSIGNMENTS_ORG_PLAN\" ON \"DIET_DIET_PLAN_ASSIGNMENTS\" (\"organization_id\", \"diet_plan_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_diet_active_assignment\" ON \"DIET_DIET_PLAN_ASSIGNMENTS\" (\"member_id\", \"diet_plan_id\") WHERE ((status)::text = 'active'::text)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_sla_policies_org\" ON \"CRM_SLA_POLICIES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_sla_policies_org_active\" ON \"CRM_SLA_POLICIES\" (\"organization_id\", \"is_active\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_sla_breaches_org\" ON \"CRM_SLA_BREACHES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_sla_breaches_org_lead\" ON \"CRM_SLA_BREACHES\" (\"organization_id\", \"lead_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_sla_breaches_subject\" ON \"CRM_SLA_BREACHES\" (\"sla_policy_id\", \"follow_up_id\", \"breach_type\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_leads_org_branch_status\" ON \"CRM_LEADS\" (\"organization_id\", \"branch_id\", \"status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_stages_org_sort\" ON \"CRM_LEAD_STAGES\" (\"organization_id\", \"sort_order\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_sources_org\" ON \"CRM_LEAD_SOURCES\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_crm_sources_org_name\" ON \"CRM_LEAD_SOURCES\" (\"organization_id\", \"name\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_activities_org_lead\" ON \"CRM_LEAD_ACTIVITIES\" (\"organization_id\", \"lead_id\", \"occurred_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_follow_ups_org\" ON \"CRM_FOLLOW_UPS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_follow_ups_org_lead\" ON \"CRM_FOLLOW_UPS\" (\"organization_id\", \"lead_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_crm_follow_ups_org_sla_status\" ON \"CRM_FOLLOW_UPS\" (\"organization_id\", \"sla_status\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_crm_conversions_org_lead\" ON \"CRM_CONVERSIONS\" (\"organization_id\", \"lead_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_records_organization_id\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_records_member_id\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_member_time\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"member_id\", \"check_in_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_records_org_time\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"organization_id\", \"check_in_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_records_branch_time\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"branch_id\", \"check_in_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE UNIQUE INDEX \"UQ_attendance_open_record\" ON \"ATTENDANCE_ATTENDANCE_RECORDS\" (\"member_id\") WHERE (check_out_time IS NULL)",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_events_organization_id\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_events_member_id\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"member_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_events_member_time\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"member_id\", \"event_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_events_org_time\" ON \"ATTENDANCE_ATTENDANCE_EVENTS\" (\"organization_id\", \"event_time\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_decisions_event\" ON \"ATTENDANCE_ACCESS_DECISIONS\" (\"attendance_event_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_attendance_decisions_granted_at\" ON \"ATTENDANCE_ACCESS_DECISIONS\" (\"is_granted\", \"decided_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_usage_organization_id\" ON \"AI_USAGE\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_usage_user_id\" ON \"AI_USAGE\" (\"user_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_usage_request_type_created_at\" ON \"AI_USAGE\" (\"request_type\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_usage_org_created_at\" ON \"AI_USAGE\" (\"organization_id\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_audit_organization_id\" ON \"AI_AUDIT_EVENTS\" (\"organization_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_audit_user_id\" ON \"AI_AUDIT_EVENTS\" (\"user_id\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_audit_request_type\" ON \"AI_AUDIT_EVENTS\" (\"request_type\") ",
+        "parameters": []
+      },
+      {
+        "query": "CREATE INDEX \"IDX_ai_audit_org_created_at\" ON \"AI_AUDIT_EVENTS\" (\"organization_id\", \"created_at\") ",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"TENANCY_ORGANIZATIONS\" ADD CONSTRAINT \"CHK_tenancy_organizations_currency_format\" CHECK (CHECK (((currency)::text ~ '^[A-Z]{3}$'::text)) NOT VALID)",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_PT_ENROLLMENTS\" ADD CONSTRAINT \"CHK_pt_enrollments_sessions_used_non_negative\" CHECK ((sessions_used >= 0))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" ADD CONSTRAINT \"CHK_membership_discounts_type\" CHECK (((discount_type)::text = ANY ((ARRAY['fixed'::character varying, 'percentage'::character varying])::text[])))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" ADD CONSTRAINT \"CHK_membership_discounts_amount\" CHECK (((amount > (0)::numeric) AND (((discount_type)::text <> 'percentage'::text) OR (amount <= (100)::numeric))))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" ADD CONSTRAINT \"CHK_membership_discounts_dates\" CHECK (((ends_at IS NULL) OR (ends_at > starts_at)))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" ADD CONSTRAINT \"LOYALTY_TRANSACTIONS_transaction_type_check\" CHECK (((transaction_type)::text = ANY ((ARRAY['earn'::character varying, 'adjust'::character varying, 'expire'::character varying, 'redeem'::character varying])::text[])))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" ADD CONSTRAINT \"loyalty_bounded_remainder\" CHECK (((remaining_points >= 0) AND (remaining_points <= points)))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_TRANSACTIONS\" ADD CONSTRAINT \"loyalty_signed_delta\" CHECK (((balance_delta IS NULL) OR ((points > 0) AND (abs((balance_delta)::bigint) = points) AND (((balance_delta > 0) AND ((transaction_type)::text = ANY ((ARRAY['earn'::character varying, 'adjust'::character varying])::text[]))) OR ((balance_delta < 0) AND ((transaction_type)::text = ANY ((ARRAY['expire'::character varying, 'adjust'::character varying, 'redeem'::character varying])::text[])) AND (remaining_points = 0))))))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_RULES\" ADD CONSTRAINT \"LOYALTY_RULES_trigger_event_check\" CHECK (((trigger_event)::text = ANY ((ARRAY['check_in'::character varying, 'workout_logged'::character varying])::text[])))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_REWARDS\" ADD CONSTRAINT \"LOYALTY_REWARDS_reward_type_check\" CHECK (((reward_type)::text = ANY ((ARRAY['discount'::character varying, 'item'::character varying, 'free_session'::character varying])::text[])))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"LOYALTY_ACCOUNTS\" ADD CONSTRAINT \"loyalty_nonnegative_balance\" CHECK ((balance >= 0))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"IDENTITY_USERS\" ADD CONSTRAINT \"CHK_IDENTITY_USERS_auth_generation\" CHECK ((auth_generation > 0))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_RATES\" ADD CONSTRAINT \"CHK_finance_tax_rates_rate_range\" CHECK (((rate >= (0)::numeric) AND ((is_inclusive = false) OR (rate < (100)::numeric))))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" ADD CONSTRAINT \"CHK_finance_refunds_amount_positive\" CHECK ((amount > (0)::numeric))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"CHK_finance_payments_operation_kind\" CHECK (((operation_kind)::text = ANY ((ARRAY['unknown'::character varying, 'manual'::character varying, 'renewal'::character varying])::text[])))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"CHK_finance_payments_binding_version\" CHECK (((request_binding_version IS NULL) OR (request_binding_version = 1)))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"CHK_finance_payments_binding_pairing\" CHECK (((request_binding IS NULL) = (request_binding_version IS NULL)))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" ADD CONSTRAINT \"FINANCE_PAYMENT_PROVIDER_OPERATIONS_ownership_generation_check\" CHECK ((ownership_generation >= 0))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" ADD CONSTRAINT \"CHK_c1b_bound_namespace\" CHECK ((((provider_account_id)::text ~ '^acct_.+$'::text) AND ((provider_environment)::text = ANY ((ARRAY['test'::character varying, 'live'::character varying])::text[])) AND (((request_identity ->> 'accountId'::text) = (provider_account_id)::text) IS TRUE) AND (((request_identity ->> 'environment'::text) = (provider_environment)::text) IS TRUE) AND (jsonb_typeof((request_identity -> 'accountId'::text)) = 'string'::text) AND (jsonb_typeof((request_identity -> 'environment'::text)) = 'string'::text)))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OBSERVATIONS\" ADD CONSTRAINT \"CHK_c1b_transport_identity\" CHECK ((((observation_kind)::text <> 'transport'::text) OR ((attempt_id IS NOT NULL) AND (transmission_no IS NOT NULL))))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" ADD CONSTRAINT \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS_ownership_generation_check\" CHECK ((ownership_generation > 0))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" ADD CONSTRAINT \"CHK_finance_invoices_currency_format\" CHECK (CHECK (((currency IS NULL) OR ((currency)::text ~ '^[A-Z]{3}$'::text))) NOT VALID)",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_INVOICES\" ADD CONSTRAINT \"CHK_finance_invoices_closed_no_charge\" CHECK ((((status)::text <> 'closed_no_charge'::text) OR ((total_amount = (0)::numeric) AND (paid_at IS NULL))))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" ADD CONSTRAINT \"CHK_finance_credit_notes_amounts_balance\" CHECK (((gross_amount = (net_amount + tax_amount)) AND (gross_amount > (0)::numeric)))",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDER_ITEMS\" ADD CONSTRAINT \"UQ_inventory_po_item\" UNIQUE (\"po_id\", \"inventory_item_id\")",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_ITEMS\" ADD CONSTRAINT \"UQ_inventory_items_org_branch_sku\" UNIQUE (\"organization_id\", \"branch_id\", \"sku\")",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD CONSTRAINT \"UQ_finance_payments_org_id\" UNIQUE (\"id\", \"organization_id\")",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" ADD CONSTRAINT \"UQ_c1b_operation_payment\" UNIQUE (\"organization_id\", \"payment_id\")",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" ADD CONSTRAINT \"UQ_c1b_operation_org\" UNIQUE (\"id\", \"organization_id\")",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_PROVIDER_OPERATIONS\" ADD CONSTRAINT \"UQ_c1b_provider_operation\" UNIQUE (\"provider_account_id\", \"provider_environment\", \"provider_key\")",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" ADD CONSTRAINT \"UQ_c1b_attempt_generation\" UNIQUE (\"organization_id\", \"provider_operation_id\", \"ownership_generation\")",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENT_DISPATCH_ATTEMPTS\" ADD CONSTRAINT \"UQ_c1b_attempt_org_operation\" UNIQUE (\"id\", \"organization_id\", \"provider_operation_id\")",
+        "parameters": []
+      },
+      {
+        "query": "DROP TABLE \"shared\".\"outbox\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP TABLE \"shared\".\"inbox\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_PAYMENTS\" ADD \"interaction_evidence_version\" smallint DEFAULT '1'",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_PLAN_ASSIGNMENTS\" ALTER COLUMN \"assigned_at\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"PT_COMMISSION_PAYOUT_RUNS\" ALTER COLUMN \"total_amount\" SET DEFAULT '0'",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIPS_MEMBERSHIPS\" ALTER COLUMN \"start_date\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERSHIP_MEMBERSHIP_DISCOUNTS\" ALTER COLUMN \"starts_at\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" ADD \"measurement_type\" character varying(50) NOT NULL",
+        "parameters": []
+      },
+      {
+        "query": "DROP TYPE \"public\".\"MEMBERS_MEMBER_MEASUREMENTS_measurement_type_enum\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" DROP COLUMN \"measurement_type\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_TRANSACTIONS\" ALTER COLUMN \"transaction_date\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_PURCHASE_ORDERS\" ALTER COLUMN \"order_date\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" ALTER COLUMN \"unit_cost\" TYPE numeric(15,2)",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"INVENTORY_LOTS\" ALTER COLUMN \"received_at\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_TAX_RATES\" ALTER COLUMN \"effective_from\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_RENEWAL_RECONCILIATION_OBSERVATIONS\" ALTER COLUMN \"observed_at\" SET DEFAULT clock_timestamp()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_REFUNDS\" ALTER COLUMN \"refund_date\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"FINANCE_CREDIT_NOTES\" ALTER COLUMN \"issued_date\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_NUTRITION_LOGS\" ALTER COLUMN \"logged_at\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_DIET_PLAN_ASSIGNMENTS\" ALTER COLUMN \"assigned_at\" SET DEFAULT now()",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"DIET_DIET_PLAN_ASSIGNMENTS\" ALTER COLUMN \"status\" SET DEFAULT 'active'",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_2fc7a4fb33631d89fab5b2bdd0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_812173f5e770d5d767bb7ef893\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_011dd67044413230c55971d7cf\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_b432cb4f9349e40d066c4c2dc9\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_5c34a5a6ce0fbcc28ac874da89\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_61d30c48e9df5f5fe3fa0506eb\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_e05d1d13582d6f434ceb3af473\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_1fd594c632703b2c121a8e8cdd\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_79ef454a1d14e9c55a0f476006\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_88ebe4aeee720d5a27417a5562\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_8d2504a560cd268714f1523fa1\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_8cf0dde53522d81552b9780b08\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_8d8a3a8b4122d5c932f9d2e91b\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_91a144c8396556886875b05f34\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_97a668978314cf7ba340c693ec\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_c872970277685827ce37d820b9\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_2f9f0aa2a9a9a65fac5109e15a\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_dafbf5d0cff1298d8780ce0f35\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_942ed3c7262379451656d7543d\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_df074e7a2fc21b5732f5d501ed\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_5f6844ede36e5b3cd4be76115e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_dd70f5719a90f821b9a4e353aa\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ff4b40092952013b02bdcb220c\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_70853455e23836636147bc1e3c\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_bc6fa1b14179ab4e258fe2f566\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_7e8696f499807bb528f67b6b6e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_7d02d24bdfb4426194b829c504\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_3731e41e98d6519acbf6bfbbe2\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_7bbe2929e417877be35f69b467\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_87f77b764e16e5e6e258366a12\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_a73648c6a286b72a02fd0a43e0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_b75d9ddb37c00992d0ba67074a\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_170a4f1ea6d624332b41e8c38f\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f131c810a107ced6e4f90cd6fd\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_cce86b8d017ae3d140795ac431\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_42ecb03d7834a0a8e7ee5f698a\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_659b73a14723c948c64d5b47c0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_e05fecd16e1adf311a8b428258\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_2859d72ba5c0a7bdb3044b93bf\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_c946f281a27b4b87c819c21966\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_61a5c68382fc956a3ca792f86f\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d2ffdeb8bd491cfbc57dabdaef\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_555d5e8acb7b35f54160782cf0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d57137ccecf204eb50b1f6c246\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_3873bb3cfc180c3a477c085bea\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_c6f773eeacd438cde7c585f3c0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_6bd2c409feba93af40bd588044\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_837089508d4537bdea2e1f9b7b\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_96b24dabefc4ffd698fdf51442\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_1b8c877a1f769b1785c5d3b4bf\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_866a1c3a6bbd444fb7ecb3e0be\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_1566185ff56fbeda71d30d2a0b\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_63dcbd74ddffbc16b4bbed59de\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_7a31c073b0d084687d0c975a53\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_a873b57b07ea4fbd1356b308e6\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_47bfecc01c7ec463f42712ffbe\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_367ec69c1440ffd450cf9dbf6c\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_3965e8475740c30fa461b9737e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_1b31fc528983341de317785fa3\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_16678089b3327554ca93e409d1\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_1de5e88c884b1373d7c5cd93e8\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_34f55b9f4c92ad459a50f62df6\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_4b5139630803708ced254fdae4\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_2e4f792a187caad60f169e7c15\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_b9d76e9379e0d8f7ea2eacd13e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_eea0b273a15a7ab89da1e6a051\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_81e1038d3aade8c08aad3499a9\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ed8c64fdf5e631068378d876c0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_350a0dae3c430fdc8b8b729d26\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ae2ea57a363f378860f9249814\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f79c1927497720823be021fad7\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_929d3a96321f2fe8e91250226e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_3ed37aed1ac48b2e806d678cfb\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d99dd1afced449afeba5818d3e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_3a34fa8935cdf4df0414477acc\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_a509115ae0571cf1cc0d0aac59\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_af8239fe15a470ae89c4fe2b1c\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_fcfbca4d8d316ec7a5335ae866\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_9d355f336de05e79cb87641956\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d1d2b44a25debc43038d6f8b88\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_524a9ffe1e0f3179c45f424fff\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d04ac5601e0841f6147fd7f98f\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_1c878e9a934184e55ce4fa0867\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ce8aeca9e8c1df242ec2ded900\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_9ac6711c2ef0cb125201d7ce1d\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d441c715c0f2041df124f5f085\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f1b19342691d91364dd216fd30\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_20ce8765a7fe31b65fd5f5c524\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_45534ba7745a10ee41fb00cce7\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_ed3f840c2bde75543650dcf434\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_2c9db1b47895488dddc1fd0efd\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_fc8919b2d3e2e6ade03c35f9c3\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_a56e2362a991d63fe439b14916\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_961abd77c917a06ad2dbcea285\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_558b2e92bc468fa07ef19f05fb\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_88813c206f02cd2e21632b1deb\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_757ecea773015c13ca69d5c099\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_e34ff93a908dd747f82ea48dfe\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f55815cfc5b6fb464826a9a831\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_0871274f45d88aa1a7b7845680\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_03d3386bde56a7662fab5678dc\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d3427533352e1596a68e867342\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d225fcb3a67cc4a008673ab6cc\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_16d426467da13de92d63eb7914\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_bb2a862a211452f2acdeed1929\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_da572fc23bdcc19025fa93769e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_2a9b0b0e878f83c284c0ad9345\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_19d03f0a3de14035c505173255\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_7225396dc5826f7a1932647aa0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_2d5fa0c0d543abde640d969dfb\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_5803f758d7e37dbb99ad074775\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_b3249c761bc64dc703e553b9c9\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_0a5bd47f26b31c4a2e5e30f57b\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_568239487bf1760ac4ebec27ad\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_0a5bd47f26b31c4a2e5e30f57b\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_55e4ef805e294f1dd001173748\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_03ce6c0cd0744ec24af3257ca9\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_9241fbc11a17e66f5aa4ff189c\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_3206f68a0dd4d95fe62c014608\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_422fbe0ac4b7799a7d71d835d6\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_cc9a93b8b00061bae0432a54e4\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f92dc0f89aee46867be947142f\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_31cbc9294f8d7a77013b108671\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_207da48b18860daef7d81564d3\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_209b7b0bb304c65d1989abea41\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_6ce22542c9e43610705fab2042\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_dc825873d4fd8a4c42d4348915\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_9c3827dfbed95e78b05a8e641e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_746969f8be8c6393b9f26b55e4\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_0cca88272387d34c5991d15776\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_c5c2fbe0bfef9e6ace7c3dc9ed\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_b1f31ec792f0cf8ed15b67fb47\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_465c866897e3cd26045e797163\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f947d42dddc79da3f1679e4975\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_203d9b1cfb536ac0bc026b75c8\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_868252dec2c499a11fc7283d79\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d77ed4f9f7f42dea19767f03a6\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_db9b3d14bc33726e8cf102dbae\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_e4223e66c65fa4b0017b9064aa\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_639d8896a16d8a98a013c9a016\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f7f38ad954c4cbd8f7b8a749f8\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_baafab8b0fa717d0723f519fe5\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_3a3c7f793f9608a0f89b69f86d\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_093cf0d56259a236cf4034b12e\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_40f8a9470243f68dac5ecdb8ae\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_d2d1f8c519be757562a63f8257\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_72bd57328e37dc9167745ae9f6\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_99931b61741225381feb948d41\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_8146f09912b33397bc19d00cf3\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_905892b85282c59b74ae4d7ee8\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_790dc0cc2fbc10d6f8e0de9bf9\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_8c164a8b3f739da61692085669\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_fb0ab8707e689cd89544fed5f8\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_759ab45e58500210b575b9785f\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_815d1d8dfd1b3efe47c2dfb65c\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_1058fd9e549d1d555de226bde3\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_cf72241f6a4cc5d3ac3f987fe0\"",
+        "parameters": []
+      },
+      {
+        "query": "DROP INDEX \"public\".\"IDX_f7475b30de6cbb8ecb7a283db9\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_TEMPLATE_EXERCISES\" DROP CONSTRAINT \"FK_338803427af78fccfba6c333dec\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"WORKOUTS_WORKOUT_SESSION_EXERCISES\" DROP CONSTRAINT \"FK_812173f5e770d5d767bb7ef8931\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_MEASUREMENTS\" DROP CONSTRAINT \"FK_3873bb3cfc180c3a477c085beac\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_DOCUMENTS\" DROP CONSTRAINT \"FK_1b9e6acfa607d402fc8c0325406\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" DROP CONSTRAINT \"FK_36ba7f559c9e7b6fc67c008a00c\"",
+        "parameters": []
+      },
+      {
+        "query": "ALTER TABLE \"MEMBERS_MEMBER_CONSENTS\" DROP CONSTRAINT \"FK_aae517cdc6bee988987e7262be5\"",
+        "parameters": []
+      }
+    ]
+  }
+}

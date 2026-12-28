@@ -1,0 +1,4267 @@
+{
+  "GHSA-23c5-xmqv-rm74": {
+    "start_utc": "2026-12-03T12:50:18.060435+00:00",
+    "end_utc": "2026-12-03T12:50:18.869897+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-23c5-xmqv-rm74",
+    "cve_id": "CVE-2026-27904",
+    "url": "https://api.github.com/advisories/GHSA-23c5-xmqv-rm74",
+    "html_url": "https://github.com/advisories/GHSA-23c5-xmqv-rm74",
+    "summary": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-23c5-xmqv-rm74",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-27904",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/minimatch/security/advisories/GHSA-23c5-xmqv-rm74",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-27904",
+      "https://github.com/isaacs/minimatch/commit/11d0df6165d15a955462316b26d52e5efae06fce",
+      "https://github.com/advisories/GHSA-23c5-xmqv-rm74"
+    ],
+    "published_at": "2026-02-26T22:07:15Z",
+    "updated_at": "2026-02-26T22:07:15Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 10.0.0, < 10.2.3",
+        "first_patched_version": "10.2.3",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 9.0.0, < 9.0.7",
+        "first_patched_version": "9.0.7",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 8.0.0, < 8.0.6",
+        "first_patched_version": "8.0.6",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 7.4.8",
+        "first_patched_version": "7.4.8",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 6.0.0, < 6.2.2",
+        "first_patched_version": "6.2.2",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 5.0.0, < 5.1.8",
+        "first_patched_version": "5.1.8",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.2.5",
+        "first_patched_version": "4.2.5",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": "< 3.1.4",
+        "first_patched_version": "3.1.4",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00517,
+      "percentile": 0.45473
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1333",
+        "name": "Inefficient Regular Expression Complexity"
+      }
+    ]
+  },
+  "GHSA-2464-fhr4-w9xw": {
+    "start_utc": "2026-12-03T12:50:18.064135+00:00",
+    "end_utc": "2026-12-03T12:50:18.812917+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-2464-fhr4-w9xw",
+    "cve_id": null,
+    "url": "https://api.github.com/advisories/GHSA-2464-fhr4-w9xw",
+    "html_url": "https://github.com/advisories/GHSA-2464-fhr4-w9xw",
+    "summary": "Next.js: Unauthenticated Remote Code Execution in Image Optimization API when SVG files are used",
+    "severity": "critical",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-2464-fhr4-w9xw",
+        "type": "GHSA"
+      }
+    ],
+    "references": [
+      "https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-96889",
+      "https://github.com/vercel/next.js/commit/5e3b687b5edb868b064bdc058d768a7021e7f6ad",
+      "https://github.com/vercel/next.js/commit/9571ec899f063df6533351bec390ccb2cc0af6a3",
+      "https://github.com/vercel/next.js/releases/tag/v15.5.28",
+      "https://github.com/vercel/next.js/releases/tag/v16.4.1",
+      "https://github.com/advisories/GHSA-2464-fhr4-w9xw"
+    ],
+    "published_at": "2026-10-22T15:52:53Z",
+    "updated_at": "2026-10-22T15:52:56Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 10.0.0, <= 15.5.27",
+        "first_patched_version": "15.5.28",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 16.0.0, <= 16.4.0",
+        "first_patched_version": "16.4.1",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "score": 9.5
+      }
+    },
+    "epss": null,
+    "cwes": [
+      {
+        "cwe_id": "CWE-1395",
+        "name": "Dependency on Vulnerable Third-Party Component"
+      }
+    ]
+  },
+  "GHSA-25mm-r35j-6hgm": {
+    "start_utc": "2026-12-03T12:50:18.065380+00:00",
+    "end_utc": "2026-12-03T12:50:18.838987+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-25mm-r35j-6hgm",
+    "cve_id": "CVE-2026-140252",
+    "url": "https://api.github.com/advisories/GHSA-25mm-r35j-6hgm",
+    "html_url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm",
+    "summary": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-25mm-r35j-6hgm",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140252",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-25mm-r35j-6hgm",
+      "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-25mm-r35j-6hgm"
+    ],
+    "published_at": "2026-12-01T19:27:34Z",
+    "updated_at": "2026-12-01T19:27:35Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.22, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00668,
+      "percentile": 0.53212
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-667",
+        "name": "Improper Locking"
+      },
+      {
+        "cwe_id": "CWE-696",
+        "name": "Incorrect Behavior Order"
+      },
+      {
+        "cwe_id": "CWE-911",
+        "name": "Improper Update of Reference Count"
+      }
+    ]
+  },
+  "GHSA-27r3-jxmh-p828": {
+    "start_utc": "2026-12-03T12:50:18.066244+00:00",
+    "end_utc": "2026-12-03T12:50:18.875552+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-27r3-jxmh-p828",
+    "cve_id": "CVE-2026-111181",
+    "url": "https://api.github.com/advisories/GHSA-27r3-jxmh-p828",
+    "html_url": "https://github.com/advisories/GHSA-27r3-jxmh-p828",
+    "summary": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-27r3-jxmh-p828",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-111181",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/expressjs/body-parser/security/advisories/GHSA-27r3-jxmh-p828",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-111181",
+      "https://github.com/expressjs/body-parser/commit/1260c3845f54502a05a87594f09a334786bb34d7",
+      "https://github.com/expressjs/body-parser/commit/f7075eae3a84c3473ab4bf0a777da28db208e916",
+      "https://cna.openjsf.org/security-advisories.html",
+      "https://github.com/expressjs/body-parser/releases/tag/1.20.9",
+      "https://github.com/expressjs/body-parser/releases/tag/v2.4.0",
+      "https://github.com/advisories/GHSA-27r3-jxmh-p828"
+    ],
+    "published_at": "2026-10-23T20:53:11Z",
+    "updated_at": "2026-10-23T20:53:12Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "body-parser"
+        },
+        "vulnerable_version_range": ">= 2.0.0, < 2.4.0",
+        "first_patched_version": "2.4.0",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "body-parser"
+        },
+        "vulnerable_version_range": "< 1.20.9",
+        "first_patched_version": "1.20.9",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00473,
+      "percentile": 0.42491
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-248",
+        "name": "Uncaught Exception"
+      }
+    ]
+  },
+  "GHSA-2883-xcg3-v3hh": {
+    "start_utc": "2026-12-03T12:50:18.072862+00:00",
+    "end_utc": "2026-12-03T12:50:18.841357+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-2883-xcg3-v3hh",
+    "cve_id": "CVE-2026-84375",
+    "url": "https://api.github.com/advisories/GHSA-2883-xcg3-v3hh",
+    "html_url": "https://github.com/advisories/GHSA-2883-xcg3-v3hh",
+    "summary": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-2883-xcg3-v3hh",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-84375",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/nodeca/js-yaml/security/advisories/GHSA-2883-xcg3-v3hh",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-84375",
+      "https://github.com/nodeca/js-yaml/pull/797",
+      "https://github.com/nodeca/js-yaml/commit/3485bc06ff8a0251505f44a00414d90df2466639",
+      "https://github.com/nodeca/js-yaml/commit/6a8e05f9a485188ed730ac81e81ae221352ef480",
+      "https://github.com/nodeca/js-yaml/commit/d90b6612a5a84385bdcb556c44578eac76dc0f6b",
+      "https://github.com/nodeca/js-yaml/releases/tag/3.15.2",
+      "https://github.com/nodeca/js-yaml/releases/tag/4.3.2",
+      "https://github.com/advisories/GHSA-2883-xcg3-v3hh"
+    ],
+    "published_at": "2026-09-08T21:24:51Z",
+    "updated_at": "2026-09-08T21:24:52Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.3.2",
+        "first_patched_version": "4.3.2",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 3.0.0, < 3.15.2",
+        "first_patched_version": "3.15.2",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00552,
+      "percentile": 0.47515
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      },
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ]
+  },
+  "GHSA-36xv-jgw5-4q75": {
+    "start_utc": "2026-12-03T12:50:18.813026+00:00",
+    "end_utc": "2026-12-03T12:50:19.492043+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-36xv-jgw5-4q75",
+    "cve_id": "CVE-2026-35515",
+    "url": "https://api.github.com/advisories/GHSA-36xv-jgw5-4q75",
+    "html_url": "https://github.com/advisories/GHSA-36xv-jgw5-4q75",
+    "summary": "@nestjs/core Improperly Neutralizes Special Elements in Output Used by a Downstream Component ('Injection')",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-36xv-jgw5-4q75",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-35515",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/nestjs/nest/security/advisories/GHSA-36xv-jgw5-4q75",
+      "https://github.com/nestjs/nest/pull/16686",
+      "https://github.com/nestjs/nest/commit/83558ae774a990a7916141d3abe0b6548ff3a8b2",
+      "https://github.com/nestjs/nest/releases/tag/v11.1.18",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-35515",
+      "https://github.com/advisories/GHSA-36xv-jgw5-4q75"
+    ],
+    "published_at": "2026-04-06T17:59:51Z",
+    "updated_at": "2026-04-24T20:46:24Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@nestjs/core"
+        },
+        "vulnerable_version_range": "<= 11.1.17",
+        "first_patched_version": "11.1.18",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:N/A:L",
+      "score": 6.1
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:N/A:L",
+        "score": 6.1
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:L/SC:N/SI:L/SA:N",
+        "score": 6.3
+      }
+    },
+    "epss": {
+      "percentage": 0.00259,
+      "percentile": 0.18778
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-74",
+        "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component"
+      }
+    ]
+  },
+  "GHSA-37g9-w4hg-h9qr": {
+    "start_utc": "2026-12-03T12:50:18.839087+00:00",
+    "end_utc": "2026-12-03T12:50:19.436486+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-37g9-w4hg-h9qr",
+    "cve_id": "CVE-2026-140009",
+    "url": "https://api.github.com/advisories/GHSA-37g9-w4hg-h9qr",
+    "html_url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+    "summary": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-37g9-w4hg-h9qr",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140009",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/websockets/ws/security/advisories/GHSA-37g9-w4hg-h9qr",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140009",
+      "https://github.com/websockets/ws/commit/560e071478550f1227271b09993caff97753f1a1",
+      "https://github.com/websockets/ws/commit/718c33c8e1ca09a01403eaddea9119b02a63ccfe",
+      "https://github.com/websockets/ws/commit/8a10a6ad25b04b6a02c56d7237792b7e4ade12b7",
+      "https://github.com/websockets/ws/commit/ace7248f685b10a87eff882e66c5b37fbee03d63",
+      "https://github.com/websockets/ws/releases/tag/5.2.8",
+      "https://github.com/websockets/ws/releases/tag/6.2.7",
+      "https://github.com/websockets/ws/releases/tag/7.5.14",
+      "https://github.com/websockets/ws/releases/tag/8.23.0",
+      "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
+    ],
+    "published_at": "2026-12-01T18:12:48Z",
+    "updated_at": "2026-12-01T18:12:49Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "ws"
+        },
+        "vulnerable_version_range": "< 5.2.8",
+        "first_patched_version": "5.2.8",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "ws"
+        },
+        "vulnerable_version_range": ">= 6.0.0, < 6.2.7",
+        "first_patched_version": "6.2.7",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "ws"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 7.5.14",
+        "first_patched_version": "7.5.14",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "ws"
+        },
+        "vulnerable_version_range": ">= 8.0.0, < 8.23.0",
+        "first_patched_version": "8.23.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00769,
+      "percentile": 0.5679
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      },
+      {
+        "cwe_id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      }
+    ]
+  },
+  "GHSA-3g3m-2fjr-6pw4": {
+    "start_utc": "2026-12-03T12:50:18.841423+00:00",
+    "end_utc": "2026-12-03T12:50:19.571899+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-3g3m-2fjr-6pw4",
+    "cve_id": "CVE-2026-118773",
+    "url": "https://api.github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+    "html_url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+    "summary": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-3g3m-2fjr-6pw4",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-118773",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-glob/security/advisories/GHSA-3g3m-2fjr-6pw4",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-118773",
+      "https://github.com/isaacs/node-glob/commit/4682e8c9babee1b385202ede36389634e12076d7",
+      "https://github.com/isaacs/node-glob/releases/tag/v14.0.2",
+      "https://github.com/isaacs/node-glob/issues/664",
+      "https://github.com/isaacs/node-glob/commit/d94a8c8d0a89b89436d9612ebea6f9995104e05e",
+      "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4"
+    ],
+    "published_at": "2026-10-30T23:09:11Z",
+    "updated_at": "2026-11-30T15:53:23Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "glob"
+        },
+        "vulnerable_version_range": ">= 14.0.0, <= 14.0.1",
+        "first_patched_version": "14.0.2",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "glob"
+        },
+        "vulnerable_version_range": ">= 9.0.0, < 13.0.7",
+        "first_patched_version": "13.0.7",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "epss": {
+      "percentage": 0.00465,
+      "percentile": 0.41926
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      }
+    ]
+  },
+  "GHSA-3ppc-4f35-3m26": {
+    "start_utc": "2026-12-03T12:50:18.869997+00:00",
+    "end_utc": "2026-12-03T12:50:19.570893+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-3ppc-4f35-3m26",
+    "cve_id": "CVE-2026-26996",
+    "url": "https://api.github.com/advisories/GHSA-3ppc-4f35-3m26",
+    "html_url": "https://github.com/advisories/GHSA-3ppc-4f35-3m26",
+    "summary": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-3ppc-4f35-3m26",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-26996",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/minimatch/security/advisories/GHSA-3ppc-4f35-3m26",
+      "https://github.com/isaacs/minimatch/commit/2e111f3a79abc00fa73110195de2c0f2351904f5",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-26996",
+      "https://github.com/advisories/GHSA-3ppc-4f35-3m26"
+    ],
+    "published_at": "2026-02-18T22:38:11Z",
+    "updated_at": "2026-02-24T20:59:58Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 10.0.0, < 10.2.1",
+        "first_patched_version": "10.2.1",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 9.0.0, < 9.0.6",
+        "first_patched_version": "9.0.6",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 8.0.0, < 8.0.5",
+        "first_patched_version": "8.0.5",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 7.4.7",
+        "first_patched_version": "7.4.7",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 6.0.0, < 6.2.1",
+        "first_patched_version": "6.2.1",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 5.0.0, < 5.1.7",
+        "first_patched_version": "5.1.7",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.2.4",
+        "first_patched_version": "4.2.4",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": "< 3.1.3",
+        "first_patched_version": "3.1.3",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 8.7
+      }
+    },
+    "epss": {
+      "percentage": 0.00569,
+      "percentile": 0.48502
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1333",
+        "name": "Inefficient Regular Expression Complexity"
+      }
+    ]
+  },
+  "GHSA-3pph-fpjx-jg34": {
+    "start_utc": "2026-12-03T12:50:18.875665+00:00",
+    "end_utc": "2026-12-03T12:50:19.482697+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-3pph-fpjx-jg34",
+    "cve_id": "CVE-2026-88932",
+    "url": "https://api.github.com/advisories/GHSA-3pph-fpjx-jg34",
+    "html_url": "https://github.com/advisories/GHSA-3pph-fpjx-jg34",
+    "summary": "multer vulnerable to Denial of Service via orphaned disk writes on aborted uploads",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-3pph-fpjx-jg34",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-88932",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/expressjs/multer/security/advisories/GHSA-3pph-fpjx-jg34",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-88932",
+      "https://github.com/expressjs/multer/commit/53337f9713619ef3381ee6b4e541f926dbaac305",
+      "https://cna.openjsf.org/security-advisories.html",
+      "https://github.com/expressjs/multer/releases/tag/v2.4.0",
+      "https://github.com/advisories/GHSA-3pph-fpjx-jg34"
+    ],
+    "published_at": "2026-09-28T21:34:58Z",
+    "updated_at": "2026-09-28T21:34:59Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "multer"
+        },
+        "vulnerable_version_range": ">= 2.2.0, < 2.4.0",
+        "first_patched_version": "2.4.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "score": 5.3
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00446,
+      "percentile": 0.40537
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      },
+      {
+        "cwe_id": "CWE-459",
+        "name": "Incomplete Cleanup"
+      }
+    ]
+  },
+  "GHSA-3wwj-8j6r-q339": {
+    "start_utc": "2026-12-03T12:50:19.436585+00:00",
+    "end_utc": "2026-12-03T12:50:20.275065+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-3wwj-8j6r-q339",
+    "cve_id": "CVE-2026-140250",
+    "url": "https://api.github.com/advisories/GHSA-3wwj-8j6r-q339",
+    "html_url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339",
+    "summary": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-3wwj-8j6r-q339",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140250",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-3wwj-8j6r-q339",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140250",
+      "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-3wwj-8j6r-q339"
+    ],
+    "published_at": "2026-12-02T00:54:08Z",
+    "updated_at": "2026-12-02T00:54:09Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.5, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00917,
+      "percentile": 0.61308
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      },
+      {
+        "cwe_id": "CWE-59",
+        "name": "Improper Link Resolution Before File Access"
+      }
+    ]
+  },
+  "GHSA-4jqv-mc3x-m676": {
+    "start_utc": "2026-12-03T12:50:19.482777+00:00",
+    "end_utc": "2026-12-03T12:50:20.211477+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-4jqv-mc3x-m676",
+    "cve_id": "CVE-2026-94543",
+    "url": "https://api.github.com/advisories/GHSA-4jqv-mc3x-m676",
+    "html_url": "https://github.com/advisories/GHSA-4jqv-mc3x-m676",
+    "summary": "Next.js has cache poisoning of SSG and ISR pages in self-hosted applications",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-4jqv-mc3x-m676",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-94543",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vercel/next.js/security/advisories/GHSA-4jqv-mc3x-m676",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-94543",
+      "https://github.com/vercel/next.js/commit/52c94abdd2ea5f416f5e8353ea8a2edd3fe311b8",
+      "https://github.com/vercel/next.js/commit/719e4c67d6e92df60246f95e1d96e2dd60789a52",
+      "https://github.com/vercel/next.js/releases/tag/v15.5.27",
+      "https://github.com/vercel/next.js/releases/tag/v16.3.8",
+      "https://github.com/advisories/GHSA-4jqv-mc3x-m676"
+    ],
+    "published_at": "2026-10-07T20:32:06Z",
+    "updated_at": "2026-10-07T20:32:07Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 15.0.0, < 15.5.27",
+        "first_patched_version": "15.5.27",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 16.0.0, < 16.3.8",
+        "first_patched_version": "16.3.8",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "score": 5.3
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "epss": {
+      "percentage": 0.00506,
+      "percentile": 0.44781
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-524",
+        "name": "Use of Cache Containing Sensitive Information"
+      }
+    ]
+  },
+  "GHSA-4pf9-5fpx-xmr6": {
+    "start_utc": "2026-12-03T12:50:19.492136+00:00",
+    "end_utc": "2026-12-03T12:50:20.229574+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-4pf9-5fpx-xmr6",
+    "cve_id": "CVE-2026-140249",
+    "url": "https://api.github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+    "html_url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+    "summary": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-4pf9-5fpx-xmr6",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140249",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-4pf9-5fpx-xmr6",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140249",
+      "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6"
+    ],
+    "published_at": "2026-12-02T00:57:44Z",
+    "updated_at": "2026-12-02T00:57:45Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.5, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00942,
+      "percentile": 0.62071
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      },
+      {
+        "cwe_id": "CWE-59",
+        "name": "Improper Link Resolution Before File Access"
+      }
+    ]
+  },
+  "GHSA-52cp-r559-cp3m": {
+    "start_utc": "2026-12-03T12:50:19.570980+00:00",
+    "end_utc": "2026-12-03T12:50:20.359186+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-52cp-r559-cp3m",
+    "cve_id": "CVE-2026-59869",
+    "url": "https://api.github.com/advisories/GHSA-52cp-r559-cp3m",
+    "html_url": "https://github.com/advisories/GHSA-52cp-r559-cp3m",
+    "summary": "js-yaml: YAML merge-key chains can force quadratic CPU consumption",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-52cp-r559-cp3m",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-59869",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/nodeca/js-yaml/security/advisories/GHSA-52cp-r559-cp3m",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-59869",
+      "https://github.com/nodeca/js-yaml/commit/24f13e79ee1343a7e30bd6f6c9d9cdbf0ac9b2b7",
+      "https://github.com/nodeca/js-yaml/commit/59423c6f8cdc78742ac00e25a4dd39ef16b702e4",
+      "https://github.com/nodeca/js-yaml/releases/tag/3.15.0",
+      "https://github.com/nodeca/js-yaml/releases/tag/4.3.0",
+      "https://github.com/advisories/GHSA-52cp-r559-cp3m"
+    ],
+    "published_at": "2026-07-20T21:19:09Z",
+    "updated_at": "2026-07-20T21:19:10Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 3.0.0, < 3.15.0",
+        "first_patched_version": "3.15.0",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.3.0",
+        "first_patched_version": "4.3.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00517,
+      "percentile": 0.45483
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      },
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ]
+  },
+  "GHSA-5p4m-2wfm-xmqj": {
+    "start_utc": "2026-12-03T12:50:19.572005+00:00",
+    "end_utc": "2026-12-03T12:50:20.323055+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-5p4m-2wfm-xmqj",
+    "cve_id": null,
+    "url": "https://api.github.com/advisories/GHSA-5p4m-2wfm-xmqj",
+    "html_url": "https://github.com/advisories/GHSA-5p4m-2wfm-xmqj",
+    "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-5p4m-2wfm-xmqj",
+        "type": "GHSA"
+      }
+    ],
+    "references": [
+      "https://github.com/nodeca/js-yaml/security/advisories/GHSA-5p4m-2wfm-xmqj",
+      "https://github.com/advisories/GHSA-5p4m-2wfm-xmqj"
+    ],
+    "published_at": "2026-08-06T20:27:32Z",
+    "updated_at": "2026-08-06T20:27:32Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.3.1",
+        "first_patched_version": "4.3.1",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 3.0.0, < 3.15.1",
+        "first_patched_version": "3.15.1",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": null,
+    "cwes": [
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ]
+  },
+  "GHSA-68fv-2mgg-jv7q": {
+    "start_utc": "2026-12-03T12:50:20.211552+00:00",
+    "end_utc": "2026-12-03T12:50:20.849593+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-68fv-2mgg-jv7q",
+    "cve_id": "CVE-2026-93749",
+    "url": "https://api.github.com/advisories/GHSA-68fv-2mgg-jv7q",
+    "html_url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+    "summary": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-68fv-2mgg-jv7q",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-93749",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-93749",
+      "https://github.com/7rulnik/source-map-js/issues/76",
+      "https://github.com/7rulnik/source-map-js",
+      "https://github.com/7rulnik/source-map-js/blob/c1cd8904bb7bd0c7fb5879fcda48134d82a27934/lib/source-node.js#L115-L118",
+      "https://www.vulncheck.com/advisories/source-map-js-through-1.2.1-event-loop-denial-of-service",
+      "https://github.com/7rulnik/source-map-js/pull/79",
+      "https://github.com/7rulnik/source-map-js/commit/cf7658058ceeaa8619d5ae0ec90be6905209d016",
+      "https://github.com/7rulnik/source-map-js/releases/tag/v1.2.2",
+      "https://github.com/advisories/GHSA-68fv-2mgg-jv7q"
+    ],
+    "published_at": "2026-09-18T18:31:44Z",
+    "updated_at": "2026-10-05T23:31:22Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "source-map-js"
+        },
+        "vulnerable_version_range": ">= 1.0.0, < 1.2.2",
+        "first_patched_version": "1.2.2",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 8.7
+      }
+    },
+    "epss": {
+      "percentage": 0.00493,
+      "percentile": 0.43914
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1284",
+        "name": "Improper Validation of Specified Quantity in Input"
+      }
+    ]
+  },
+  "GHSA-6j4f-fj2g-mc7p": {
+    "start_utc": "2026-12-03T12:50:20.229646+00:00",
+    "end_utc": "2026-12-03T12:50:20.793783+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-6j4f-fj2g-mc7p",
+    "cve_id": "CVE-2026-102276",
+    "url": "https://api.github.com/advisories/GHSA-6j4f-fj2g-mc7p",
+    "html_url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p",
+    "summary": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-6j4f-fj2g-mc7p",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-102276",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-6j4f-fj2g-mc7p",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-102276",
+      "https://github.com/juliangruber/brace-expansion/commit/0bcbfc0a5928c3073d48f42999d1ce4fc1c42fbc",
+      "https://github.com/juliangruber/brace-expansion/commit/316359e6019c39b3254c8ba8e25dc586a480652c",
+      "https://github.com/juliangruber/brace-expansion/commit/5171e681c0922b7ae8bfaf9a331e309107be6edc",
+      "https://github.com/juliangruber/brace-expansion/commit/6735c94873ca570bcdd6a0690033bdd3126379d3",
+      "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p"
+    ],
+    "published_at": "2026-09-29T23:44:58Z",
+    "updated_at": "2026-09-29T23:44:59Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 5.0.10",
+        "first_patched_version": "5.0.10",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 3.0.0, < 3.0.7",
+        "first_patched_version": "3.0.7",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 2.0.0, < 2.1.5",
+        "first_patched_version": "2.1.5",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": "< 1.1.19",
+        "first_patched_version": "1.1.19",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00491,
+      "percentile": 0.43802
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      },
+      {
+        "cwe_id": "CWE-674",
+        "name": "Uncontrolled Recursion"
+      }
+    ]
+  },
+  "GHSA-6pq8-jhm2-2vcw": {
+    "start_utc": "2026-12-03T12:50:20.275174+00:00",
+    "end_utc": "2026-12-03T12:50:20.929798+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-6pq8-jhm2-2vcw",
+    "cve_id": "CVE-2026-110816",
+    "url": "https://api.github.com/advisories/GHSA-6pq8-jhm2-2vcw",
+    "html_url": "https://github.com/advisories/GHSA-6pq8-jhm2-2vcw",
+    "summary": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-6pq8-jhm2-2vcw",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-110816",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/ljharb/qs/security/advisories/GHSA-6pq8-jhm2-2vcw",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-110816",
+      "https://github.com/ljharb/qs/commit/a952e7519338ef0cfb25694a2988848f93333727",
+      "https://github.com/ljharb/qs/releases/tag/v6.16.1",
+      "https://github.com/advisories/GHSA-6pq8-jhm2-2vcw"
+    ],
+    "published_at": "2026-10-27T16:10:55Z",
+    "updated_at": "2026-10-29T02:22:33Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "qs"
+        },
+        "vulnerable_version_range": ">= 6.7.0, <= 6.16.0",
+        "first_patched_version": "6.16.1",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "score": 5.3
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "epss": {
+      "percentage": 0.00423,
+      "percentile": 0.38607
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-248",
+        "name": "Uncaught Exception"
+      },
+      {
+        "cwe_id": "CWE-704",
+        "name": "Incorrect Type Conversion or Cast"
+      }
+    ]
+  },
+  "GHSA-6wwr-g865-f46r": {
+    "start_utc": "2026-12-03T12:50:20.323137+00:00",
+    "end_utc": "2026-12-03T12:50:21.017890+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-6wwr-g865-f46r",
+    "cve_id": "CVE-2026-140248",
+    "url": "https://api.github.com/advisories/GHSA-6wwr-g865-f46r",
+    "html_url": "https://github.com/advisories/GHSA-6wwr-g865-f46r",
+    "summary": "node-tar: Nested symlink target can escape node-tar extraction root",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-6wwr-g865-f46r",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140248",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-6wwr-g865-f46r",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140248",
+      "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-6wwr-g865-f46r"
+    ],
+    "published_at": "2026-12-02T00:58:18Z",
+    "updated_at": "2026-12-02T00:58:20Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.22, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00917,
+      "percentile": 0.61307
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-59",
+        "name": "Improper Link Resolution Before File Access"
+      }
+    ]
+  },
+  "GHSA-72fp-85cc-g945": {
+    "start_utc": "2026-12-03T12:50:20.359279+00:00",
+    "end_utc": "2026-12-03T12:50:21.071674+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-72fp-85cc-g945",
+    "cve_id": "CVE-2026-140241",
+    "url": "https://api.github.com/advisories/GHSA-72fp-85cc-g945",
+    "html_url": "https://github.com/advisories/GHSA-72fp-85cc-g945",
+    "summary": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-72fp-85cc-g945",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140241",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-72fp-85cc-g945",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140241",
+      "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-72fp-85cc-g945"
+    ],
+    "published_at": "2026-12-02T01:15:55Z",
+    "updated_at": "2026-12-02T01:15:57Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.22, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00774,
+      "percentile": 0.5698
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-248",
+        "name": "Uncaught Exception"
+      },
+      {
+        "cwe_id": "CWE-755",
+        "name": "Improper Handling of Exceptional Conditions"
+      }
+    ]
+  },
+  "GHSA-7c32-79xj-j3jp": {
+    "start_utc": "2026-12-03T12:50:20.793870+00:00",
+    "end_utc": "2026-12-03T12:50:21.429982+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-7c32-79xj-j3jp",
+    "cve_id": "CVE-2026-140240",
+    "url": "https://api.github.com/advisories/GHSA-7c32-79xj-j3jp",
+    "html_url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+    "summary": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-7c32-79xj-j3jp",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140240",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-7c32-79xj-j3jp",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140240",
+      "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2",
+      "https://github.com/isaacs/node-tar/commit/de87900752566867b422de0ebfe6592b30fa9786",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.2",
+      "https://github.com/advisories/GHSA-7c32-79xj-j3jp"
+    ],
+    "published_at": "2026-12-02T01:23:10Z",
+    "updated_at": "2026-12-02T01:23:11Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.2",
+        "first_patched_version": "8.0.2",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00724,
+      "percentile": 0.55317
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-401",
+        "name": "Missing Release of Memory after Effective Lifetime"
+      },
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      },
+      {
+        "cwe_id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      }
+    ]
+  },
+  "GHSA-7qx7-33qx-rqx2": {
+    "start_utc": "2026-12-03T12:50:20.849687+00:00",
+    "end_utc": "2026-12-03T12:50:21.468463+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-7qx7-33qx-rqx2",
+    "cve_id": "CVE-2026-119347",
+    "url": "https://api.github.com/advisories/GHSA-7qx7-33qx-rqx2",
+    "html_url": "https://github.com/advisories/GHSA-7qx7-33qx-rqx2",
+    "summary": "Next.js: SVG rejection bypass in the image optimization",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-7qx7-33qx-rqx2",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-119347",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vercel/next.js/security/advisories/GHSA-7qx7-33qx-rqx2",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-119347",
+      "https://github.com/vercel/next.js/commit/4f133352e639589ad9872b9b55307b89b258e41b",
+      "https://github.com/vercel/next.js/commit/e66e656e7d423a828bdca5f87e82cef7038c57a6",
+      "https://github.com/vercel/next.js/releases/tag/v15.5.29",
+      "https://github.com/vercel/next.js/releases/tag/v16.4.5",
+      "https://nextjs.org/blog/november-2026-security-release",
+      "https://github.com/advisories/GHSA-7qx7-33qx-rqx2"
+    ],
+    "published_at": "2026-11-19T22:23:06Z",
+    "updated_at": "2026-11-19T22:23:37Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 15.0.0, <= 15.5.28",
+        "first_patched_version": "15.5.29",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 16.0.0, <= 16.4.4",
+        "first_patched_version": "16.4.5",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.9
+      }
+    },
+    "epss": {
+      "percentage": 0.00444,
+      "percentile": 0.40379
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1287",
+        "name": "Improper Validation of Specified Type of Input"
+      }
+    ]
+  },
+  "GHSA-7r86-cg39-jmmj": {
+    "start_utc": "2026-12-03T12:50:20.930837+00:00",
+    "end_utc": "2026-12-03T12:50:21.615201+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-7r86-cg39-jmmj",
+    "cve_id": "CVE-2026-27903",
+    "url": "https://api.github.com/advisories/GHSA-7r86-cg39-jmmj",
+    "html_url": "https://github.com/advisories/GHSA-7r86-cg39-jmmj",
+    "summary": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-7r86-cg39-jmmj",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-27903",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/minimatch/security/advisories/GHSA-7r86-cg39-jmmj",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-27903",
+      "https://github.com/isaacs/minimatch/commit/0bf499aa45f5059b56809cc3b75ff3eafeb8d748",
+      "https://github.com/advisories/GHSA-7r86-cg39-jmmj"
+    ],
+    "published_at": "2026-02-26T22:10:18Z",
+    "updated_at": "2026-02-26T22:10:20Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 10.0.0, < 10.2.3",
+        "first_patched_version": "10.2.3",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 9.0.0, < 9.0.7",
+        "first_patched_version": "9.0.7",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 8.0.0, < 8.0.6",
+        "first_patched_version": "8.0.6",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 7.4.8",
+        "first_patched_version": "7.4.8",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 6.0.0, < 6.2.2",
+        "first_patched_version": "6.2.2",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 5.0.0, < 5.1.8",
+        "first_patched_version": "5.1.8",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.2.5",
+        "first_patched_version": "4.2.5",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": "< 3.1.3",
+        "first_patched_version": "3.1.3",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00638,
+      "percentile": 0.51888
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ]
+  },
+  "GHSA-8r5x-fm3f-whwj": {
+    "start_utc": "2026-12-03T12:50:21.019026+00:00",
+    "end_utc": "2026-12-03T12:50:21.643089+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-8r5x-fm3f-whwj",
+    "cve_id": "CVE-2026-106446",
+    "url": "https://api.github.com/advisories/GHSA-8r5x-fm3f-whwj",
+    "html_url": "https://github.com/advisories/GHSA-8r5x-fm3f-whwj",
+    "summary": "Handlebars: JavaScript Injection via AST Type Confusion in compile (bypass of CVE-2026-33937)",
+    "severity": "critical",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-8r5x-fm3f-whwj",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-106446",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/handlebars-lang/handlebars.js/security/advisories/GHSA-8r5x-fm3f-whwj",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-106446",
+      "https://github.com/handlebars-lang/handlebars.js/pull/2185",
+      "https://github.com/handlebars-lang/handlebars.js/commit/703fdcc5fd6cc8d1cc0c33cc19de40c467c4b8d2",
+      "https://github.com/handlebars-lang/handlebars.js/releases/tag/v4.7.10",
+      "https://github.com/advisories/GHSA-8r5x-fm3f-whwj"
+    ],
+    "published_at": "2026-10-08T17:52:32Z",
+    "updated_at": "2026-10-08T17:52:34Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "handlebars"
+        },
+        "vulnerable_version_range": ">= 4.0.0, <= 4.7.9",
+        "first_patched_version": "4.7.10",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 9.8
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00904,
+      "percentile": 0.60849
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-94",
+        "name": "Improper Control of Generation of Code"
+      },
+      {
+        "cwe_id": "CWE-843",
+        "name": "Access of Resource Using Incompatible Type"
+      }
+    ]
+  },
+  "GHSA-98v3-7xjr-fg83": {
+    "start_utc": "2026-12-03T12:50:21.072062+00:00",
+    "end_utc": "2026-12-03T12:50:21.728198+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-98v3-7xjr-fg83",
+    "cve_id": "CVE-2026-140251",
+    "url": "https://api.github.com/advisories/GHSA-98v3-7xjr-fg83",
+    "html_url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83",
+    "summary": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-98v3-7xjr-fg83",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140251",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-98v3-7xjr-fg83",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140251",
+      "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-98v3-7xjr-fg83"
+    ],
+    "published_at": "2026-12-02T00:50:20Z",
+    "updated_at": "2026-12-02T00:50:22Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.22, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00587,
+      "percentile": 0.49427
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-667",
+        "name": "Improper Locking"
+      },
+      {
+        "cwe_id": "CWE-833",
+        "name": "Deadlock"
+      }
+    ]
+  },
+  "GHSA-9hmx-4f52-v64x": {
+    "start_utc": "2026-12-03T12:50:21.430116+00:00",
+    "end_utc": "2026-12-03T12:50:22.043175+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-9hmx-4f52-v64x",
+    "cve_id": "CVE-2026-140231",
+    "url": "https://api.github.com/advisories/GHSA-9hmx-4f52-v64x",
+    "html_url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x",
+    "summary": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-9hmx-4f52-v64x",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140231",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-9hmx-4f52-v64x",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140231",
+      "https://github.com/isaacs/node-tar/commit/da66090c7a44b2140bd4a6343c478a8e411e1aa7",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-9hmx-4f52-v64x"
+    ],
+    "published_at": "2026-12-02T18:28:28Z",
+    "updated_at": "2026-12-02T18:28:31Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00647,
+      "percentile": 0.52374
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-409",
+        "name": "Improper Handling of Highly Compressed Data (Data Amplification)"
+      },
+      {
+        "cwe_id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      }
+    ]
+  },
+  "GHSA-c859-jr93-m5j4": {
+    "start_utc": "2026-12-03T12:50:21.468729+00:00",
+    "end_utc": "2026-12-03T12:50:22.209443+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-c859-jr93-m5j4",
+    "cve_id": "CVE-2026-140006",
+    "url": "https://api.github.com/advisories/GHSA-c859-jr93-m5j4",
+    "html_url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+    "summary": "minimatch: minimatch.escape() output matches more or less than the literal input",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-c859-jr93-m5j4",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140006",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/minimatch/security/advisories/GHSA-c859-jr93-m5j4",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140006",
+      "https://github.com/isaacs/minimatch/commit/784603e09641970d2ba2caf8c73a95d1015cc67d",
+      "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+    ],
+    "published_at": "2026-12-01T18:06:47Z",
+    "updated_at": "2026-12-01T18:06:48Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 7.4.0, <= 11.0.7",
+        "first_patched_version": "11.0.8",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+      "score": 5.4
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+        "score": 5.4
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.0043,
+      "percentile": 0.39074
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-116",
+        "name": "Improper Encoding or Escaping of Output"
+      }
+    ]
+  },
+  "GHSA-f3mh-rxg3-f5g2": {
+    "start_utc": "2026-12-03T12:50:21.615316+00:00",
+    "end_utc": "2026-12-03T12:50:22.166199+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-f3mh-rxg3-f5g2",
+    "cve_id": "CVE-2026-119346",
+    "url": "https://api.github.com/advisories/GHSA-f3mh-rxg3-f5g2",
+    "html_url": "https://github.com/advisories/GHSA-f3mh-rxg3-f5g2",
+    "summary": "Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-f3mh-rxg3-f5g2",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-119346",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vercel/next.js/security/advisories/GHSA-f3mh-rxg3-f5g2",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-119346",
+      "https://github.com/vercel/next.js/commit/809be725f033ec7aa4c658ba2b7a084cb039d1f2",
+      "https://github.com/vercel/next.js/commit/9fc04bd869ded4900bed7d069832aa2c5f56fa29",
+      "https://github.com/vercel/next.js/releases/tag/v15.5.29",
+      "https://github.com/vercel/next.js/releases/tag/v16.4.5",
+      "https://nextjs.org/blog/november-2026-security-release",
+      "https://github.com/advisories/GHSA-f3mh-rxg3-f5g2"
+    ],
+    "published_at": "2026-11-19T22:23:21Z",
+    "updated_at": "2026-11-19T22:23:37Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 15.0.0, <= 15.5.28",
+        "first_patched_version": "15.5.29",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 16.0.0, <= 16.4.4",
+        "first_patched_version": "16.4.5",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00409,
+      "percentile": 0.37209
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-200",
+        "name": "Exposure of Sensitive Information to an Unauthorized Actor"
+      },
+      {
+        "cwe_id": "CWE-201",
+        "name": "Insertion of Sensitive Information Into Sent Data"
+      }
+    ]
+  },
+  "GHSA-ffhw-4r4q-5cwv": {
+    "start_utc": "2026-12-03T12:50:21.643203+00:00",
+    "end_utc": "2026-12-03T12:50:22.319078+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-ffhw-4r4q-5cwv",
+    "cve_id": "CVE-2026-140239",
+    "url": "https://api.github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+    "html_url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+    "summary": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-ffhw-4r4q-5cwv",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140239",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-ffhw-4r4q-5cwv",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140239",
+      "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv"
+    ],
+    "published_at": "2026-12-02T01:25:07Z",
+    "updated_at": "2026-12-02T01:25:08Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00433,
+      "percentile": 0.39358
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-20",
+        "name": "Improper Input Validation"
+      },
+      {
+        "cwe_id": "CWE-345",
+        "name": "Insufficient Verification of Data Authenticity"
+      }
+    ]
+  },
+  "GHSA-g3hv-75wg-m249": {
+    "start_utc": "2026-12-03T12:50:21.728409+00:00",
+    "end_utc": "2026-12-03T12:50:22.344528+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-g3hv-75wg-m249",
+    "cve_id": "CVE-2026-118764",
+    "url": "https://api.github.com/advisories/GHSA-g3hv-75wg-m249",
+    "html_url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+    "summary": "minimatch has potential denial of service via globparts amplification",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-g3hv-75wg-m249",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-118764",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/minimatch/security/advisories/GHSA-g3hv-75wg-m249",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-118764",
+      "https://github.com/isaacs/minimatch/commit/77a0f5c4b80bdc641c3c930a1d9edf5ad2db57f8",
+      "https://github.com/isaacs/minimatch/releases/tag/v11.0.1",
+      "https://github.com/isaacs/minimatch/commit/297b6c1a01f2410b3ba1ebed14ba222d0c3c1033",
+      "https://github.com/isaacs/minimatch/commit/fd0b3ab9cbc5bf1aff1c99f1f46e413c2b3340da",
+      "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+    ],
+    "published_at": "2026-10-30T23:09:55Z",
+    "updated_at": "2026-11-04T16:50:04Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "minimatch"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 11.0.1",
+        "first_patched_version": "11.0.1",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.9
+      }
+    },
+    "epss": {
+      "percentage": 0.00409,
+      "percentile": 0.37233
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-405",
+        "name": "Asymmetric Resource Consumption (Amplification)"
+      }
+    ]
+  },
+  "GHSA-ghv9-86vm-4v8m": {
+    "start_utc": "2026-12-03T12:50:22.043293+00:00",
+    "end_utc": "2026-12-03T12:50:22.652356+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-ghv9-86vm-4v8m",
+    "cve_id": "CVE-2026-137199",
+    "url": "https://api.github.com/advisories/GHSA-ghv9-86vm-4v8m",
+    "html_url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+    "summary": "cross-spawn: Command injection on Windows when spawning batch files",
+    "severity": "critical",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-ghv9-86vm-4v8m",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-137199",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-ghv9-86vm-4v8m",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-137199",
+      "https://github.com/moxystudio/node-cross-spawn/issues/171",
+      "https://github.com/moxystudio/node-cross-spawn/pull/191",
+      "https://github.com/moxystudio/node-cross-spawn/pull/192",
+      "https://github.com/moxystudio/node-cross-spawn/commit/1b71aa519a2e4f97d1f3ee27f0e2fc24ba17cf1a",
+      "https://github.com/moxystudio/node-cross-spawn/commit/244ffeaa8473de0080c93ebbf779bb953b94114b",
+      "https://github.com/moxystudio/node-cross-spawn/releases/tag/v6.0.7",
+      "https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.0",
+      "https://github.com/advisories/GHSA-ghv9-86vm-4v8m"
+    ],
+    "published_at": "2026-12-01T02:58:48Z",
+    "updated_at": "2026-12-01T02:58:49Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "cross-spawn"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 7.1.0",
+        "first_patched_version": "7.1.0",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "cross-spawn"
+        },
+        "vulnerable_version_range": "< 6.0.7",
+        "first_patched_version": "6.0.7",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 9.2
+      }
+    },
+    "epss": {
+      "percentage": 0.01091,
+      "percentile": 0.664
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-78",
+        "name": "Improper Neutralization of Special Elements used in an OS Command"
+      }
+    ]
+  },
+  "GHSA-gvrf-jx37-rjv5": {
+    "start_utc": "2026-12-03T12:50:22.166285+00:00",
+    "end_utc": "2026-12-03T12:50:22.786374+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-gvrf-jx37-rjv5",
+    "cve_id": "CVE-2026-140247",
+    "url": "https://api.github.com/advisories/GHSA-gvrf-jx37-rjv5",
+    "html_url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5",
+    "summary": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-gvrf-jx37-rjv5",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140247",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-gvrf-jx37-rjv5",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140247",
+      "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-gvrf-jx37-rjv5"
+    ],
+    "published_at": "2026-12-02T01:01:59Z",
+    "updated_at": "2026-12-02T01:02:00Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00942,
+      "percentile": 0.62071
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      },
+      {
+        "cwe_id": "CWE-59",
+        "name": "Improper Link Resolution Before File Access"
+      }
+    ]
+  },
+  "GHSA-h67p-54hq-rp68": {
+    "start_utc": "2026-12-03T12:50:22.209550+00:00",
+    "end_utc": "2026-12-03T12:50:22.933497+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-h67p-54hq-rp68",
+    "cve_id": "CVE-2026-53550",
+    "url": "https://api.github.com/advisories/GHSA-h67p-54hq-rp68",
+    "html_url": "https://github.com/advisories/GHSA-h67p-54hq-rp68",
+    "summary": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-h67p-54hq-rp68",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-53550",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/nodeca/js-yaml/security/advisories/GHSA-h67p-54hq-rp68",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-53550",
+      "https://github.com/advisories/GHSA-h67p-54hq-rp68"
+    ],
+    "published_at": "2026-06-15T17:15:07Z",
+    "updated_at": "2026-06-29T15:06:00Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 4.0.0, <= 4.1.1",
+        "first_patched_version": "4.2.0",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": "< 3.15.0",
+        "first_patched_version": "3.15.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "score": 5.3
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00386,
+      "percentile": 0.34813
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ]
+  },
+  "GHSA-hqgx-p3r3-2cfg": {
+    "start_utc": "2026-12-03T12:50:22.319181+00:00",
+    "end_utc": "2026-12-03T12:50:23.000877+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-hqgx-p3r3-2cfg",
+    "cve_id": "CVE-2026-140246",
+    "url": "https://api.github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+    "html_url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+    "summary": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-hqgx-p3r3-2cfg",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140246",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-hqgx-p3r3-2cfg",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140246",
+      "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg"
+    ],
+    "published_at": "2026-12-02T01:09:07Z",
+    "updated_at": "2026-12-02T01:09:08Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00942,
+      "percentile": 0.62071
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      },
+      {
+        "cwe_id": "CWE-59",
+        "name": "Improper Link Resolution Before File Access"
+      }
+    ]
+  },
+  "GHSA-jmj2-9c5q-vw73": {
+    "start_utc": "2026-12-03T12:50:22.346089+00:00",
+    "end_utc": "2026-12-03T12:50:23.018533+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-jmj2-9c5q-vw73",
+    "cve_id": "CVE-2026-140245",
+    "url": "https://api.github.com/advisories/GHSA-jmj2-9c5q-vw73",
+    "html_url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73",
+    "summary": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-jmj2-9c5q-vw73",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140245",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-jmj2-9c5q-vw73",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140245",
+      "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-jmj2-9c5q-vw73"
+    ],
+    "published_at": "2026-12-02T01:09:38Z",
+    "updated_at": "2026-12-02T01:09:39Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.5, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00974,
+      "percentile": 0.63105
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      }
+    ]
+  },
+  "GHSA-jqcg-44mw-7w3h": {
+    "start_utc": "2026-12-03T12:50:22.652457+00:00",
+    "end_utc": "2026-12-03T12:50:23.269410+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-jqcg-44mw-7w3h",
+    "cve_id": "CVE-2026-90711",
+    "url": "https://api.github.com/advisories/GHSA-jqcg-44mw-7w3h",
+    "html_url": "https://github.com/advisories/GHSA-jqcg-44mw-7w3h",
+    "summary": "proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet",
+    "severity": "critical",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-jqcg-44mw-7w3h",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-90711",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/jshttp/proxy-addr/security/advisories/GHSA-jqcg-44mw-7w3h",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-90711",
+      "https://github.com/jshttp/proxy-addr/commit/780911d84d18e2c5fa008ed0c0d387631ec11965",
+      "https://cna.openjsf.org/security-advisories.html",
+      "https://github.com/jshttp/proxy-addr/releases/tag/v2.0.8",
+      "https://github.com/advisories/GHSA-jqcg-44mw-7w3h"
+    ],
+    "published_at": "2026-10-05T23:30:26Z",
+    "updated_at": "2026-10-05T23:30:27Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "proxy-addr"
+        },
+        "vulnerable_version_range": ">= 1.1.0, < 2.0.8",
+        "first_patched_version": "2.0.8",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "score": 9.1
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+        "score": 9.1
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.0026,
+      "percentile": 0.1886
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-290",
+        "name": "Authentication Bypass by Spoofing"
+      },
+      {
+        "cwe_id": "CWE-348",
+        "name": "Use of Less Trusted Source"
+      },
+      {
+        "cwe_id": "CWE-697",
+        "name": "Incorrect Comparison"
+      }
+    ]
+  },
+  "GHSA-mcj8-r9mp-w47p": {
+    "start_utc": "2026-12-03T12:50:22.786475+00:00",
+    "end_utc": "2026-12-03T12:50:23.407450+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-mcj8-r9mp-w47p",
+    "cve_id": "CVE-2026-94484",
+    "url": "https://api.github.com/advisories/GHSA-mcj8-r9mp-w47p",
+    "html_url": "https://github.com/advisories/GHSA-mcj8-r9mp-w47p",
+    "summary": "Next.js has cache poisoning in SSG/ISR rendering that leads to cross-user content substitution and persistent denial of service",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-mcj8-r9mp-w47p",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-94484",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vercel/next.js/security/advisories/GHSA-mcj8-r9mp-w47p",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-94484",
+      "https://github.com/vercel/next.js/commit/52c94abdd2ea5f416f5e8353ea8a2edd3fe311b8",
+      "https://github.com/vercel/next.js/commit/719e4c67d6e92df60246f95e1d96e2dd60789a52",
+      "https://github.com/vercel/next.js/releases/tag/v15.5.27",
+      "https://github.com/vercel/next.js/releases/tag/v16.3.8",
+      "https://github.com/advisories/GHSA-mcj8-r9mp-w47p"
+    ],
+    "published_at": "2026-10-07T20:31:13Z",
+    "updated_at": "2026-10-07T20:31:15Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 16.0.0, < 16.3.8",
+        "first_patched_version": "16.3.8",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 15.0.0, < 15.5.27",
+        "first_patched_version": "15.5.27",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L",
+      "score": 4.8
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L",
+        "score": 4.8
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "epss": {
+      "percentage": 0.00244,
+      "percentile": 0.16769
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-524",
+        "name": "Use of Cache Containing Sensitive Information"
+      }
+    ]
+  },
+  "GHSA-mh29-5h37-fv8m": {
+    "start_utc": "2026-12-03T12:50:22.933610+00:00",
+    "end_utc": "2026-12-03T12:50:23.548520+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-mh29-5h37-fv8m",
+    "cve_id": "CVE-2025-64718",
+    "url": "https://api.github.com/advisories/GHSA-mh29-5h37-fv8m",
+    "html_url": "https://github.com/advisories/GHSA-mh29-5h37-fv8m",
+    "summary": "js-yaml has prototype pollution in merge (<<)",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-mh29-5h37-fv8m",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2025-64718",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/nodeca/js-yaml/security/advisories/GHSA-mh29-5h37-fv8m",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-64718",
+      "https://github.com/nodeca/js-yaml/commit/383665ff4248ec2192d1274e934462bb30426879",
+      "https://github.com/nodeca/js-yaml/commit/5278870a17454fe8621dbd8c445c412529525266",
+      "https://github.com/nodeca/js-yaml/issues/730#issuecomment-3549635876",
+      "https://github.com/advisories/GHSA-mh29-5h37-fv8m"
+    ],
+    "published_at": "2025-11-14T14:29:48Z",
+    "updated_at": "2026-01-31T03:32:45Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.1.1",
+        "first_patched_version": "4.1.1",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "js-yaml"
+        },
+        "vulnerable_version_range": "< 3.14.2",
+        "first_patched_version": "3.14.2",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "score": 5.3
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00423,
+      "percentile": 0.38562
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1321",
+        "name": "Improperly Controlled Modification of Object Prototype Attributes"
+      }
+    ]
+  },
+  "GHSA-mhqm-9wj8-w7r4": {
+    "start_utc": "2026-12-03T12:50:23.000982+00:00",
+    "end_utc": "2026-12-03T12:50:23.619873+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-mhqm-9wj8-w7r4",
+    "cve_id": "CVE-2026-140244",
+    "url": "https://api.github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+    "html_url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+    "summary": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-mhqm-9wj8-w7r4",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140244",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-mhqm-9wj8-w7r4",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140244",
+      "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4"
+    ],
+    "published_at": "2026-12-02T01:10:55Z",
+    "updated_at": "2026-12-02T01:10:57Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00917,
+      "percentile": 0.61307
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      },
+      {
+        "cwe_id": "CWE-59",
+        "name": "Improper Link Resolution Before File Access"
+      }
+    ]
+  },
+  "GHSA-mpg7-vg3p-wc3m": {
+    "start_utc": "2026-12-03T12:50:23.018631+00:00",
+    "end_utc": "2026-12-03T12:50:23.618095+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-mpg7-vg3p-wc3m",
+    "cve_id": "CVE-2026-140238",
+    "url": "https://api.github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+    "html_url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+    "summary": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite \u2192 npm postinstall RCE on Windows)",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-mpg7-vg3p-wc3m",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140238",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-mpg7-vg3p-wc3m",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140238",
+      "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m"
+    ],
+    "published_at": "2026-12-02T01:26:18Z",
+    "updated_at": "2026-12-02T01:26:18Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.01174,
+      "percentile": 0.68459
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      },
+      {
+        "cwe_id": "CWE-93",
+        "name": "Improper Neutralization of CRLF Sequences"
+      }
+    ]
+  },
+  "GHSA-mrhx-c7xc-m3w5": {
+    "start_utc": "2026-12-03T12:50:23.269511+00:00",
+    "end_utc": "2026-12-03T12:50:23.906099+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-mrhx-c7xc-m3w5",
+    "cve_id": "CVE-2023-54404",
+    "url": "https://api.github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "html_url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "summary": "Zod can exhaust memory while validating oversized constrained collections",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-mrhx-c7xc-m3w5",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2023-54404",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-54404",
+      "https://github.com/colinhacks/zod/issues/1872",
+      "https://github.com/colinhacks/zod/pull/6475",
+      "https://www.vulncheck.com/advisories/zod-uncontrolled-resource-consumption-via-array-validation",
+      "https://github.com/colinhacks/zod/pull/6652",
+      "https://github.com/colinhacks/zod/commit/a0ebf970f2d752e5f58527cd2942ff48be4f46bd",
+      "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5"
+    ],
+    "published_at": "2026-10-01T18:32:46Z",
+    "updated_at": "2026-10-23T18:26:52Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "zod"
+        },
+        "vulnerable_version_range": "< 4.6.6",
+        "first_patched_version": "4.6.6",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 8.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00346,
+      "percentile": 0.27885
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      }
+    ]
+  },
+  "GHSA-p3m5-59mp-jv5r": {
+    "start_utc": "2026-12-03T12:50:23.410043+00:00",
+    "end_utc": "2026-12-03T12:50:24.007859+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-p3m5-59mp-jv5r",
+    "cve_id": "CVE-2026-94482",
+    "url": "https://api.github.com/advisories/GHSA-p3m5-59mp-jv5r",
+    "html_url": "https://github.com/advisories/GHSA-p3m5-59mp-jv5r",
+    "summary": "Next.js: Denial of Service in App Router using Server Actions",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-p3m5-59mp-jv5r",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-94482",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vercel/next.js/security/advisories/GHSA-p3m5-59mp-jv5r",
+      "https://github.com/vercel/next.js/releases/tag/v15.5.28",
+      "https://github.com/vercel/next.js/releases/tag/v16.4.1",
+      "https://github.com/advisories/GHSA-p3m5-59mp-jv5r"
+    ],
+    "published_at": "2026-10-22T15:50:34Z",
+    "updated_at": "2026-10-22T15:50:35Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 13.0.0, <= 15.5.27",
+        "first_patched_version": "15.5.28",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 16.0.0, <= 16.4.0",
+        "first_patched_version": "16.4.1",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 8.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00394,
+      "percentile": 0.35726
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      }
+    ]
+  },
+  "GHSA-p8wg-vrv2-v86f": {
+    "start_utc": "2026-12-03T12:50:23.548967+00:00",
+    "end_utc": "2026-12-03T12:50:24.242153+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-p8wg-vrv2-v86f",
+    "cve_id": "CVE-2026-106445",
+    "url": "https://api.github.com/advisories/GHSA-p8wg-vrv2-v86f",
+    "html_url": "https://github.com/advisories/GHSA-p8wg-vrv2-v86f",
+    "summary": "Handlebars: JavaScript Injection via Own Property Check Bypass",
+    "severity": "critical",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-p8wg-vrv2-v86f",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-106445",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/handlebars-lang/handlebars.js/security/advisories/GHSA-p8wg-vrv2-v86f",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-106445",
+      "https://github.com/handlebars-lang/handlebars.js/pull/2185",
+      "https://github.com/handlebars-lang/handlebars.js/commit/ceec388abe1d1aac8f6369860d5f390fa71ef4fa",
+      "https://github.com/handlebars-lang/handlebars.js/releases/tag/v4.7.10",
+      "https://github.com/advisories/GHSA-p8wg-vrv2-v86f"
+    ],
+    "published_at": "2026-10-08T17:52:26Z",
+    "updated_at": "2026-10-12T14:33:17Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "handlebars"
+        },
+        "vulnerable_version_range": ">= 3.0.0, <= 4.7.9",
+        "first_patched_version": "4.7.10",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 9.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00589,
+      "percentile": 0.49507
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-184",
+        "name": "Incomplete List of Disallowed Inputs"
+      },
+      {
+        "cwe_id": "CWE-1289",
+        "name": "Improper Validation of Unsafe Equivalence in Input"
+      }
+    ]
+  },
+  "GHSA-p96f-8xj2-g85p": {
+    "start_utc": "2026-12-03T12:50:23.618257+00:00",
+    "end_utc": "2026-12-03T12:50:24.235906+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-p96f-8xj2-g85p",
+    "cve_id": "CVE-2026-140237",
+    "url": "https://api.github.com/advisories/GHSA-p96f-8xj2-g85p",
+    "html_url": "https://github.com/advisories/GHSA-p96f-8xj2-g85p",
+    "summary": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling ",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-p96f-8xj2-g85p",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140237",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-p96f-8xj2-g85p",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140237",
+      "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-p96f-8xj2-g85p"
+    ],
+    "published_at": "2026-12-02T01:33:14Z",
+    "updated_at": "2026-12-02T01:33:15Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.9
+      }
+    },
+    "epss": {
+      "percentage": 0.00332,
+      "percentile": 0.28397
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-436",
+        "name": "Interpretation Conflict"
+      }
+    ]
+  },
+  "GHSA-pc58-hwjq-p385": {
+    "start_utc": "2026-12-03T12:50:23.619957+00:00",
+    "end_utc": "2026-12-03T12:50:24.313337+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-pc58-hwjq-p385",
+    "cve_id": "CVE-2026-119348",
+    "url": "https://api.github.com/advisories/GHSA-pc58-hwjq-p385",
+    "html_url": "https://github.com/advisories/GHSA-pc58-hwjq-p385",
+    "summary": "Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-pc58-hwjq-p385",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-119348",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vercel/next.js/security/advisories/GHSA-pc58-hwjq-p385",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-119348",
+      "https://github.com/vercel/next.js/commit/2842833be3a5a1e5fef0c5fb8c96df74742eef2a",
+      "https://github.com/vercel/next.js/commit/848ec29a3fbe68c02edb022efe19b04356997c32",
+      "https://github.com/vercel/next.js/releases/tag/v15.5.29",
+      "https://github.com/vercel/next.js/releases/tag/v16.4.5",
+      "https://nextjs.org/blog/november-2026-security-release",
+      "https://github.com/advisories/GHSA-pc58-hwjq-p385"
+    ],
+    "published_at": "2026-11-19T22:20:34Z",
+    "updated_at": "2026-11-19T22:20:35Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": ">= 16.0.0, <= 16.4.4",
+        "first_patched_version": "16.4.5",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next"
+        },
+        "vulnerable_version_range": "<= 15.5.28",
+        "first_patched_version": "15.5.29",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "epss": {
+      "percentage": 0.00479,
+      "percentile": 0.42973
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-444",
+        "name": "Inconsistent Interpretation of HTTP Requests"
+      }
+    ]
+  },
+  "GHSA-ph3c-p786-j4rp": {
+    "start_utc": "2026-12-03T12:50:23.906190+00:00",
+    "end_utc": "2026-12-03T12:50:24.523441+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-ph3c-p786-j4rp",
+    "cve_id": "CVE-2026-140242",
+    "url": "https://api.github.com/advisories/GHSA-ph3c-p786-j4rp",
+    "html_url": "https://github.com/advisories/GHSA-ph3c-p786-j4rp",
+    "summary": "node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry loss and an uncaught exception when re-packing",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-ph3c-p786-j4rp",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140242",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-ph3c-p786-j4rp",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140242",
+      "https://github.com/isaacs/node-tar/commit/6b815b7c10be504a01af2369a270add7099542d8",
+      "https://github.com/isaacs/node-tar/releases/tag/v7.5.24",
+      "https://github.com/advisories/GHSA-ph3c-p786-j4rp"
+    ],
+    "published_at": "2026-12-02T01:14:32Z",
+    "updated_at": "2026-12-02T01:14:33Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.0.0, < 7.5.24",
+        "first_patched_version": "7.5.24",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00889,
+      "percentile": 0.60447
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1284",
+        "name": "Improper Validation of Specified Quantity in Input"
+      }
+    ]
+  },
+  "GHSA-q2hr-2g5m-vwhr": {
+    "start_utc": "2026-12-03T12:50:24.008008+00:00",
+    "end_utc": "2026-12-03T12:50:24.539267+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-q2hr-2g5m-vwhr",
+    "cve_id": "CVE-2026-102277",
+    "url": "https://api.github.com/advisories/GHSA-q2hr-2g5m-vwhr",
+    "html_url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr",
+    "summary": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-q2hr-2g5m-vwhr",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-102277",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-q2hr-2g5m-vwhr",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-102277",
+      "https://github.com/juliangruber/brace-expansion/commit/33a5ef17b8d800bbfa8c52b14c39043b6aac1a96",
+      "https://github.com/juliangruber/brace-expansion/commit/bdff773f98e5988616b7039cc9b508df5d640b22",
+      "https://github.com/juliangruber/brace-expansion/commit/c55e67d8d8b1c56a2474afff15c2891166b2d364",
+      "https://github.com/juliangruber/brace-expansion/commit/ffdfa3e3806bed17c0874b8f1439b084de354a7e",
+      "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr"
+    ],
+    "published_at": "2026-09-29T23:45:39Z",
+    "updated_at": "2026-09-29T23:45:39Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 5.0.12",
+        "first_patched_version": "5.0.12",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 3.0.0, < 3.0.9",
+        "first_patched_version": "3.0.9",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 2.0.0, < 2.1.7",
+        "first_patched_version": "2.1.7",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": "< 1.1.21",
+        "first_patched_version": "1.1.21",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "score": 5.3
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00437,
+      "percentile": 0.3974
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      },
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ]
+  },
+  "GHSA-q7qp-rjg7-q26m": {
+    "start_utc": "2026-12-03T12:50:24.235987+00:00",
+    "end_utc": "2026-12-03T12:50:24.846453+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-q7qp-rjg7-q26m",
+    "cve_id": "CVE-2026-113872",
+    "url": "https://api.github.com/advisories/GHSA-q7qp-rjg7-q26m",
+    "html_url": "https://github.com/advisories/GHSA-q7qp-rjg7-q26m",
+    "summary": "multer vulnerable to Denial of Service via a pending asynchronous fileFilter after request teardown",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-q7qp-rjg7-q26m",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-113872",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/expressjs/multer/security/advisories/GHSA-q7qp-rjg7-q26m",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-113872",
+      "https://github.com/expressjs/multer/commit/80a2d9df1dfd63b5fab631b8b9966164ed647adf",
+      "https://cna.openjsf.org/security-advisories.html",
+      "https://github.com/expressjs/multer/releases/tag/v2.5.0",
+      "https://github.com/advisories/GHSA-q7qp-rjg7-q26m"
+    ],
+    "published_at": "2026-10-23T22:08:22Z",
+    "updated_at": "2026-10-23T22:08:22Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "multer"
+        },
+        "vulnerable_version_range": ">= 2.0.0, < 2.5.0",
+        "first_patched_version": "2.5.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.0045,
+      "percentile": 0.40861
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-248",
+        "name": "Uncaught Exception"
+      },
+      {
+        "cwe_id": "CWE-404",
+        "name": "Improper Resource Shutdown or Release"
+      }
+    ]
+  },
+  "GHSA-qhr7-859c-m2p7": {
+    "start_utc": "2026-12-03T12:50:24.246475+00:00",
+    "end_utc": "2026-12-03T12:50:24.947808+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-qhr7-859c-m2p7",
+    "cve_id": "CVE-2026-102278",
+    "url": "https://api.github.com/advisories/GHSA-qhr7-859c-m2p7",
+    "html_url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7",
+    "summary": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-qhr7-859c-m2p7",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-102278",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-qhr7-859c-m2p7",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-102278",
+      "https://github.com/juliangruber/brace-expansion/commit/1efee7c397c191da6287a78ec19512476a966a7b",
+      "https://github.com/juliangruber/brace-expansion/commit/935d78f32f335b2ff76578e5c5e877d31ae9888c",
+      "https://github.com/juliangruber/brace-expansion/commit/de84f144e9816f30e25fc8179e2e1249ab6df0db",
+      "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+    ],
+    "published_at": "2026-09-29T23:45:17Z",
+    "updated_at": "2026-09-29T23:45:19Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 5.0.11",
+        "first_patched_version": "5.0.11",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 3.0.0, < 3.0.8",
+        "first_patched_version": "3.0.8",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": ">= 2.0.0, < 2.1.6",
+        "first_patched_version": "2.1.6",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "brace-expansion"
+        },
+        "vulnerable_version_range": "< 1.1.20",
+        "first_patched_version": "1.1.20",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00491,
+      "percentile": 0.43802
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      },
+      {
+        "cwe_id": "CWE-674",
+        "name": "Uncontrolled Recursion"
+      }
+    ]
+  },
+  "GHSA-qv2w-fc3h-pm27": {
+    "start_utc": "2026-12-03T12:50:24.313438+00:00",
+    "end_utc": "2026-12-03T12:50:25.072726+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-qv2w-fc3h-pm27",
+    "cve_id": "CVE-2026-140236",
+    "url": "https://api.github.com/advisories/GHSA-qv2w-fc3h-pm27",
+    "html_url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27",
+    "summary": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-qv2w-fc3h-pm27",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140236",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-qv2w-fc3h-pm27",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140236",
+      "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-qv2w-fc3h-pm27"
+    ],
+    "published_at": "2026-12-02T01:38:09Z",
+    "updated_at": "2026-12-02T01:38:10Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00687,
+      "percentile": 0.5399
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-436",
+        "name": "Interpretation Conflict"
+      }
+    ]
+  },
+  "GHSA-rgjp-p5j7-w36x": {
+    "start_utc": "2026-12-03T12:50:24.523544+00:00",
+    "end_utc": "2026-12-03T12:50:25.219440+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-rgjp-p5j7-w36x",
+    "cve_id": "CVE-2026-140235",
+    "url": "https://api.github.com/advisories/GHSA-rgjp-p5j7-w36x",
+    "html_url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x",
+    "summary": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-rgjp-p5j7-w36x",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140235",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-rgjp-p5j7-w36x",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140235",
+      "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-rgjp-p5j7-w36x"
+    ],
+    "published_at": "2026-12-02T01:38:49Z",
+    "updated_at": "2026-12-02T01:38:50Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": ">= 7.5.0, < 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 7.2
+      }
+    },
+    "epss": {
+      "percentage": 0.00774,
+      "percentile": 0.5698
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-20",
+        "name": "Improper Input Validation"
+      },
+      {
+        "cwe_id": "CWE-436",
+        "name": "Interpretation Conflict"
+      }
+    ]
+  },
+  "GHSA-wpwg-r92p-fjjh": {
+    "start_utc": "2026-12-03T12:50:24.539369+00:00",
+    "end_utc": "2026-12-03T12:50:25.170964+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-wpwg-r92p-fjjh",
+    "cve_id": "CVE-2026-140234",
+    "url": "https://api.github.com/advisories/GHSA-wpwg-r92p-fjjh",
+    "html_url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh",
+    "summary": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-wpwg-r92p-fjjh",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140234",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-wpwg-r92p-fjjh",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140234",
+      "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-wpwg-r92p-fjjh"
+    ],
+    "published_at": "2026-12-02T01:45:20Z",
+    "updated_at": "2026-12-02T01:45:21Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00701,
+      "percentile": 0.54487
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-158",
+        "name": "Improper Neutralization of Null Byte or NUL Character"
+      }
+    ]
+  },
+  "GHSA-wq5f-xc86-pv6w": {
+    "start_utc": "2026-12-03T12:50:24.846553+00:00",
+    "end_utc": "2026-12-03T12:50:25.493316+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-wq5f-xc86-pv6w",
+    "cve_id": null,
+    "url": "https://api.github.com/advisories/GHSA-wq5f-xc86-pv6w",
+    "html_url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w",
+    "summary": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-wq5f-xc86-pv6w",
+        "type": "GHSA"
+      }
+    ],
+    "references": [
+      "https://github.com/lovell/sharp/security/advisories/GHSA-wq5f-xc86-pv6w",
+      "https://github.com/lovell/sharp/commit/96de105d9d36ab04c76c2b78b97255171630d236",
+      "https://github.com/lovell/sharp/releases/tag/v0.35.5",
+      "https://gitlab.gnome.org/GNOME/librsvg/-/work_items/1241",
+      "https://www.cve.org/CVERecord?id=CVE-2026-96889",
+      "https://github.com/advisories/GHSA-wq5f-xc86-pv6w"
+    ],
+    "published_at": "2026-10-06T13:43:57Z",
+    "updated_at": "2026-10-06T13:43:58Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "sharp"
+        },
+        "vulnerable_version_range": "< 0.35.5",
+        "first_patched_version": "0.35.5",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:L/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "score": 8.9
+      }
+    },
+    "epss": null,
+    "cwes": [
+      {
+        "cwe_id": "CWE-416",
+        "name": "Use After Free"
+      },
+      {
+        "cwe_id": "CWE-1395",
+        "name": "Dependency on Vulnerable Third-Party Component"
+      }
+    ]
+  },
+  "GHSA-xm6h-2993-3ch9": {
+    "start_utc": "2026-12-03T12:50:24.947911+00:00",
+    "end_utc": "2026-12-03T12:50:25.510951+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-xm6h-2993-3ch9",
+    "cve_id": "CVE-2026-140230",
+    "url": "https://api.github.com/advisories/GHSA-xm6h-2993-3ch9",
+    "html_url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9",
+    "summary": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth \u2014 uncatchable OOM process kill",
+    "severity": "high",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-xm6h-2993-3ch9",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-140230",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/isaacs/node-tar/security/advisories/GHSA-xm6h-2993-3ch9",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-140230",
+      "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2",
+      "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+      "https://github.com/advisories/GHSA-xm6h-2993-3ch9"
+    ],
+    "published_at": "2026-12-02T18:33:13Z",
+    "updated_at": "2026-12-02T18:33:15Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "tar"
+        },
+        "vulnerable_version_range": "< 8.0.0",
+        "first_patched_version": "8.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.1
+      }
+    },
+    "epss": {
+      "percentage": 0.00549,
+      "percentile": 0.47353
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      }
+    ]
+  },
+  "GHSA-xw65-4hp5-5hc7": {
+    "start_utc": "2026-12-03T12:50:25.072827+00:00",
+    "end_utc": "2026-12-03T12:50:25.693303+00:00",
+    "http": 200,
+    "ghsa_id": "GHSA-xw65-4hp5-5hc7",
+    "cve_id": "CVE-2026-106444",
+    "url": "https://api.github.com/advisories/GHSA-xw65-4hp5-5hc7",
+    "html_url": "https://github.com/advisories/GHSA-xw65-4hp5-5hc7",
+    "summary": "Handlebars: JavaScript Injection via Unsafe Inline Embedding of Precompiled Templates",
+    "severity": "medium",
+    "type": "reviewed",
+    "identifiers": [
+      {
+        "value": "GHSA-xw65-4hp5-5hc7",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-106444",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/handlebars-lang/handlebars.js/security/advisories/GHSA-xw65-4hp5-5hc7",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-106444",
+      "https://github.com/handlebars-lang/handlebars.js/pull/2185",
+      "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725",
+      "https://github.com/handlebars-lang/handlebars.js/releases/tag/v4.7.10",
+      "https://github.com/advisories/GHSA-xw65-4hp5-5hc7"
+    ],
+    "published_at": "2026-10-08T17:52:37Z",
+    "updated_at": "2026-10-08T17:52:39Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "handlebars"
+        },
+        "vulnerable_version_range": ">= 4.0.0, <= 4.7.9",
+        "first_patched_version": "4.7.10",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "score": 4.7
+    },
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "score": 4.7
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "epss": {
+      "percentage": 0.00334,
+      "percentile": 0.28662
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-116",
+        "name": "Improper Encoding or Escaping of Output"
+      }
+    ]
+  }
+}

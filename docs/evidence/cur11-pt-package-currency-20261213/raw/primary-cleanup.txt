@@ -1,0 +1,13 @@
+Primary disposable container bindings
+gym-pt-cur11-primary-redis redis:7-alpine 127.0.0.1:32773->6379/tcp
+gym-pt-cur11-primary-pg postgres:16-alpine 127.0.0.1:32772->5432/tcp
+Primary application and PostgreSQL reader sessions closed
+Remaining sessions: 0
+Application listener 127.0.0.1:43015 refused connections after exit.
+Clear and verify the disposable primary Redis index
+OK
+Redis index 15: 0 keys
+gym-pt-cur11-primary-pg
+gym-pt-cur11-primary-redis
+Both primary containers and both reviewer containers are absent.
+Existing service container identities, image names and port bindings matched entry.

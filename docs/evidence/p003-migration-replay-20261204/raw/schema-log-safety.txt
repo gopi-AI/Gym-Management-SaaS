@@ -1,0 +1,1 @@
+Schema log produced proposals only, and canonical schema, ledger and permissions still match.

@@ -1,0 +1,15 @@
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+55 migrations are already loaded in the database.
+AddMemberSearchIndexes1792402551256 is the last executed migration. It was executed on Mon Oct 19 2026 15:05:51 GMT+0530 (India Standard Time).
+Now reverting it...
+query: START TRANSACTION
+query: DROP INDEX IF EXISTS "IDX_members_members_organization_id_phone"
+query: DROP INDEX IF EXISTS "IDX_members_members_organization_id_email"
+query: DROP INDEX IF EXISTS "IDX_members_members_organization_id"
+query: DELETE FROM "typeorm_migrations" WHERE "timestamp" = $1 AND "name" = $2 -- PARAMETERS: [1792402551256,"AddMemberSearchIndexes1792402551256"]
+Migration AddMemberSearchIndexes1792402551256 has been reverted successfully.
+query: COMMIT

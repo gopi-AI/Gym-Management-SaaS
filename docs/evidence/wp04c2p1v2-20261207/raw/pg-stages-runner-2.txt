@@ -1,0 +1,12 @@
+### START pg-transactional 2026-12-07T18:11:11+05:30
+### END pg-transactional Tests:       36 passed, 36 total EXIT=0
+### START pg-loyalty 2026-12-07T18:11:36+05:30
+### END pg-loyalty Tests:       90 passed, 90 total EXIT=0
+### START pg-outbox 2026-12-07T18:12:30+05:30
+### END pg-outbox Tests:       32 passed, 32 total EXIT=0
+### START pg-authz 2026-12-07T18:12:43+05:30
+### END pg-authz Tests:       64 passed, 64 total EXIT=0
+### START pg-tenancy 2026-12-07T18:13:13+05:30
+### END pg-tenancy Tests:       73 passed, 73 total EXIT=0
+### ALL PG RERUN STAGES FINISHED
+EXIT=0

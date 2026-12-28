@@ -1,0 +1,40 @@
+{
+  "argv": {
+    "typecheck": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "lint": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "hermetic": [
+      "node",
+      "node_modules/jest/bin/jest.js",
+      "--runInBand",
+      "--runTestsByPath",
+      "src/memberships/services/memberships.service.spec.ts",
+      "--testNamePattern",
+      "renew \\(P3-09\\)|should cancel an active membership",
+      "--json",
+      "--outputFile",
+      "/home/cyberbeast/Projects/gym-saas-wp04e-fd9ba43/docs/evidence/wp04e-fd9ba43/raw/finalization/hermetic.json"
+    ]
+  },
+  "exit": {
+    "typecheck": 0,
+    "lint": 0,
+    "hermetic": 0
+  },
+  "inputs": {
+    "src/memberships/services/memberships.service.spec.ts": "d2f7bb1051a6293fd24a80308b8423b061664faa4e4b47f2a30c9f0a4e9554eb",
+    "src/memberships/services/memberships.service.ts": "9edbd820fed1297fb8ffec4a8096dc04692ab0e3b0a27ae709cdc0b123661240",
+    "src/memberships/services/renewal-cancellation.integration.spec.ts": "b1e8dd757ff72984193d482ad18da333803f0cc88d1a1b78eb8b5b0182b174e1"
+  },
+  "hermetic_passed": 8,
+  "hermetic_failed": 0,
+  "result_sha256": "208ec6826e2dd85d42b7ade9956464fee1a5fdbf8bb8cbdff94952a1c96b394c",
+  "denied_egress": false
+}

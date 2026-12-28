@@ -1,0 +1,116 @@
+{
+  "name": "gym-saas-campaign-20261201",
+  "problems": [
+    "invalid: body-parser@1.20.8 /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/body-parser"
+  ],
+  "dependencies": {
+    "@gym-management/web": {
+      "version": "0.1.0",
+      "resolved": "file:../../apps/web",
+      "overridden": false,
+      "dependencies": {
+        "@tabler/icons-react": {
+          "version": "3.46.0",
+          "resolved": "https://registry.npmjs.org/@tabler/icons-react/-/icons-react-3.46.0.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react": {
+              "version": "18.3.1"
+            }
+          }
+        },
+        "@tanstack/react-query": {
+          "version": "5.102.8",
+          "resolved": "https://registry.npmjs.org/@tanstack/react-query/-/react-query-5.102.8.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react": {
+              "version": "18.3.1"
+            }
+          }
+        },
+        "next": {
+          "version": "15.5.25",
+          "resolved": "https://registry.npmjs.org/next/-/next-15.5.25.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react-dom": {
+              "version": "18.3.1"
+            },
+            "react": {
+              "version": "18.3.1"
+            },
+            "sharp": {
+              "version": "0.35.4",
+              "resolved": "https://registry.npmjs.org/sharp/-/sharp-0.35.4.tgz",
+              "overridden": false
+            },
+            "styled-jsx": {
+              "version": "5.1.6",
+              "resolved": "https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz",
+              "overridden": false,
+              "dependencies": {
+                "react": {
+                  "version": "18.3.1"
+                }
+              }
+            }
+          }
+        },
+        "react-dom": {
+          "version": "18.3.1",
+          "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+          "overridden": false,
+          "dependencies": {
+            "react": {
+              "version": "18.3.1"
+            }
+          }
+        },
+        "react": {
+          "version": "18.3.1",
+          "resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+          "overridden": false
+        }
+      }
+    },
+    "@nestjs/platform-express": {
+      "version": "10.4.22",
+      "resolved": "https://registry.npmjs.org/@nestjs/platform-express/-/platform-express-10.4.22.tgz",
+      "overridden": false,
+      "dependencies": {
+        "body-parser": {
+          "version": "1.20.8",
+          "overridden": false,
+          "invalid": "\"1.20.9\" from node_modules/@nestjs/platform-express",
+          "problems": [
+            "invalid: body-parser@1.20.8 /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/body-parser"
+          ]
+        },
+        "express": {
+          "version": "4.22.1",
+          "resolved": "https://registry.npmjs.org/express/-/express-4.22.1.tgz",
+          "overridden": false,
+          "dependencies": {
+            "body-parser": {
+              "version": "1.20.8",
+              "invalid": "\"1.20.9\" from node_modules/@nestjs/platform-express, \"1.20.9\" from node_modules/express",
+              "problems": [
+                "invalid: body-parser@1.20.8 /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/body-parser"
+              ]
+            },
+            "proxy-addr": {
+              "version": "2.0.7",
+              "overridden": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "error": {
+    "code": "ELSPROBLEMS",
+    "summary": "invalid: body-parser@1.20.8 /home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/body-parser",
+    "detail": ""
+  }
+}

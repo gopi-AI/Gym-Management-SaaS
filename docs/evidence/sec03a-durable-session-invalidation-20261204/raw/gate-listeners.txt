@@ -1,0 +1,8 @@
+raw/candidate-gate.stderr:1:[SEC-03A verified PostgreSQL identity] {"db":"postgres","username":"sec03a","system":"7715518810751365154","version":"160015"}
+raw/candidate-gate.stderr:2:[SEC-03A local bind] 127.0.0.1:38697
+raw/candidate-gate.stderr:3:[SEC-03A verified PostgreSQL identity] {"db":"gym_gate_sec03a_candidate","username":"sec03a","system":"7715518810751365154","version":"160015"}
+raw/candidate-gate.stderr:6:[SEC-03A local bind] 127.0.0.1:43373
+candidate-gate.fixture.log:1:[SEC-03A verified PostgreSQL identity] {"db":"gym_gate_sec03a_candidate","username":"sec03a","system":"7715518810751365154","version":"160015"}
+candidate-gate.fixture.log:2:[SEC-03A local bind] 127.0.0.1:38697
+candidate-gate.fixture.log:478:[SEC-03A verified PostgreSQL identity] {"db":"gym_gate_sec03a_candidate","username":"sec03a","system":"7715518810751365154","version":"160015"}
+candidate-gate.fixture.log:479:[SEC-03A local bind] 127.0.0.1:43373

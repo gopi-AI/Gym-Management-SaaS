@@ -1,0 +1,345 @@
+FAIL src/finance/services/webhook-event-lease.integration.spec.ts (10.797 s)
+  WebhookEventProcessor lease and retry ceiling (real Postgres)
+    ✕ recovers a row whose claimant died: an expired lease is reclaimed and the event is processed (2 ms)
+    ✕ leaves a row alone while its lease is live
+    ✕ increments attempts, releases the lease and leaves the row retryable
+    ✕ parks the row as dead_lettered once the attempt ceiling is reached (1 ms)
+    ✕ reclaims a repeatedly-abandoned row until it parks at the ceiling
+    ✕ records why a row was parked when its claimant died without reporting anything (1 ms)
+    ✕ keeps the last real error when parking a row that failed before it was abandoned
+    ✕ never re-claims a parked row
+    ✕ attributes a payment event to the organization of the payment it names (DEF-04)
+    ✕ records a charge.refunded event with no state change (DEF-14)
+    ✕ parks an event whose metadata organization disagrees with the payment row (DEF-13)
+    ✕ leaves organization_id null for an event naming no payment or refund (DEF-04)
+    ✕ records an unhandled event type with no state change (DEF-06)
+    ✕ does not treat charge.succeeded as a successful payment (DEF-06)
+    ✕ treats a non-UUID reference as unreferenced: processed, no retry (DEF-06)
+    ✕ does not double-apply a payment that is already succeeded
+    ✕ processes every row exactly once under two concurrent processBatch calls (1 ms)
+    ✕ applies a payment exactly once when two claimants run processOne concurrently (DEF-12)
+    ✕ does not reclaim a row an active claimant still holds, even with the lease lapsed (DEF-12)
+    ✕ leaves an already-processed event alone on the next poll (DEF-12)
+    ✕ leaves a payment untouched when the same gateway outcome is applied a second time (DEF-12)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › recovers a row whose claimant died: an expired lease is reclaimed and the event is processed
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › leaves a row alone while its lease is live
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › increments attempts, releases the lease and leaves the row retryable
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › parks the row as dead_lettered once the attempt ceiling is reached
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › reclaims a repeatedly-abandoned row until it parks at the ceiling
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › records why a row was parked when its claimant died without reporting anything
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › keeps the last real error when parking a row that failed before it was abandoned
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › never re-claims a parked row
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › attributes a payment event to the organization of the payment it names (DEF-04)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › records a charge.refunded event with no state change (DEF-14)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › parks an event whose metadata organization disagrees with the payment row (DEF-13)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › leaves organization_id null for an event naming no payment or refund (DEF-04)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › records an unhandled event type with no state change (DEF-06)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › does not treat charge.succeeded as a successful payment (DEF-06)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › treats a non-UUID reference as unreferenced: processed, no retry (DEF-06)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › does not double-apply a payment that is already succeeded
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › processes every row exactly once under two concurrent processBatch calls
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › applies a payment exactly once when two claimants run processOne concurrently (DEF-12)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › does not reclaim a row an active claimant still holds, even with the lease lapsed (DEF-12)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › leaves an already-processed event alone on the next poll (DEF-12)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+  ● WebhookEventProcessor lease and retry ceiling (real Postgres) › leaves a payment untouched when the same gateway outcome is applied a second time (DEF-12)
+
+    Historical fixture requires an owned loopback database with exactly 65 migrations
+
+      158 |   const [{ count }]: { count: number }[] = await source.query('SELECT count(*)::int FROM typeorm_migrations');
+      159 |   if (process.env.DB_HOST !== '127.0.0.1' || process.env.RUN_DB_INTEGRATION !== '1' || count !== 65) {
+    > 160 |     throw new Error('Historical fixture requires an owned loopback database with exactly 65 migrations');
+          |           ^
+      161 |   }
+      162 |   const rows = await seed();
+      163 |   const executor = new MigrationExecutor(source);
+
+      at seedPre66History (src/finance/services/__fixtures__/provider-crash-child.ts:160:11)
+      at Object.<anonymous> (src/finance/services/webhook-event-lease.integration.spec.ts:107:18)
+
+Test Suites: 1 failed, 1 total
+Tests:       21 failed, 21 total
+Snapshots:   0 total
+Time:        11.185 s
+Ran all test suites matching /src\/finance\/services\/webhook-event-lease.integration.spec.ts/i.
+Test results written to: docs/evidence/sec07-nest-major-20261217/raw/runtime/integration/jest-webhook_event_lease.json

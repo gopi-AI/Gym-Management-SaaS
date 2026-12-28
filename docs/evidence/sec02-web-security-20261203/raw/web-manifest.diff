@@ -1,0 +1,11 @@
+diff --git a/apps/web/package.json b/apps/web/package.json
+index b2f4d2b6..f8b3d1b0 100644
+--- a/apps/web/package.json
++++ b/apps/web/package.json
+@@ -20 +20 @@
+-    "next": "^15.5.25",
++    "next": "15.5.29",
+@@ -23,0 +24,3 @@
++  "optionalDependencies": {
++    "sharp": "0.35.6"
++  },

@@ -37,10 +37,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
@@ -61,6 +63,13 @@ jobs:
       - name: Backend lint
         run: npm run lint
 
+      - name: Verify compiled migration discovery
+        run: |
+          npm run build
+          VERIFY_COMPILED_MIGRATIONS=1 npm test -- --runInBand \
+            --transformIgnorePatterns=/node_modules/ --transformIgnorePatterns=/dist/ \
+            --runTestsByPath src/migrations/__specs__/migration-loader.contract.spec.ts
+
       # ── Backend test suite ────────────────────────────────────────────────────
       # Hermetic by construction: `jest.config.js` declares no `setupFiles` and
       # nothing loads `.env`, so this needs neither Postgres nor Redis. The
@@ -76,10 +85,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -156,10 +167,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -237,15 +250,24 @@ jobs:
       # The gated specs need a MIGRATED database; `src/data-source.ts` reads the
       # DB_* variables straight from the environment (it never loads `.env`).
       - name: Run migrations on the scratch database
+        id: migrate_shared
         run: DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npm run migration:run
 
       # ── Gated specs ───────────────────────────────────────────────────────────
       # Every spec gated by `const RUN = process.env.RUN_DB_INTEGRATION === '1'`.
       # The pattern is path-based, so a new integration spec is picked up
-      # automatically; without `--passWithNoTests`, a pattern matching nothing
-      # exits non-zero instead of passing silently.
+      # automatically. Historical and queue-wide fixtures use owned databases
+      # because they require distinct migration or data state.
       - name: Integration specs (real Postgres and Redis)
-        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='\.integration\.spec\.ts$'
+        run: RUN_DB_INTEGRATION=1 DB_DATABASE="gym_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" npx jest --testPathPattern='^(?!.*[/]src[/](finance[/]services[/](manual-settlement|webhook-event-lease)|loyalty[/]services[/]loyalty-accrual|crm[/]services[/]transactional-publication|shared[/]outbox[/]outbox-lease)\.integration\.spec\.ts$).*\.integration\.spec\.ts$'
+
+      - name: Dedicated integration specs (isolated PostgreSQL)
+        if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
+        run: exec node scripts/ci-historical-finance.cjs --dedicated
+
+      - name: Historical finance integration specs (isolated PostgreSQL)
+        if: ${{ !cancelled() && steps.migrate_shared.outcome == 'success' }}
+        run: exec node scripts/ci-historical-finance.cjs
 
       # ── API gate ──────────────────────────────────────────────────────────────
       # Boots the real entrypoint (`src/main.ts`) on its OWN throwaway database
@@ -297,7 +319,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Build the production image
         run: docker build --build-arg GIT_REVISION="${{ github.sha }}" -t gym-api:ci .

@@ -1,0 +1,367 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const net = require('node:net');
+const { once } = require('node:events');
+const { spawn } = require('node:child_process');
+const { setTimeout: wait } = require('node:timers/promises');
+const crypto = require('node:crypto');
+const { JwtService } = require('@nestjs/jwt');
+const bcrypt = require('bcrypt');
+const speakeasy = require('speakeasy');
+const { env, create, migrate, query, connect, redisForFixture } = require('./fixture-common.cjs');
+
+const db = 'sec03a_behavior';
+const pass = crypto.randomBytes(20).toString('hex');
+const secret = crypto.randomBytes(48).toString('hex');
+const refreshSecret = crypto.randomBytes(48).toString('hex');
+const mfaKey = crypto.randomBytes(32).toString('base64');
+const jwt = new JwtService();
+const barrierRoot = process.cwd() + '/barriers';
+const issued = new Set();
+const summary = {};
+const table = 'public."IDENTITY_USERS"';
+const note = (name, value) => { summary[name] = value; console.log(name, JSON.stringify(value)); };
+const rows = (sql, params) => query(db, sql, params);
+const setting = user => rows(`SELECT is_active, auth_generation FROM ${table} WHERE id=$1`, [user.id]).then(r => r[0]);
+const active = (user, value) => rows(`UPDATE ${table} SET is_active=$1 WHERE id=$2`, [value, user.id]);
+const cycle = async user => { await active(user, false); await active(user, true); };
+const put = (kind, key) => fs.writeFileSync(barrierRoot + '/' + kind + '.' + key, '');
+const has = (kind, key) => fs.existsSync(barrierRoot + '/' + kind + '.' + key);
+
+async function until(check, label, duration = 6000) {
+  const end = Date.now() + duration;
+  while (Date.now() < end) {
+    if (await check()) return;
+    await wait(20);
+  }
+  assert.fail(label);
+}
+
+async function fixture() {
+  await create(db);
+  migrate(db, 'behavior-migrate');
+  const [{ id: org }] = await rows(`INSERT INTO public."TENANCY_ORGANIZATIONS" (name,timezone,locale,currency)
+    VALUES ('SEC-03A synthetic gym','UTC','en-US','USD') RETURNING id`);
+  const [{ id: branch }] = await rows(`INSERT INTO public."TENANCY_BRANCHES" (organization_id,name,address,phone)
+    VALUES ($1,'Scratch branch','1 Fixture Street','555-0100') RETURNING id`, [org]);
+  const hash = await bcrypt.hash(pass, 10);
+  const users = {};
+  for (const alias of ['lifecycle', 'independent', 'password', 'mfa', 'refresh', 'transaction', 'membership', 'advance', 'reset']) {
+    const email = 'sec03a-' + alias + '@example.invalid';
+    const [{ id }] = await rows(`INSERT INTO ${table}(email,password_hash,first_name,last_name)
+      VALUES ($1,$2,'Synthetic',$3) RETURNING id`, [email, hash, alias]);
+    users[alias] = { id, email };
+    await rows(`INSERT INTO public."IDENTITY_USER_ORGANIZATIONS" (user_id,organization_id,role_id)
+      SELECT $1,$2,id FROM public."IDENTITY_ROLES" WHERE name='owner'`, [id, org]);
+  }
+  return { users, org, branch };
+}
+
+async function boot(label) {
+  const server = net.createServer().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  const child = spawn(process.execPath, ['--require', './issuance-barriers.cjs', 'dist/main.js'], {
+    env: { ...env(db), NODE_ENV: 'test', PORT: String(port), REDIS_DATABASE: '14', DB_MIGRATIONS_RUN: 'false',
+      JWT_SECRET: secret, JWT_REFRESH_SECRET: refreshSecret, MFA_ENCRYPTION_KEY: mfaKey,
+      CACHE_CALL_TIMEOUT_MS: '6000', SENTRY_DSN: '', AI_ENABLED: 'false', WORKERS_ENABLED: 'false',
+      SEC03A_TEST_BARRIER: barrierRoot, THROTTLE_LOGIN_PAIR_LIMIT: '20' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const filename = 'raw/' + label + '.fixture.log';
+  const stream = fs.createWriteStream(filename, { mode: 0o600 });
+  for (const source of [child.stdout, child.stderr]) source.on('data', data => stream.write(data));
+  const app = { child, filename, stream, exit: once(child, 'exit'), url: 'http://127.0.0.1:' + port };
+  try {
+    await until(async () => {
+      assert.equal(child.exitCode, null, 'scratch app exited');
+      try { return (await fetch(app.url + '/v1/health', { signal: AbortSignal.timeout(1000) })).ok; }
+      catch { return false; }
+    }, 'scratch boot did not become healthy', 50_000);
+    return app;
+  } catch (error) { await close(app); throw error; }
+}
+
+async function close({ child, exit, stream }) {
+  if (child.exitCode === null) child.kill('SIGTERM');
+  const force = setTimeout(() => child.kill('SIGKILL'), 5000);
+  await exit;
+  clearTimeout(force);
+  stream.end();
+  await once(stream, 'finish');
+}
+
+async function call(app, route, { token, body, org } = {}) {
+  const response = await fetch(app.url + route, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(org ? { 'X-Organization-Id': org } : {}),
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(9000),
+  });
+  const json = await response.json();
+  for (const key of ['accessToken', 'refreshToken', 'challenge']) if (json?.[key]) issued.add(json[key]);
+  return { status: response.status, json, retry: response.headers.get('Retry-After') };
+}
+const login = (app, user) => call(app, '/v1/auth/login', { body: { email: user.email, password: pass } });
+const refresh = (app, token) => call(app, '/v1/auth/refresh', { body: { refreshToken: token } });
+const mfaCheck = (app, token) => call(app, '/v1/auth/mfa-check', { body: {}, token });
+const read = (app, token, org) => call(app, '/v1/invoices', { token, org });
+const credentials = async (app, user) => {
+  const result = await login(app, user);
+  assert.equal(result.status, 200);
+  assert.ok(result.json.accessToken && result.json.refreshToken);
+  return result.json;
+};
+function denied(response) {
+  assert.equal(response.status, 401);
+  assert.ok(!response.json.accessToken && !response.json.refreshToken && !response.json.challenge);
+}
+async function checkPair(app, pair, org, status) {
+  const responses = [await read(app, pair.accessToken, org), await refresh(app, pair.refreshToken)];
+  for (const r of responses) {
+    assert.equal(r.status, status);
+    if (status === 401) denied(r);
+  }
+  return responses.map(r => r.status);
+}
+async function handoff(kind, operation, interrupt) {
+  put(kind, 'armed');
+  const pending = operation();
+  pending.catch(() => undefined);
+  try {
+    await until(() => has(kind, 'entered'), kind + ' barrier was not reached');
+    await interrupt();
+  } finally {
+    put(kind, 'release');
+  }
+  const result = await pending;
+  denied(result);
+  note('delayed ' + kind + ' after completed deactivate/reactivate cycle', result.status);
+}
+
+async function policy(app, { users, org, branch }) {
+  const user = users.lifecycle;
+  const initial = await credentials(app, user);
+  const other = await credentials(app, users.independent);
+  assert.equal(jwt.decode(initial.accessToken).authGeneration, 1);
+  assert.equal(jwt.decode(initial.refreshToken).authGeneration, 1);
+  assert.equal((await read(app, initial.accessToken, org)).status, 200);
+  await active(user, false);
+  assert.deepEqual(await checkPair(app, initial, org, 401), [401, 401]);
+  denied(await login(app, user));
+  await active(user, true);
+  assert.deepEqual(await checkPair(app, initial, org, 401), [401, 401]);
+  const counts = () => rows('SELECT (SELECT count(*) FROM "MEMBERS_MEMBERS") AS members, (SELECT count(*) FROM shared.outbox) AS events');
+  const before = await counts();
+  denied(await call(app, '/v1/members', { token: initial.accessToken, org,
+    body: { branch_id: branch, first_name: 'Denied', last_name: 'Scratch' } }));
+  assert.deepEqual(await counts(), before);
+  const fresh = await credentials(app, user);
+  assert.equal(jwt.decode(fresh.accessToken).authGeneration, 2);
+  assert.equal((await read(app, fresh.accessToken, org)).status, 200);
+  await cycle(user);
+  assert.deepEqual(await checkPair(app, fresh, org, 401), [401, 401]);
+  assert.deepEqual(await checkPair(app, initial, org, 401), [401, 401]);
+  assert.equal(jwt.decode((await credentials(app, user)).accessToken).authGeneration, 3);
+  assert.equal((await read(app, other.accessToken, org)).status, 200);
+  note('two lifecycle cycles with old read/write/refresh denial and independent account', { from: 1, after: 3, deniedWriteDeltas: 0 });
+
+  const member = await credentials(app, users.membership);
+  await rows('UPDATE public."IDENTITY_USER_ORGANIZATIONS" SET is_active=false WHERE user_id=$1 AND organization_id=$2', [users.membership.id, org]);
+  assert.equal((await read(app, member.accessToken, org)).status, 403);
+  assert.equal((await mfaCheck(app, member.accessToken)).status, 200);
+  assert.equal((await setting(users.membership)).auth_generation, 1);
+  note('membership inactive, independent account authentication intact', [403, 200, 1]);
+
+  for (const authGeneration of [undefined, '1', null, 0, -1, 1.5, 2_147_483_648, 2]) {
+    const claims = { sub: users.independent.id, authGeneration };
+    const access = jwt.sign({ ...claims, tokenType: 'access' }, { secret, expiresIn: 300 });
+    const refreshJwt = jwt.sign({ ...claims, tokenType: 'refresh' }, { secret: refreshSecret, expiresIn: 300 });
+    denied(await read(app, access, org));
+    denied(await refresh(app, refreshJwt));
+  }
+  const noExpiry = jwt.sign({ sub: users.independent.id, authGeneration: 1, tokenType: 'access' }, { secret });
+  denied(await read(app, noExpiry, org));
+  note('signed legacy, wrong-generation and malformed credential pairs', { pairsDenied: 8, expirylessAccessDenied: true });
+
+  return { initial, other };
+}
+
+async function races(app, { users, org }) {
+  await handoff('password', () => login(app, users.password), () => cycle(users.password));
+  assert.equal(jwt.decode((await credentials(app, users.password)).accessToken).authGeneration, 2);
+
+  const pair = await credentials(app, users.refresh);
+  await handoff('refresh', () => refresh(app, pair.refreshToken), async () => {
+    await cycle(users.refresh);
+    // An overlapping request sees the committed new generation before the first request resumes.
+    denied(await refresh(app, pair.refreshToken));
+  });
+  denied(await read(app, pair.accessToken, org));
+
+  const initial = await credentials(app, users.mfa);
+  const enrollment = await call(app, '/v1/auth/mfa-enable', { token: initial.accessToken, body: {} });
+  assert.equal(enrollment.status, 200);
+  const totp = () => speakeasy.totp({ secret: enrollment.json.secret, encoding: 'base32' });
+  const enabled = await call(app, '/v1/auth/mfa-verify', { token: initial.accessToken, body: { otpCode: totp() } });
+  assert.deepEqual(enabled.json, { success: true });
+  const challenge = (await login(app, users.mfa)).json.challenge;
+  assert.equal(jwt.decode(challenge).authGeneration, 1);
+  const verify = challengeToken => call(app, '/v1/auth/verify-mfa', { body: { challengeToken, otpCode: totp() } });
+  await handoff('mfa', () => verify(challenge), () => cycle(users.mfa));
+  denied(await verify(challenge));
+  const legacy = jwt.sign({ sub: users.mfa.id, tokenType: 'challenge' }, { secret, expiresIn: 300 });
+  denied(await verify(legacy));
+  const freshChallenge = (await login(app, users.mfa)).json.challenge;
+  const fresh = await verify(freshChallenge);
+  assert.equal(fresh.status, 200);
+  assert.equal(jwt.decode(fresh.json.accessToken).authGeneration, 2);
+  assert.equal((await mfaCheck(app, fresh.json.accessToken)).status, 200);
+  note('fresh MFA and legacy challenge policy', [200, 401]);
+}
+
+async function transactions(app, user, org) {
+  const pair = await credentials(app, user);
+  const first = await connect(db);
+  const second = await connect(db);
+  const third = await connect(db);
+  const state = (is_active, auth_generation) => ({ is_active, auth_generation });
+  const transition = `UPDATE ${table} SET is_active=$1 WHERE id=$2 RETURNING is_active, auth_generation`;
+  const lock = pid => rows("SELECT wait_event_type FROM pg_stat_activity WHERE pid=$1", [pid])
+    .then(result => result[0]?.wait_event_type === 'Lock');
+  try {
+    await first.query('BEGIN');
+    assert.deepEqual((await first.query(transition, [false, user.id])).rows[0], state(false, 2));
+    assert.deepEqual(await setting(user), state(true, 1));
+    assert.equal((await read(app, pair.accessToken, org)).status, 200);
+    await assert.rejects(first.query('SELECT 1/0'), { code: '22012' });
+    await first.query('ROLLBACK');
+    assert.deepEqual(await setting(user), state(true, 1));
+
+    await first.query('BEGIN');
+    const original = await first.query(transition, [false, user.id]);
+    const middle = second.query(transition, [true, user.id]);
+    middle.catch(() => undefined);
+    await until(() => lock(second.processID), 'reactivation did not wait for first deactivation');
+    const last = third.query(transition, [false, user.id]);
+    last.catch(() => undefined);
+    await until(() => lock(third.processID), 'second deactivation did not wait on the same account row');
+    await first.query('COMMIT');
+    const states = [original, await middle, await last].map(r => r.rows[0]);
+    assert.deepEqual(states, [state(false, 2), state(true, 2), state(false, 3)]);
+    assert.deepEqual(await setting(user), state(false, 3));
+    await active(user, false);
+    assert.deepEqual(await setting(user), state(false, 3));
+    await active(user, true);
+    assert.deepEqual(await setting(user), state(true, 3));
+    for (const injected of [1, 4, null]) {
+      await assert.rejects(rows(`UPDATE ${table} SET auth_generation=$1 WHERE id=$2`, [injected, user.id]), { code: '23514' });
+    }
+    await checkPair(app, pair, org, 401);
+    note('rollback, row-lock serialization and direct generation modification defense',
+      { rolledBack: state(true, 1), committed: states, generationUpdateRefusals: 3, repeatedInactiveWrite: 3 });
+  } finally {
+    await first.query('ROLLBACK').catch(() => undefined);
+    await Promise.all([first.end(), second.end(), third.end()]);
+  }
+}
+
+async function control(app, user, org, variant) {
+  const change = `CREATE OR REPLACE FUNCTION public.enforce_identity_auth_generation() RETURNS trigger
+    LANGUAGE plpgsql SET search_path TO 'pg_catalog' AS $$
+    BEGIN
+      ${variant === 'reset' ? "IF NEW.is_active AND NOT OLD.is_active THEN NEW.auth_generation := 1; END IF;" : ""}
+      ${variant === 'reset' ? "IF OLD.is_active AND NOT NEW.is_active THEN NEW.auth_generation := OLD.auth_generation + 1; END IF;" : ""}
+      RETURN NEW;
+    END;
+    $$`;
+  const [{ original }] = await rows("SELECT pg_get_functiondef('public.enforce_identity_auth_generation()'::regprocedure) AS original");
+  const pair = await credentials(app, user);
+  try {
+    await rows(change);
+    await cycle(user);
+    let failedAssertion;
+    try { await checkPair(app, pair, org, 401); } catch (error) { failedAssertion = error; }
+    assert.equal(failedAssertion?.code, 'ERR_ASSERTION', 'security assertion failed to detect ' + variant);
+    assert.equal(failedAssertion.actual, 200);
+    assert.equal(failedAssertion.expected, 401);
+    note('disposable SQL control ' + variant, { expected: 401, actual: failedAssertion.actual });
+  } finally {
+    await rows(original);
+  }
+  assert.deepEqual(await rows("SELECT pg_get_functiondef('public.enforce_identity_auth_generation()'::regprocedure) AS original"), [{ original }]);
+  await cycle(user);
+  await checkPair(app, pair, org, 401);
+}
+
+async function failure(app, { users, org }) {
+  const pair = await credentials(app, users.independent);
+  try {
+    await query('sec03a_anchor', 'ALTER DATABASE "' + db + '" ALLOW_CONNECTIONS false');
+    await query('sec03a_anchor', 'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=$1', [db]);
+    for (const r of [await read(app, pair.accessToken, org), await refresh(app, pair.refreshToken), await login(app, users.independent)]) {
+      assert.equal(r.status, 503);
+      assert.equal(r.retry, '5');
+      assert.equal(r.json.message, 'Authentication backend unavailable');
+      assert.ok(!r.json.accessToken && !r.json.refreshToken);
+    }
+    note('identity database unavailable', { access: 503, refresh: 503, login: 503, retryAfter: 5 });
+  } finally {
+    await query('sec03a_anchor', 'ALTER DATABASE "' + db + '" ALLOW_CONNECTIONS true');
+  }
+}
+
+function checkLogs(app) {
+  const log = fs.readFileSync(app.filename, 'utf8');
+  assert.match(log, /local bind.*127\.0\.0\.1/);
+  assert.ok(![...issued].some(token => log.includes(token)), 'credential appeared in the application log');
+  assert.match(log, /\[Redacted\]/);
+}
+
+async function main() {
+  fs.mkdirSync(barrierRoot);
+  const data = await fixture();
+  const redis = await redisForFixture();
+  assert.equal(await redis.dbSize(), 0);
+  let app = await boot('lifecycle-first');
+  let initial;
+  try {
+    ({ initial } = await policy(app, data));
+    await races(app, data);
+    await transactions(app, data.users.transaction, data.org);
+    await control(app, data.users.advance, data.org, 'omit increment');
+    await control(app, data.users.reset, data.org, 'reset on reactivation');
+    await failure(app, data);
+    const revoked = await credentials(app, data.users.independent);
+    const result = await call(app, '/v1/auth/logout', { token: revoked.accessToken, body: { refreshToken: revoked.refreshToken } });
+    assert.equal(result.status, 200);
+    assert.equal(await redis.exists('blacklisted:' + revoked.refreshToken), 1);
+  } finally {
+    await close(app);
+  }
+  checkLogs(app);
+  assert.ok(await redis.dbSize() > 0);
+  await redis.flushDb();
+  assert.equal(await redis.dbSize(), 0);
+  app = await boot('lifecycle-restarted');
+  try {
+    await checkPair(app, initial, data.org, 401);
+    assert.equal(jwt.decode((await credentials(app, data.users.lifecycle)).accessToken).authGeneration, 3);
+    note('restart and dedicated Redis state loss', { emptyRedisBeforeRestart: true, oldAccess: 401, oldRefresh: 401, freshGeneration: 3 });
+  } finally {
+    await close(app);
+    await redis.flushDb();
+    assert.equal(await redis.dbSize(), 0);
+    await redis.quit();
+  }
+  checkLogs(app);
+  note('known fixture credential log matches', { tested: issued.size, matches: 0 });
+  fs.writeFileSync('raw/lifecycle-outcomes.json', JSON.stringify(summary, null, 2) + '\n');
+}
+
+main().catch(error => { console.error(error.message); process.exitCode = 1; });

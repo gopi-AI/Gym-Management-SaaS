@@ -1,0 +1,2 @@
+57→58 genuine migration ledger, 57→77 active catalog definitions, exact 20-row delta. Previous grant semantics, synthetic authorization comparisons, fresh zero-user counts and negative-control exits verified.
+91 migration, 80 authorization/ownership, 4 outbox, and exact ordered 115 development gate check identities verified.

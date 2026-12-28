@@ -1,0 +1,18 @@
+PASS src/memberships/services/memberships-extend-transfer.integration.spec.ts (10.06 s)
+  Membership extend + transfer (real Postgres)
+    extend
+      ✓ two concurrent calls with the SAME key apply once; the loser replays (54 ms)
+      ✓ a later retry of the same key replays without another write (34 ms)
+      ✓ two concurrent calls with DIFFERENT keys both apply (53 ms)
+      ✓ rejects a cancelled membership, an open-ended membership, and an end-before-start result (101 ms)
+    transfer
+      ✓ two concurrent calls to the same branch write exactly one history row and one event (21 ms)
+      ✓ leaves the membership untouched for an unknown, cross-org, or inactive target (24 ms)
+      ✓ rejects a cancelled membership and a membership with no current branch (14 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        10.478 s
+Ran all test suites matching /src\/memberships\/services\/memberships-extend-transfer.integration.spec.ts/i.
+Test results written to: docs/evidence/sec04-multer-20261216/raw/runtime/integration/jest-memberships_extend_transfer.json

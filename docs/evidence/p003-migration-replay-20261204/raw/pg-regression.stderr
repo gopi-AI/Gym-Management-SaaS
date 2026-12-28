@@ -1,0 +1,12 @@
+PASS src/members/services/members.service.integration.spec.ts (25.808 s)
+PASS src/identity/services/identity-authorization.integration.spec.ts (10.646 s)
+PASS src/shared/auth/permissions.guard.integration.spec.ts (7.819 s)
+PASS src/members/services/measurement-logs.integration.spec.ts
+PASS src/members/services/member-resource-ownership.integration.spec.ts
+PASS src/shared/outbox/outbox-lease.integration.spec.ts
+
+Test Suites: 6 passed, 6 total
+Tests:       84 passed, 84 total
+Snapshots:   0 total
+Time:        57.87 s
+Ran all test suites matching /src\/shared\/auth\/permissions.guard.integration.spec.ts|src\/identity\/services\/identity-authorization.integration.spec.ts|src\/members\/services\/member-resource-ownership.integration.spec.ts|src\/members\/services\/measurement-logs.integration.spec.ts|src\/members\/services\/members.service.integration.spec.ts|src\/shared\/outbox\/outbox-lease.integration.spec.ts/i.

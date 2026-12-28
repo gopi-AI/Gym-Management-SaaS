@@ -1,0 +1,24 @@
+{
+  "protected_pretty_pre": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_pretty_post": "b2db7ce3092a595be70b97b0c397176baa6b7614847ef8f41f76134a1f04b4e5",
+  "protected_pretty_match": true,
+  "protected_canonical_pre": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_canonical_post": "e22518f335b7d2c28533b5540dc34e55f9a0460bdb9bfd8b9479586aaa5036ce",
+  "protected_canonical_match": true,
+  "snapshot_key_sets_equal": true,
+  "worktree_count": 13,
+  "changed_worktrees": [
+    {
+      "name": "gym-saas-sec06-serializer-60f8f508",
+      "pre_head": "98fbf23f90bdd56ba2186b12fc5f892a7e8a48c0",
+      "post_head": "ef8cbc07edb510b0d914d9b53958daeb766f7050",
+      "pre_tree": "ea3b54083c2dcc8c0ed379f73e905f9b859fedb2",
+      "post_tree": "697c9ca7dead2d3b519e8c7b90bd7e422dd8d08f",
+      "pre_status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "post_status": "80eb27d5d38b3852ef106ad4825d249558e3a1db63ee6299675d931b5ef22d55",
+      "pre_untracked": 0,
+      "post_untracked": 77
+    }
+  ],
+  "unchanged_worktree_count": 12
+}

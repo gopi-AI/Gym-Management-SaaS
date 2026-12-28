@@ -1,0 +1,8 @@
+preservation_package=/home/cyberbeast/preservation/Gym-Management-SaaS-preservation-20261216
+archive_sha256=9451d3bd578b510523b60b206185443768d644489e6b271d286cd61da00c91b4
+archive_size_mode=328151 600
+members=124
+gpg_public_fingerprints=7C6267DAB9C9A83B0AE0FA803A670C973F4F5921
+gpg_secret_keys_lines=0
+preservation_sha256sums_check_exit=0
+preservation_sha256sums_check_lines=13

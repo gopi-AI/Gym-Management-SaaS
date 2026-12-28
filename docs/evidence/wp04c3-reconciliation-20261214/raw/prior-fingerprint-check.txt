@@ -1,0 +1,12 @@
+scripts/compare-settlement-evidence.ts: OK
+src/finance/provider-identity.ts: OK
+src/finance/services/__fixtures__/recording-http-client.ts: OK
+src/finance/services/gateway-webhook.service.ts: OK
+src/finance/services/payments.service.ts: OK
+src/finance/services/provider-dispatch.integration.spec.ts: OK
+src/finance/services/provider-dispatch.service.ts: OK
+src/finance/services/runtime-settlement.integration.spec.ts: OK
+src/finance/services/stripe-payment-gateway.adapter.ts: OK
+src/finance/services/webhook-event.processor.ts: OK
+src/finance/settlement-evidence.ts: OK
+src/memberships/services/renewal-cancellation.integration.spec.ts: OK

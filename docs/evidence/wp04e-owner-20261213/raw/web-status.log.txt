@@ -1,0 +1,12 @@
+
+> @gym-management/web@0.1.0 test
+> jest --config jest.config.js --runInBand --runTestsByPath src/app/payments/page.test.tsx
+
+PASS src/app/payments/page.test.tsx (5.64 s)
+  ✓ offers closed no-charge invoice history outside the outstanding view, with no collection or void action (2135 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        11.951 s
+Ran all test suites within paths "src/app/payments/page.test.tsx".

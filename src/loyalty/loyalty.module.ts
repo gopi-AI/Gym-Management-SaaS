@@ -94,7 +94,7 @@ export class LoyaltyModule implements OnModuleInit {
           memberId: payload.memberId as string,
           eventType: payload.eventType as string,
           eventId: payload.eventId as string,
-          attendanceRecordId: envelope.correlationId,
+          envelopeId: envelope.eventId,
           eventTime: payload.eventTime as string,
         });
       },

@@ -1,0 +1,17 @@
+node=v24.20.0 npm=11.19.0
+command=env -u JWT_SECRET -u RUN_DB_INTEGRATION npx jest --passWithNoTests
+redis_db15_dbsize_before=0
+redis_db15_dbsize_after=0
+jest_exit=0
+PASS src/shared/auth/permissions.guard.spec.ts
+PASS src/migrations/__specs__/1798000000001-AddCurrencyIntegrityBackstops.spec.ts
+PASS src/migrations/__specs__/1788965263231-ProvisionAiPlanPerformancePermission.spec.ts
+PASS src/finance/services/credit-notes.service.spec.ts
+PASS src/migrations/__specs__/migration-loader.contract.spec.ts
+
+Test Suites: 40 skipped, 161 passed, 161 of 201 total
+Tests:       675 skipped, 2095 passed, 2770 total
+Snapshots:   0 total
+Time:        65.039 s, estimated 235 s
+Ran all test suites.
+EXIT=0

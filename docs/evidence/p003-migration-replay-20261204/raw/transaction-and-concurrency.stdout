@@ -1,0 +1,4 @@
+Migration "P003FailProbe1799999999993" failed, error: synthetic migration failure
+Transaction-all synthetic failure rolled back both DDL operations and both ledger entries. [{"first":null,"second":null,"count":0}]
+Migration "P003RaceProbe1799999999991" failed, error: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+Both migration runners saw pending work. One committed and the other failed on PostgreSQL code 23505 with one ledger row [{"id":1,"timestamp":"1799999999991","name":"P003RaceProbe1799999999991"}]

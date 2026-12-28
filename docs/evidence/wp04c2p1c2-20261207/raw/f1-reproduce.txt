@@ -1,0 +1,47 @@
+FAIL scripts/api-gate.spec.ts (17.351 s)
+  api-gate CLI
+    ✓ prints usage and exits 0 for --help (333 ms)
+    ✕ lists the check inventory without touching a database (425 ms)
+    ✓ refuses an unknown flag with the usage exit code (347 ms)
+    ✓ refuses an unknown check group with the usage exit code (335 ms)
+    ✓ refuses a scratch name outside the gym_gate_ namespace (340 ms)
+  api-gate guard integration
+    ✓ propagates the guard's refusal of DB_PORT=5432 (the host cluster) (370 ms)
+    ✓ propagates the guard's refusal of a non-loopback DB_HOST (353 ms)
+    ✓ propagates the guard's missing-env-file exit code (334 ms)
+    ✓ refuses the development Redis index before touching any database (744 ms)
+    ✓ refuses to run guarded without the DB_* exports (341 ms)
+    ✓ answers --list-checks without ever invoking the guard (346 ms)
+  api-gate coverage contract
+    ✓ references every Phase 3 module over HTTP (2 ms)
+    ✓ never opens the development database by name
+    ✓ runs the webhook worker in a second app with only WEBHOOK enabled (1 ms)
+
+  ● api-gate CLI › lists the check inventory without touching a database
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^(?:[a-z]+|auth-f47|wh-sec01)-\d+$/
+    Received string:  "crm-pub-01"
+
+      109 |       const fields = line.split('\t');
+      110 |       expect(fields.length).toBeGreaterThanOrEqual(5);
+    > 111 |       expect(fields[0]).toMatch(/^(?:[a-z]+|auth-f47|wh-sec01)-\d+$/);
+          |                         ^
+      112 |       expect(fields[1].length).toBeGreaterThan(0);
+      113 |     }
+      114 |
+
+      at Object.<anonymous> (scripts/api-gate.spec.ts:111:25)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 13 passed, 14 total
+Snapshots:   0 total
+Time:        18.915 s
+Ran all test suites within paths "scripts/api-gate.spec.ts".
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+EXIT=1

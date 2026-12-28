@@ -1,0 +1,12 @@
+CWD /home/cyberbeast/gym-saas-c2p1v2/source
+CMD npm run build
+
+> build
+> npm run build:info && tsc
+
+
+> build:info
+> node scripts/build-info.js
+
+[build-info] sha256:46f9db56c417d8440d16ae3148aaafd50d53205308e6105e6deeb04f1924a41d (414 source files, revision unknown)
+EXIT=0

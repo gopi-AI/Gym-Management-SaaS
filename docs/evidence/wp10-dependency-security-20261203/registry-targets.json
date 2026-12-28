@@ -1,0 +1,934 @@
+{
+  "next@15.5.29": {
+    "url": "https://registry.npmjs.org/next/15.5.29",
+    "start_utc": "2026-12-03T12:52:17.774035+00:00",
+    "name": "next",
+    "version": "15.5.29",
+    "engines": {
+      "node": "^18.18.0 || ^19.8.0 || >= 20.0.0"
+    },
+    "dependencies": {
+      "postcss": "8.4.31",
+      "@next/env": "15.5.29",
+      "styled-jsx": "5.1.6",
+      "@swc/helpers": "0.5.15",
+      "caniuse-lite": "^1.0.30001579"
+    },
+    "optionalDependencies": {
+      "sharp": "^0.34.3 || ^0.35.5",
+      "@next/swc-darwin-x64": "15.5.29",
+      "@next/swc-darwin-arm64": "15.5.29",
+      "@next/swc-linux-x64-gnu": "15.5.29",
+      "@next/swc-linux-x64-musl": "15.5.29",
+      "@next/swc-win32-x64-msvc": "15.5.29",
+      "@next/swc-linux-arm64-gnu": "15.5.29",
+      "@next/swc-linux-arm64-musl": "15.5.29",
+      "@next/swc-win32-arm64-msvc": "15.5.29"
+    },
+    "peerDependencies": {
+      "sass": "^1.3.0",
+      "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+      "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+      "@playwright/test": "^1.51.1",
+      "@opentelemetry/api": "^1.1.0",
+      "babel-plugin-react-compiler": "*"
+    },
+    "scripts": {
+      "start": "node server.js"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:18.497108+00:00"
+  },
+  "sharp@0.35.5": {
+    "url": "https://registry.npmjs.org/sharp/0.35.5",
+    "start_utc": "2026-12-03T12:52:17.784811+00:00",
+    "name": "sharp",
+    "version": "0.35.5",
+    "engines": {
+      "node": ">=20.9.0"
+    },
+    "dependencies": {
+      "semver": "^7.8.5",
+      "@img/colour": "^1.1.0",
+      "detect-libc": "^2.1.2"
+    },
+    "optionalDependencies": {
+      "@img/sharp-linux-arm": "0.35.5",
+      "@img/sharp-linux-x64": "0.35.5",
+      "@img/sharp-win32-x64": "0.35.5",
+      "@img/sharp-darwin-x64": "0.35.5",
+      "@img/sharp-win32-ia32": "0.35.5",
+      "@img/sharp-linux-arm64": "0.35.5",
+      "@img/sharp-linux-ppc64": "0.35.5",
+      "@img/sharp-linux-s390x": "0.35.5",
+      "@img/sharp-win32-arm64": "0.35.5",
+      "@img/sharp-darwin-arm64": "0.35.5",
+      "@img/sharp-linux-riscv64": "0.35.5",
+      "@img/sharp-linuxmusl-x64": "0.35.5",
+      "@img/sharp-freebsd-wasm32": "0.35.5",
+      "@img/sharp-linuxmusl-arm64": "0.35.5",
+      "@img/sharp-libvips-linux-arm": "1.3.4",
+      "@img/sharp-libvips-linux-x64": "1.3.4",
+      "@img/sharp-libvips-darwin-x64": "1.3.4",
+      "@img/sharp-libvips-linux-arm64": "1.3.4",
+      "@img/sharp-libvips-linux-ppc64": "1.3.4",
+      "@img/sharp-libvips-linux-s390x": "1.3.4",
+      "@img/sharp-libvips-darwin-arm64": "1.3.4",
+      "@img/sharp-webcontainers-wasm32": "0.35.5",
+      "@img/sharp-libvips-linux-riscv64": "1.3.4",
+      "@img/sharp-libvips-linuxmusl-x64": "1.3.4",
+      "@img/sharp-libvips-linuxmusl-arm64": "1.3.4"
+    },
+    "scripts": {
+      "lint": "npm run lint-cpp && npm run lint-js && npm run lint-types && npm run lint-publish",
+      "test": "npm run lint && npm run test-unit",
+      "build": "node install/build.js",
+      "clean": "rm -rf src/build/ test/fixtures/output.*",
+      "lint-js": "biome lint",
+      "lint-cpp": "cpplint --quiet src/*.h src/*.cc",
+      "test-leak": "./test/leak/leak.sh",
+      "test-unit": "node --experimental-test-coverage test/unit.mjs",
+      "build:dist": "node scripts/build.mjs",
+      "docs-build": "node docs/build.mjs",
+      "docs-serve": "cd docs && npm start",
+      "lint-types": "tsd --files ./test/types/sharp.test-d.{cts,mts}",
+      "docs-publish": "cd docs && npm run build && npx firebase-tools deploy --project pixelplumbing --only hosting:pixelplumbing-sharp",
+      "lint-publish": "publint --strict",
+      "package-release-notes": "node npm/release-notes.js",
+      "package-wasm-wrappers": "node npm/wasm-wrappers.js",
+      "package-from-local-build": "node npm/from-local-build.js"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:18.636442+00:00"
+  },
+  "source-map-js@1.2.2": {
+    "url": "https://registry.npmjs.org/source-map-js/1.2.2",
+    "start_utc": "2026-12-03T12:52:17.790014+00:00",
+    "name": "source-map-js",
+    "version": "1.2.2",
+    "engines": {
+      "node": ">=0.10.0"
+    },
+    "scripts": {
+      "toc": "doctoc --title '## Table of Contents' README.md && doctoc --title '## Table of Contents' CONTRIBUTING.md",
+      "test": "npm run build && node test/run-tests.js",
+      "build": "webpack --color"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:18.469038+00:00"
+  },
+  "proxy-addr@2.0.8": {
+    "url": "https://registry.npmjs.org/proxy-addr/2.0.8",
+    "start_utc": "2026-12-03T12:52:17.797166+00:00",
+    "name": "proxy-addr",
+    "version": "2.0.8",
+    "engines": {
+      "node": ">= 0.10"
+    },
+    "dependencies": {
+      "forwarded": "0.2.0",
+      "ipaddr.js": "1.9.1"
+    },
+    "scripts": {
+      "lint": "eslint .",
+      "test": "mocha --reporter spec --bail --check-leaks test/",
+      "bench": "node benchmark/index.js",
+      "test-ci": "nyc --reporter=lcov --reporter=text npm test",
+      "test-cov": "nyc --reporter=html --reporter=text npm test"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:18.495784+00:00"
+  },
+  "express@4.22.2": {
+    "url": "https://registry.npmjs.org/express/4.22.2",
+    "start_utc": "2026-12-03T12:52:17.828129+00:00",
+    "name": "express",
+    "version": "4.22.2",
+    "engines": {
+      "node": ">= 0.10.0"
+    },
+    "dependencies": {
+      "qs": "~6.15.1",
+      "depd": "2.0.0",
+      "etag": "~1.8.1",
+      "send": "~0.19.0",
+      "vary": "~1.1.2",
+      "debug": "2.6.9",
+      "fresh": "~0.5.2",
+      "cookie": "~0.7.1",
+      "accepts": "~1.3.8",
+      "methods": "~1.1.2",
+      "type-is": "~1.6.18",
+      "parseurl": "~1.3.3",
+      "statuses": "~2.0.1",
+      "encodeurl": "~2.0.0",
+      "proxy-addr": "~2.0.7",
+      "body-parser": "~1.20.5",
+      "escape-html": "~1.0.3",
+      "http-errors": "~2.0.0",
+      "on-finished": "~2.4.1",
+      "safe-buffer": "5.2.1",
+      "utils-merge": "1.0.1",
+      "content-type": "~1.0.4",
+      "finalhandler": "~1.3.1",
+      "range-parser": "~1.2.1",
+      "serve-static": "~1.16.2",
+      "array-flatten": "1.1.1",
+      "path-to-regexp": "~0.1.12",
+      "setprototypeof": "1.2.0",
+      "cookie-signature": "~1.0.6",
+      "merge-descriptors": "1.0.3",
+      "content-disposition": "~0.5.4"
+    },
+    "scripts": {
+      "lint": "eslint .",
+      "test": "mocha --require test/support/env --reporter spec --bail --check-leaks test/ test/acceptance/",
+      "test-ci": "nyc --exclude examples --exclude test --exclude benchmarks --reporter=lcovonly --reporter=text npm test",
+      "test-cov": "nyc --exclude examples --exclude test --exclude benchmarks --reporter=html --reporter=text npm test",
+      "test-tap": "mocha --require test/support/env --reporter tap --check-leaks test/ test/acceptance/"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:18.500658+00:00"
+  },
+  "express@4.22.3": {
+    "url": "https://registry.npmjs.org/express/4.22.3",
+    "start_utc": "2026-12-03T12:52:17.829147+00:00",
+    "name": "express",
+    "version": "4.22.3",
+    "engines": {
+      "node": ">= 0.10.0"
+    },
+    "dependencies": {
+      "qs": "~6.16.0",
+      "depd": "2.0.0",
+      "etag": "~1.8.1",
+      "send": "~0.19.0",
+      "vary": "~1.1.2",
+      "debug": "2.6.9",
+      "fresh": "~0.5.2",
+      "cookie": "~0.7.1",
+      "accepts": "~1.3.8",
+      "methods": "~1.1.2",
+      "type-is": "~1.6.18",
+      "parseurl": "~1.3.3",
+      "statuses": "~2.0.1",
+      "encodeurl": "~2.0.0",
+      "proxy-addr": "~2.0.7",
+      "body-parser": "~1.20.5",
+      "escape-html": "~1.0.3",
+      "http-errors": "~2.0.0",
+      "on-finished": "~2.4.1",
+      "safe-buffer": "5.2.1",
+      "utils-merge": "1.0.1",
+      "content-type": "~1.0.4",
+      "finalhandler": "~1.3.1",
+      "range-parser": "~1.2.1",
+      "serve-static": "~1.16.2",
+      "array-flatten": "1.1.1",
+      "path-to-regexp": "~0.1.13",
+      "setprototypeof": "1.2.0",
+      "cookie-signature": "~1.0.6",
+      "merge-descriptors": "1.0.3",
+      "content-disposition": "~0.5.4"
+    },
+    "scripts": {
+      "lint": "eslint .",
+      "test": "mocha --require test/support/env --reporter spec --bail --check-leaks test/ test/acceptance/",
+      "test-ci": "nyc --exclude examples --exclude test --exclude benchmarks --reporter=lcovonly --reporter=text npm test",
+      "test-cov": "nyc --exclude examples --exclude test --exclude benchmarks --reporter=html --reporter=text npm test",
+      "test-tap": "mocha --require test/support/env --reporter tap --check-leaks test/ test/acceptance/"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:18.509195+00:00"
+  },
+  "express@4.22.4": {
+    "url": "https://registry.npmjs.org/express/4.22.4",
+    "start_utc": "2026-12-03T12:52:18.469132+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "end_utc": "2026-12-03T12:52:19.064650+00:00"
+  },
+  "express@4.22.5": {
+    "url": "https://registry.npmjs.org/express/4.22.5",
+    "start_utc": "2026-12-03T12:52:18.495871+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "end_utc": "2026-12-03T12:52:19.114756+00:00"
+  },
+  "body-parser@1.20.9": {
+    "url": "https://registry.npmjs.org/body-parser/1.20.9",
+    "start_utc": "2026-12-03T12:52:18.497192+00:00",
+    "name": "body-parser",
+    "version": "1.20.9",
+    "engines": {
+      "npm": "1.2.8000 || >= 1.4.16",
+      "node": ">= 0.8"
+    },
+    "dependencies": {
+      "qs": "~6.16.0",
+      "depd": "2.0.0",
+      "bytes": "~3.1.2",
+      "debug": "2.6.9",
+      "unpipe": "~1.0.0",
+      "destroy": "~1.2.0",
+      "type-is": "~1.6.18",
+      "raw-body": "~2.5.3",
+      "iconv-lite": "~0.4.24",
+      "http-errors": "~2.0.1",
+      "on-finished": "~2.4.1",
+      "content-type": "~1.0.5"
+    },
+    "scripts": {
+      "lint": "eslint .",
+      "test": "mocha --require test/support/env --reporter spec --check-leaks --bail test/",
+      "test-ci": "nyc --reporter=lcov --reporter=text npm test",
+      "test-cov": "nyc --reporter=html --reporter=text npm test"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.028435+00:00"
+  },
+  "qs@6.16.1": {
+    "url": "https://registry.npmjs.org/qs/6.16.1",
+    "start_utc": "2026-12-03T12:52:18.500737+00:00",
+    "name": "qs",
+    "version": "6.16.1",
+    "engines": {
+      "node": ">=0.6"
+    },
+    "dependencies": {
+      "side-channel": "^1.1.1",
+      "es-define-property": "^1.0.1"
+    },
+    "scripts": {
+      "dist": "mkdirp dist && browserify --standalone Qs -g unassertify -g @browserify/envify -g [@browserify/uglifyify --mangle.keep_fnames --compress.keep_fnames --format.indent_level=1 --compress.arrows=false --compress.passes=4 --compress.typeofs=false] -p common-shakeify -p bundle-collapser/plugin lib/index.js > dist/qs.js",
+      "lint": "eslint .",
+      "test": "npm run tests-only",
+      "readme": "evalmd README.md",
+      "prepack": "npmignore --auto --commentLines=autogenerated && npm run dist",
+      "pretest": "npm run --silent readme && npm run --silent lint",
+      "postlint": "eclint check $(git ls-files | xargs find 2> /dev/null | grep -vE 'node_modules|\\.git' | grep -v dist/)",
+      "posttest": "npx npm@'>=10.2' audit --production",
+      "prepublish": "not-in-publish || npm run prepublishOnly",
+      "tests-only": "nyc tape 'test/**/*.js'",
+      "prepublishOnly": "safe-publish-latest"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.093978+00:00"
+  },
+  "multer@2.5.0": {
+    "url": "https://registry.npmjs.org/multer/2.5.0",
+    "start_utc": "2026-12-03T12:52:18.509274+00:00",
+    "name": "multer",
+    "version": "2.5.0",
+    "engines": {
+      "node": ">= 10.16.0"
+    },
+    "dependencies": {
+      "busboy": "^1.6.0",
+      "type-is": "^1.6.18",
+      "append-field": "^1.0.0"
+    },
+    "scripts": {
+      "lint": "standard",
+      "test": "mocha --reporter spec --exit --check-leaks test/",
+      "test-ci": "nyc --reporter=lcov --reporter=text npm test",
+      "lint:fix": "standard --fix",
+      "test-cov": "nyc --reporter=html --reporter=text npm test"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.040272+00:00"
+  },
+  "bcrypt@6.0.0": {
+    "url": "https://registry.npmjs.org/bcrypt/6.0.0",
+    "start_utc": "2026-12-03T12:52:18.638110+00:00",
+    "name": "bcrypt",
+    "version": "6.0.0",
+    "engines": {
+      "node": ">= 18"
+    },
+    "dependencies": {
+      "node-addon-api": "^8.3.0",
+      "node-gyp-build": "^4.8.4"
+    },
+    "scripts": {
+      "test": "jest",
+      "build": "prebuildify --napi --tag-libc --strip",
+      "install": "node-gyp-build"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.161823+00:00"
+  },
+  "tar@8.0.2": {
+    "url": "https://registry.npmjs.org/tar/8.0.2",
+    "start_utc": "2026-12-03T12:52:19.028509+00:00",
+    "name": "tar",
+    "version": "8.0.2",
+    "engines": {
+      "node": ">=22"
+    },
+    "scripts": {
+      "lint": "oxlint --fix src test",
+      "snap": "ubq --update",
+      "test": "ubq",
+      "bench": "npm run prepare && node scripts/benchmark/index.js",
+      "format": "prettier --write . --log-level warn",
+      "prepare": "tshy && bash scripts/build.sh",
+      "presnap": "npm run prepare",
+      "pretest": "npm run prepare",
+      "typedoc": "typedoc --tsconfig .tshy/esm.json ./src/server/index.ts ./src/index.ts",
+      "postlint": "npm run format",
+      "postsnap": "npm run lint",
+      "posttest": "ubq test/dist/copies.test.ts",
+      "test:bun": "bun node_modules/ubqtest/cli.js",
+      "test:deno": "deno run -A node_modules/ubqtest/cli.js",
+      "test:dist": "ubq test/dist/copies.test.ts",
+      "preversion": "npm test",
+      "postversion": "git push origin --follow-tags",
+      "pretest:bun": "npm run prepare",
+      "pretest:deno": "npm run prepare",
+      "pretest:dist": "npm run prepare",
+      "test:browser": "ubq browser install && ubq test/browser/core.test.ts",
+      "pretest:browser": "npm run prepare"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.568879+00:00"
+  },
+  "cross-spawn@7.1.0": {
+    "url": "https://registry.npmjs.org/cross-spawn/7.1.0",
+    "start_utc": "2026-12-03T12:52:19.040345+00:00",
+    "name": "cross-spawn",
+    "version": "7.1.0",
+    "engines": {
+      "node": ">= 8"
+    },
+    "dependencies": {
+      "which": "^2.0.1",
+      "path-key": "^3.1.0",
+      "shebang-command": "^2.0.0"
+    },
+    "scripts": {
+      "lint": "eslint .",
+      "test": "jest --env node --coverage",
+      "release": "standard-version",
+      "prerelease": "npm t && npm run lint",
+      "postrelease": "git push --follow-tags origin HEAD && npm publish"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.619951+00:00"
+  },
+  "handlebars@4.7.10": {
+    "url": "https://registry.npmjs.org/handlebars/4.7.10",
+    "start_utc": "2026-12-03T12:52:19.064758+00:00",
+    "name": "handlebars",
+    "version": "4.7.10",
+    "engines": {
+      "node": ">=0.4.7"
+    },
+    "dependencies": {
+      "minimist": "^1.2.8",
+      "wordwrap": "^1.0.0",
+      "neo-async": "^2.6.2",
+      "uglify-js": "^3.1.4",
+      "source-map": "^0.6.1"
+    },
+    "optionalDependencies": {
+      "uglify-js": "^3.1.4"
+    },
+    "scripts": {
+      "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:types",
+      "test": "npm run test:mocha",
+      "build": "grunt build",
+      "format": "prettier --write '**/*.js' && eslint --fix .",
+      "release": "npm run build && grunt release",
+      "lint:types": "tsc --noEmit --project types",
+      "test:mocha": "grunt build && grunt test",
+      "test:serve": "grunt connect:server:keepalive",
+      "lint:eslint": "eslint --max-warnings 0 .",
+      "test:browser": "playwright test --config tests/browser/playwright.config.js tests/browser/spec.js",
+      "lint:prettier": "prettier --check '**/*.js'",
+      "test:integration": "grunt integration-tests",
+      "--- combined tasks ---": "",
+      "check-before-pull-request": "concurrently --kill-others-on-fail npm:lint npm:test",
+      "extensive-tests-and-publish-to-aws": "npx mocha tasks/tests/ && grunt --stack extensive-tests-and-publish-to-aws"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.609727+00:00"
+  },
+  "js-yaml@4.3.2": {
+    "url": "https://registry.npmjs.org/js-yaml/4.3.2",
+    "start_utc": "2026-12-03T12:52:19.094066+00:00",
+    "name": "js-yaml",
+    "version": "4.3.2",
+    "dependencies": {
+      "argparse": "^2.0.1"
+    },
+    "scripts": {
+      "lint": "eslint .",
+      "test": "npm run lint && npm run test:core && npm run test:build",
+      "build": "node support/build-dist.mjs",
+      "gh-demo": "npm run build:demo && gh-pages -d demo -f",
+      "prepack": "npm test && npm run build",
+      "coverage": "npm run build && c8 --include 'lib/**' -r text -r html -r lcov node --test test/core/*.test.*",
+      "lint-fix": "eslint . --fix",
+      "test:core": "node --test test/core/*.test.*",
+      "build:demo": "npm run lint && node support/build_demo.mjs",
+      "test:build": "npm run build && node --test test/build/*.test.*"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.641165+00:00"
+  },
+  "brace-expansion@1.1.21": {
+    "url": "https://registry.npmjs.org/brace-expansion/1.1.21",
+    "start_utc": "2026-12-03T12:52:19.117069+00:00",
+    "name": "brace-expansion",
+    "version": "1.1.21",
+    "dependencies": {
+      "concat-map": "0.0.1",
+      "balanced-match": "^1.0.0"
+    },
+    "scripts": {
+      "test": "tape test/*.js",
+      "bench": "matcha test/perf/bench.js",
+      "gentest": "bash test/generate.sh"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.661806+00:00"
+  },
+  "brace-expansion@2.1.7": {
+    "url": "https://registry.npmjs.org/brace-expansion/2.1.7",
+    "start_utc": "2026-12-03T12:52:19.161907+00:00",
+    "name": "brace-expansion",
+    "version": "2.1.7",
+    "dependencies": {
+      "balanced-match": "^1.0.0"
+    },
+    "scripts": {
+      "test": "tape test/*.js",
+      "bench": "matcha test/perf/bench.js",
+      "gentest": "bash test/generate.sh"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:19.759807+00:00"
+  },
+  "brace-expansion@5.0.12": {
+    "url": "https://registry.npmjs.org/brace-expansion/5.0.12",
+    "start_utc": "2026-12-03T12:52:19.568976+00:00",
+    "name": "brace-expansion",
+    "version": "5.0.12",
+    "engines": {
+      "node": "20 || >=22"
+    },
+    "dependencies": {
+      "balanced-match": "^4.0.2"
+    },
+    "scripts": {
+      "snap": "tap",
+      "test": "tap",
+      "format": "prettier --write .",
+      "prepare": "tshy",
+      "presnap": "npm run prepare",
+      "pretest": "npm run prepare",
+      "typedoc": "typedoc --tsconfig .tshy/esm.json ./src/*.ts",
+      "benchmark": "node benchmark/index.js",
+      "preversion": "npm test",
+      "postversion": "npm publish",
+      "format:check": "prettier --check .",
+      "prepublishOnly": "git push origin --follow-tags"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.157935+00:00"
+  },
+  "minimatch@9.0.9": {
+    "url": "https://registry.npmjs.org/minimatch/9.0.9",
+    "start_utc": "2026-12-03T12:52:19.609813+00:00",
+    "name": "minimatch",
+    "version": "9.0.9",
+    "engines": {
+      "node": ">=16 || 14 >=14.17"
+    },
+    "dependencies": {
+      "brace-expansion": "^2.0.2"
+    },
+    "scripts": {
+      "snap": "tap",
+      "test": "tap",
+      "format": "prettier --write . --loglevel warn",
+      "prepare": "tshy",
+      "presnap": "npm run prepare",
+      "pretest": "npm run prepare",
+      "typedoc": "typedoc --tsconfig tsconfig-esm.json ./src/*.ts",
+      "benchmark": "node benchmark/index.js",
+      "preversion": "npm test",
+      "postversion": "npm publish",
+      "prepublishOnly": "git push origin --follow-tags"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.242967+00:00"
+  },
+  "minimatch@11.0.8": {
+    "url": "https://registry.npmjs.org/minimatch/11.0.8",
+    "start_utc": "2026-12-03T12:52:19.620056+00:00",
+    "name": "minimatch",
+    "version": "11.0.8",
+    "engines": {
+      "node": "20 || >=22"
+    },
+    "dependencies": {
+      "brace-expansion": "^5.0.12",
+      "@isaacs/nonrecursive-glob-match": "^1.1.0"
+    },
+    "scripts": {
+      "lint": "oxlint --fix src test",
+      "snap": "tap",
+      "test": "tap",
+      "format": "prettier --write .",
+      "prepare": "tshy",
+      "presnap": "npm run prepare",
+      "pretest": "npm run prepare",
+      "typedoc": "typedoc --tsconfig .tshy/esm.json ./src/*.ts",
+      "postlint": "npm run format",
+      "postsnap": "npm run lint",
+      "benchmark": "node benchmark/index.js",
+      "preversion": "npm test",
+      "postversion": "git push origin --follow-tags"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.118927+00:00"
+  },
+  "glob@13.0.7": {
+    "url": "https://registry.npmjs.org/glob/13.0.7",
+    "start_utc": "2026-12-03T12:52:19.641260+00:00",
+    "name": "glob",
+    "version": "13.0.7",
+    "engines": {
+      "node": "18 || 20 || >=22"
+    },
+    "dependencies": {
+      "minipass": "^7.1.3",
+      "minimatch": "^10.2.2",
+      "path-scurry": "^2.0.2"
+    },
+    "scripts": {
+      "prof": "bash prof.sh",
+      "snap": "tap",
+      "test": "tap",
+      "bench": "bash benchmark.sh",
+      "format": "prettier --write . --log-level warn",
+      "prepare": "tshy && bash scripts/build.sh",
+      "preprof": "npm run prepare",
+      "presnap": "npm run prepare",
+      "pretest": "npm run prepare",
+      "typedoc": "typedoc",
+      "prebench": "npm run prepare",
+      "profclean": "rm -f v8.log profile.txt",
+      "benchclean": "node benchclean.cjs",
+      "preversion": "npm test",
+      "test-regen": "npm run profclean && TEST_REGEN=1 node --no-warnings --loader ts-node/esm test/00-setup.ts",
+      "postversion": "npm publish",
+      "prepublishOnly": "npm run benchclean; git push origin --follow-tags"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.206975+00:00"
+  },
+  "ws@8.23.0": {
+    "url": "https://registry.npmjs.org/ws/8.23.0",
+    "start_utc": "2026-12-03T12:52:19.661901+00:00",
+    "name": "ws",
+    "version": "8.23.0",
+    "engines": {
+      "node": ">=10.0.0"
+    },
+    "peerDependencies": {
+      "bufferutil": "^4.0.1",
+      "utf-8-validate": ">=5.0.2"
+    },
+    "scripts": {
+      "lint": "eslint . && prettier --check --ignore-path .gitignore \"**/*.{json,md,yaml,yml}\"",
+      "test": "nyc --reporter=lcov --reporter=text mocha --throw-deprecation test/*.test.js",
+      "integration": "mocha --throw-deprecation test/*.integration.js"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.168243+00:00"
+  },
+  "zod@4.6.6": {
+    "url": "https://registry.npmjs.org/zod/4.6.6",
+    "start_utc": "2026-12-03T12:52:19.759930+00:00",
+    "name": "zod",
+    "version": "4.6.6",
+    "scripts": {
+      "test": "nub exec --node vitest run",
+      "build": "nub exec --node zshy --project tsconfig.build.json",
+      "clean": "git clean -xdf . -e node_modules",
+      "postbuild": "nub ../../scripts/write-stub-package-jsons.ts && nub exec --node biome check --write .",
+      "test:watch": "nub exec --node vitest",
+      "prepublishOnly": "nub ../../scripts/check-versions.ts"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.288575+00:00"
+  },
+  "@nestjs/core@11.1.18": {
+    "url": "https://registry.npmjs.org/@nestjs%2Fcore/11.1.18",
+    "start_utc": "2026-12-03T12:52:20.119066+00:00",
+    "name": "@nestjs/core",
+    "version": "11.1.18",
+    "engines": {
+      "node": ">= 20"
+    },
+    "dependencies": {
+      "uid": "2.0.2",
+      "tslib": "2.8.1",
+      "iterare": "1.2.1",
+      "path-to-regexp": "8.4.2",
+      "fast-safe-stringify": "2.1.1",
+      "@nuxt/opencollective": "0.4.1"
+    },
+    "peerDependencies": {
+      "rxjs": "^7.1.0",
+      "@nestjs/common": "^11.0.0",
+      "reflect-metadata": "^0.1.12 || ^0.2.0",
+      "@nestjs/websockets": "^11.0.0",
+      "@nestjs/microservices": "^11.0.0",
+      "@nestjs/platform-express": "^11.0.0"
+    },
+    "scripts": {
+      "postinstall": "opencollective || exit 0"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.695217+00:00"
+  },
+  "@nestjs/common@11.1.18": {
+    "url": "https://registry.npmjs.org/@nestjs%2Fcommon/11.1.18",
+    "start_utc": "2026-12-03T12:52:20.158578+00:00",
+    "name": "@nestjs/common",
+    "version": "11.1.18",
+    "dependencies": {
+      "uid": "2.0.2",
+      "tslib": "2.8.1",
+      "iterare": "1.2.1",
+      "load-esm": "1.0.3",
+      "file-type": "21.3.4"
+    },
+    "peerDependencies": {
+      "rxjs": "^7.1.0",
+      "class-validator": ">=0.13.2",
+      "reflect-metadata": "^0.1.12 || ^0.2.0",
+      "class-transformer": ">=0.4.1"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.693900+00:00"
+  },
+  "@nestjs/platform-express@11.1.18": {
+    "url": "https://registry.npmjs.org/@nestjs%2Fplatform-express/11.1.18",
+    "start_utc": "2026-12-03T12:52:20.168338+00:00",
+    "name": "@nestjs/platform-express",
+    "version": "11.1.18",
+    "dependencies": {
+      "cors": "2.8.6",
+      "tslib": "2.8.1",
+      "multer": "2.1.1",
+      "express": "5.2.1",
+      "path-to-regexp": "8.4.2"
+    },
+    "peerDependencies": {
+      "@nestjs/core": "^11.0.0",
+      "@nestjs/common": "^11.0.0"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.730293+00:00"
+  },
+  "@nestjs/testing@11.1.18": {
+    "url": "https://registry.npmjs.org/@nestjs%2Ftesting/11.1.18",
+    "start_utc": "2026-12-03T12:52:20.207092+00:00",
+    "name": "@nestjs/testing",
+    "version": "11.1.18",
+    "dependencies": {
+      "tslib": "2.8.1"
+    },
+    "peerDependencies": {
+      "@nestjs/core": "^11.0.0",
+      "@nestjs/common": "^11.0.0",
+      "@nestjs/microservices": "^11.0.0",
+      "@nestjs/platform-express": "^11.0.0"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.781354+00:00"
+  },
+  "@nestjs/swagger@11.0.0": {
+    "url": "https://registry.npmjs.org/@nestjs%2Fswagger/11.0.0",
+    "start_utc": "2026-12-03T12:52:20.243115+00:00",
+    "name": "@nestjs/swagger",
+    "version": "11.0.0",
+    "dependencies": {
+      "lodash": "4.17.21",
+      "js-yaml": "4.1.0",
+      "path-to-regexp": "^8.2.0",
+      "swagger-ui-dist": "5.18.2",
+      "@microsoft/tsdoc": "^0.15.0",
+      "@nestjs/mapped-types": "2.0.6"
+    },
+    "peerDependencies": {
+      "@nestjs/core": "^11.0.1",
+      "@nestjs/common": "^11.0.1",
+      "@fastify/static": "^8.0.0",
+      "class-validator": "*",
+      "reflect-metadata": "^0.1.12 || ^0.2.0",
+      "class-transformer": "*"
+    },
+    "scripts": {
+      "lint": "eslint 'lib/**/*.ts' --fix",
+      "test": "jest",
+      "build": "tsc -p tsconfig.build.json",
+      "start": "nest start",
+      "format": "prettier \"lib/**/*.ts\" --write",
+      "release": "release-it",
+      "test:dev": "jest --watch",
+      "test:e2e": "jest --config e2e/jest-e2e.json",
+      "start:dev": "nest start --watch",
+      "prerelease": "npm run build",
+      "publish:npm": "npm publish --access public",
+      "start:debug": "nest start --watch --debug",
+      "publish:next": "npm publish --access public --tag next",
+      "prepublish:npm": "npm run build",
+      "prepublish:next": "npm run build",
+      "---manual-tests---": ""
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.780057+00:00"
+  },
+  "@nestjs/typeorm@11.0.0": {
+    "url": "https://registry.npmjs.org/@nestjs%2Ftypeorm/11.0.0",
+    "start_utc": "2026-12-03T12:52:20.288697+00:00",
+    "name": "@nestjs/typeorm",
+    "version": "11.0.0",
+    "peerDependencies": {
+      "rxjs": "^7.2.0",
+      "typeorm": "^0.3.0",
+      "@nestjs/core": "^10.0.0 || ^11.0.0",
+      "@nestjs/common": "^10.0.0 || ^11.0.0",
+      "reflect-metadata": "^0.1.13 || ^0.2.0"
+    },
+    "scripts": {
+      "lint": "eslint 'lib/**/*.ts' --fix",
+      "build": "rm -rf dist && tsc -p tsconfig.json",
+      "format": "prettier --write \"**/*.ts\"",
+      "prepare": "husky",
+      "release": "release-it",
+      "test:e2e": "jest --config ./tests/jest-e2e.json --runInBand",
+      "prerelease": "npm run build",
+      "publish:npm": "npm publish --access public",
+      "publish:next": "npm publish --access public --tag next",
+      "test:e2e:dev": "jest --config ./tests/jest-e2e.json --runInBand --watch",
+      "prepublish:npm": "npm run build",
+      "prepublish:next": "npm run build"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:20.864824+00:00"
+  },
+  "@nestjs/core@12.6.3": {
+    "url": "https://registry.npmjs.org/@nestjs%2Fcore/12.6.3",
+    "start_utc": "2026-12-03T12:52:20.694028+00:00",
+    "name": "@nestjs/core",
+    "version": "12.6.3",
+    "engines": {
+      "node": ">= 20"
+    },
+    "dependencies": {
+      "uid": "2.0.2",
+      "tslib": "2.9.1",
+      "iterare": "1.2.1",
+      "path-to-regexp": "8.4.2",
+      "fast-safe-stringify": "2.1.1"
+    },
+    "peerDependencies": {
+      "rxjs": "^7.1.0",
+      "@nestjs/common": "^12.0.0",
+      "reflect-metadata": "^0.1.12 || ^0.2.0",
+      "@nestjs/websockets": "^12.0.0",
+      "@nestjs/microservices": "^12.0.0",
+      "@nestjs/platform-express": "^12.0.0"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:21.236567+00:00"
+  },
+  "stripe@18.5.0": {
+    "url": "https://registry.npmjs.org/stripe/18.5.0",
+    "start_utc": "2026-12-03T12:52:20.695317+00:00",
+    "name": "stripe",
+    "version": "18.5.0",
+    "engines": {
+      "node": ">=12.*"
+    },
+    "dependencies": {
+      "qs": "^6.11.0"
+    },
+    "peerDependencies": {
+      "@types/node": ">=12.x.x"
+    },
+    "scripts": {
+      "test": "tsc -p tsconfig.cjs.json && mocha",
+      "prepack": "just install && just build"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:21.198854+00:00"
+  },
+  "typeorm@0.3.31": {
+    "url": "https://registry.npmjs.org/typeorm/0.3.31",
+    "start_utc": "2026-12-03T12:52:20.730367+00:00",
+    "name": "typeorm",
+    "version": "0.3.31",
+    "engines": {
+      "node": ">=16.13.0"
+    },
+    "dependencies": {
+      "glob": "^10.5.0",
+      "uuid": "^11.1.1",
+      "ansis": "^4.3.1",
+      "dayjs": "^1.11.21",
+      "debug": "^4.4.3",
+      "tslib": "^2.8.1",
+      "yargs": "^17.7.3",
+      "buffer": "^6.0.3",
+      "dedent": "^1.7.2",
+      "dotenv": "^16.6.1",
+      "sha.js": "^2.4.12",
+      "app-root-path": "^3.1.0",
+      "sql-highlight": "^6.1.0",
+      "reflect-metadata": "^0.2.2",
+      "@sqltools/formatter": "^1.2.5"
+    },
+    "peerDependencies": {
+      "pg": "^8.5.1",
+      "mssql": "^9.1.1 || ^10.0.0 || ^11.0.0 || ^12.0.0",
+      "redis": "^3.1.1 || ^4.0.0 || ^5.0.14",
+      "mysql2": "^2.2.5 || ^3.0.1",
+      "sql.js": "^1.4.0",
+      "ioredis": "^5.0.4",
+      "mongodb": "^5.8.0 || ^6.0.0",
+      "sqlite3": "^5.0.3 || ^6.0.0",
+      "ts-node": "^10.7.0",
+      "oracledb": "^6.3.0 || ^7.0.0",
+      "pg-native": "^3.0.0",
+      "better-sqlite3": "^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0",
+      "pg-query-stream": "^4.0.0",
+      "@sap/hana-client": "^2.14.22",
+      "@google-cloud/spanner": "^5.18.0 || ^6.0.0 || ^7.0.0 || ^8.0.0",
+      "typeorm-aurora-data-api-driver": "^2.0.0 || ^3.0.0"
+    },
+    "scripts": {
+      "lint": "eslint",
+      "pack": "gulp pack",
+      "test": "pnpm run compile && pnpm run test:fast --",
+      "watch": "tsc --watch",
+      "format": "prettier --cache --write \"./**/*.ts\"",
+      "compile": "rimraf ./build && tsc",
+      "package": "gulp package",
+      "test:ci": "mocha --bail",
+      "docs:dev": "cd docs && npm run start",
+      "changelog": "standard-changelog",
+      "format:ci": "prettier --check \"./**/*.ts\"",
+      "test:fast": "mocha",
+      "typecheck": "tsc --noEmit",
+      "publish:preview": "pkg-pr-new publish './build/package' --template='./sample/playground'"
+    },
+    "http": 200,
+    "end_utc": "2026-12-03T12:52:21.235416+00:00"
+  }
+}

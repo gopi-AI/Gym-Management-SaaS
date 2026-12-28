@@ -1,0 +1,39 @@
+
+> migration:run
+> npm run typeorm -- migration:run
+
+
+> typeorm
+> typeorm-ts-node-commonjs -d src/data-source.ts migration:run
+
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+54 migrations are already loaded in the database.
+56 migrations were found in the source code.
+CreateBranchSettingsHistoryTable1792402551252 is the last executed migration. It was executed on Mon Oct 19 2026 15:05:51 GMT+0530 (India Standard Time).
+2 migrations are new migrations must be executed.
+query: START TRANSACTION
+query: CREATE INDEX "IDX_members_members_organization_id" ON "MEMBERS_MEMBERS" ("organization_id")
+query: CREATE INDEX "IDX_members_members_organization_id_email" ON "MEMBERS_MEMBERS" ("organization_id", "email")
+query: CREATE INDEX "IDX_members_members_organization_id_phone" ON "MEMBERS_MEMBERS" ("organization_id", "phone")
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792402551256,"AddMemberSearchIndexes1792402551256"]
+Migration AddMemberSearchIndexes1792402551256 has been executed successfully.
+query:
+      SELECT 1
+      FROM pg_index i
+      JOIN pg_class t ON t.oid = i.indrelid
+      JOIN pg_class ix ON ix.oid = i.indexrelid
+      JOIN pg_namespace n ON n.oid = t.relnamespace
+      WHERE n.nspname = 'public'
+        AND t.relname = 'TENANCY_BRANCH_SETTINGS'
+        AND ix.relname = 'IDX_branch_settings_branch_org'
+        AND i.indisunique
+        AND i.indisvalid
+
+query: ALTER TABLE "TENANCY_BRANCH_SETTINGS" DROP CONSTRAINT IF EXISTS "UQ_branch_settings_branch_org"
+query: INSERT INTO "typeorm_migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1792939267116,"DropRedundantBranchSettingsUniqueConstraint1792939267116"]
+Migration DropRedundantBranchSettingsUniqueConstraint1792939267116 has been executed successfully.
+query: COMMIT

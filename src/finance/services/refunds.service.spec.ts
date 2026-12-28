@@ -89,8 +89,10 @@ describe('RefundsService', () => {
     };
 
     mockDataSource = {
-      transaction: jest.fn().mockImplementation(async (cb: Function) => {
+      transaction: jest.fn().mockImplementation(async (isolation: string, cb: Function) => {
+        expect(isolation).toBe('READ COMMITTED');
         transactionManager = {
+          transaction: jest.fn(async (nested: Function) => nested(transactionManager)),
           getRepository: jest.fn().mockImplementation((entity: unknown) => {
             if (entity === Refund) return mockRefundRepo;
             if (entity === Payment) return mockPaymentRepo;
@@ -165,14 +167,14 @@ describe('RefundsService', () => {
         payment_id: paymentId,
         idempotency_key: key,
         amount: '40.00',
-        reason: 'race',
+        reason: dto.reason,
         status: REFUND_STATUS.SUCCEEDED,
         refund_date: new Date(),
       } as Refund;
       mockRefundRepo.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(winner);
       mockRefundRepo.save.mockRejectedValue(
         Object.assign(new Error('duplicate key value violates unique constraint'), {
-          driverError: { code: '23505' },
+          driverError: { code: '23505', constraint: 'UQ_finance_refunds_org_idempotency' },
         }),
       );
 

@@ -1,0 +1,32 @@
+COMMAND env DB_DATABASE=gym_test_wp04b_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --verbose --testTimeout=18000 --runTestsByPath src/finance/services/manual-settlement.integration.spec.ts
+
+  console.info
+    Baseline settlement {
+      sent: [ 'sent', 0, '100.00', null, 0 ],
+      partial: [ 'partially_paid', 1, '80.00', null, 1 ],
+      rejected: [
+        400,
+        'partial-to-partial',
+        'rollback with identical committed snapshot'
+      ],
+      settled: [ 'paid', 2, '0.00', 2026-12-06T09:39:53.317Z, 2 ],
+      paymentDate: 2020-02-03T04:05:06.000Z,
+      lastAttemptAt: 2020-02-03T04:05:06.000Z
+    }
+
+      at Object.<anonymous> (src/finance/services/manual-settlement.integration.spec.ts:193:15)
+
+PASS src/finance/services/manual-settlement.integration.spec.ts (15.09 s)
+  WP-04B manual payments on PostgreSQL
+    ✓ reproduces F-11 against the accepted baseline and preserves final settlement (604 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        15.619 s, estimated 27 s
+Ran all test suites within paths "src/finance/services/manual-settlement.integration.spec.ts".
+
+EXIT=0 DURATION_SECONDS=17

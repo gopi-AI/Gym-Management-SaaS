@@ -1,0 +1,8 @@
+PostgreSQL 127.0.0.1:32772
+Redis 127.0.0.1:32773
+[WP-04B local bind] 127.0.0.1:37373
+[WP-04B local bind] 127.0.0.1:44353
+Connected clients validated the owned PostgreSQL system identity, synthetic user, loopback port and database allowlist.
+The dev-db wrapper prints a default development container label. It used the verified scratch port override.
+Node process preload supplied loopback binds and refused connections outside loopback.
+No provider operation was executed. The synthetic webhook fixture used a local generated signature.

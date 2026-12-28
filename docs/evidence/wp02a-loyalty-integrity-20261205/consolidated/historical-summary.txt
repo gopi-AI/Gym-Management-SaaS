@@ -1,0 +1,22 @@
+{"label":"upgrade-invalid-balance","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":1,"durationMs":739}
+{"label":"upgrade-malformed-history","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":1,"durationMs":1120}
+{"label":"upgrade-recovery","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":1236}
+{"label":"upgrade-repeat","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:run"],"exit":0,"durationMs":772}
+{"label":"upgrade-forward-only","argv":["node","node_modules/typeorm/cli.js","-d","dist/data-source.js","migration:revert"],"exit":1,"durationMs":703}
+{
+  "historicalRecordDigest": "b33cd2da540e0bdb26b372814e42611dbf271143ca698c484659d7f202e902e7",
+  "migrationsBefore": 59,
+  "migrationsAfter": 60,
+  "backfilledLedgerSigns": 0,
+  "preservedUnsignedAdjustments": 2,
+  "migrationSnapshot": {
+    "held": 3,
+    "ignored": 1,
+    "deliveries": 4
+  },
+  "verifiedHistoricalAward": 1,
+  "heldOldSuccessAndDeadLetter": 2,
+  "checkoutIgnored": 1,
+  "duplicateAward": 0,
+  "rollback": "forward-only, both failed upgrades rolled back"
+}

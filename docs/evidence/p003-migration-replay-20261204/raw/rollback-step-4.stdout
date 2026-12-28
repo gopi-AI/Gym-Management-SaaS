@@ -1,0 +1,14 @@
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'typeorm_migrations'
+query: SELECT * FROM "typeorm_migrations" "typeorm_migrations" ORDER BY "id" DESC
+53 migrations are already loaded in the database.
+CreateBranchSettingsTable1792402551252 is the last executed migration. It was executed on Mon Oct 19 2026 15:05:51 GMT+0530 (India Standard Time).
+Now reverting it...
+query: START TRANSACTION
+query: DROP INDEX IF EXISTS "IDX_branch_settings_branch_org"
+query: DROP TABLE IF EXISTS "TENANCY_BRANCH_SETTINGS"
+query: DELETE FROM "typeorm_migrations" WHERE "timestamp" = $1 AND "name" = $2 -- PARAMETERS: [1792402551252,"CreateBranchSettingsTable1792402551252"]
+Migration CreateBranchSettingsTable1792402551252 has been reverted successfully.
+query: COMMIT

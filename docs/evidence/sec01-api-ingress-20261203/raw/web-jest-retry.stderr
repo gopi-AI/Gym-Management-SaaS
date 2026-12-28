@@ -1,0 +1,14 @@
+PASS src/lib/tenant-cache.test.tsx
+PASS src/components/members/PtTab.test.tsx
+PASS src/components/members/LoyaltyTab.test.tsx
+PASS src/components/members/DietTab.test.tsx
+PASS src/components/members/MembershipsTab.test.tsx
+PASS src/components/members/WorkoutsTab.test.tsx
+PASS src/lib/api.test.ts
+PASS src/lib/request-lifecycle.test.ts
+
+Test Suites: 8 passed, 8 total
+Tests:       82 passed, 82 total
+Snapshots:   0 total
+Time:        6.248 s, estimated 22 s
+Ran all test suites.

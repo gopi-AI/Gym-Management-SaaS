@@ -1,0 +1,22 @@
+
+/home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp04c2p3v2-20261208/raw/c-C3-pristine.ts
+  1:1  error  Parsing error: The keyword 'import' is reserved
+
+/home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp04c2p3v2-20261208/raw/c-C4-pristine.ts
+  1:1  error  Parsing error: The keyword 'import' is reserved
+
+/home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp04c2p3v2-20261208/raw/c-C5-pristine.ts
+  1:1  error  Parsing error: The keyword 'import' is reserved
+
+/home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp04c2p3v2-20261208/raw/c-C6-pristine.ts
+  1:1  error  Parsing error: The keyword 'import' is reserved
+
+/home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp04c2p3v2-20261208/raw/c2-C3-pristine.ts
+  1:1  error  Parsing error: The keyword 'import' is reserved
+
+/home/cyberbeast/Projects/gym-saas-campaign-20261201/docs/evidence/wp04c2p3v2-20261208/raw/c2-C4-pristine.ts
+  1:1  error  Parsing error: The keyword 'import' is reserved
+
+✖ 6 problems (6 errors, 0 warnings)
+
+EXIT=1

@@ -1,0 +1,3 @@
+10000000-0000-4000-8000-000000000002	10000000-0000-4000-8000-000000000001	Fixture branch	Migration fixture
+10000000-0000-4000-8000-000000000005	branch-settings:read	Pre-existing synthetic permission	94f85817-2ea1-475e-a901-f14860bfa2fe	10000000-0000-4000-8000-000000000006
+415063c3-7a17-488d-9b6c-cdd15ff73dd6	branch-settings:update	Create/overwrite branch settings and write audit history	94f85817-2ea1-475e-a901-f14860bfa2fe	93976c60-cbf6-4a3d-bc9e-0764fcd4fbc0

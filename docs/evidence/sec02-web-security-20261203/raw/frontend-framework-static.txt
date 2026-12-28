@@ -1,0 +1,56 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  output: 'standalone',
+  transpilePackages: ['@tabler/icons-react'],
+};
+
+module.exports = nextConfig;
+{"dev":"next dev -p 3001","build":"next build","start":"next start -p 3001","lint":"eslint .","typecheck":"tsc --noEmit -p tsconfig.json","test":"jest --config jest.config.js","test:e2e":"playwright test","test:e2e:list":"playwright test --list"}
+apps/web/src/app/providers.tsx:8:  const [queryClient] = React.useState(
+apps/web/src/app/providers.tsx:20:  React.useEffect(() => () => queryClient.clear(), [queryClient]);
+apps/web/src/app/providers.tsx:23:    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+apps/web/src/components/layout/Sidebar.tsx:236:        <img src={userAvatar} alt="" />
+{
+  "images": {
+    "deviceSizes": [
+      640,
+      750,
+      828,
+      1080,
+      1200,
+      1920,
+      2048,
+      3840
+    ],
+    "imageSizes": [
+      16,
+      32,
+      48,
+      64,
+      96,
+      128,
+      256,
+      384
+    ],
+    "path": "/_next/image",
+    "loader": "default",
+    "loaderFile": "",
+    "domains": [],
+    "disableStaticImages": false,
+    "minimumCacheTTL": 60,
+    "formats": [
+      "image/webp"
+    ],
+    "maximumResponseBody": 50000000,
+    "dangerouslyAllowSVG": false,
+    "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;",
+    "contentDispositionType": "attachment",
+    "remotePatterns": [],
+    "unoptimized": false
+  },
+  "optimizer": {
+    "maxInputPixels": 268402689,
+    "timeout": 7,
+    "concurrency": null
+  }
+}

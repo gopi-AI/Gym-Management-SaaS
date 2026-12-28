@@ -1,0 +1,59 @@
+[dev-db] host target     : 127.0.0.1:55432/scratch_main (user scratch)
+[dev-db] container target: gym-postgres:5432 (published on host port 55432)
+[dev-db] exec: /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node /home/cyberbeast/gym-saas-c2p1v2/source/scripts/api-gate.js --env-path=/home/cyberbeast/gym-saas-c2p1v2/scratch.env --redis-db=14 --built --only=seed,finance --boot-timeout-ms=180000 --log=/home/cyberbeast/gym-saas-c2p1v2/evidence/app-r04-m6-restored.log
+[api-gate] run d751f0a1  2026-12-07T13:14:23.078Z
+[api-gate] guard      127.0.0.1:55432 -> scratch gym_gate_d751f0a1
+[api-gate] dev db     scratch_main (never opened by this run)
+[api-gate] redis      127.0.0.1:56379 db14
+[api-gate] app log    /home/cyberbeast/gym-saas-c2p1v2/evidence/app-r04-m6-restored.log
+[api-gate] created    gym_gate_d751f0a1
+[api-gate] app        /home/cyberbeast/.config/nvm/versions/node/v24.20.0/bin/node dist/main.js (pid 234608)
+[api-gate] boot       healthy after 27.1s
+PASS  seed-01   register user A                                                POST /v1/auth/register -> 201
+PASS  seed-02   bootstrap:dev seeds permissions, owner role, org, membership   bootstrap:dev exit 0
+PASS  seed-03   login user A                                                   POST /v1/auth/login -> 200
+PASS  seed-04   organization A is reachable                                    GET /v1/organizations -> 200, Development Gym found
+PASS  seed-05   create branch A                                                POST /v1/branches -> 201
+PASS  seed-06   register user B                                                POST /v1/auth/register (B) -> 201
+PASS  seed-07   create organization B (a real second tenant)                   POST /v1/organizations -> 201
+PASS  seed-08   create organization C (non-member org for the 403 path)        POST /v1/organizations -> 201
+PASS  seed-09   seed user B's owner role and org-B membership (no HTTP route exists) granted owner role + membership to gate-b-d751f0a1@example.com
+PASS  seed-10   login user B                                                   POST /v1/auth/login (B) -> 200
+PASS  seed-11   create branch B as user B (proves the membership is genuine)   POST /v1/branches (B) -> 201
+PASS  auth-f47-01 an active synthetic identity can use tenant, system and auth-only operations before deactivation active paths -> 200,200,200; committed inactive users=1
+PASS  fin-01    create member fixture                                          POST /v1/members -> 201
+PASS  fin-02    create invoice                                                 POST /v1/invoices -> 201
+PASS  fin-03    invoice by id returns its detail                               GET /v1/invoices/:id -> 200, items=1
+PASS  fin-04    record payment against the invoice                             POST /v1/invoices/:id/payments -> 201
+PASS  fin-05    refund the payment                                             POST /v1/payments/:id/refunds -> 201
+PASS  fin-06    issue a credit note                                            POST /v1/invoices/:id/credit-notes -> 201
+PASS  fin-07    create a tax rate (finance:admin)                              POST /v1/tax-rates -> 201
+PASS  fin-08    revenue summary (ledger view) is readable                      GET /v1/financial-reports/revenue-summary -> 200
+PASS  fin-09    attach a gateway-referenced payment method                     POST /v1/members/:id/payment-methods -> 201
+PASS  fin-10    raw card data is rejected (@IsEmpty)                           POST payment-methods (card_number) -> 400 "Raw card data must not be submitted"
+PASS  fin-11    tenant B cannot read tenant A's invoice (cross-org 404)        GET /v1/invoices/<A invoice> as B -> 404 "Invoice not found"
+PASS  membership-01 create a membership plan fixture                               POST /v1/membership-plans -> 201
+PASS  membership-02 create the membership fixture (active, branch A, 30 days)      POST /v1/memberships -> 201
+PASS  membership-enroll-01 first paid sale commits one set of effects and duplicate sale preserves it first/duplicate=201/409; committed={"memberships":1,"history":1,"invoices":1,"items":1,"counter":3,"events":2}
+PASS  fin-manual-01 successive fresh partial payments retain partial status and settle the exact balance 201 x4; partially_paid x3 then paid; remaining 80.00/55.00/40.00/0.00; 4 payments and 4 events
+PASS  fin-manual-02 excess, invalid amounts and ineligible manual payments retain financial and outbox state denials=400/400/400/400/400/404/401/403; unchanged=true
+PASS  fin-number-01 fresh organizations allocate invoice numbers independently and publish one event per invoice create=201/201/201; numbers=INV-000001,INV-000002/INV-000001; events=2/1
+PASS  fin-number-02 linked draft retains its number on void and denied links leave numbering and outbox unchanged draft/void=201/200; number=INV-000007; denied=400/400; unchanged=true
+PASS  fin-precision-01 exact line arithmetic: two identical exact products persist the same rounded cent detail=200; lines=4.03/4.03; subtotal=8.06; tax=0.00; total=8.06
+PASS  fin-precision-02 per-line exclusive tax is summed into the header, never recomputed from the aggregate subtotal=0.15; tax=0.03; total=0.18; lines=0.01,0.01,0.01
+PASS  r04-probe-01 R-04: a client-supplied unit price beyond the storage bound is a 400 and writes nothing status=400; body=unit_price exceeds the maximum supported amount; invoices=9->9; counters=1->1; outbox=27->27
+PASS  r04-probe-02 R-04: valid operands whose product is unrepresentable are refused with no side effects status=500; body=Internal server error; invoices=9->9; counters=1->1; outbox=27->27
+PASS  r04-probe-03 R-04: the maximum representable amount still persists exactly  detail=200; line=9999999999999.99; total=9999999999999.99
+
+--- SUMMARY ---
+group      seed         pass  11  fail   0  skip   0
+group      auth-lifecycle pass   1  fail   0  skip   0
+group      finance      pass  20  fail   0  skip   0
+group      membership   pass   3  fail   0  skip   0
+TOTAL      pass 35  fail 0  skip 0
+log: /home/cyberbeast/gym-saas-c2p1v2/evidence/app-r04-m6-restored.log
+RESULT: PASS (0 failed)
+[api-gate] cleanup: removed local storage /tmp/gym-api-gate-storage-OLUGk9
+[api-gate] cleanup: dropped gym_gate_d751f0a1
+
+EXIT=0

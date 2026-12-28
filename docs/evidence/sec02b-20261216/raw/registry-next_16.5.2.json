@@ -1,0 +1,37 @@
+{
+  "version": "16.5.2",
+  "dist": {
+    "shasum": "72603d8241a271361280f10996499fc46e2c067d",
+    "tarball": "https://registry.npmjs.org/next/-/next-16.5.2.tgz",
+    "fileCount": 9234,
+    "integrity": "sha512-FyzA37Qy2PyYXfu8otcZVJc/qnKlzfruypVegdfeSUmA34QQOQHDZ1iYcKLlLMOCDa7i72FE9M3FfhyZblYuYw==",
+    "signatures": [
+      {
+        "sig": "MEUCIAO9bmK8LXljvFvFVnJmuAKxIcA81Kc1tpcJGsiDOWbNAiEAtZ43YrVhu5gFlLSVQn3+Uoxf5LT1Yzqz3gjinQ2WHfk=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIQChfspIs/IP2j60Uoj2817JW05Zzmj/NE4Zx/UC+TXzMAIgDzO5D1XelX2ymBQKPhENae7VRVAE7/CBcNOJcPyJdDs=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/next@16.5.2",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 198799520
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "peerDependencies": {
+    "sass": "^1.3.0",
+    "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+    "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+    "@playwright/test": "^1.51.1",
+    "@opentelemetry/api": "^1.1.0",
+    "babel-plugin-react-compiler": "*"
+  }
+}

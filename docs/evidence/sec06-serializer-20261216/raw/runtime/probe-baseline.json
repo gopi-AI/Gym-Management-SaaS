@@ -1,0 +1,337 @@
+{
+  "qs_version": "6.16.0",
+  "express_version": "4.22.1",
+  "body_parser_version": "1.20.9",
+  "stripe_version": "18.5.0",
+  "parse": {
+    "simple": {
+      "default": {
+        "a": "1",
+        "b": "two"
+      },
+      "allowPrototypes": {
+        "a": "1",
+        "b": "two"
+      }
+    },
+    "duplicate_key": {
+      "default": {
+        "a": [
+          "1",
+          "2"
+        ]
+      },
+      "allowPrototypes": {
+        "a": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    "brackets_nested": {
+      "default": {
+        "a": {
+          "b": {
+            "c": "1",
+            "d": "2"
+          }
+        }
+      },
+      "allowPrototypes": {
+        "a": {
+          "b": {
+            "c": "1",
+            "d": "2"
+          }
+        }
+      }
+    },
+    "array_indices": {
+      "default": {
+        "arr": [
+          "x",
+          "y"
+        ]
+      },
+      "allowPrototypes": {
+        "arr": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    "array_brackets": {
+      "default": {
+        "arr": [
+          "x",
+          "y"
+        ]
+      },
+      "allowPrototypes": {
+        "arr": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    "comma_format": {
+      "default": {
+        "arr": "a,b,c"
+      },
+      "allowPrototypes": {
+        "arr": "a,b,c"
+      }
+    },
+    "plus_and_percent": {
+      "default": {
+        "q": "hello world again",
+        "p": "✓"
+      },
+      "allowPrototypes": {
+        "q": "hello world again",
+        "p": "✓"
+      }
+    },
+    "malformed_percent": {
+      "default": {
+        "bad": "%E0%A4%A",
+        "ok": "1"
+      },
+      "allowPrototypes": {
+        "bad": "%E0%A4%A",
+        "ok": "1"
+      }
+    },
+    "percent_encoded_brackets": {
+      "default": {
+        "a": {
+          "b": "1"
+        }
+      },
+      "allowPrototypes": {
+        "a": {
+          "b": "1"
+        }
+      }
+    },
+    "depth_limit": {
+      "default": {
+        "a": {
+          "b": {
+            "c": {
+              "d": {
+                "e": {
+                  "f": {
+                    "[g]": "deep"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "allowPrototypes": {
+        "a": {
+          "b": {
+            "c": {
+              "d": {
+                "e": {
+                  "f": {
+                    "[g]": "deep"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "prototype_guard": {
+      "default": {},
+      "allowPrototypes": {
+        "toString": "x",
+        "constructor": {
+          "prototype": {
+            "p": "1"
+          }
+        }
+      }
+    },
+    "null_value": {
+      "default": {
+        "a": "",
+        "b": ""
+      },
+      "allowPrototypes": {
+        "a": "",
+        "b": ""
+      }
+    },
+    "unicode": {
+      "default": {
+        "u": "😀"
+      },
+      "allowPrototypes": {
+        "u": "😀"
+      }
+    },
+    "semicolon_not_separator": {
+      "default": {
+        "a": "1;b=2"
+      },
+      "allowPrototypes": {
+        "a": "1;b=2"
+      }
+    },
+    "depth_control": {
+      "depth1": {
+        "a": {
+          "b": {
+            "[c]": "1"
+          }
+        }
+      },
+      "depth2": {
+        "a": {
+          "b": {
+            "c": "1"
+          }
+        }
+      },
+      "depth3": {
+        "a": {
+          "b": {
+            "c": "1"
+          }
+        }
+      }
+    },
+    "array_limit_control": {
+      "arrayLimit20": {
+        "a": {
+          "20": "x"
+        }
+      },
+      "arrayLimit21": {
+        "a": {
+          "21": "x"
+        }
+      },
+      "arrayLimit_explicit0": {
+        "a": {
+          "0": "x",
+          "2": "y"
+        }
+      }
+    },
+    "parameter_limit_oversized": {
+      "total_params": 1200,
+      "parsed_keys": 1000,
+      "has_k999": true,
+      "has_k1000": false
+    },
+    "charset_and_decoder": {
+      "latin1": {
+        "a": "é"
+      },
+      "defaultCharset": {
+        "a": "%E9"
+      }
+    }
+  },
+  "stringify": {
+    "simple": "a=1&b=two",
+    "nested": "a%5Bb%5D%5Bc%5D=1",
+    "arrays_default": "a%5B0%5D=x&a%5B1%5D=y",
+    "arrays_comma_normal": "a=x%2Cy",
+    "arrays_brackets": "a%5B%5D=x&a%5B%5D=y",
+    "money_and_dates": "amount=1234.56&currency=USD&date=2026-12-16T00%3A00%3A00.000Z",
+    "special_chars": "q=a%20b%26c%3Dd%2Be%2Ff%3Fg%23h&u=%E2%9C%93",
+    "empty_and_null": "a=&b=",
+    "nested_sort": "a%5Bc%5D=3&a%5Bd%5D=2&b=1",
+    "comma_char_encoding": "a=x,y",
+    "repeat_comma_like": "filter=a%2Cb%2Cc&page=2"
+  },
+  "security": {
+    "default_comma_json_hostile": {
+      "threw": true,
+      "name": "TypeError",
+      "message": "Cannot convert object to primitive value"
+    },
+    "encode_values_only_json_hostile": {
+      "threw": true,
+      "name": "TypeError",
+      "message": "Cannot convert object to primitive value"
+    },
+    "allow_prototypes_parse_then_comma": {
+      "threw": true,
+      "name": "TypeError",
+      "message": "Cannot convert object to primitive value"
+    },
+    "plain_objects_parse_then_comma": {
+      "threw": true,
+      "name": "TypeError",
+      "message": "Cannot convert object to primitive value"
+    },
+    "callable_to_string_control": {
+      "threw": false,
+      "value": "a=z"
+    },
+    "plain_object_element_control": {
+      "threw": false,
+      "value": "a=%5Bobject%20Object%5D"
+    },
+    "non_comma_format_control": {
+      "threw": false,
+      "value": "a%5B0%5D%5BtoString%5D=x"
+    }
+  },
+  "express": {
+    "get_query": {
+      "status": 200,
+      "body": {
+        "query": {
+          "a": {
+            "b": "1",
+            "c": "2"
+          },
+          "list": "x,y",
+          "malformed": "%E0%A4%A"
+        },
+        "body": {}
+      }
+    },
+    "post_urlencoded": {
+      "status": 200,
+      "body": {
+        "query": {},
+        "body": {
+          "a": {
+            "b": "1",
+            "c": "2"
+          },
+          "empty": "",
+          "dup": [
+            "1",
+            "2"
+          ]
+        }
+      }
+    },
+    "post_malformed_urlencoded": {
+      "status": 200,
+      "body": {
+        "query": {},
+        "body": {
+          "bad": "%E0%A4%A",
+          "ok": "2"
+        }
+      }
+    },
+    "post_oversized_urlencoded": {
+      "status": 413,
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>PayloadTooLargeError: too many parameters<br> &nbsp; &nbsp;at queryparse (<APP_ROOT>/node_modules/body-parser/lib/types/urlencoded.js:160:13)<br> &nbsp; &nbsp;at parse (<APP_ROOT>/node_modules/body-parser/lib/types/urlencoded.js:79:9)<br> &nbsp; &nbsp;at <APP_ROOT>/node_modules/body-parser/lib/read.js:146:18<br> &nbsp; &nbsp;at AsyncResource.runInAsyncScope (node:async_hooks:227:14)<br> &nbsp; &nbsp;at invokeCallback (<APP_ROOT>/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (<APP_ROOT>/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at IncomingMessage.onEnd (<APP_ROOT>/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at IncomingMessage.emit (node:events:514:28)<br> &nbsp; &nbsp;at endReadableNT (node:internal/streams/readable:1757:12)<br> &nbsp; &nbsp;at process.processTicksAndRejections (node:internal/process/task_queues:90:21)</pre>\n</body>\n</html>\n"
+    }
+  },
+  "platform": "linux"
+}

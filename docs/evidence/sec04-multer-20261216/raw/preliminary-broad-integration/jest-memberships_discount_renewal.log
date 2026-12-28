@@ -1,0 +1,63 @@
+FAIL src/memberships/services/memberships-discount-renewal.integration.spec.ts (10.52 s)
+  MembershipsService renewal applies an active discount (real Postgres)
+    ✕ bills the renewal at the discounted total and writes the discount snapshot (306 ms)
+    ✕ renews at the tie-break winner when one membership has three overlapping in-force rows (130 ms)
+    ✕ renews at the lower id when two in-force rows tie on starts_at AND created_at (121 ms)
+
+  ● MembershipsService renewal applies an active discount (real Postgres) › bills the renewal at the discounted total and writes the discount snapshot
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "b999dd3a-660a-4204-816d-ffc7adbadc7d"
+    Received array: []
+
+      376 |     // `membershipIds` only receives memberships whose payment succeeded, so this
+      377 |     // is the renewal actually completing rather than merely being scanned.
+    > 378 |     expect(result.membershipIds).toContain(ids.membership);
+          |                                  ^
+      379 |
+      380 |     const invoice = await dataSource.getRepository(Invoice).findOne({
+      381 |       where: { membership_id: ids.membership },
+
+      at Object.<anonymous> (src/memberships/services/memberships-discount-renewal.integration.spec.ts:378:34)
+
+  ● MembershipsService renewal applies an active discount (real Postgres) › renews at the tie-break winner when one membership has three overlapping in-force rows
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "succeeded"
+    Received: "pending"
+
+      476 |   it('renews at the tie-break winner when one membership has three overlapping in-force rows', async () => {
+      477 |     const renewal = await service.renew(ids.threeRowMembership);
+    > 478 |     expect(renewal.payment?.status).toBe(PAYMENT_STATUS.SUCCEEDED);
+          |                                     ^
+      479 |
+      480 |     const invoice = await dataSource.getRepository(Invoice).findOne({
+      481 |       where: { membership_id: ids.threeRowMembership },
+
+      at Object.<anonymous> (src/memberships/services/memberships-discount-renewal.integration.spec.ts:478:37)
+
+  ● MembershipsService renewal applies an active discount (real Postgres) › renews at the lower id when two in-force rows tie on starts_at AND created_at
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "succeeded"
+    Received: "pending"
+
+      511 |   it('renews at the lower id when two in-force rows tie on starts_at AND created_at', async () => {
+      512 |     const renewal = await service.renew(ids.tieIdMembership);
+    > 513 |     expect(renewal.payment?.status).toBe(PAYMENT_STATUS.SUCCEEDED);
+          |                                     ^
+      514 |
+      515 |     const invoice = await dataSource.getRepository(Invoice).findOne({
+      516 |       where: { membership_id: ids.tieIdMembership },
+
+      at Object.<anonymous> (src/memberships/services/memberships-discount-renewal.integration.spec.ts:513:37)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        10.953 s
+Ran all test suites matching /src\/memberships\/services\/memberships-discount-renewal.integration.spec.ts/i.
+Test results written to: docs/evidence/sec04-multer-20261216/raw/runtime/integration/jest-memberships_discount_renewal.json

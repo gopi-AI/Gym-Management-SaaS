@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
+import { Member } from '../../members/entities/member.entity';
 import { LoyaltyAdjustService } from './loyalty-adjust.service';
 import { LoyaltyAccount } from '../entities/loyalty-account.entity';
 import { LoyaltyTransaction } from '../entities/loyalty-transaction.entity';
@@ -15,7 +16,7 @@ describe('LoyaltyAdjustService', () => {
   let mockDataSource!: { transaction: jest.Mock };
   let mockTenantContext!: Record<string, jest.Mock>;
   let mockOutboxService!: Record<string, jest.Mock>;
-  let manager!: { getRepository: jest.Mock };
+  let manager!: { getRepository: jest.Mock; query: jest.Mock };
 
   const orgId = 'org-1';
   const otherOrgId = 'org-2';
@@ -51,13 +52,28 @@ describe('LoyaltyAdjustService', () => {
       increment: jest.fn().mockResolvedValue(undefined),
       decrement: jest.fn().mockResolvedValue(undefined),
     };
+    const ledgerQuery = {
+      select: jest.fn().mockReturnThis(),
+      addSelect: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      setLock: jest.fn().mockReturnThis(),
+      getRawOne: jest.fn().mockResolvedValue({ remaining: '100', invalid: '0' }),
+      getMany: jest.fn().mockResolvedValue([{ id: 'opening-credit', remaining_points: 100 }]),
+    };
     mockTransactionRepo = {
+      createQueryBuilder: jest.fn().mockReturnValue(ledgerQuery),
+      decrement: jest.fn().mockResolvedValue(undefined),
       findOne: jest.fn().mockResolvedValue(null),
       create: jest.fn().mockImplementation((value) => ({ ...savedTransaction, ...value })),
       save: jest.fn().mockImplementation((value) => Promise.resolve(value)),
     };
     manager = {
+      query: jest.fn().mockResolvedValue([{ cutoff: "2026-12-05T00:00:00Z" }]),
       getRepository: jest.fn().mockImplementation((target: unknown) => {
+        if (target === Member) return { existsBy: jest.fn().mockResolvedValue(true) };
         if (target === LoyaltyAccount) return mockAccountRepo;
         if (target === LoyaltyTransaction) return mockTransactionRepo;
         throw new Error('unexpected repository');
@@ -181,6 +197,9 @@ describe('LoyaltyAdjustService', () => {
       40,
     );
     expect(mockAccountRepo.increment).not.toHaveBeenCalled();
+    expect(mockTransactionRepo.decrement).toHaveBeenCalledWith(
+      { id: 'opening-credit', account_id: account.id }, 'remaining_points', 40,
+    );
     expect(result.balance).toBe(60);
   });
 

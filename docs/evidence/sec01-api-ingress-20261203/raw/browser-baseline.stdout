@@ -1,0 +1,257 @@
+/v1/auth/register 201
+bootstrap:dev 0
+/v1/auth/login 200
+/v1/organizations 200
+/v1/branches 201
+/v1/members 201
+/v1/membership-plans 201
+/v1/memberships 201
+Standalone /login returned HTTP 200 locally.
+
+> @gym-management/web@0.1.0 test:e2e
+> playwright test --config=.sec01-playwright.config.ts --grep detail authenticated behavior
+
+
+Running 9 tests using 1 worker
+
+  ✘  1 .sec01-e2e/members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member (17.4s)
+  ✘  2 .sec01-e2e/members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id (17.3s)
+  -  3 .sec01-e2e/members-detail.e2e.ts:87:7 › Member detail authenticated behavior › shows an error alert when the API returns a non-404 error
+  ✘  4 .sec01-e2e/membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan (17.3s)
+  ✘  5 .sec01-e2e/membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id (17.1s)
+  -  6 .sec01-e2e/membership-plans-detail.e2e.ts:86:7 › Membership plan detail authenticated behavior › shows an error alert when the API returns a non-404 error
+  ✘  7 .sec01-e2e/memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership (12.7s)
+  ✘  8 .sec01-e2e/memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id (13.7s)
+  -  9 .sec01-e2e/memberships-detail.e2e.ts:84:7 › Membership detail authenticated behavior › shows an error alert when the API returns a non-404 error
+
+
+  1) .sec01-e2e/members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('link', { name: 'View', exact: true }).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('link', { name: 'View', exact: true }).first() with timeout 15000ms
+      - waiting for getByRole('link', { name: 'View', exact: true }).first()
+
+
+      53 |
+      54 |     const viewLink = page.getByRole('link', { name: 'View', exact: true }).first();
+    > 55 |     await expect(viewLink).toBeVisible({ timeout: 15_000 });
+         |                            ^
+      56 |
+      57 |     const href = await viewLink.getAttribute('href');
+      58 |     // When E2E_API_ISOLATED=1, the environment is advertised as ready for E2E.
+        at /tmp/gym-sec01.k90sdfcP/candidate/apps/web/.sec01-e2e/members-detail.e2e.ts:55:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/members-detail.e2e.ts-Memb-df18d-0-header-for-a-valid-member/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/members-detail.e2e.ts-Memb-df18d-0-header-for-a-valid-member/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/members-detail.e2e.ts-Memb-df18d-0-header-for-a-valid-member/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/members-detail.e2e.ts-Memb-df18d-0-header-for-a-valid-member/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) .sec01-e2e/members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '404 — Page not found', exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '404 — Page not found', exact: true }) with timeout 15000ms
+      - waiting for getByRole('heading', { name: '404 — Page not found', exact: true })
+
+
+      79 |     // The page calls notFound() when the header endpoint returns 404.
+      80 |     // Next.js renders the global not-found.tsx.
+    > 81 |     await expect(page.getByRole('heading', { name: '404 — Page not found', exact: true })).toBeVisible({
+         |                                                                                            ^
+      82 |       timeout: 15_000,
+      83 |     });
+      84 |     await expect(page.getByText("The page you were looking for doesn't exist or has been moved.")).toBeVisible();
+        at /tmp/gym-sec01.k90sdfcP/candidate/apps/web/.sec01-e2e/members-detail.e2e.ts:81:92
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/members-detail.e2e.ts-Memb-bc916-or-a-non-existent-member-id/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/members-detail.e2e.ts-Memb-bc916-or-a-non-existent-member-id/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/members-detail.e2e.ts-Memb-bc916-or-a-non-existent-member-id/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/members-detail.e2e.ts-Memb-bc916-or-a-non-existent-member-id/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) .sec01-e2e/membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('link', { name: 'Edit', exact: true }).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('link', { name: 'Edit', exact: true }).first() with timeout 15000ms
+      - waiting for getByRole('link', { name: 'Edit', exact: true }).first()
+
+
+      46 |
+      47 |     const editLink = page.getByRole('link', { name: 'Edit', exact: true }).first();
+    > 48 |     await expect(editLink).toBeVisible({ timeout: 15_000 });
+         |                            ^
+      49 |
+      50 |     const href = await editLink.getAttribute('href');
+      51 |     // When E2E_API_ISOLATED=1, the environment is advertised as ready for E2E.
+        at /tmp/gym-sec01.k90sdfcP/candidate/apps/web/.sec01-e2e/membership-plans-detail.e2e.ts:48:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/membership-plans-detail.e2-e2bc2--edit-form-for-a-valid-plan/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/membership-plans-detail.e2-e2bc2--edit-form-for-a-valid-plan/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/membership-plans-detail.e2-e2bc2--edit-form-for-a-valid-plan/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/membership-plans-detail.e2-e2bc2--edit-form-for-a-valid-plan/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) .sec01-e2e/membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '404 — Page not found', exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '404 — Page not found', exact: true }) with timeout 15000ms
+      - waiting for getByRole('heading', { name: '404 — Page not found', exact: true })
+
+
+      78 |     // The page calls notFound() when the plan endpoint returns 404.
+      79 |     // Next.js renders the global not-found.tsx.
+    > 80 |     await expect(page.getByRole('heading', { name: '404 — Page not found', exact: true })).toBeVisible({
+         |                                                                                            ^
+      81 |       timeout: 15_000,
+      82 |     });
+      83 |     await expect(page.getByText("The page you were looking for doesn't exist or has been moved.")).toBeVisible();
+        at /tmp/gym-sec01.k90sdfcP/candidate/apps/web/.sec01-e2e/membership-plans-detail.e2e.ts:80:92
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/membership-plans-detail.e2-e4930--for-a-non-existent-plan-id/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/membership-plans-detail.e2-e4930--for-a-non-existent-plan-id/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/membership-plans-detail.e2-e4930--for-a-non-existent-plan-id/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/membership-plans-detail.e2-e4930--for-a-non-existent-plan-id/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) .sec01-e2e/memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Status & lifecycle', exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Status & lifecycle', exact: true }) with timeout 10000ms
+      - waiting for getByRole('heading', { name: 'Status & lifecycle', exact: true })
+
+
+      63 |
+      64 |     // Key sections should be present: Status & lifecycle, Membership details, Edit membership.
+    > 65 |     await expect(page.getByRole('heading', { name: 'Status & lifecycle', exact: true })).toBeVisible();
+         |                                                                                          ^
+      66 |     await expect(page.getByRole('heading', { name: 'Membership details', exact: true })).toBeVisible();
+      67 |
+      68 |     // The status badge should be visible (active, paused, frozen, cancelled, or expired).
+        at /tmp/gym-sec01.k90sdfcP/candidate/apps/web/.sec01-e2e/memberships-detail.e2e.ts:65:90
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/memberships-detail.e2e.ts--5744b-tail-for-a-valid-membership/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/memberships-detail.e2e.ts--5744b-tail-for-a-valid-membership/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/memberships-detail.e2e.ts--5744b-tail-for-a-valid-membership/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/memberships-detail.e2e.ts--5744b-tail-for-a-valid-membership/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) .sec01-e2e/memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Failed to load this membership.')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Failed to load this membership.') with timeout 10000ms
+      - waiting for getByText('Failed to load this membership.')
+
+
+      79 |       timeout: 15_000,
+      80 |     });
+    > 81 |     await expect(page.getByText('Failed to load this membership.')).toBeVisible();
+         |                                                                     ^
+      82 |   });
+      83 |
+      84 |   test('shows an error alert when the API returns a non-404 error', async ({ page }) => {
+        at /tmp/gym-sec01.k90sdfcP/candidate/apps/web/.sec01-e2e/memberships-detail.e2e.ts:81:69
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .next/e2e-results/memberships-detail.e2e.ts--a10a7--non-existent-membership-id/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .next/e2e-results/memberships-detail.e2e.ts--a10a7--non-existent-membership-id/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .next/e2e-results/memberships-detail.e2e.ts--a10a7--non-existent-membership-id/trace.zip
+    Usage:
+
+        npx playwright show-trace .next/e2e-results/memberships-detail.e2e.ts--a10a7--non-existent-membership-id/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    .sec01-e2e/members-detail.e2e.ts:41:7 › Member detail authenticated behavior › renders loading state, then the Member 360 header for a valid member
+    .sec01-e2e/members-detail.e2e.ts:75:7 › Member detail authenticated behavior › shows 404 (not-found page) for a non-existent member id
+    .sec01-e2e/membership-plans-detail.e2e.ts:40:7 › Membership plan detail authenticated behavior › renders loading state, then the plan edit form for a valid plan
+    .sec01-e2e/membership-plans-detail.e2e.ts:74:7 › Membership plan detail authenticated behavior › shows 404 (not-found page) for a non-existent plan id
+    .sec01-e2e/memberships-detail.e2e.ts:41:7 › Membership detail authenticated behavior › renders loading state, then the membership detail for a valid membership
+    .sec01-e2e/memberships-detail.e2e.ts:73:7 › Membership detail authenticated behavior › shows an error alert for a non-existent membership id
+  3 skipped

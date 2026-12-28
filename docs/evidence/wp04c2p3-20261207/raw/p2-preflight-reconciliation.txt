@@ -1,0 +1,13 @@
+P2 behavioral-control restored-assertion reconciliation against the FINAL committed source
+Source: src/finance/services/invoices.service.ts sha256 = 23f92d24fd282a6b06dc2d615cd35e95c60a0a3466acefc1e0f6f761d7706015 (== control-pristine-hashes.txt)
+Note: controls.json sha256_before=f2ff6789... was the isolated control COPY, not the committed file.
+This run proves the four restored assertions still pass on the committed file (bounds the P2 claim to it).
+CMD: npx jest --runInBand --runTestsByPath src/finance/services/invoices.service.spec.ts -t <4 restored ids>
+-----
+      ✓ records the organization billing currency on a standalone invoice (38 ms)
+      ✓ takes the membership currency snapshot for a membership-linked invoice (9 ms)
+      ✓ leaves the currency explicitly unknown when the linked membership has no snapshot (11 ms)
+    ✓ is write-once and outside the default projection (1 ms)
+Test Suites: 1 passed, 1 total
+Tests:       32 skipped, 4 passed, 36 total
+JEST_EXIT=0

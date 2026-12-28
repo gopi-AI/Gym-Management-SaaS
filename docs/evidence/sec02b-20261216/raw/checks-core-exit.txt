@@ -1,0 +1,7 @@
+root-typecheck exit=0
+root-lint exit=0
+contracts-build exit=0
+backend-build exit=0
+web-typecheck exit=0
+web-lint exit=0
+backend-build final exit=0

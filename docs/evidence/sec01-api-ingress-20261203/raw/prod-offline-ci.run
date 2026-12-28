@@ -1,0 +1,2 @@
+COMMAND=npm ci --ignore-scripts --omit=dev --offline --no-audit --no-fund --cache=/tmp/gym-sec01.k90sdfcP/npm-cache
+EXIT=0 ELAPSED_SECONDS=47

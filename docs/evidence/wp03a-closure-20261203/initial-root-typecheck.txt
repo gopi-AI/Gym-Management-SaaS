@@ -1,0 +1,8 @@
+COMMAND= npm run typecheck
+
+> typecheck
+> tsc --noEmit -p tsconfig.spec.json
+
+src/shared/contracts.spec.ts(1,78): error TS2307: Cannot find module '@gym-management/contracts' or its corresponding type declarations.
+
+EXIT=2 ELAPSED_SECONDS=93

@@ -1,0 +1,21 @@
+52:            await migration.instance.up(queryRunner);
+54:            await this.insertExecutedMigration(queryRunner, migration);
+64:        return Promise.resolve(this.getMigrations());
+72:            // as it's handled in loadExecutedMigrations
+78:            return await this.loadExecutedMigrations(queryRunner);
+85:        const allMigrations = this.getMigrations();
+95:        return this.withQueryRunner((q) => this.insertExecutedMigration(q, migration));
+113:        const executedMigrations = await this.loadExecutedMigrations(queryRunner);
+115:        const allMigrations = this.getMigrations();
+146:        const executedMigrations = await this.loadExecutedMigrations(queryRunner);
+150:        const allMigrations = this.getMigrations();
+160:            // if (lastTimeExecutedMigration && migration.timestamp < lastTimeExecutedMigration.timestamp)
+226:                    await this.insertExecutedMigration(queryRunner, migration);
+244:                    await this.insertExecutedMigration(queryRunner, migration);
+294:        const executedMigrations = await this.loadExecutedMigrations(queryRunner);
+306:        const allMigrations = this.getMigrations();
+404:    async loadExecutedMigrations(queryRunner) {
+427:    getMigrations() {
+438:        return migrations.sort((a, b) => a.timestamp - b.timestamp);
+453:            .sort((a, b) => (a.timestamp - b.timestamp) * -1);
+466:    async insertExecutedMigration(queryRunner, migration) {

@@ -1,0 +1,12 @@
+candidate_head=a1c2e9674ff51ae071792805c5006b4f8cc6f794
+candidate_branch=fix/sec04-multer-feeb80a1
+baseline=feeb80a1f6a8dafd202cfbc06779edd54e20e71e
+candidate_diff_files=package-lock.json package.json src/members/controllers/documents.controller.ts src/members/controllers/multer-upload-error.filter.spec.ts src/members/controllers/multer-upload-error.filter.ts 
+migration_check_exit=0
+migration_digest=a159e1da40a0ea8807d041b3d885f2f3d8037d6c22507aeae3ce77de42c8cf0e
+migration_count=68
+campaign_head=feeb80a1f6a8dafd202cfbc06779edd54e20e71e
+campaign_status_lines=0
+candidate_clean_of_tracked_changes=yes
+candidate_untracked_evidence_nonignored=77
+candidate_untracked_evidence_ignored=35

@@ -1,0 +1,18 @@
+PURPOSE container removal and verification that the pre-existing services were untouched
+
+gym-campaign-20261202-redis	Exited (0) 4 days ago
+gym-campaign-20261202-pg	Exited (0) 4 days ago
+p0-05-tier2-redis	Exited (0) 4 weeks ago
+p0-05-tier2-pg	Exited (0) 4 weeks ago
+pg-test-ext8	Exited (0) 5 weeks ago
+pg-test-ext7	Exited (0) 5 weeks ago
+pg-test-ext6	Exited (0) 5 weeks ago
+gym-postgres	Up 5 hours (healthy)
+gym-redis	Up 5 hours (healthy)
+relaxed_curran	Exited (0) 2 months ago
+nifty_elion	Exited (0) 2 months ago
+vigilant_archimedes	Exited (0) 2 months ago
+
+--- pre-existing services: same identity and same start time as before the campaign ---
+/gym-postgres 21c2115a2b5b89f12a84ed2e5ab64ee69dc82a4b22095c7746954239870f3776 Running=true StartedAt=2026-12-07T08:18:41.42203331Z
+/gym-redis ddc626f1bc23e3bddec7dec497fc3ed000bc833053bd83d5abb35debb2371ea6 Running=true StartedAt=2026-12-07T08:18:39.990376353Z

@@ -1,0 +1,10 @@
+Branch integration/continuation-20261201
+SEC-03A closure d11adbe1ddcab6fcbbde6354864b63bb5e0967d0 tree 1cc77917713d94b29b6118c334e72494f5b3cb16
+Planning checkpoint d4d30ca7f0a12b955108abc032b2cee74aa85f2f tree 68a7eff5cabeaf57f6c912032b237d8e0cbc4a5c
+WP-02A implementation 090e23e5bc68a339ffe0061078bd489dacf46252 tree e75f92621579f0a36d700527112c41f7f9e2e4a8
+Source verified by exact tree comparison. Backend runtime and gate had only an excluded test delta from the committed tree.
+Source and planning manifests and lockfile identical.
+The evidence checkpoint is the separate child commit of the implementation.
+Five protected worktrees match the SEC-03A closure and WP-02A preflight. SHA-256 of full snapshots:
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02a-loyalty-integrity-20261205/raw/preservation-before.json
+460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095  docs/evidence/wp02a-loyalty-integrity-20261205/raw/preservation-after.json

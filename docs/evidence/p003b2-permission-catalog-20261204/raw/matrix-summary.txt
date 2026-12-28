@@ -1,0 +1,18 @@
+forward-only-revert: expected refusal; exact schema, catalog, authorization and ordered ledger match
+A, F, G: 58 applied on a fresh database, 77 active records, 57 existing grants, zero users or assignments; no-op repeat and revert refusal verified
+C: two matching records preserved byte-for-byte, 18 missing records added
+inactive-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+duplicate-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+case_alias-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+name_conflict-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+pair_conflict-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+description_conflict-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+linked-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+no_fk-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+hook-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+atomic-ledger-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+writer-lock-migrate: expected refusal; exact schema, catalog, authorization and ordered ledger match
+H: genuine 3451ad8a ledger 54→58, branch-settings compatibility preceded reconciliation and catalog, exact tenant settings/history/grants kept
+I: compiled empty startup matches source ledger, key set, grants and canonical schema
+I: compiled previous startup matches source ledger, key set, grants and canonical schema
+Verifier negative controls detected missing keys, inactive and duplicate keys, unexpected identity rows, exact authorization-state changes and development bootstrap masking

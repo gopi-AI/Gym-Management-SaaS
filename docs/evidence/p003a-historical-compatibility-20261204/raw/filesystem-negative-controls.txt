@@ -1,0 +1,2 @@
+    Published migration changed or missing: 1792402551252-CreateBranchSettingsTable.ts
+    Duplicate migration timestamp 1792402551256: AddMemberSearchIndexes1792402551256, CollisionFixture1792402551256

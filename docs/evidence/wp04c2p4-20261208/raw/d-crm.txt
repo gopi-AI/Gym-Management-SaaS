@@ -1,0 +1,37 @@
+PASS src/crm/services/conversion-integrity.integration.spec.ts (32.945 s)
+  WP-02E conversion on real PostgreSQL
+    ✓ converts a legitimate new lead and preserves repeat semantics (716 ms)
+    ✓ converts a legitimate contacted lead and preserves repeat semantics (536 ms)
+    ✓ converts a legitimate qualified lead and preserves repeat semantics (581 ms)
+    ✓ converts a legitimate lost lead and preserves repeat semantics (581 ms)
+    ✓ serializes same-lead conversion and commit/rollback handoff (commit=true) (1697 ms)
+    ✓ serializes same-lead conversion and commit/rollback handoff (commit=false) (630 ms)
+    ✓ uses the edit that commits first (qualify=false) (400 ms)
+    ✓ uses the edit that commits first (qualify=true) (466 ms)
+    ✓ validates a PATCH waiting behind conversion (status edit=false) (505 ms)
+    ✓ validates a PATCH waiting behind conversion (status edit=true) (574 ms)
+    ✓ refuses manufacturing and clearing converted status and allows an unchanged converted status (541 ms)
+    ✓ protects the historical status-only fixture without repair or member disclosure (443 ms)
+    ✓ protects the historical reference-only fixture without repair or member disclosure (694 ms)
+    ✓ protects the historical link-only fixture without repair or member disclosure (389 ms)
+    ✓ protects the historical missing-member fixture without repair or member disclosure (548 ms)
+    ✓ protects the historical inactive-member fixture without repair or member disclosure (622 ms)
+    ✓ uses independent organization counters and rejects foreign conversion and replay (638 ms)
+    ✓ converts independent leads concurrently (warm counter=false) (422 ms)
+    ✓ converts independent leads concurrently (warm counter=true) (989 ms)
+    ✓ serializes cold initialization against standalone member creation (531 ms)
+    ✓ refuses the inactive lead branch (540 ms)
+    ✓ refuses the foreign lead branch (545 ms)
+    ✓ preserves the active contact refusal without associating the existing member (462 ms)
+    ✓ permits activity, follow-up and SLA FK writes while conversion holds the lead lock (649 ms)
+    ✓ the published unique index refuses an independent duplicate link (584 ms)
+    ✓ maps constraint UQ_crm_conversions_org_lead only when approved (582 ms)
+    ✓ maps constraint IDX_df4350fcf4ad78e1a23d9e386e only when approved (619 ms)
+    ✓ maps constraint unrelated_check only when approved (484 ms)
+    ✓ rolls back dependent writes if the conditional lead update affects no rows (470 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       29 passed, 29 total
+Snapshots:   0 total
+Time:        33.399 s
+Ran all test suites within paths "src/crm/services/conversion-integrity.integration.spec.ts".

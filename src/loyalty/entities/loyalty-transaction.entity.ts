@@ -11,8 +11,8 @@ import { LOYALTY_TRANSACTION_TYPE_VALUES } from '../loyalty.constants';
  * Immutable loyalty transaction (append-only ledger).
  *
  * Every point movement (earn, expire, redeem, adjust) is a new row. No row is
- * ever mutated after creation. `remaining_points` starts equal to `points` and
- * is decremented by the expiry-sweep worker (see §12 Q22).
+ * ever mutated after creation except `remaining_points`, which decreases on
+ * credit consumption or expiry.
  *
  * Schema per docs/phase2-scoping-plan.md §5 entity table.
  *
@@ -43,6 +43,10 @@ export class LoyaltyTransaction {
   /** Absolute number of points in this transaction (always positive). */
   @Column({ type: 'int' })
   points!: number;
+
+  /** Null for historical movements whose direction is not recorded. */
+  @Column({ type: 'int', nullable: true, select: false })
+  balance_delta?: number | null;
 
   /**
    * Points still available in this transaction (starts = points, decremented

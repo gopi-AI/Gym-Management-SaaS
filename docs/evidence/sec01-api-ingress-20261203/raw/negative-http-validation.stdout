@@ -1,0 +1,6 @@
+negative-http exit=1 elapsed=40s
+FAIL  boot-05   reject compressed JSON and URL forms and unsupported request encodings gzip JSON, gzip form, unsupported encoding -> 401,401,415; health -> 200
+FAIL  wh-sec01-01 Stripe verifies the exact JSON bytes, including whitespace     identical JSON values with changed bytes -> 400; original signed bytes -> 400
+PASS  boot-06   malformed and oversized JSON produce controlled errors         malformed -> 400; over 100 KiB -> 413; health -> 200
+6355e46fe9a4994b0a66c35f3ed66a74650ca7efbcb6b306c0a3f102584a63f0  /tmp/gym-sec01.k90sdfcP/verified-main.js
+6355e46fe9a4994b0a66c35f3ed66a74650ca7efbcb6b306c0a3f102584a63f0  dist/main.js

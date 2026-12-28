@@ -1,0 +1,36 @@
+# Production permission-catalog verification — assertion-by-assertion reconciliation
+# Compared: scripts/verify-production-permission-catalog.cjs (committed, checkpoint-pinned)
+#           docs/evidence/wp04c2p4-20261208/raw/catalog-check.cjs.txt (scratch harness actually run)
+#
+# Assertion in the committed verifier                        | harness | note
+# -----------------------------------------------------------|---------|------------------------------
+# required.length === 63                                     | EQUIV   | harness asserts 43 + 20 = 63 by decomposition
+# additive keys are unique                                    | EQUIV   | same split
+# additions.length === 20                                     | YES     | same
+# duplicate name / duplicate resource:action in the catalog    | YES     | same (lower-cased form)
+# every required key present                                  | YES     | same
+# stored key is EXACTLY the canonical '<resource>:<action>'    | NO      | harness compares lower-cased for missing/inactive only
+# every required key is active                                | YES     | same
+# approved additions match name/resource/action/desc/active    | YES     | same (deepEqual of the five fields)
+# approved additions are un-granted                            | YES     | same
+# previous catalog rows unchanged (baseline diff)              | NO      | needs a captured baseline; none exists for a 62-migration schema
+# no unexpected catalog change (baseline diff)                 | NO      | same
+# baseline.ledger.length === 57 / current.ledger.length === 58 | REPLACED| harness asserts ledger.length === 62 (explicit, not silent)
+# current.ledger[57].name === ProvisionCorePermissionCatalog…  | REPLACED| performed by the 62-row ledger and lastMigration name recorded in the output
+# effective grantKeys unchanged (baseline)                     | NO      | baseline-dependent
+# role definitions unchanged (baseline)                        | NO      | baseline-dependent
+# authorization digests unchanged (baseline)                   | NO      | baseline-dependent
+# target host/database/system-identifier identity assertions   | NO      | harness runs in a READ ONLY repeatable-read transaction on the owned scratch cluster instead
+#
+# Disposition:
+# - The checkpoint mismatch was NOT bypassed silently. The harness header states the
+#   pin and the replacement explicitly, the P3-V2 package qualifies the result in §A.1
+#   and the P4 package in §U, and neither claims "the committed verifier passed".
+# - The catalog invariants that can be asserted without a P0-03B2 baseline WERE asserted
+#   against the 62-migration schema: 63/63 keys present and active, 20 approved additions
+#   exactly as authorized and un-granted, no duplicate definitions, 62-row ledger
+#   (77 permissions, 57 grants, last AddFinanceInvoiceCurrency1797000000000).
+# - Assertions NOT reproduced are the baseline-relative half (previous rows, grants, role
+#   definitions, authorization digests) and the exact-canonical-key equality. The claim
+#   carried forward is therefore "catalog invariants PASS", not "verifier PASS".
+# Numeric result of the executed harness: raw/e-permission-catalog.txt, EXIT 0.

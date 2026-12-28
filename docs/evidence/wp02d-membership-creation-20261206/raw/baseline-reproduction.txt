@@ -1,0 +1,23 @@
+COMMAND env DB_DATABASE=gym_test_wp02d_baseline RUN_DB_INTEGRATION=1 npm test -- --runInBand --verbose --runTestsByPath src/memberships/services/memberships-active-slot.integration.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+EXIT=0 DURATION_SECONDS=48
+
+F-07 baseline committed counts {
+      paid: false,
+      memberships: 2,
+      history: 2,
+      invoices: 0,
+      items: 0,
+      counter: 40,
+      outbox: 2
+    }
+F-07 baseline committed counts {
+      paid: true,
+      memberships: 2,
+      history: 2,
+      invoices: 2,
+      items: 2,
+      counter: 42,
+      outbox: 4
+    }

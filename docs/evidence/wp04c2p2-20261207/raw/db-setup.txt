@@ -1,0 +1,5 @@
+PURPOSE P2 scratch schema: migrate the 62-migration template once, clone per suite
+MIGRATE_EXIT=0 applied=62
+--- databases available ---
+15
+DB SETUP DONE

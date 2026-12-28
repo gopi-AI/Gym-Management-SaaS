@@ -1,0 +1,9 @@
+worktree=/home/cyberbeast/Projects/gym-saas-sec02b-remediation-47dbd88f
+head=47dbd88f04fa1446965c778c4783af5678f60430
+branch=fix/sec02b-baseline-blockers-47dbd88f
+integration_head=47dbd88f04fa1446965c778c4783af5678f60430
+ancestry_13c2e1cc_47dbd88f=yes
+ancestry_3dc5a387_47dbd88f=yes
+47dbd88f docs(governance): reconcile execution register and preserve owner decisions
+13c2e1cc test(finance): verify WP-04C3 synthetic writer cutover and reversion
+worktree_branch_contains_head=47dbd88f04fa1446965c778c4783af5678f60430

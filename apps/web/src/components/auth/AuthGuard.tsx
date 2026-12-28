@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { isAuthenticated } from '@/lib';
+import { getSessionCacheKey, isAuthenticated, isSessionStarting, subscribeSession } from '@/lib';
 
 /**
  * Client-side route guard.
@@ -13,17 +13,15 @@ import { isAuthenticated } from '@/lib';
  */
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [ready, setReady] = React.useState(false);
+  const session = React.useSyncExternalStore(subscribeSession, getSessionCacheKey, () => null);
+  const authenticated = session !== null && isAuthenticated();
+  const redirect = session !== null && !authenticated && !isSessionStarting();
 
   React.useEffect(() => {
-    if (!isAuthenticated()) {
-      router.replace('/login');
-      return;
-    }
-    setReady(true);
-  }, [router]);
+    if (redirect) router.replace('/login');
+  }, [redirect, router]);
 
-  if (!ready) {
+  if (!authenticated) {
     return (
       <div className="page page-center">
         <div className="text-secondary">Loading…</div>

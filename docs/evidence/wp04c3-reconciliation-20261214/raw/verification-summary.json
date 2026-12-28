@@ -1,0 +1,72 @@
+{
+  "primary": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "fixtures": 15,
+    "stats": {
+      "pending": 8,
+      "gatewayCalls": 13,
+      "httpClientCalls": 13,
+      "attemptRows": 13,
+      "journal_evidence": 18,
+      "journal_confirmation": 17,
+      "succeeded": 7,
+      "journal_resolution": 2
+    },
+    "cases": [
+      "WP-04C3 runtime evidence gate on owned PostgreSQL immediate waits for committed conflict and refuses settlement",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL retry waits for committed conflict and refuses settlement",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL immediate settlement commits before intake and stays settled",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL retry settlement commits before intake and stays settled",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL webhook settlement commits before intake and stays settled",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL conflict-first webhook settlement refuses the same-ID variants across restart",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL rolls back intake and settles once after the uncommitted conflict disappears",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL rolls back settlement and retains provisional evidence across a fresh worker",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL confirms provisional signed evidence when a linked nonterminal response arrives later",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL keeps unrelated tenants moving and preserves the cross-scope event ID winner",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL uses real operator HTTP authentication, membership, permissions and scoped reads and resolution",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL resolves concurrently exactly once and reopens only for distinct confirmed evidence"
+    ]
+  },
+  "independent": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "fixtures": 15,
+    "stats": {
+      "pending": 8,
+      "gatewayCalls": 13,
+      "httpClientCalls": 13,
+      "attemptRows": 13,
+      "journal_evidence": 18,
+      "journal_confirmation": 17,
+      "succeeded": 7,
+      "journal_resolution": 2
+    },
+    "cases": [
+      "WP-04C3 runtime evidence gate on owned PostgreSQL immediate waits for committed conflict and refuses settlement",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL retry waits for committed conflict and refuses settlement",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL immediate settlement commits before intake and stays settled",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL retry settlement commits before intake and stays settled",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL webhook settlement commits before intake and stays settled",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL conflict-first webhook settlement refuses the same-ID variants across restart",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL rolls back intake and settles once after the uncommitted conflict disappears",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL rolls back settlement and retains provisional evidence across a fresh worker",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL confirms provisional signed evidence when a linked nonterminal response arrives later",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL keeps unrelated tenants moving and preserves the cross-scope event ID winner",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL uses real operator HTTP authentication, membership, permissions and scoped reads and resolution",
+      "WP-04C3 runtime evidence gate on owned PostgreSQL resolves concurrently exactly once and reopens only for distinct confirmed evidence"
+    ]
+  },
+  "affected-unit": {
+    "numPassedTests": 27,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "affected-pg": {
+    "numPassedTests": 8,
+    "numFailedTests": 0,
+    "numPendingTests": 40
+  }
+}

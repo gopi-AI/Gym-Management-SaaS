@@ -1,0 +1,195 @@
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:57 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 205373  - [39m12/07/2026, 6:09:57 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-1)[39m
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:57 PM [95m  DEBUG[39m [38;5;3m[OutboxPoller] [39m[95mNo handler for WorkoutPlanAssigned.v1 (outbox-2) — marking processed[39m
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:57 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 205373  - [39m12/07/2026, 6:09:57 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)[39m
+[31m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-3 (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:116:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[32m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-3)[39m
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+[32m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-4)[39m
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (2 total)[39m
+[32m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 2 handler(s) (outbox-5)[39m
+[31m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-5 (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:161:56)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[32m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-ok)[39m
+[31m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-ok (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[32m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [32m    LOG[39m [38;5;3m[OutboxPoller] [39m[32mDispatching AttendanceEventRecorded.v1 to 1 handler(s) (outbox-bad)[39m
+[31m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-bad (AttendanceEventRecorded)[39m
+Error: boom
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:198:26)
+    at Promise.then.completed (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/cyberbeast/Projects/gym-saas-campaign-20261201/node_modules/jest-runner/build/runTest.js:444:34)
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [95m  DEBUG[39m [38;5;3m[EventHandlerRegistry] [39m[95mRegistered handler for AttendanceEventRecorded.v1 (1 total)[39m
+[95m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [95m  DEBUG[39m [38;5;3m[OutboxPoller] [39m[95mNo handler for AttendanceEventRecorded.v1 (outbox-late) — marking processed[39m
+[31m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mOutbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)[39m
+[31m[Nest] 205373  - [39m12/07/2026, 6:09:58 PM [31m  ERROR[39m [38;5;3m[OutboxPoller] [39m[31mFailed to process outbox event outbox-legacy (MEMBER_CREATED)[39m
+Error: Outbox event outbox-legacy payload is not a valid EventEnvelope (missing eventType/eventVersion)
+    at OutboxPoller.parseEnvelope (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:147:13)
+    at OutboxPoller.dispatchEvent (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:93:27)
+    at OutboxPoller.processPendingEvents (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.ts:70:20)
+    at Object.<anonymous> (/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/shared/outbox/outbox.poller.spec.ts:243:23)
+PASS src/shared/outbox/outbox.poller.spec.ts (14.761 s)
+  OutboxPoller — dispatch to registered handlers
+    ✓ calls claimNextBatch with the passed worker/batch/lease args (8 ms)
+    ✓ dispatches to the registered handler and marks the event processed (6 ms)
+    ✓ marks events with NO registered handler as processed without error (1 ms)
+    ✓ does NOT mark processed when the handler throws; marks failed instead (retry on next poll) (21 ms)
+    ✓ invokes ALL handlers when multiple are registered for the same type+version (2 ms)
+    ✓ does NOT mark processed if a later handler throws (event retried on next poll) (4 ms)
+    ✓ handles multiple claimed events independently — one failure does not lose the batch (4 ms)
+    ✓ skips dispatch when an earlier event exhausted the next row’s lease (1 ms)
+    ✓ counts only events acknowledged before ownership is lost (1 ms)
+    ✓ marks a legacy (non-envelope) payload row as failed, not processed (5 ms)
+
+PASS src/shared/outbox/outbox.service.spec.ts
+  OutboxService — EventEnvelope persistence
+    ✓ rejects invalid batch size 0 or lease duration 1000 before taking locks (25 ms)
+    ✓ rejects invalid batch size 10 or lease duration 0 before taking locks (1 ms)
+    ✓ rejects invalid batch size -1 or lease duration 1000 before taking locks (2 ms)
+    ✓ rejects invalid batch size 1.5 or lease duration 1000 before taking locks (2 ms)
+    ✓ reports an acknowledgement only when this lease still owns the row (2 ms)
+    ✓ reports a lost failure acknowledgement without a second unguarded write (2 ms)
+    saveEventEnvelope
+      ✓ persists a full EventEnvelope (all contract fields) in the payload column (8 ms)
+      ✓ generates eventId and occurredAt server-side, never from caller input (1 ms)
+      ✓ does not persist a client-controlled organizationId (1 ms)
+    saveEvent (legacy inner-payload path)
+      ✓ remains unchanged for existing callers (1 ms)
+    transaction-scoped persistence (atomicity)
+      ✓ saveEvent writes through the supplied EntityManager repository only (2 ms)
+      ✓ saveEventEnvelope writes through the supplied EntityManager repository only (2 ms)
+
+FAIL src/shared/outbox/outbox-lease.integration.spec.ts
+  Outbox leases on PostgreSQL
+    ✕ skips a held row lock and splits pending rows across concurrent claimants (1 ms)
+    ✕ rejects expired, foreign, and older same-worker grants before mutating state
+    ✕ increments once per lease and atomically dead-letters the last failure
+    ✕ rolls back transactional envelope writes and permits one inbox acknowledgement
+
+  ● Outbox leases on PostgreSQL › skips a held row lock and splits pending rows across concurrent claimants
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rejects expired, foreign, and older same-worker grants before mutating state
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › increments once per lease and atomically dead-letters the last failure
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+  ● Outbox leases on PostgreSQL › rolls back transactional envelope writes and permits one inbox acknowledgement
+
+    Outbox tests require an explicit local gym_test_outbox_* database
+
+      21 |     if (!database || !/^gym_test_outbox_[a-z0-9_]+$/.test(database) ||
+      22 |         DB_HOST !== '127.0.0.1' || !DB_PORT || !DB_USERNAME || !DB_PASSWORD) {
+    > 23 |       throw new Error('Outbox tests require an explicit local gym_test_outbox_* database');
+         |             ^
+      24 |     }
+      25 |     db = new DataSource({
+      26 |       type: 'postgres', host: DB_HOST, port: Number(DB_PORT), username: DB_USERNAME,
+
+      at Object.<anonymous> (src/shared/outbox/outbox-lease.integration.spec.ts:23:13)
+
+PASS src/shared/inbox/inbox.service.spec.ts
+  InboxService — Idempotency (H1/H7)
+    markAsHandled
+      ✓ uses correlationId (NOT the PK id) as the update criteria (9 ms)
+      ✓ returns true on the first (transition) call (1 ms)
+      ✓ returns false on a duplicate/concurrent call (already handled)
+      ✓ returns false when the correlationId does not exist
+    saveEvent
+      ✓ returns an existing processed event without inserting a duplicate (1 ms)
+      ✓ creates and saves a new event when none exists (2 ms)
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       4 failed, 28 passed, 32 total
+Snapshots:   0 total
+Time:        21.996 s
+Ran all test suites within paths "src/shared/outbox/outbox.service.spec.ts", "src/shared/outbox/outbox.poller.spec.ts", "src/shared/outbox/outbox-lease.integration.spec.ts", "src/shared/inbox/inbox.service.spec.ts".
+EXIT=1

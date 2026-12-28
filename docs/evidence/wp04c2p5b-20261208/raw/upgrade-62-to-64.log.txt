@@ -1,0 +1,3 @@
+[4mMigration AddCurrencyDimensionToFinanceLedgerViews1798000000000 has been executed successfully.[24m
+[4mMigration AddCurrencyIntegrityBackstops1798000000001 has been executed successfully.[24m
+64

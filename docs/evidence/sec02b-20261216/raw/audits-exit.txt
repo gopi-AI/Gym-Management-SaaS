@@ -1,0 +1,3 @@
+audit-full exit=1
+audit-production exit=1
+audit-web-production exit=1

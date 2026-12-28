@@ -1,0 +1,4 @@
+--- candidate/src/members/services/documents.service.ts
++++ control/src/members/services/documents.service.ts
+@@ -33 +32,0 @@
+-    if (!owned) throw new NotFoundException(message);

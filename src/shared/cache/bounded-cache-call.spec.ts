@@ -11,7 +11,7 @@ import {
   withDeadline,
 } from './bounded-cache-call';
 
-const cacheWith = (client: unknown) => ({ store: { client } }) as unknown as Cache;
+const cacheWith = (client: unknown) => ({ stores: [{ store: { _cache: { client } } }] }) as unknown as Cache;
 
 /**
  * R1 (owner ruling O2, 2026-10-04): the deadline is asserted with FAKE timers,

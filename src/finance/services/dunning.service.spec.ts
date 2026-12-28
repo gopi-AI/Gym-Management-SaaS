@@ -17,7 +17,7 @@ describe('DunningService', () => {
   let creditRepo: Record<string, any>;
   let attempts: Record<string, any>;
   let outbox: { saveEventEnvelope: jest.Mock };
-  let manager: { getRepository: jest.Mock };
+  let manager: { getRepository: jest.Mock; query: jest.Mock };
   let dataSource: { getRepository: jest.Mock; transaction: jest.Mock };
   let invoiceCandidate: any;
   let query: { where: jest.Mock; andWhere: jest.Mock; orderBy: jest.Mock; limit: jest.Mock; getMany: jest.Mock };
@@ -58,6 +58,7 @@ describe('DunningService', () => {
     };
     paymentQueryCount = 0;
     paymentRepo = {
+      existsBy: jest.fn().mockResolvedValue(false),
       createQueryBuilder: jest.fn(() => paymentQueryCount++ === 0 ? paidQuery : failedPaymentQuery),
     };
     creditRepo = { createQueryBuilder: jest.fn(() => creditQuery) };
@@ -68,6 +69,7 @@ describe('DunningService', () => {
     };
     outbox = { saveEventEnvelope: jest.fn().mockResolvedValue({}) };
     manager = {
+      query: jest.fn().mockResolvedValue([{ c1b_decline: false }]),
       getRepository: jest.fn((entity: unknown) => {
         if (entity === Invoice) return invoiceRepo;
         if (entity === Payment) {
@@ -117,6 +119,22 @@ describe('DunningService', () => {
       .resolves.toMatchObject({ overdueEvents: 0, escalated: 0 });
     expect(outbox.saveEventEnvelope).not.toHaveBeenCalled();
     expect(attempts.save).not.toHaveBeenCalled();
+  });
+
+  it('keeps a non-manual pending obligation out of dunning', async () => {
+    paymentRepo.existsBy.mockResolvedValue(true);
+    await expect(service.processOverdueInvoices({ now: new Date('2026-09-24T00:00:00Z') }))
+      .resolves.toMatchObject({ overdueEvents: 0, escalated: 0 });
+    expect(outbox.saveEventEnvelope).not.toHaveBeenCalled();
+  });
+
+  it('permits dunning escalation after the attributable C1B decline', async () => {
+    failedPaymentQuery.getOne.mockResolvedValue({ id: 'declined-payment', retry_count: 1 });
+    manager.query.mockResolvedValue([{ c1b_decline: true }]);
+    await expect(service.processOverdueInvoices({ now: new Date('2026-09-24T00:00:00Z') }))
+      .resolves.toMatchObject({ overdueEvents: 1, escalated: 1 });
+    expect(outbox.saveEventEnvelope).toHaveBeenCalledWith(FINANCE_EVENT_TYPES.DUNNING_ESCALATED,
+      expect.any(String), organizationId, expect.objectContaining({ attemptCount: 1 }), invoiceId, undefined, manager);
   });
 
   it('does not escalate before payment retry max attempts', async () => {

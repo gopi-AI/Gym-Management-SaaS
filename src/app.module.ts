@@ -40,6 +40,7 @@ import { DietModule } from './diet/diet.module';
 import { LoyaltyModule } from './loyalty/loyalty.module';
 import { WorkersModule } from './shared/workers/workers.module';
 import { EventHandlerModule } from './shared/event-handler/event-handler.module';
+import { GuardedMigrationDataSource } from './shared/database/migration-runner';
 
 /**
  * Production environment validation.
@@ -70,6 +71,9 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
 
   const isProduction = config.NODE_ENV === 'production';
   if (isProduction) {
+    if (config.DB_MIGRATIONS_RUN === 'true' || config.DB_MIGRATIONS_RUN === true) {
+      throw new Error('DB_MIGRATIONS_RUN must be disabled for production API replicas');
+    }
     if (!config.JWT_REFRESH_SECRET) {
       throw new Error(
         'JWT_REFRESH_SECRET must be set in production. ' +
@@ -129,6 +133,7 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     // (`| npx pino-pretty`).
     LoggerModule.forRoot({
       pinoHttp: {
+        redact: ['req.headers.authorization'],
         // In production, omit the transport entirely for raw JSON (consumed by log
         // shippers). In development, pass --transport or pipe through pino-pretty.
         // Custom per-request props (from headers / tenant context).
@@ -161,13 +166,20 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
         migrations: [__dirname + '/migrations/*{.ts,.js}'],
         migrationsTableName: 'typeorm_migrations',
         migrationsRun: configService.get<string>('DB_MIGRATIONS_RUN', 'false') === 'true',
+        // A failed startup that included migrations requires reconciliation.
+        // Keep Nest's normal connection retries for non-migrating replicas.
+        toRetry: () => configService.get<string>('DB_MIGRATIONS_RUN', 'false') !== 'true',
       }),
+      dataSourceFactory: async options => {
+        if (!options) throw new Error('Missing PostgreSQL data source options');
+        return new GuardedMigrationDataSource(options);
+      },
       inject: [ConfigService],
     }),
     CacheModule.registerAsync({
       isGlobal: true,
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => {
+      useFactory: async (configService: ConfigService) => {
         const host = configService.get<string>('REDIS_HOST', 'localhost');
         const port = configService.get<number>('REDIS_PORT', 6379);
         const username = configService.get<string>('REDIS_USERNAME', '');
@@ -187,10 +199,16 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
         }
         url += `${host}:${port}`;
 
-        return {
-          store: require('cache-manager-redis-yet').redisStore,
+        // cache-manager v6 configures stores through Keyv. The existing
+        // cache-manager-redis-yet store is bridged with cache-manager's
+        // KeyvAdapter; the factory awaits the store connection as before.
+        const store = await require('cache-manager-redis-yet').redisStore({
           url,
           database,
+          ttl,
+        });
+        return {
+          stores: [new (require('cache-manager').KeyvAdapter)(store)],
           ttl, // 0 means no default TTL, we will set TTL per item
         };
       },

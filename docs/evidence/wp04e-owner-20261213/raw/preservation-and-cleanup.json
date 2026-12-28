@@ -1,0 +1,20 @@
+{
+  "published_migrations_verified": 66,
+  "historical_artifacts_matching_sha256": 15,
+  "candidate_source_paths_matching_index_sha256": 22,
+  "protected_before_and_after_match": true,
+  "protected_snapshot_sha256": "2a88426d24521c1da543ad6c5aac810c2b7c604d7afbbf620cae49b215466a97",
+  "postgres_cleanup": {
+    "containers": true,
+    "volumes": true,
+    "networks": true,
+    "scratch": true
+  },
+  "owned_dependencies_and_build_outputs_removed": {
+    "node_modules": true,
+    "apps/web/node_modules": true,
+    "apps/web/tsconfig.tsbuildinfo": true,
+    "packages/contracts/dist": true,
+    "packages/contracts/tsconfig.tsbuildinfo": true
+  }
+}

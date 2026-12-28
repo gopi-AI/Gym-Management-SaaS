@@ -1,0 +1,13 @@
+COMMAND= npm run lint
+
+> lint
+> eslint . --ext .ts
+
+
+/home/cyberbeast/Projects/gym-saas-campaign-20261201/src/members/services/documents.service.ts
+  56:27  error  Unexpected control character(s) in regular expression: \x00  no-control-regex
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+EXIT=1 ELAPSED_SECONDS=14

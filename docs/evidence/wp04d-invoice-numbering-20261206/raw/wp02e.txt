@@ -1,0 +1,15 @@
+COMMAND env DB_DATABASE=gym_test_wp02e_convert RUN_DB_INTEGRATION=1 npm test -- --runInBand --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts src/members/services/members.service.spec.ts
+
+> test
+> jest --passWithNoTests --runInBand --testTimeout=18000 --runTestsByPath src/crm/services/conversion-integrity.integration.spec.ts src/members/services/members.service.spec.ts
+
+PASS src/crm/services/conversion-integrity.integration.spec.ts (30.706 s)
+PASS src/members/services/members.service.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       60 passed, 60 total
+Snapshots:   0 total
+Time:        33.11 s
+Ran all test suites within paths "src/crm/services/conversion-integrity.integration.spec.ts", "src/members/services/members.service.spec.ts".
+
+EXIT=0 DURATION_SECONDS=34

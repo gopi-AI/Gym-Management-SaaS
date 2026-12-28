@@ -3,6 +3,8 @@ import { getRepositoryToken, getDataSourceToken } from '@nestjs/typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import { ConsentsService } from './consents.service';
+import { Member } from '../entities/member.entity';
+import { MemberDocument } from '../entities/member-document.entity';
 import { MemberConsent } from '../entities/consent-log.entity';
 import { ConsentType } from '../entities/consent-type.enum';
 import { TenantContextService } from '../../shared/tenant/tenant-context.service';
@@ -34,6 +36,8 @@ describe('ConsentsService', () => {
   };
 
   beforeEach(async () => {
+    const memberRepo = { existsBy: jest.fn().mockResolvedValue(true) };
+    const documentRepo = { existsBy: jest.fn().mockResolvedValue(true), find: jest.fn().mockResolvedValue([]) };
     mockConsentRepo = {
       create: jest.fn().mockImplementation((dto) => ({ id: 'consent-1', ...dto })),
       save: jest.fn().mockResolvedValue({ id: 'consent-1' }),
@@ -50,6 +54,7 @@ mockOutboxService = {
         const manager = {
           getRepository: jest.fn().mockImplementation((target: any) => {
             if (target === MemberConsent) return mockConsentRepo;
+            if (target === MemberDocument) return documentRepo;
             return {};
           }),
         };
@@ -69,6 +74,8 @@ mockOutboxService = {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ConsentsService,
+        { provide: getRepositoryToken(Member), useValue: memberRepo },
+        { provide: getRepositoryToken(MemberDocument), useValue: documentRepo },
         { provide: getRepositoryToken(MemberConsent), useValue: mockConsentRepo },
         { provide: getDataSourceToken(), useValue: mockDataSource },
         { provide: TenantContextService, useValue: mockTenantContext },

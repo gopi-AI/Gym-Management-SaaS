@@ -1,0 +1,34 @@
+WP-04C2-P3-V2 — evidence commit and tree identities (MEASURED)
+Recorded: 2026-12-08
+Campaign worktree: /home/cyberbeast/Projects/gym-saas-campaign-20261201
+Branch           : integration/continuation-20261201
+
+Pre-session checkpoint
+  HEAD  : 75a92d6cdcc4cf7d37bebb675a946a24f82adb4f
+  tree  : 8f118929bb2861f5233a2f004603c9f105cc0c6c
+
+Evidence commit (this package)
+  commit: b1adbb89ce5b8fcc43bed849fe2da6f70dd03146
+  tree  : d5c25e17a4338f9df0191bbb527929f2b18c258f
+  parent: 75a92d6cdcc4cf7d37bebb675a946a24f82adb4f
+  subject: docs(finance): record WP-04C2-P3-V2 owner dispositions and outstanding verification
+  files : 149 (documentation only: 1 modified register + 148 added evidence files)
+
+Application source identity (proof the code tree did not move)
+  git rev-parse 8589e5bd:src  = 9c4bf21d94225512864ea2528fc7bb0538e8f9e9
+  git rev-parse <evidence-commit>:src = 9c4bf21d94225512864ea2528fc7bb0538e8f9e9   -> IDENTICAL
+  git diff --stat 8589e5bd <evidence-commit> -- src scripts packages apps -> EMPTY
+
+Protected-worktree fingerprints (five worktrees, established recorder)
+  before-state        : 460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+  after-cleanup       : 460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+  post-evidence-commit: 460725ca4afd00145ad238837cc837969e473e35954daf7894db509dc69b7095
+  -> all three byte-identical to the expected fingerprint.
+
+Follow-up preservation commit (records the two artefact hashes above) is identified by
+`git log --oneline -1` after it is created; its own OID cannot appear inside itself.
+
+Third documentation commit (recorded here because an OID cannot contain itself)
+  Adds raw/preservation-method.py.txt (the exact recorder used for all three
+  fingerprints in this package), so the fingerprints are reproducible.
+  Identify it with: git log --oneline -1

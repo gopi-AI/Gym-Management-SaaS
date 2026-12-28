@@ -1,0 +1,180 @@
+[
+  {
+    "phase": "genuine 57 ledger",
+    "result": [
+      {
+        "label": "approved existing finance read",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 200,
+        "message": ""
+      },
+      {
+        "label": "tenant ownership supplies no platform authority",
+        "method": "GET",
+        "path": "/v1/organizations",
+        "status": 403,
+        "message": "Missing permission organization:read"
+      },
+      {
+        "label": "global owner assignment cannot acquire new catalog read",
+        "method": "GET",
+        "path": "/v1/organizations",
+        "status": 403,
+        "message": "Missing permission organization:read"
+      },
+      {
+        "label": "tenant owner has no newly provisioned branch authority",
+        "method": "GET",
+        "path": "/v1/branches",
+        "status": 403,
+        "message": "Missing permission branch:read"
+      },
+      {
+        "label": "explicit no-role member remains denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "global owner does not fall back into tenant scope",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "permission in A cannot authorize B",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "non-member refusal precedes RBAC",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Access to this organization is not allowed"
+      },
+      {
+        "label": "inactive membership denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Access to this organization is not allowed"
+      },
+      {
+        "label": "inactive role denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "inactive permission denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "auth-only member list still uses membership",
+        "method": "GET",
+        "path": "/v1/members",
+        "status": 200,
+        "message": ""
+      }
+    ]
+  },
+  {
+    "phase": "candidate 58 ledger",
+    "result": [
+      {
+        "label": "approved existing finance read",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 200,
+        "message": ""
+      },
+      {
+        "label": "tenant ownership supplies no platform authority",
+        "method": "GET",
+        "path": "/v1/organizations",
+        "status": 403,
+        "message": "Missing permission organization:read"
+      },
+      {
+        "label": "global owner assignment cannot acquire new catalog read",
+        "method": "GET",
+        "path": "/v1/organizations",
+        "status": 403,
+        "message": "Missing permission organization:read"
+      },
+      {
+        "label": "tenant owner has no newly provisioned branch authority",
+        "method": "GET",
+        "path": "/v1/branches",
+        "status": 403,
+        "message": "Missing permission branch:read"
+      },
+      {
+        "label": "explicit no-role member remains denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "global owner does not fall back into tenant scope",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "permission in A cannot authorize B",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "non-member refusal precedes RBAC",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Access to this organization is not allowed"
+      },
+      {
+        "label": "inactive membership denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Access to this organization is not allowed"
+      },
+      {
+        "label": "inactive role denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "inactive permission denied",
+        "method": "GET",
+        "path": "/v1/invoices",
+        "status": 403,
+        "message": "Missing permission finance:read"
+      },
+      {
+        "label": "auth-only member list still uses membership",
+        "method": "GET",
+        "path": "/v1/members",
+        "status": 200,
+        "message": ""
+      }
+    ]
+  }
+]

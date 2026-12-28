@@ -1,0 +1,11 @@
+historical_finance_created=gym_test_wp04b_manual_dc1a6dc8140e3fdf3e8b20b9 suite=manual-settlement
+historical_finance_child_pid=324315 stage=manual-settlement provision
+historical_finance_prepared=gym_test_wp04b_manual_dc1a6dc8140e3fdf3e8b20b9 migrations=65
+historical_finance_child_pid=324396 stage=manual-settlement Jest
+owned_provider_scratch_created=true
+historical_finance_dropped=gym_test_wp04b_manual_dc1a6dc8140e3fdf3e8b20b9
+Error: Historical finance CI interrupted by SIGTERM
+    at lifecycle.stop (/home/cyberbeast/Projects/gym-saas-ci-finance-0829d613/scripts/ci-historical-finance.cjs:54:17)
+    at interrupt (/home/cyberbeast/Projects/gym-saas-ci-finance-0829d613/scripts/ci-historical-finance.cjs:151:21)
+    at process.interruptTerm (/home/cyberbeast/Projects/gym-saas-ci-finance-0829d613/scripts/ci-historical-finance.cjs:154:31)
+    at process.emit (node:events:514:28)
